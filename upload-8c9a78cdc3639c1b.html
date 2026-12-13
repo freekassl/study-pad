@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>공부</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+         background: #f4f5f7; color: #222; -webkit-text-size-adjust: 100%; }
+  header { position: relative; z-index: 5; background: #fff; border-bottom: 1px solid #ddd;
+           padding: 10px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  .tool { border: 1px solid #bbb; background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+  .tool.on { background: #222; color: #fff; border-color: #222; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px 16px 120px; }
+  .read { background: #fff; border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+          white-space: pre-wrap; line-height: 1.7; font-size: 17px; border-left: 5px solid #8aa4c8; }
+  .q { background: #fff; border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+  .qtext { white-space: pre-wrap; line-height: 1.6; font-size: 17px; margin-bottom: 10px; }
+  .qno { display: inline-block; min-width: 28px; font-weight: 700; color: #3b5b8c; margin-right: 6px; }
+  .pad { position: relative; border: 2px solid #c9ced6; border-radius: 10px; overflow: hidden; background: #fff; }
+  canvas { display: block; width: 100%; touch-action: none; -webkit-user-select: none; user-select: none;
+           -webkit-touch-callout: none; }
+  .padbar { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+  .padbar button { border: 1px solid #ccc; background: #fafafa; border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+  .submitBtn { display: block; width: 100%; margin: 24px 0; padding: 16px; font-size: 19px; font-weight: 700;
+            border: none; border-radius: 12px; background: #2f6fde; color: #fff; }
+  .submitBtn:disabled { background: #9db5e0; }
+  .msgBox { text-align: center; font-size: 17px; min-height: 24px; }
+  .hint { font-size: 13px; color: #666; }
+  .pick { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid #c9ced6;
+          border-radius: 12px; padding: 18px 16px; margin: 12px 0; font-size: 18px; font-weight: 600; color: #222; }
+  .pick small { display: block; font-weight: 400; font-size: 14px; color: #666; margin-top: 4px; }
+  .back { border: 1px solid #bbb; background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+  .photoBox { display: none; border: 2px solid #c9ced6; border-radius: 10px; background: #fff; padding: 6px; }
+  .photoBox img { display: block; max-width: 100%; margin: 0 auto; border-radius: 6px; }
+  .q.hasPhoto .pad { display: none; }
+  .q.hasPhoto .photoBox { display: block; }
+  .q.hasPhoto .inkBtn { display: none; }
+  .padbar .photoBtn { margin-right: auto; }
+  .tools { position: sticky; top: 0; z-index: 6; background: #fff; border-bottom: 1px solid #ddd;
+           padding: 6px 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tools .sep { width: 1px; height: 26px; background: #ddd; margin: 0 4px; }
+  .tools .lbl { font-size: 13px; color: #666; }
+  .chip { border: 1px solid #bbb; background: #fff; border-radius: 8px; padding: 6px 9px; font-size: 14px; min-width: 34px; }
+  .chip.on { background: #222; color: #fff; border-color: #222; }
+  .dot { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #bbb; padding: 0; }
+  .dot.on { box-shadow: 0 0 0 3px #222; }
+  .group { display: none; }
+  .group.show { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="backBtn" onclick="showList()" style="display:none">← 목록</button>
+  <h1 id="title">불러오는 중…</h1>
+</header>
+<div class="tools" id="tools">
+  <button class="chip on" id="penBtn" onclick="setMode('pen')">✏️ 펜</button>
+  <button class="dot" data-color="#111111" style="background:#111111" aria-label="검정" onclick="setColor(this)"></button>
+  <button class="dot" data-color="#1a56db" style="background:#1a56db" aria-label="파랑" onclick="setColor(this)"></button>
+  <button class="dot" data-color="#d11a2a" style="background:#d11a2a" aria-label="빨강" onclick="setColor(this)"></button>
+  <button class="dot" data-color="#0f7b3a" style="background:#0f7b3a" aria-label="초록" onclick="setColor(this)"></button>
+  <span class="lbl">굵기</span>
+  <button class="chip" data-w="1.8" onclick="setWidth(this)">가늘게</button>
+  <button class="chip" data-w="2.6" onclick="setWidth(this)">보통</button>
+  <button class="chip" data-w="4.2" onclick="setWidth(this)">굵게</button>
+  <span class="sep"></span>
+  <button class="chip" id="eraseBtn" onclick="setMode('erase')">지우개</button>
+  <button class="chip" data-e="10" onclick="setEraser(this)">작게</button>
+  <button class="chip" data-e="22" onclick="setEraser(this)">보통</button>
+  <button class="chip" data-e="40" onclick="setEraser(this)">크게</button>
+  <button class="chip" id="strokeEraseBtn" onclick="setMode('strokeErase')">획 지우개</button>
+  <span class="sep"></span>
+  <button class="chip" id="fingerBtn" onclick="toggleFinger()">✋ 손가락 쓰기 꺼짐</button>
+</div>
+<main id="main"><p class="hint">문제를 불러오고 있어요…</p></main>
+
+<script>
+var mode = 'pen';
+var fingerOn = false;
+var pads = [];
+var lessonName = '';
+var penDown = 0;
+var lastPenTime = 0;
+
+var penColor = '#111111', penWidth = 2.6, eraserSize = 22;
+function saveTools() {
+  try { localStorage.setItem('padTools', JSON.stringify({ c: penColor, w: penWidth, e: eraserSize })); } catch (x) {}
+}
+function markOn(sel, attr, val) {
+  document.querySelectorAll(sel).forEach(function (b) { b.classList.toggle('on', b.getAttribute(attr) === String(val)); });
+}
+function setMode(m) {
+  mode = m;
+  document.getElementById('penBtn').classList.toggle('on', m === 'pen');
+  document.getElementById('eraseBtn').classList.toggle('on', m === 'erase');
+  document.getElementById('strokeEraseBtn').classList.toggle('on', m === 'strokeErase');
+}
+function setColor(b) { penColor = b.getAttribute('data-color'); markOn('[data-color]', 'data-color', penColor); setMode('pen'); saveTools(); }
+function setWidth(b) { penWidth = parseFloat(b.getAttribute('data-w')); markOn('[data-w]', 'data-w', b.getAttribute('data-w')); setMode('pen'); saveTools(); }
+function setEraser(b) { eraserSize = parseFloat(b.getAttribute('data-e')); markOn('[data-e]', 'data-e', b.getAttribute('data-e')); setMode('erase'); saveTools(); }
+function initTools() {
+  try {
+    var t = JSON.parse(localStorage.getItem('padTools') || '{}');
+    var okC = ['#111111', '#1a56db', '#d11a2a', '#0f7b3a'];
+    if (okC.indexOf(t.c) >= 0) penColor = t.c;
+    if ([1.8, 2.6, 4.2].indexOf(t.w) >= 0) penWidth = t.w;
+    if ([10, 22, 40].indexOf(t.e) >= 0) eraserSize = t.e;
+  } catch (x) {}
+  markOn('[data-color]', 'data-color', penColor);
+  markOn('[data-w]', 'data-w', String(penWidth));
+  markOn('[data-e]', 'data-e', String(eraserSize));
+}
+
+function toggleFinger() {
+  fingerOn = !fingerOn;
+  var b = document.getElementById('fingerBtn');
+  b.classList.toggle('on', fingerOn);
+  b.textContent = fingerOn ? '✋ 손가락 쓰기 켜짐' : '✋ 손가락 쓰기 꺼짐';
+}
+
+// 펜(애플펜슬)과 마우스만 글씨로 받는다. 손가락·손바닥은 '손가락 쓰기'를 켰을 때만.
+function canDraw(e) {
+  if (e.pointerType === 'pen' || e.pointerType === 'mouse') return true;
+  return fingerOn;
+}
+
+var HEIGHTS = { '작게': 140, '보통': 240, '크게': 380, '풀이': 600 };
+var ERASE_R = 14; // 지우개 반경(화면 px)
+
+function makePad(container, height) {
+  var canvas = document.createElement('canvas');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', '답 쓰는 칸');
+  var wrap = document.createElement('div');
+  wrap.className = 'pad';
+  wrap.appendChild(canvas);
+  container.appendChild(wrap);
+  var pad = { canvas: canvas, strokes: [], history: [], current: null, erasing: false,
+              height: height, photo: null, box: container };
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = wrap.clientWidth;
+    if (!w) return;
+    canvas.style.height = height + 'px';
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(height * dpr);
+    pad.scale = dpr;
+    redraw(pad);
+  }
+  pad.resize = resize;
+
+  var touchScroll = {}; // pointerId -> lastY (손가락으로 화면 넘기기)
+  canvas.addEventListener('pointerdown', function (e) {
+    if (!canDraw(e)) {
+      // 펜으로 쓰는 중이거나 막 뗀 직후에 닿은 손은 손바닥으로 보고 무시
+      var palm = penDown > 0 || (Date.now() - lastPenTime) < 600;
+      if (!palm && Object.keys(touchScroll).length === 0) touchScroll[e.pointerId] = e.clientY;
+      e.preventDefault();
+      return;
+    }
+    if (e.pointerType === 'pen') { penDown++; lastPenTime = Date.now(); }
+    try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+    var p = pos(pad, e);
+    if (mode === 'strokeErase') {
+      pad.erasing = true;
+      pad.history.push(pad.strokes.slice());
+      pad.eraseChanged = false;
+      eraseAt(pad, p);
+    } else {
+      pad.history.push(pad.strokes.slice());
+      pad.current = mode === 'erase'
+        ? { kind: 'erase', w: eraserSize, pts: [p] }
+        : { kind: 'pen', color: penColor, w: penWidth, pts: [p] };
+      pad.strokes.push(pad.current);
+    }
+    pad.pid = e.pointerId;
+    redraw(pad);
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (touchScroll[e.pointerId] !== undefined) {
+      if (penDown > 0) { delete touchScroll[e.pointerId]; return; }
+      window.scrollBy(0, touchScroll[e.pointerId] - e.clientY);
+      touchScroll[e.pointerId] = e.clientY;
+      e.preventDefault();
+      return;
+    }
+    if (e.pointerId !== pad.pid) return;
+    if (e.pointerType === 'pen') lastPenTime = Date.now();
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    if (!evs.length) evs = [e];
+    if (pad.erasing) {
+      evs.forEach(function (ev) { eraseAt(pad, pos(pad, ev)); });
+      redraw(pad);
+    } else if (pad.current) {
+      evs.forEach(function (ev) { pad.current.pts.push(pos(pad, ev)); });
+      redraw(pad);
+    }
+    e.preventDefault();
+  });
+  function end(e) {
+    if (touchScroll[e.pointerId] !== undefined) { delete touchScroll[e.pointerId]; return; }
+    if (e.pointerId !== pad.pid) return;
+    if (e.pointerType === 'pen') { penDown = Math.max(0, penDown - 1); lastPenTime = Date.now(); }
+    if (pad.erasing && !pad.eraseChanged) pad.history.pop(); // 지운 게 없으면 되돌리기 기록 안 남김
+    pad.current = null; pad.erasing = false; pad.pid = null;
+  }
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // 사진 미리보기 칸
+  var photoBox = document.createElement('div');
+  photoBox.className = 'photoBox';
+  var img = document.createElement('img');
+  img.alt = '올린 사진';
+  photoBox.appendChild(img);
+  container.appendChild(photoBox);
+  pad.img = img;
+
+  var bar = document.createElement('div');
+  bar.className = 'padbar';
+  var file = document.createElement('input');
+  file.type = 'file';
+  file.accept = 'image/*';
+  file.style.display = 'none';
+  var photoBtn = document.createElement('button');
+  photoBtn.className = 'photoBtn';
+  photoBtn.textContent = '📷 사진 올리기';
+  photoBtn.onclick = function () { file.value = ''; file.click(); };
+  file.onchange = function () {
+    var f = file.files && file.files[0];
+    if (!f) return;
+    photoBtn.disabled = true;
+    photoBtn.textContent = '사진 넣는 중…';
+    photoToPng(f).then(function (data) {
+      pad.photo = data;
+      img.src = data;
+      container.classList.add('hasPhoto');
+      photoBtn.textContent = '📷 다른 사진으로';
+      removeBtn.style.display = 'inline-block';
+    }).catch(function (err) {
+      alert('사진을 넣지 못했어. 다른 사진으로 해 줘. (' + (err && err.message ? err.message : err) + ')');
+      photoBtn.textContent = pad.photo ? '📷 다른 사진으로' : '📷 사진 올리기';
+    }).then(function () { photoBtn.disabled = false; });
+  };
+  var removeBtn = document.createElement('button');
+  removeBtn.textContent = '사진 빼기';
+  removeBtn.style.display = 'none';
+  removeBtn.onclick = function () {
+    pad.photo = null; img.removeAttribute('src');
+    container.classList.remove('hasPhoto');
+    photoBtn.textContent = '📷 사진 올리기';
+    removeBtn.style.display = 'none';
+    resize();
+  };
+  var undo = document.createElement('button');
+  undo.className = 'inkBtn';
+  undo.textContent = '↶ 되돌리기';
+  undo.onclick = function () { if (pad.history.length) { pad.strokes = pad.history.pop(); redraw(pad); } };
+  var clear = document.createElement('button');
+  clear.className = 'inkBtn';
+  clear.textContent = '전부 지우기';
+  clear.onclick = function () {
+    if (!pad.strokes.length) return;
+    if (confirm('이 칸을 전부 지울까?')) { pad.history.push(pad.strokes.slice()); pad.strokes = []; redraw(pad); }
+  };
+  bar.appendChild(photoBtn); bar.appendChild(file); bar.appendChild(removeBtn);
+  bar.appendChild(undo); bar.appendChild(clear);
+  container.appendChild(bar);
+  pads.push(pad);
+  return pad;
+}
+
+function pos(pad, e) {
+  var r = pad.canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height,
+           p: e.pressure && e.pointerType === 'pen' ? e.pressure : 0.5 };
+}
+
+// 지우개: 닿은 획만 통째로 지운다
+function eraseAt(pad, p) {
+  var r = pad.canvas.getBoundingClientRect();
+  var W = r.width || 1, H = r.height || 1;
+  var px = p.x * W, py = p.y * H;
+  var keep = pad.strokes.filter(function (s) {
+    if (s.kind === 'erase') return true;
+    var pts = s.pts;
+    for (var i = 0; i < pts.length; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[i];
+      if (segDist(px, py, a.x * W, a.y * H, b.x * W, b.y * H) <= ERASE_R) return false;
+    }
+    return true;
+  });
+  if (keep.length !== pad.strokes.length) { pad.strokes = keep; pad.eraseChanged = true; }
+}
+
+function segDist(px, py, ax, ay, bx, by) {
+  var dx = bx - ax, dy = by - ay;
+  var len = dx * dx + dy * dy;
+  var t = len ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len)) : 0;
+  var cx = ax + t * dx, cy = ay + t * dy;
+  return Math.sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+}
+
+function redraw(pad) {
+  var c = pad.canvas, ctx = c.getContext('2d');
+  if (!c.width) return;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  pad.strokes.forEach(function (s) {
+    var pts = s.pts;
+    var er = s.kind === 'erase';
+    ctx.strokeStyle = er ? '#ffffff' : (s.color || '#111111');
+    for (var i = 0; i < pts.length; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[i];
+      ctx.lineWidth = (er ? s.w : (s.w || 2.6) * (0.6 + b.p)) * pad.scale;
+      ctx.beginPath();
+      ctx.moveTo(a.x * c.width, a.y * c.height);
+      ctx.lineTo(b.x * c.width + 0.01, b.y * c.height);
+      ctx.stroke();
+    }
+  });
+}
+
+// 사진을 PNG로 바꾸고, 서버 한도(칸당 약 4MB 글자)에 맞게 줄인다
+function photoToPng(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function () {
+      URL.revokeObjectURL(url);
+      var maxSide = 1600;
+      for (var tries = 0; tries < 6; tries++) {
+        var k = Math.min(1, maxSide / Math.max(im.naturalWidth, im.naturalHeight));
+        var w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(im, 0, 0, w, h);
+        var data = c.toDataURL('image/png');
+        if (data.length < 3800000) { resolve(data); return; }
+        maxSide = Math.round(maxSide * 0.75);
+      }
+      reject(new Error('사진이 너무 커'));
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('사진을 읽지 못했어')); };
+    im.src = url;
+  });
+}
+
+function hasInk(pad) {
+  return !!pad.photo || pad.strokes.some(function (s) { return s.kind !== 'erase'; });
+}
+
+var groups = [];
+var current = null;
+
+function addItem(g, it) {
+  if (it.kind === '문제') {
+    var box = document.createElement('div');
+    box.className = 'q';
+    var t = document.createElement('div');
+    t.className = 'qtext';
+    var no = document.createElement('span');
+    no.className = 'qno';
+    no.textContent = it.no.indexOf('-') >= 0 ? it.no.split('-').pop() : it.no;
+    t.appendChild(no);
+    t.appendChild(document.createTextNode(it.text));
+    box.appendChild(t);
+    g.div.appendChild(box);
+    var pad = makePad(box, HEIGHTS[it.size] || HEIGHTS['보통']);
+    pad.no = it.no;
+    pad.group = g;
+    g.pads.push(pad);
+  } else {
+    var r = document.createElement('div');
+    r.className = 'read';
+    r.textContent = it.text;
+    g.div.appendChild(r);
+  }
+}
+
+function finishGroup(g) {
+  var btn = document.createElement('button');
+  btn.className = 'submitBtn';
+  btn.textContent = '제출';
+  btn.onclick = function () { submit(g); };
+  g.div.appendChild(btn);
+  var msg = document.createElement('div');
+  msg.className = 'msgBox';
+  g.div.appendChild(msg);
+  g.btn = btn; g.msg = msg;
+}
+
+function render(data) {
+  lessonName = data.lesson;
+  var main = document.getElementById('main');
+  main.innerHTML = '';
+  if (!data.items.length) {
+    document.getElementById('title').textContent = '공부';
+    main.innerHTML = '<p class="hint">지금 올라온 문제가 없어.</p>';
+    return;
+  }
+  var g = null;
+  data.items.forEach(function (it) {
+    if (it.kind === '묶음' || !g) {
+      g = { title: it.kind === '묶음' ? it.text : (data.lesson || '공부'),
+            note: it.kind === '묶음' ? it.size : '', pads: [],
+            key: it.kind === '묶음' ? String(it.no).replace(/^묶음-/, '') : '' };
+      g.div = document.createElement('div');
+      g.div.className = 'group';
+      groups.push(g);
+      if (it.kind === '묶음') return;
+    }
+    addItem(g, it);
+  });
+  var notFound = false;
+  if (wantedSet) {
+    var only = groups.filter(function (gr) { return gr.key === wantedSet; });
+    if (only.length) { groups = only; } else { notFound = true; }
+  }
+  var list = document.createElement('div');
+  list.id = 'list';
+  var hint = document.createElement('p');
+  hint.className = 'hint';
+  hint.textContent = notFound ? '이 링크의 문제는 지금 없어. 아래에서 골라 줘.' : '풀 문제를 골라. 다 쓰면 그 문제 맨 아래 \'제출\'을 눌러.';
+  list.appendChild(hint);
+  groups.forEach(function (gr) {
+    finishGroup(gr);
+    var b = document.createElement('button');
+    b.className = 'pick';
+    b.textContent = gr.title;
+    if (gr.note) {
+      var sm = document.createElement('small');
+      sm.textContent = gr.note;
+      b.appendChild(sm);
+    }
+    b.onclick = function () { showGroup(gr); };
+    gr.pick = b;
+    list.appendChild(b);
+  });
+  main.appendChild(list);
+  groups.forEach(function (gr) { main.appendChild(gr.div); });
+  if (groups.length === 1) { showGroup(groups[0]); document.getElementById('backBtn').style.display = 'none'; }
+  else showList();
+}
+
+function showList() {
+  current = null;
+  document.getElementById('title').textContent = '공부';
+  document.getElementById('backBtn').style.display = 'none';
+  document.getElementById('list').style.display = 'block';
+  groups.forEach(function (gr) { gr.div.classList.remove('show'); });
+  window.scrollTo(0, 0);
+}
+
+function showGroup(gr) {
+  current = gr;
+  document.getElementById('title').textContent = gr.title;
+  document.getElementById('backBtn').style.display = groups.length > 1 ? 'inline-block' : 'none';
+  document.getElementById('list').style.display = 'none';
+  groups.forEach(function (x) { x.div.classList.toggle('show', x === gr); });
+  gr.pads.forEach(function (p) { p.resize(); });
+  window.scrollTo(0, 0);
+}
+
+function submit(g) {
+  var filled = g.pads.filter(hasInk);
+  var empty = g.pads.length - filled.length;
+  if (!filled.length) { alert('아직 쓴 답이 없어.'); return; }
+  if (empty > 0 && !confirm('아직 안 쓴 칸이 ' + empty + '개 있어. 그래도 낼까?')) return;
+  var btn = g.btn;
+  var msg = g.msg;
+  btn.disabled = true;
+  msg.textContent = '보내는 중…';
+  var answers = filled.map(function (p) {
+    return { no: p.no, data: p.photo || p.canvas.toDataURL('image/png') };
+  });
+  fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ lesson: lessonName, answers: answers }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
+      msg.textContent = '답을 보냈어! 잘했어. (' + res.n + '칸)';
+      btn.disabled = false;
+      btn.textContent = '고쳐서 다시 제출';
+    })
+    .catch(function (err) {
+      msg.textContent = '보내지 못했어. 잠시 뒤 다시 눌러 줘. (' + (err && err.message ? err.message : err) + ')';
+      btn.disabled = false;
+    });
+}
+
+var resizeTimer;
+window.addEventListener('resize', function () {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function () { if (current) current.pads.forEach(function (p) { p.resize(); }); }, 200);
+});
+
+var API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
+var wantedSet = '';
+function showLoadError(err) {
+  document.getElementById('main').innerHTML = '';
+  var p = document.createElement('p');
+  p.className = 'hint';
+  p.textContent = '문제를 불러오지 못했어. 잠시 뒤 새로고침해 줘. (' + (err && err.message ? err.message : err) + ')';
+  document.getElementById('main').appendChild(p);
+}
+function loadLesson() {
+  fetch(API + '?api=lesson', { credentials: 'omit', redirect: 'follow' })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
+      render(res.data);
+    })
+    .catch(showLoadError);
+}
+try {
+  wantedSet = (new URLSearchParams(location.search).get('set') || '').trim();
+} catch (e) { wantedSet = ''; }
+initTools();
+loadLesson();
+</script>
+</body>
+</html>
