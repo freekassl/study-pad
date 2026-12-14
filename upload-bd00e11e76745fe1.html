@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역사 1차시 · 반전 평화 운동과 민주화 운동</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: #f3f5f9; color: #1d2430; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 21px; margin: 6px 0 4px; line-height: 1.4; }
+  .sub { color: #5a6577; font-size: 15px; margin: 0 0 16px; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(20,30,60,.07); margin-bottom: 16px; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #5a6577; margin-bottom: 8px; }
+  .bar { height: 8px; background: #e4e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 16px; }
+  .bar i { display: block; height: 100%; background: #3b6fd8; width: 0; transition: width .3s; }
+  .tag { display: inline-block; font-size: 13px; padding: 3px 10px; border-radius: 20px; background: #eaf0fc; color: #2d5bb8; }
+  .tag.read { background: #fff3e0; color: #b45309; }
+  .tag.write { background: #f1ecfd; color: #6d3fc0; }
+  .q { font-size: 18px; line-height: 1.6; margin: 12px 0 16px; font-weight: 600; white-space: pre-line; }
+  .story { font-size: 17px; line-height: 1.75; margin: 12px 0 6px; white-space: pre-line; }
+  button { font: inherit; cursor: pointer; }
+  input.ans, textarea.ans { width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border: 2px solid #d9dfea; border-radius: 12px; }
+  textarea.ans { min-height: 110px; resize: vertical; line-height: 1.5; }
+  input.ans.right { border-color: #2e9e5b; background: #e9f7ef; }
+  input.ans.wrong { border-color: #d64545; background: #fdecec; }
+  .multi { display: grid; gap: 10px; }
+  .multi label { display: block; font-size: 15px; color: #5a6577; margin-bottom: 4px; }
+  .typed { display: flex; gap: 8px; }
+  .typed input { flex: 1; min-width: 0; }
+  .btn { padding: 13px 20px; font-size: 17px; border: 0; border-radius: 12px; background: #3b6fd8; color: #fff; font-weight: 600; }
+  .btn.gray { background: #e4e8f0; color: #1d2430; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .wide { width: 100%; margin-top: 12px; }
+  .fb { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 16px; line-height: 1.6; display: none; white-space: pre-line; }
+  .fb.right { display: block; background: #e9f7ef; }
+  .fb.wrong { display: block; background: #fdecec; }
+  .fb.note { display: block; background: #f1ecfd; }
+  .fb b { font-size: 17px; }
+  .big { font-size: 44px; font-weight: 800; text-align: center; margin: 6px 0; }
+  .pass { text-align: center; font-size: 19px; font-weight: 700; line-height: 1.5; }
+  .pass.ok { color: #2e9e5b; } .pass.no { color: #c2410c; }
+  .exp { border-top: 1px solid #e4e8f0; padding: 12px 0; font-size: 15px; line-height: 1.6; white-space: pre-line; }
+  .exp:first-child { border-top: 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .row .btn { flex: 1; }
+  .hint { color: #5a6577; font-size: 14px; line-height: 1.5; }
+  .msg { margin-top: 12px; font-size: 16px; font-weight: 600; }
+  .hidden { display: none; }
+  .src { color: #5a6577; font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+
+  <div class="card" id="start">
+    <p style="font-size:17px;line-height:1.7;margin-top:0">
+      이야기를 읽고 한 문제씩 풀어 봐.<br>
+      <b>빈칸 문제</b>는 바로 맞았는지 알려 주고 해설이 나와.<br>
+      <b>생각 쓰기</b>는 한두 문장으로 쓰면 예시 답을 보여 줘. 생각 쓰기는 오늘 밤 채점해.<br>
+      빈칸 문제를 <b>80% 이상</b> 맞히면 1차 통과야.<br>
+      끝까지 풀고 마지막에 <b>결과 보내기</b>를 꼭 눌러 줘.
+    </p>
+    <button class="btn" style="width:100%" id="startBtn">시작하기</button>
+    <button class="btn gray hidden" style="width:100%;margin-top:10px" id="resumeBtn">이어서 하기</button>
+  </div>
+
+  <div class="card hidden" id="quiz">
+    <div class="top"><span id="count"></span><span id="scoreNow"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <span class="tag" id="kind"></span>
+    <div id="body"></div>
+    <div class="fb" id="fb"></div>
+    <button class="btn wide hidden" id="nextBtn">다음</button>
+  </div>
+
+  <div class="hidden" id="result">
+    <div class="card">
+      <div class="top"><span>빈칸 문제 결과 (처음 푼 것)</span><span id="tries"></span></div>
+      <div class="big" id="finalScore"></div>
+      <div class="pass" id="passText"></div>
+      <div class="row"><button class="btn gray" id="retryBtn">틀린 빈칸 문제 다시 풀기</button></div>
+    </div>
+    <div class="card" id="wrongCard">
+      <div style="font-weight:700;font-size:17px;margin-bottom:6px">틀린 문제 해설</div>
+      <div id="wrongList"></div>
+    </div>
+    <div class="card">
+      <button class="btn" style="width:100%" id="sendBtn">결과 보내기</button>
+      <div class="msg" id="sendMsg"></div>
+      <p class="hint" style="margin-bottom:0">빈칸 답과 생각 쓰기 답이 함께 보내져. 다시 풀고 나서 또 보내도 돼.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
+var LESSON = {"key": "역사1", "title": "역사 1차시 · 반전 평화 운동과 민주화 운동", "sub": "교과서 227~228쪽"};
+var STEPS = [
+ {
+  "type": "read",
+  "text": "[이야기]\n1968년 체코슬로바키아의 프라하. 사람들은 공산주의 체제에서 벗어나 나라를 바꾸려고 했어. 그러자 소련은 동맹국 군대까지 동원해 탱크를 보냈어. 프라하 시민들은 탱크를 둘러싸고 군인들과 맞섰어. 이 일을 '프라하의 봄'이라고 불러."
+ },
+ {
+  "type": "fill",
+  "no": "역사1-1",
+  "q": "오래된 관습이나 기존 정치 체제에서 벗어나려는 운동을 (　　) 운동이라고 한다.",
+  "answer": "탈권위주의",
+  "accept": [
+   "탈권위주의",
+   "탈권위주의 운동"
+  ],
+  "exp": "기존의 권위와 오래된 관습에서 벗어나려는 움직임을 교과서에서는 탈권위주의 운동이라고 해."
+ },
+ {
+  "type": "fill",
+  "no": "역사1-2",
+  "q": "1968년 프랑스에서 대학생들이 '모든 권위에 저항하라'를 외치고 노동자들이 총파업으로 함께한 운동은 (　　)이다.",
+  "answer": "68 운동",
+  "accept": [
+   "68 운동",
+   "1968 운동",
+   "68혁명"
+  ],
+  "exp": "1968년 프랑스 대학생들의 시위에 노동자들의 총파업이 더해진 운동이 68 운동이야."
+ },
+ {
+  "type": "fill",
+  "no": "역사1-3",
+  "q": "반전 평화 운동은 (　　) 전쟁을 계기로 전 세계로 퍼졌다.",
+  "answer": "베트남",
+  "accept": [
+   "베트남",
+   "베트남 전쟁"
+  ],
+  "exp": "미국이 베트남 전쟁에 개입하자, 전쟁을 반대하는 시위가 미국에서 시작해 세계로 퍼졌어."
+ },
+ {
+  "type": "fill",
+  "no": "역사1-4",
+  "q": "국제 사회는 대량 살상 무기를 줄이려고 (　　) 조약(NPT)을 맺었다.",
+  "answer": "핵 확산 금지",
+  "accept": [
+   "핵 확산 금지",
+   "핵 확산 금지 조약",
+   "핵무기 확산 금지"
+  ],
+  "exp": "NPT는 핵 확산 금지 조약이야. 핵무기를 가진 나라가 늘어나지 않게 하려는 조약이지."
+ },
+ {
+  "type": "fill",
+  "no": "역사1-5",
+  "q": "평화 기호의 N과 D는 (　　)을 뜻하는 영어 약자이다.",
+  "answer": "핵 감축 (Nuclear Disarmament)",
+  "accept": [
+   "핵 감축",
+   "핵무기 감축",
+   "Nuclear Disarmament"
+  ],
+  "exp": "평화 기호의 N과 D는 Nuclear Disarmament, 곧 핵 감축의 앞 글자야."
+ },
+ {
+  "type": "multi",
+  "no": "역사1-6",
+  "q": "각 나라에서 일어난 민주화 운동의 이름을 써 보자.",
+  "answer": "4·19 혁명 / 프라하의 봄 / 에드사 혁명 / 텐안먼 사건 / 튀니지 혁명",
+  "parts": [
+   {
+    "label": "한국 1960",
+    "accept": [
+     "4·19 혁명",
+     "4.19 혁명",
+     "사일구 혁명",
+     "4·19"
+    ]
+   },
+   {
+    "label": "체코슬로바키아 1968",
+    "accept": [
+     "프라하의 봄"
+    ]
+   },
+   {
+    "label": "필리핀 1986",
+    "accept": [
+     "에드사 혁명",
+     "에드사"
+    ]
+   },
+   {
+    "label": "중국 1989",
+    "accept": [
+     "텐안먼 사건",
+     "톈안먼 사건",
+     "천안문 사건",
+     "텐안먼 시위",
+     "톈안먼 시위",
+     "천안문 시위"
+    ]
+   },
+   {
+    "label": "튀니지 2011",
+    "accept": [
+     "튀니지 혁명",
+     "재스민 혁명"
+    ]
+   }
+  ],
+  "exp": "한국 4·19 혁명(1960), 체코슬로바키아 프라하의 봄(1968), 필리핀 에드사 혁명(1986), 중국 텐안먼 사건(1989), 튀니지 혁명(2011)이야. 다섯 칸이 모두 맞아야 정답이야."
+ },
+ {
+  "type": "write",
+  "no": "역사1-7",
+  "q": "프라하의 봄 때 소련이 체코슬로바키아에 군대를 보낸 이유를 한 문장으로 써 보자.",
+  "example": "체코슬로바키아가 공산주의 체제에서 벗어나려 하자, 소련이 이를 막으려고 군대를 보냈어.",
+  "note": "이런 뜻이면 맞아. 네 답은 오늘 밤 채점해 줄게."
+ },
+ {
+  "type": "write",
+  "no": "역사1-8",
+  "q": "튀니지 혁명이 다른 지역에 준 영향을 한 문장으로 써 보자.",
+  "example": "튀니지 혁명은 다른 아랍 지역의 민주화 운동에 영향을 주었어.",
+  "note": "이런 뜻이면 맞아. 네 답은 오늘 밤 채점해 줄게."
+ },
+ {
+  "type": "write",
+  "no": "역사1-왜1",
+  "q": "왜 1960년대 청년들이 거리로 나왔을까?",
+  "example": "냉전으로 이념 대립이 깊어지고 물질만능주의가 퍼지자, 청년들은 오래된 관습과 권위에서 벗어나고 싶어 했어.",
+  "note": "자기 말로 이런 뜻을 쓰면 맞아. 네 답은 오늘 밤 채점해 줄게."
+ },
+ {
+  "type": "write",
+  "no": "역사1-왜2",
+  "q": "반전 평화 운동은 어떻게 세계로 퍼졌을까?",
+  "example": "미국 청년들의 베트남 전쟁 반대 시위가 독일, 프랑스 같은 다른 나라로 퍼졌어.",
+  "note": "자기 말로 이런 뜻을 쓰면 맞아. 네 답은 오늘 밤 채점해 줄게."
+ },
+ {
+  "type": "write",
+  "no": "역사1-왜3",
+  "q": "민주화 운동이 일어난 다섯 곳의 공통점과 차이는 뭘까?",
+  "example": "모두 학생과 시민이 독재에 맞섰어. 한국, 필리핀, 튀니지는 정권이 무너졌고, 중국은 정부가 무력으로 진압했어.",
+  "note": "자기 말로 이런 뜻을 쓰면 맞아. 네 답은 오늘 밤 채점해 줄게."
+ },
+ {
+  "type": "fill",
+  "no": "역사1-잇기",
+  "q": "지난 단원과 잇기\n지난 단원에서 배운 (　　) 전쟁이 반전 평화 운동의 계기가 되었다.",
+  "answer": "베트남",
+  "accept": [
+   "베트남",
+   "베트남 전쟁"
+  ],
+  "exp": "지난 단원에서 배운 베트남 전쟁이 반전 평화 운동의 계기가 됐어."
+ }
+];
+var STORE = 'studypad:' + LESSON.key;
+
+var KIND = { read: '읽기', fill: '빈칸 문제', multi: '빈칸 문제', write: '생각 쓰기' };
+var pos = 0, mode = 'all', retryList = [], retryPos = 0;
+var state = { answers: {}, pos: 0, tries: 1 };
+
+function $(id) { return document.getElementById(id); }
+function norm(s) { return String(s).replace(/[\s.·ㆍ‧・\-()（）]/g, '').toLowerCase(); }
+function isQuiz(s) { return s.type === 'fill' || s.type === 'multi'; }
+function quizSteps() { return STEPS.filter(isQuiz); }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (x) {} }
+function load() { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.answers) return s; } catch (x) {} return null; }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function fillOk(step, val) { return step.accept.some(function (a) { return norm(a) === norm(val); }); }
+function scoreFirst() { var q = quizSteps(); var n = q.filter(function (s) { var a = state.answers[s.no]; return a && a.first; }).length; return { n: n, m: q.length }; }
+
+function begin(resume) {
+  if (!resume) { state = { answers: {}, pos: 0, tries: 1 }; save(); }
+  mode = 'all'; pos = state.pos || 0;
+  $('start').classList.add('hidden'); $('result').classList.add('hidden'); $('quiz').classList.remove('hidden');
+  if (pos >= STEPS.length) showResult(); else show();
+}
+
+function curStep() { return mode === 'all' ? STEPS[pos] : retryList[retryPos]; }
+
+function show() {
+  var step = curStep();
+  var total = mode === 'all' ? STEPS.length : retryList.length;
+  var at = mode === 'all' ? pos : retryPos;
+  $('count').textContent = (mode === 'all' ? '' : '다시 풀기 ') + (at + 1) + ' / ' + total;
+  var sc = scoreFirst();
+  $('scoreNow').textContent = mode === 'all' ? '빈칸 맞힘 ' + sc.n : '';
+  $('barFill').style.width = (at / total * 100) + '%';
+  var k = $('kind'); k.textContent = KIND[step.type]; k.className = 'tag' + (step.type === 'read' ? ' read' : step.type === 'write' ? ' write' : '');
+  var body = $('body'); body.innerHTML = '';
+  var fb = $('fb'); fb.className = 'fb'; fb.textContent = '';
+  var nb = $('nextBtn'); nb.classList.add('hidden');
+  var isLast = at === total - 1;
+  nb.textContent = isLast ? '결과 보기' : '다음';
+  window.scrollTo(0, 0);
+
+  if (step.type === 'read') {
+    body.appendChild(el('div', 'story', step.text));
+    if (step.src) body.appendChild(el('div', 'src', step.src));
+    nb.classList.remove('hidden');
+    return;
+  }
+  body.appendChild(el('div', 'q', step.q));
+  if (step.type === 'fill') {
+    var row = el('div', 'typed');
+    var inp = el('input', 'ans'); inp.placeholder = '답을 써 줘'; inp.autocomplete = 'off';
+    var ok = el('button', 'btn', '확인');
+    var go = function () { if (!inp.value.trim()) { inp.focus(); return; } checkFill(step, inp.value.trim(), [inp], ok); };
+    ok.onclick = go; inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    row.appendChild(inp); row.appendChild(ok); body.appendChild(row);
+  } else if (step.type === 'multi') {
+    var box = el('div', 'multi'), inputs = [];
+    step.parts.forEach(function (p) {
+      var w = el('div'); w.appendChild(el('label', '', p.label));
+      var i = el('input', 'ans'); i.placeholder = '이름을 써 줘'; i.autocomplete = 'off';
+      w.appendChild(i); box.appendChild(w); inputs.push(i);
+    });
+    var ok2 = el('button', 'btn wide', '확인');
+    ok2.onclick = function () {
+      var empty = inputs.filter(function (i) { return !i.value.trim(); });
+      if (empty.length) { empty[0].focus(); return; }
+      checkMulti(step, inputs, ok2);
+    };
+    body.appendChild(box); body.appendChild(ok2);
+  } else if (step.type === 'write') {
+    var ta = el('textarea', 'ans'); ta.placeholder = '한두 문장으로 써 줘';
+    var prev = state.answers[step.no]; if (prev && prev.text) ta.value = prev.text;
+    var done = el('button', 'btn wide', '다 썼어');
+    done.onclick = function () {
+      if (ta.value.trim().length < 2) { ta.focus(); return; }
+      state.answers[step.no] = { text: ta.value.trim() }; save();
+      ta.disabled = true; done.disabled = true;
+      fb.className = 'fb note';
+      fb.textContent = '';
+      var b = el('b', '', '예시 답'); fb.appendChild(b);
+      fb.appendChild(document.createTextNode('\n' + step.example + '\n\n' + (step.note || '이런 뜻이면 맞아. 네 답은 오늘 밤 채점해 줄게.')));
+      nb.classList.remove('hidden');
+    };
+    body.appendChild(ta); body.appendChild(done);
+  }
+}
+
+function record(step, ok, given) {
+  var a = state.answers[step.no];
+  if (!a || mode === 'all' && a.first === undefined) {
+    state.answers[step.no] = { given: given, first: ok, ok: ok, tries: 1 };
+  } else {
+    a.given = given; a.ok = ok; a.tries = (a.tries || 1) + 1;
+  }
+  save();
+}
+
+function feedback(ok, step) {
+  var fb = $('fb');
+  fb.className = 'fb ' + (ok ? 'right' : 'wrong');
+  fb.textContent = '';
+  fb.appendChild(el('b', '', ok ? '✅ 정답!' : '❌ 아쉬워! 정답은 ' + step.answer));
+  fb.appendChild(document.createTextNode('\n' + step.exp));
+  $('nextBtn').classList.remove('hidden');
+  if (mode === 'all') $('scoreNow').textContent = '빈칸 맞힘 ' + scoreFirst().n;
+}
+
+function checkFill(step, val, inputs, btn) {
+  var ok = fillOk(step, val);
+  inputs[0].disabled = true; btn.disabled = true;
+  inputs[0].classList.add(ok ? 'right' : 'wrong');
+  record(step, ok, val);
+  feedback(ok, step);
+}
+
+function checkMulti(step, inputs, btn) {
+  var given = [], all = true;
+  inputs.forEach(function (i, n) {
+    var v = i.value.trim(); given.push(v);
+    var ok = step.parts[n].accept.some(function (a) { return norm(a) === norm(v); });
+    if (!ok) all = false;
+    i.disabled = true; i.classList.add(ok ? 'right' : 'wrong');
+  });
+  btn.disabled = true;
+  record(step, all, given.join(' / '));
+  feedback(all, step);
+}
+
+function next() {
+  if (mode === 'all') {
+    pos++; state.pos = pos; save();
+    if (pos < STEPS.length) show(); else showResult();
+  } else {
+    retryPos++;
+    if (retryPos < retryList.length) show(); else showResult();
+  }
+}
+
+function showResult() {
+  $('quiz').classList.add('hidden'); $('result').classList.remove('hidden');
+  var sc = scoreFirst();
+  $('finalScore').textContent = sc.n + ' / ' + sc.m;
+  $('tries').textContent = '';
+  var pct = sc.m ? sc.n / sc.m : 0;
+  var p = $('passText');
+  var wrongNow = quizSteps().filter(function (s) { var a = state.answers[s.no]; return !a || !a.ok; });
+  if (pct >= 0.8) { p.className = 'pass ok'; p.textContent = '🎉 1차 통과! 잘했어.'; }
+  else { p.className = 'pass no'; p.textContent = '80% 이상 맞혀야 1차 통과야. 해설을 읽고 틀린 문제를 다시 풀어 봐.'; }
+  var list = $('wrongList'); list.innerHTML = '';
+  var shown = 0;
+  quizSteps().forEach(function (s) {
+    var a = state.answers[s.no];
+    if (!a || a.first) return;
+    shown++;
+    var d = el('div', 'exp');
+    d.appendChild(el('b', '', s.q.split('\n')[0]));
+    d.appendChild(document.createTextNode('\n처음 쓴 답이 틀렸어' + (a.ok ? ' → 다시 풀어서 맞힘 ✅' : '') + '\n정답: ' + s.answer + '\n' + s.exp));
+    list.appendChild(d);
+  });
+  $('wrongCard').style.display = shown ? 'block' : 'none';
+  $('retryBtn').style.display = wrongNow.length ? 'block' : 'none';
+  $('sendMsg').textContent = '';
+  window.scrollTo(0, 0);
+}
+
+function retry() {
+  retryList = quizSteps().filter(function (s) { var a = state.answers[s.no]; return !a || !a.ok; });
+  if (!retryList.length) return;
+  mode = 'retry'; retryPos = 0;
+  $('result').classList.add('hidden'); $('quiz').classList.remove('hidden');
+  show();
+}
+
+// ---- 보내기: 서버는 그림(PNG)만 받으니 문제마다 답을 그림으로 만든다 ----
+function wrapLines(ctx, text, maxW) {
+  var out = [];
+  String(text).split('\n').forEach(function (para) {
+    var line = '';
+    for (var i = 0; i < para.length; i++) {
+      var t = line + para[i];
+      if (ctx.measureText(t).width > maxW && line) { out.push(line); line = para[i]; } else line = t;
+    }
+    out.push(line);
+  });
+  return out;
+}
+
+function answerPng(step) {
+  var a = state.answers[step.no];
+  var W = 1000, pad = 36, maxW = W - pad * 2;
+  var c = document.createElement('canvas'), ctx = c.getContext('2d');
+  var blocks = [];
+  blocks.push({ font: '24px sans-serif', color: '#666', h: 34, text: LESSON.title + ' · ' + step.no });
+  blocks.push({ font: '26px sans-serif', color: '#333', h: 38, text: '문제: ' + step.q });
+  if (step.type === 'write') {
+    blocks.push({ font: 'bold 32px sans-serif', color: '#111', h: 46, text: '답: ' + a.text });
+    blocks.push({ font: '22px sans-serif', color: '#6d3fc0', h: 32, text: '생각 쓰기 (바로 채점 없음)' });
+  } else {
+    blocks.push({ font: 'bold 32px sans-serif', color: '#111', h: 46, text: '답: ' + a.given });
+    var line = '바로 채점: ' + (a.first ? '맞음' : '틀림') + ' (정답: ' + step.answer + ')';
+    if (!a.first) line += a.ok ? '\n다시 풀기: 맞음 (' + a.tries + '번째에)' : '\n다시 풀기: 아직 틀림';
+    blocks.push({ font: 'bold 26px sans-serif', color: a.first ? '#2e7d32' : '#c62828', h: 38, text: line });
+  }
+  var H = pad, laid = [];
+  blocks.forEach(function (b) {
+    ctx.font = b.font;
+    var ls = wrapLines(ctx, b.text, maxW);
+    laid.push({ b: b, ls: ls }); H += ls.length * b.h + 14;
+  });
+  H += pad;
+  c.width = W; c.height = H;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'top';
+  var y = pad;
+  laid.forEach(function (o) {
+    ctx.font = o.b.font; ctx.fillStyle = o.b.color;
+    o.ls.forEach(function (t) { ctx.fillText(t, pad, y); y += o.b.h; });
+    y += 14;
+  });
+  return c.toDataURL('image/png');
+}
+
+function send() {
+  var answers = [];
+  try {
+    STEPS.forEach(function (s) {
+      if (s.type === 'read') return;
+      var a = state.answers[s.no];
+      if (!a) return;
+      answers.push({ no: s.no, data: answerPng(s) });
+    });
+  } catch (err) { alert('보낼 것을 만들지 못했어. (' + (err && err.message ? err.message : err) + ')'); return; }
+  if (!answers.length) { alert('아직 푼 문제가 없어.'); return; }
+  var btn = $('sendBtn'), msg = $('sendMsg');
+  btn.disabled = true; msg.textContent = '보내는 중…';
+  fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ lesson: LESSON.key, answers: answers }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
+      msg.textContent = '보냈어! 수고했어. (' + res.n + '개)';
+      btn.disabled = false; btn.textContent = '다시 보내기';
+    })
+    .catch(function (err) {
+      msg.textContent = '보내지 못했어. 잠시 뒤 다시 눌러 줘. (' + (err && err.message ? err.message : err) + ')';
+      btn.disabled = false;
+    });
+}
+
+$('title').textContent = LESSON.title;
+$('subtitle').textContent = LESSON.sub;
+$('startBtn').onclick = function () {
+  if (load() && !confirm('처음부터 다시 할까? 지금까지 쓴 답은 지워져.')) return;
+  begin(false);
+};
+$('resumeBtn').onclick = function () { state = load(); begin(true); };
+$('retryBtn').onclick = retry;
+$('nextBtn').onclick = next;
+$('sendBtn').onclick = send;
+(function () {
+  var s = load();
+  if (s && (s.pos > 0 || Object.keys(s.answers).length)) {
+    $('resumeBtn').classList.remove('hidden');
+    $('resumeBtn').textContent = s.pos >= STEPS.length ? '결과 다시 보기' : '이어서 하기';
+  }
+})();
+</script>
+</body>
+</html>
