@@ -164,7 +164,7 @@ function showGroup(g) {
     var pb = el('button', 'btn gray', pbText);
     var file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.className = 'hidden';
     var img = el('img', 'photo'); img.alt = '올린 풀이 사진';
-    var lab = el('label', 'small', math ? '최종 답 (써도 되고 안 써도 돼)' : '답을 여기에 써 줘');
+    var lab = el('label', 'small', math ? '최종 답 (꼭 써 줘)' : '답을 여기에 써 줘');
     var fin = el('input', 'final'); fin.placeholder = math ? '예: ③ 또는 (3, −2)' : '답을 써 줘'; fin.autocomplete = 'off';
     var slot = { it: it, img: null, fin: fin, math: math };
     pb.onclick = function () { file.value = ''; file.click(); };
@@ -250,6 +250,8 @@ function slotData(slot) {
 function send() {
   var ready = slots.filter(function (s) { return s.img || s.fin.value.trim(); });
   if (!ready.length) { alert('아직 올린 풀이가 없어.'); return; }
+  var noFinal = ready.filter(function (s) { return s.math && !s.fin.value.trim(); });
+  if (noFinal.length) { alert('최종 답 칸이 비어 있어: ' + noFinal.map(function (s) { return String(s.it.no).replace(/^.*?-/, ''); }).join(', ') + '\n최종 답을 꼭 써 줘.'); noFinal[0].fin.focus(); return; }
   var noPhoto = ready.filter(function (s) { return !s.img && s.math; });
   if (noPhoto.length && !confirm('사진 없이 답만 쓴 문제가 있어. 풀이 과정이 안 보이면 틀림이 될 수 있어. 그래도 보낼까?')) return;
   var answers;
