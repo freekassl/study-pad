@@ -1,12 +1,14 @@
 /* 쓰던 답 자동 저장 (이 기기에만 저장. 정답은 들어 있지 않음)
    - 최종 답 칸: localStorage, 고른 풀이 사진: IndexedDB (줄여서 저장)
    - 단계 화면이면 보던 단계 탭도 기억
-   - 채점/보내기가 성공한 문제만 저장한 것을 지움 */
+   - 채점/보내기가 성공한 문제만 저장한 것을 지움
+   - 단계 채점에서 틀린 문제는 그때 쓴 답(글자 + 작은 사진)을 이 기기에 기억해 두었다가 힌트 아래에 보여 줌 */
 (function () {
   var SET = (new URLSearchParams(location.search).get('set') || '').trim();
   if (!SET) return;
   var PFX = 'sp-draft|' + SET + '|';
   var TAB = 'sp-tab|' + SET;
+  var TRY = 'sp-try|' + SET + '|';
   var DAYS = 21;
   var told = false, tabDone = false, restoredNos = {}, toastTimer = null;
 
@@ -43,6 +45,9 @@
   function photoPut(no, blob) { return idb('readwrite', function (st) { return st.put({ blob: blob, t: Date.now() }, PFX + no); }); }
   function photoGet(no) { return idb('readonly', function (st) { return st.get(PFX + no); }); }
   function photoDel(no) { return idb('readwrite', function (st) { return st.delete(PFX + no); }); }
+  function kvPut(k, v) { return idb('readwrite', function (st) { return st.put(v, k); }); }
+  function kvGet(k) { return idb('readonly', function (st) { return st.get(k); }); }
+  function kvDel(k) { return idb('readwrite', function (st) { return st.delete(k); }); }
 
   // 사진을 긴 변 2000px JPEG로 줄여서 저장
   function shrink(file) {
@@ -77,7 +82,7 @@
     try {
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
-        if (!/^sp-(draft|tab)\|/.test(k)) continue;
+        if (!/^sp-(draft|tab|try)\|/.test(k)) continue;
         var v = lsGet(k);
         if (!v || !v.t || v.t < lim) lsDel(k);
       }
@@ -114,6 +119,63 @@
     }, 300);
   }
 
+  // ---------- 틀린 문제: 지난번에 쓴 답 ----------
+  // 보낸 사진(dataURL)을 폭 640px JPEG로 줄임
+  function thumbFrom(dataUrl) {
+    return new Promise(function (res) {
+      if (!dataUrl || !/^data:image\//.test(dataUrl)) return res(null);
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var k = Math.min(1, 640 / im.naturalWidth);
+          var c = document.createElement('canvas');
+          c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(im, 0, 0, c.width, c.height);
+          c.toBlob(function (b) { res(b || null); }, 'image/jpeg', 0.75);
+        } catch (e) { res(null); }
+      };
+      im.onerror = function () { res(null); };
+      im.src = dataUrl;
+    });
+  }
+  function keepTry(a) {
+    var t = Date.now();
+    lsSet(TRY + a.no, { v: String(a.ans || ''), t: t });
+    return thumbFrom(a.data).then(function (b) {
+      return b ? kvPut(TRY + a.no, { blob: b, t: t }) : kvDel(TRY + a.no);
+    }).catch(function () {});
+  }
+  function dropTry(no) { lsDel(TRY + no); return kvDel(TRY + no).catch(function () {}); }
+
+  function showTry(q, card) {
+    var hb = card.querySelector('.hintbox');
+    if (!hb || card.querySelector('.sp-mine')) return;
+    var no = q.getAttribute('data-draft-no');
+    var a = lsGet(TRY + no);
+    if (!a) return;
+    var box = document.createElement('div');
+    box.className = 'sp-mine';
+    box.style.cssText = 'background:#f3f5fa;border-left:5px solid #9aa6bd;border-radius:10px;padding:10px 14px;margin:6px 0 4px;font-size:16px;line-height:1.6;';
+    var h = document.createElement('b'); h.textContent = '✏️ 지난번에 내가 쓴 답'; box.appendChild(h);
+    var v = document.createElement('div'); v.textContent = a.v ? a.v : '(최종 답 칸이 비어 있었어)';
+    v.style.cssText = 'font-size:18px;margin-top:2px;'; box.appendChild(v);
+    hb.parentNode.insertBefore(box, hb.nextSibling);
+    kvGet(TRY + no).then(function (rec) {
+      if (!rec || !rec.blob || !document.body.contains(box)) return;
+      var im = document.createElement('img');
+      im.alt = '지난번에 올린 풀이 사진';
+      im.src = URL.createObjectURL(rec.blob);
+      im.style.cssText = 'display:block;max-width:220px;width:100%;margin-top:8px;border:1px solid #d9dfea;border-radius:8px;cursor:zoom-in;';
+      var big = false;
+      im.onclick = function () { big = !big; im.style.maxWidth = big ? '100%' : '220px'; im.style.cursor = big ? 'zoom-out' : 'zoom-in'; };
+      box.appendChild(im);
+      var tip = document.createElement('div'); tip.textContent = '사진을 누르면 크게 보여.';
+      tip.style.cssText = 'font-size:13px;color:#6b7486;margin-top:4px;';
+      box.appendChild(tip);
+    }).catch(function () {});
+  }
+
   // ---------- 문제 카드에 연결 ----------
   function wrapQ() {
     var orig = window.questionNode;
@@ -131,6 +193,7 @@
     if (q.__draftOn) return;
     var card = q.closest('.card');
     if (!card) return;
+    showTry(q, card);
     var fin = card.querySelector('input.final, textarea.final');
     var file = card.querySelector('input[type=file]');
     if (!fin && !file) return; // 아직 칸이 안 붙었거나 끝난 문제
@@ -195,18 +258,24 @@
   if (ofetch) {
     window.fetch = function (url, opt) {
       var p = ofetch.apply(window, arguments);
-      var nos = null;
+      var nos = null, sent = null, stg = null;
       try {
         if (opt && /post/i.test(opt.method || '') && /script\.google\.com/.test(String(url)) && typeof opt.body === 'string') {
           var b = JSON.parse(opt.body);
           if (b && b.answers && b.answers.length) nos = b.answers.map(function (x) { return x.no; });
+          if (nos && b.mode === 'check') { sent = b.answers; stg = b.stage; }
         }
       } catch (e) { nos = null; }
       if (!nos) return p;
       return p.then(function (r) {
         return r.clone().json().then(function (j) {
-          if (j && j.ok) return Promise.all(nos.map(clearNo)).then(function () { return r; }, function () { return r; });
-          return r;
+          if (!j || !j.ok) return r;
+          var jobs = nos.map(clearNo);
+          try {
+            var stat = sent && j.data && j.data.stages && j.data.stages[stg] ? j.data.stages[stg].status || {} : null;
+            if (stat) sent.forEach(function (a) { jobs.push(stat[a.no] === 'X' ? keepTry(a) : dropTry(a.no)); });
+          } catch (e) {}
+          return Promise.all(jobs).then(function () { return r; }, function () { return r; });
         }, function () { return r; });
       });
     };
