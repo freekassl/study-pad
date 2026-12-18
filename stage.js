@@ -1,0 +1,263 @@
+// 단계별 오답 풀기 (1단계 다시 풀기 → 2단계 쌍둥이 → 3단계 응용)
+// 정답은 이 파일에 없어. 채점은 서버(구글 시트)에서 하고, 힌트도 틀린 문제만 서버가 보내 줘.
+(function () {
+  var css = document.createElement('style');
+  css.textContent = [
+    '.money{background:#fff8e6;border:2px solid #f3c969;border-radius:16px;padding:14px 16px;margin-bottom:16px;}',
+    '.money .big{font-size:18px;font-weight:700;}',
+    '.redline{color:#d32f2f;font-weight:700;font-size:15px;margin-top:6px;}',
+    '.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}',
+    '.tab{border:2px solid #d9dfea;background:#fff;border-radius:14px;padding:10px 6px;text-align:center;font-size:14px;line-height:1.35;}',
+    '.tab b{display:block;font-size:15px;}',
+    '.tab.on{border-color:#3b6fd8;background:#eaf0fc;}',
+    '.tab.lock{opacity:.5;}',
+    '.tab.pass{border-color:#2e7d32;}',
+    '.badge{display:inline-block;font-size:14px;font-weight:700;padding:3px 10px;border-radius:20px;margin-left:6px;}',
+    '.badge.ok{background:#e8f5e9;color:#2e7d32;}',
+    '.badge.no{background:#fdecea;color:#c62828;}',
+    '.hintbox{background:#fffbe6;border-left:5px solid #f0b400;border-radius:10px;padding:12px 14px;margin:10px 0 4px;font-size:16px;line-height:1.7;white-space:pre-line;}',
+    '.score{font-size:16px;font-weight:600;margin:4px 0 10px;}',
+    '.chips{display:flex;gap:6px;margin-top:8px;}',
+    '.chips button{flex:1;font-size:18px;padding:8px 0;border:2px solid #d9dfea;background:#fff;border-radius:10px;}',
+    '.solved{color:#2e7d32;font-weight:600;font-size:15px;margin-top:8px;}',
+    '#party{position:fixed;inset:0;background:rgba(20,30,60,.55);display:flex;align-items:center;justify-content:center;z-index:50;}',
+    '#party canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;}',
+    '#party .pop{position:relative;background:#fff;border-radius:22px;padding:28px 24px;max-width:360px;width:88%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25);animation:popin .5s cubic-bezier(.2,1.6,.4,1);}',
+    '#party .t1{font-size:26px;font-weight:800;margin:6px 0;}',
+    '#party .t2{font-size:40px;font-weight:900;color:#e08a00;margin:6px 0 10px;}',
+    '#party .t3{font-size:16px;color:#3a4456;line-height:1.6;}',
+    '@keyframes popin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  var MONEY = { 1: 1000, 2: 1000, 3: 3000 };
+  var NAMES = { 1: '1단계 다시 풀기', 2: '2단계 쌍둥이', 3: '3단계 응용' };
+  var G = null, P = null, cur = 1, stSlots = [];
+
+  function won(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function stageOf(no) { no = String(no); return /쌍둥이/.test(no) ? 2 : (/응용/.test(no) ? 3 : 1); }
+
+  window.isStageSet = function (g) {
+    return g.items.some(function (it) { return /-쌍둥이$/.test(it.no); }) && g.items.some(function (it) { return /-응용$/.test(it.no); });
+  };
+
+  function getJSON(url) {
+    return fetch(url, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); })
+      .then(function (res) { if (!res || !res.ok) throw new Error(res && res.error ? res.error : '불러오기 실패'); return res.data; });
+  }
+
+  window.showStages = function (g) {
+    G = g;
+    $('title').textContent = g.title;
+    $('subtitle').textContent = '단계를 통과할 때마다 용돈이 쌓여!';
+    document.title = g.title.replace(/[【】]/g, ' ').trim();
+    $('sendCard').classList.add('hidden');
+    $('list').innerHTML = '<div class="card">진행 상황 불러오는 중…</div>';
+    getJSON(API + '?api=progress&set=' + encodeURIComponent(g.key)).then(function (p) {
+      P = p;
+      cur = firstOpenUnpassed(p);
+      draw();
+    }).catch(function (err) {
+      $('list').innerHTML = '';
+      var c = el('div', 'card', '진행 상황을 불러오지 못했어. 잠시 뒤 새로고침해 줘. (' + (err && err.message ? err.message : err) + ')');
+      $('list').appendChild(c);
+    });
+  };
+
+  function firstOpenUnpassed(p) {
+    for (var s = 1; s <= 3; s++) { if (p.stages[s].open && !p.stages[s].passed) return s; }
+    return 3;
+  }
+
+  function moneyCard() {
+    var c = el('div', 'money');
+    c.appendChild(el('div', 'big', '💰 이 세트 용돈 ' + won(P.setTotal) + ' · 지금까지 모은 용돈 ' + won(P.allTotal)));
+    c.appendChild(el('div', 'hint', '1단계 ' + won(MONEY[1]) + ' · 2단계 ' + won(MONEY[2]) + ' · 3단계 ' + won(MONEY[3]) + ' (90% 넘게 맞히면 통과)'));
+    c.appendChild(el('div', 'redline', '※ 통과하면 용돈은 바로 확정! 단, 서술형 채점 감점 시 취소될 수 있음'));
+    return c;
+  }
+
+  function tabs() {
+    var t = el('div', 'tabs');
+    [1, 2, 3].forEach(function (s) {
+      var st = P.stages[s];
+      var b = el('button', 'tab' + (s === cur ? ' on' : '') + (st.open ? '' : ' lock') + (st.passed ? ' pass' : ''));
+      var b1 = el('b', '', (st.passed ? '✅ ' : (st.open ? '' : '🔒 ')) + NAMES[s]);
+      b.appendChild(b1);
+      b.appendChild(document.createTextNode(st.passed ? '통과 +' + won(MONEY[s]) : won(MONEY[s])));
+      b.onclick = function () {
+        if (!st.open) { alert('앞 단계를 통과하면 열려.'); return; }
+        cur = s; draw(); window.scrollTo(0, 0);
+      };
+      t.appendChild(b);
+    });
+    return t;
+  }
+
+  function draw() {
+    stSlots = [];
+    var box = $('list'); box.innerHTML = '';
+    box.appendChild(moneyCard());
+    box.appendChild(tabs());
+    var st = P.stages[cur];
+    var intro = el('div', 'card');
+    intro.appendChild(el('div', 'score', NAMES[cur] + ' · 맞힌 문제 ' + st.right + ' / ' + st.total + ' (통과하려면 ' + st.need + '문제)'));
+    intro.appendChild(el('div', 'story', st.passed
+      ? '이 단계는 통과했어! 🎉 틀린 문제가 남아 있으면 힌트를 보고 다시 풀어 봐도 돼. (용돈은 한 번만)'
+      : '공책에 풀이 과정과 최종 답을 쓰고, 풀이 사진을 올린 뒤 최종 답 칸에 답을 써.\n다 했으면 맨 아래 채점하기를 눌러. 바로 채점돼.\n틀린 문제는 답 대신 힌트가 나와. 그 문제만 다시 풀면 돼.'));
+    box.appendChild(intro);
+
+    G.items.forEach(function (it) {
+      if (stageOf(it.no) !== cur) return;
+      var c = el('div', 'card');
+      if (it.kind === '읽기') {
+        c.appendChild(el('span', 'tag read', '읽기'));
+        c.appendChild(el('div', 'story', it.text));
+        box.appendChild(c); return;
+      }
+      var label = String(it.no).replace(/^.*?-/, '');
+      var res = st.status[it.no];
+      var head = el('div');
+      head.appendChild(el('span', 'tag', '문제 ' + label));
+      if (res === 'O') head.appendChild(el('span', 'badge ok', '맞았어 ✓'));
+      if (res === 'X') head.appendChild(el('span', 'badge no', '다시 풀기'));
+      c.appendChild(head);
+      c.appendChild(questionNode(it, label));
+      if (res === 'X' && st.hints[it.no]) {
+        var hb = el('div', 'hintbox');
+        hb.appendChild(el('b', '', '💡 힌트\n'));
+        hb.appendChild(document.createTextNode(st.hints[it.no]));
+        c.appendChild(hb);
+        renderMath(hb);
+      }
+      if (res === 'O') { c.appendChild(el('div', 'solved', '이 문제는 끝! 👍')); box.appendChild(c); return; }
+
+      var hasChoice = /\n\s*①/.test(it.text);
+      var pbText = '📷 풀이 사진 올리기';
+      var pb = el('button', 'btn gray', pbText);
+      var file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.className = 'hidden';
+      var img = el('img', 'photo'); img.alt = '올린 풀이 사진';
+      var lab = el('label', 'small', '최종 답 (꼭 써 줘)');
+      var fin = el('input', 'final'); fin.autocomplete = 'off';
+      fin.placeholder = hasChoice ? '보기 번호를 눌러 줘 (예: ③)' : '예: (3, −2) 또는 2/3 또는 y = 2x − 1';
+      var slot = { it: it, img: null, fin: fin, math: true, choice: hasChoice };
+      pb.onclick = function () { file.value = ''; file.click(); };
+      file.onchange = function () {
+        var f = file.files && file.files[0]; if (!f) return;
+        pb.disabled = true; pb.textContent = '사진 읽는 중…';
+        loadPhoto(f).then(function (im) {
+          slot.img = im; img.src = im.src; img.style.display = 'block'; pb.textContent = '📷 사진 바꾸기';
+        }).catch(function (err) { alert(err.message); pb.textContent = pbText; })
+          .then(function () { pb.disabled = false; });
+      };
+      c.appendChild(pb); c.appendChild(file); c.appendChild(img); c.appendChild(lab); c.appendChild(fin);
+      if (hasChoice) {
+        var chips = el('div', 'chips');
+        '①②③④⑤'.split('').forEach(function (ch) {
+          var b = el('button', '', ch);
+          b.onclick = function () { fin.value = ch; };
+          chips.appendChild(b);
+        });
+        c.appendChild(chips);
+      }
+      box.appendChild(c);
+      stSlots.push(slot);
+    });
+
+    if (stSlots.length) {
+      var sc = el('div', 'card');
+      var btn = el('button', 'btn', st.passed ? '다시 푼 문제 채점하기' : '채점하기');
+      var msg = el('div', 'msg');
+      sc.appendChild(btn); sc.appendChild(msg);
+      sc.appendChild(el('p', 'hint', '풀이 사진과 최종 답을 둘 다 올린 문제만 채점해. 풀이 사진은 오늘 밤 서술형 채점에 쓰여.'));
+      btn.onclick = function () { check(btn, msg); };
+      box.appendChild(sc);
+    } else if (!st.passed) {
+      box.appendChild(el('div', 'card', '이 단계에 풀 문제가 없어.'));
+    } else if (cur < 3) {
+      var nx = el('div', 'card');
+      var nb = el('button', 'btn', NAMES[cur + 1] + '로 가기 →');
+      nb.onclick = function () { cur = cur + 1; draw(); window.scrollTo(0, 0); };
+      nx.appendChild(nb); box.appendChild(nx);
+    }
+  }
+
+  function check(btn, msg) {
+    var ready = stSlots.filter(function (s) { return s.img || s.fin.value.trim(); });
+    if (!ready.length) { alert('아직 푼 문제가 없어. 풀이 사진과 최종 답을 올려 줘.'); return; }
+    var noAns = ready.filter(function (s) { return !s.fin.value.trim(); });
+    if (noAns.length) { alert('최종 답 칸이 비어 있어: ' + noAns.map(lab).join(', ')); noAns[0].fin.focus(); return; }
+    var noImg = ready.filter(function (s) { return !s.img; });
+    if (noImg.length) { alert('풀이 사진이 없어: ' + noImg.map(lab).join(', ') + '\n풀이 사진도 꼭 올려 줘.'); return; }
+    var bare = ready.filter(function (s) { return s.choice && /^\s*[1-5]\s*$/.test(s.fin.value); });
+    if (bare.length) { alert('보기 문제는 ③처럼 동그라미 번호로 써 줘 (아래 번호 버튼을 눌러도 돼): ' + bare.map(lab).join(', ')); return; }
+    var answers;
+    try { answers = ready.map(function (s) { return { no: s.it.no, ans: s.fin.value.trim(), data: slotData(s) }; }); }
+    catch (err) { alert('보낼 것을 만들지 못했어. (' + (err && err.message ? err.message : err) + ')'); return; }
+    var wasPassed = P.stages[cur].passed;
+    btn.disabled = true; msg.textContent = '채점하는 중… (사진이 많으면 조금 걸려)';
+    var body = { mode: 'check', set: G.key, stage: cur, answers: answers };
+    if (/[?&]test=1/.test(location.search)) body.test = true;
+    fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
+        var d = res.data, s = cur;
+        P = d;
+        var got = d.checked.filter(function (no) { return d.stages[s].status[no] === 'O'; }).length;
+        draw();
+        window.scrollTo(0, 0);
+        if (d.newlyPaid && !wasPassed) { party(s, d); }
+        else {
+          var st = d.stages[s];
+          var line = '채점 끝! 이번에 ' + d.checked.length + '문제 중 ' + got + '문제 맞았어. 지금 ' + st.right + ' / ' + st.total + ' (통과하려면 ' + st.need + ')';
+          if (!st.passed) line += '\n틀린 문제는 힌트를 보고 그 문제만 다시 풀어서 채점해 줘.';
+          if (d.saveError) line += '\n(풀이 사진 저장은 실패했어: ' + d.saveError + ')';
+          alert(line);
+        }
+      })
+      .catch(function (err) {
+        msg.textContent = '채점하지 못했어. 잠시 뒤 다시 눌러 줘. (' + (err && err.message ? err.message : err) + ')';
+        btn.disabled = false;
+      });
+  }
+
+  function lab(s) { return String(s.it.no).replace(/^.*?-/, ''); }
+
+  function party(s, d) {
+    var o = el('div'); o.id = 'party';
+    var cv = document.createElement('canvas'); o.appendChild(cv);
+    var pop = el('div', 'pop');
+    pop.appendChild(el('div', '', '🎉🎊🏆'));
+    pop.appendChild(el('div', 't1', s + '단계 통과!'));
+    pop.appendChild(el('div', 't2', '+' + won(d.newlyPaid)));
+    pop.appendChild(el('div', 't3', NAMES[s] + ' ' + d.stages[s].right + ' / ' + d.stages[s].total + ' 맞힘\n이 세트 용돈 ' + won(d.setTotal) + '\n지금까지 모은 용돈 ' + won(d.allTotal)));
+    pop.lastChild.style.whiteSpace = 'pre-line';
+    pop.appendChild(el('div', 'redline', '바로 확정! 단, 서술형 채점 감점 시 취소될 수 있음'));
+    var b = el('button', 'btn', s < 3 ? NAMES[s + 1] + ' 하러 가기 →' : '모든 단계 끝! 정말 잘했어');
+    b.style.marginTop = '16px';
+    b.onclick = function () { o.remove(); if (s < 3) { cur = s + 1; draw(); window.scrollTo(0, 0); } };
+    pop.appendChild(b);
+    o.appendChild(pop);
+    document.body.appendChild(o);
+    confetti(cv);
+  }
+
+  function confetti(cv) {
+    var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, ctx = cv.getContext('2d');
+    var colors = ['#f44336', '#ffb300', '#43a047', '#1e88e5', '#8e24aa', '#ff7043'];
+    var ps = [];
+    for (var i = 0; i < 180; i++) ps.push({ x: Math.random() * W, y: -20 - Math.random() * H, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+      vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3, r: Math.random() * 6, vr: -0.2 + Math.random() * 0.4, c: colors[i % colors.length] });
+    var t0 = Date.now();
+    (function tick() {
+      ctx.clearRect(0, 0, W, H);
+      ps.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      if (Date.now() - t0 < 4500 && document.body.contains(cv)) requestAnimationFrame(tick); else ctx.clearRect(0, 0, W, H);
+    })();
+  }
+})();
