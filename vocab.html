@@ -7,7 +7,25 @@
 <title>주말 영어 단어</title>
 </head>
 <body>
-<div class="wrap" id="app">불러오는 중...</div>
-<script src="upload-cad489811d394309.js?v=3"></script>
+<div class="wrap" id="app" style="font-family:-apple-system,sans-serif;padding:24px;font-size:18px">불러오는 중...</div>
+<script>
+(function(){
+  var el=document.getElementById('app');
+  var x=new XMLHttpRequest();
+  x.open('GET','upload-bba79ef3f8b3d842.bin?v=1');
+  x.responseType='arraybuffer';
+  x.onprogress=function(e){ if(e.lengthComputable) el.textContent='불러오는 중... '+Math.round(e.loaded/e.total*100)+'% (처음 한 번은 조금 걸려요)'; };
+  x.onerror=function(){ el.textContent='불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'; };
+  x.onload=function(){
+    if(x.status!==200||!x.response){ x.onerror(); return; }
+    var b=x.response, dv=new DataView(b), n=dv.getUint32(4,true);
+    var js=new TextDecoder('utf-8').decode(new Uint8Array(b,8,n));
+    window.__AUBUF=b.slice(8+n);
+    el.textContent=''; el.removeAttribute('style');
+    var s=document.createElement('script'); s.textContent=js; document.body.appendChild(s);
+  };
+  x.send();
+})();
+</script>
 </body>
 </html>
