@@ -422,7 +422,7 @@ save(); route();
     var dots = ''; for (var i = 0; i < vt; i++) dots += '<i class="' + (i < (v.passed || 0) ? 'on' : '') + '"></i>';
     h += '<a class="m' + (engDone ? ' done' : '') + '" href="' + w.vocabUrl[day] + '" data-go="1">';
     h += '<div class="top"><span class="ic">🔤</span><span class="name">영어 단어</span><span class="chip">' + (engDone ? '✓ +' : '+') + hm(REWARD.eng) + '</span></div>';
-    h += '<div class="what">단어 150개 · 50개씩 3세트<br>세트마다 45개 이상 맞히면 통과</div>';
+    h += '<div class="what">단어 150개 · 50개씩 3세트<br>세트마다 50개 모두 맞히면 통과</div>';
     h += '<div class="st">' + (engDone ? '✓ 완료!' : ((v.passed || 0) ? (v.passed + '/' + vt + ' 세트 통과') : '시작 전')) + '</div>';
     h += '<div class="dots">' + dots + '</div>';
     h += '<span class="go">' + (engDone ? '복습하기 ›' : '하러 가기 ›') + '</span></a>';
