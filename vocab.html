@@ -28,7 +28,59 @@ html body .vt td.s [data-say]::after{font-size:.7em;margin-left:3px;padding:0 3p
     if(x.status!==200||!x.response){ x.onerror(); return; }
     var b=x.response, dv=new DataView(b), n=dv.getUint32(4,true);
     var js=new TextDecoder('utf-8').decode(new Uint8Array(b,8,n));
-    js=js.split("NEED=Math.ceil(SIZE*0.9)").join("NEED=SIZE").split("개 이상</b> 맞히면").join("개 모두</b> 맞히면").split("개 이상이면 통과)").join("개 모두 맞히면 통과)").split("세트마다 45개 이상 맞히면 통과").join("세트마다 50개 모두 맞히면 통과");
+    var P=function(a,b){ js=js.split(a).join(b); };
+    P("var SETS=3, SIZE=50, NEED=Math.ceil(SIZE*0.9);","var SETS=3, SIZE=50, NEED=48, RETEST=25;");
+    P("세트마다 <b>'+NEED+'개 이상</b> 맞히면 통과야.","세트마다 1차 시험 <b>'+NEED+'개 이상</b> 맞히면 통과, 못 하면 재시험 <b>'+RETEST+'문제를 모두</b> 맞혀야 통과야.");
+    P("var start=function(){ c.queue=shuffle(list.map(function(x){return x[0];}));","var start=function(){ c.queue=shuffle(c.round>1?retestQ(c):list.map(function(x){return x[0];}));");
+    P("(c.study?'틀린 단어 '+list.length+'개 다시 공부':","(c.study?'틀린 단어 '+list.length+'개 다시 공부 (재시험 '+Math.max(RETEST,list.length)+'문제)':");
+    P("' · 다시 '","' · 재시험 '");
+    P("세트마다 45개 이상 맞히면 통과","세트마다 1차 48개 이상, 아니면 재시험 25문제 모두 맞히면 통과");
+    var R=`function retestQ(c){
+  var wr=(c.study||[]).slice();
+  var rest=shuffle(words(day,c.si).map(function(x){return x[0];}).filter(function(w){ return wr.indexOf(w)<0; }));
+  return wr.concat(rest.slice(0,Math.max(0,RETEST-wr.length)));
+}
+function finishRound(){
+  var st=dayState(day), c=curOf(), si=c.si;
+  var s=st.sets[si]||(st.sets[si]={passed:false,best:0,tries:0});
+  var wrong=[], newOk=[];
+  c.queue.forEach(function(w){ var a=c.ans[w]; if(a&&a.a&&a.b) newOk.push(w); else wrong.push(w); });
+  if(c.round===1) s.tries=(s.tries||0)+1;
+  var first=c.round===1, n=c.queue.length;
+  var passedNow = first ? newOk.length>=NEED : wrong.length===0;
+  if(passedNow){ s.passed=true; if(first) s.best=Math.max(s.best||0,newOk.length); else s.re=true; s.at=new Date().toISOString(); }
+  c.phase='result'; c.res={round:c.round,first:first,ok:newOk.length,n:n,wrong:wrong,passed:passedNow};
+  if(passedNow && passedCount(day)===SETS && !st.doneAt){ st.doneAt=new Date().toISOString(); c.res.dayDone=true; }
+  save(); resultView();
+}
+function wrongTable(ws){
+  return '<table class="vt" style="margin-top:8px"><tbody>'+ws.map(function(w){ var x=find(w); return '<tr><td class="w" data-say="'+esc(x[0])+'">'+esc(x[0])+'<small>'+esc(x[1])+'</small></td><td class="m">'+esc(x[2])+'</td><td class="s"><div>'+hl(x[3],x[0])+'</div><div style="color:#4b5563">'+esc(x[4])+'</div></td></tr>'; }).join('')+'</tbody></table>';
+}
+function resultView(){
+  var st=dayState(day), c=curOf(), r=c.res;
+  if(r.first===undefined){ r.first=r.round===1; r.ok=r.roundOk; r.n=r.roundN; }
+  var label=r.first?'1차 시험':'재시험 '+(r.round-1)+'차';
+  var h='<div class="qwrap"><div class="top-nav"><button class="link" id="back">← 세트 목록</button><span class="badge">'+(c.si+1)+'세트 · '+label+'</span></div>';
+  if(r.passed){
+    h+='<div class="card center"><div class="party">'+(r.dayDone?'🏆':'🎉')+'</div><div class="big">'+r.ok+' / '+r.n+'</div><div style="font-size:22px;font-weight:800;color:#14803c">'+(c.si+1)+'세트 통과!</div>'+(r.dayDone?'<div class="done" style="margin:14px auto 0">'+DAYNAME[day]+' 단어 150개 완료!</div>':'')+'</div>';
+    if(r.wrong.length) h+='<div class="card"><div style="font-weight:800;font-size:18px">틀린 단어 '+r.wrong.length+'개, 한 번 더 보고 가자</div>'+wrongTable(r.wrong)+'</div>';
+    h+='<button class="btn green" id="next">'+(c.si<SETS-1?'다음 세트로 →':'세트 목록으로')+'</button>';
+  } else {
+    var nn=Math.max(RETEST,r.wrong.length);
+    h+='<div class="card center"><div class="big">'+r.ok+' / '+r.n+'</div><div style="font-size:19px;font-weight:800;color:#9a4a00">아직 통과 전이야 ('+(r.first?NEED+'개 이상이면 통과':r.n+'문제 모두 맞혀야 통과')+')</div><div class="sub" style="margin-top:8px">틀린 단어를 다시 공부하고 재시험 '+nn+'문제를 봐. 틀린 단어'+(r.wrong.length<RETEST?' + 세트에서 무작위로 고른 단어':'')+'가 나오고, 모두 맞혀야 통과야.</div></div>';
+    h+='<div class="card"><div style="font-weight:800;font-size:18px">틀린 단어 '+r.wrong.length+'개</div>'+wrongTable(r.wrong)+'</div>';
+    h+='<button class="btn" id="retry">틀린 단어 다시 공부하고 재시험 '+nn+'문제 →</button>';
+  }
+  app.innerHTML=h+'</div>';
+  document.getElementById('back').onclick=function(){ delete st.cur[c.si]; save(); go('?day='+day); };
+  var nx=document.getElementById('next');
+  if(nx) nx.onclick=function(){ delete st.cur[c.si]; save(); if(c.si<SETS-1) go('?day='+day+'&set='+(c.si+1)); else go('?day='+day); };
+  var rt=document.getElementById('retry');
+  if(rt) rt.onclick=function(){ c.study=r.wrong.slice(); c.round++; c.phase='study'; c.queue=null; c.ans={}; save(); render(); };
+  window.scrollTo(0,0);
+}
+`;
+    var i=js.indexOf('function finishRound(){'), j=js.indexOf('function render(){'); if(i>0&&j>i) js=js.slice(0,i)+R+js.slice(j);
     window.__AUBUF=b.slice(8+n);
     el.textContent=''; el.removeAttribute('style');
     var s=document.createElement('script'); s.textContent=js; document.body.appendChild(s);
