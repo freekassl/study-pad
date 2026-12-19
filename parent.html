@@ -41,7 +41,7 @@ details summary{cursor:pointer;color:#1f3a5f;font-weight:700;margin-top:8px}
 <p class="when" id="when">불러오는 중…</p>
 <div id="app"></div>
 <div class="card"><h2>여기서 안 보이는 것</h2>
-<div class="muted" id="gaps">단어 공부 체크, 주말 미션 체크, 국어 채점 결과, 아직 채점 안 된 제출, 제출한 시각은 도진이 기기에만 있거나 서버에서 읽는 길이 없어서 이 페이지에 안 나와.</div></div>
+<div class="muted" id="gaps">단어 공부 체크, 주말 미션 체크, 국어 채점 결과, 아직 채점 안 된 제출, 제출한 시각은 아이 기기에만 있거나 서버에서 읽는 길이 없어서 이 페이지에 안 나와.</div></div>
 </main>
 <script>
 (function(){
@@ -72,7 +72,7 @@ function mathSet(b,p){
 
 // 수학 숙제 사진 확인
 function hwSet(b,p,items){
-  var st=p.stages[1]||{},S=st.status||{},H=st.hints||{},h='<div class="set"><div class="setname">'+esc(b.title.replace(/^【[^】]*】\s*/,''))+'</div>';
+  var st=p.stages[1]||{},S=st.status||{},H=st.hints||{},h='<div class="set"><div class="setname">'+esc(b.title.replace(/^【[^】]*】\s*/,'').split(' · ')[0])+'</div>';
   items.forEach(function(it){var r=S[it.no],lab=String(it.text).split(' (')[0],c,t,why='';
     if(r==='O'){c='pass';t='통과';}else if(r==='X'){c='fail';t='불통과';why=H[it.no]||'';}else{c='none';t='확인 전';}
     h+='<div class="row">'+tag(c,t)+'<div>'+esc(lab)+(why?'<div class="why">'+esc(why)+'</div>':'')+'</div></div>';});
