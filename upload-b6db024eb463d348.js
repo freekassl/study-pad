@@ -541,7 +541,7 @@
     5: { math: '목요일 학원 숙제 (화요일까지)', eng: '수요일 학원 숙제 (월요일까지)' }
   };
   // 둘째 요일별 기본 체크리스트 (12/19 부모님): 0=일 … 6=토. 그날 PLAN[2]에 내용이 있으면 그 내용을 씀.
-  var K2_WEEK = { 1: ['math', 'his'], 2: ['eng'], 3: ['math'], 4: ['eng', 'his'], 5: [], 6: ['his', 'read'], 0: ['eng', 'math'] };
+  var K2_WEEK = { 1: ['math', 'his'], 2: ['eng', 'his'], 3: ['math', 'his'], 4: ['eng', 'his'], 5: [], 6: ['his', 'read'], 0: ['eng', 'math'] };
   var K2_SUBJ = { math: ['math', '📐', '수학 숙제'], eng: ['eng', '🔤', '영어 숙제'], his: ['his', '🏛️', '역사 공부'], read: ['read', '📚', '독서'] };
   var SUBJ_KO = { math: '수학', eng: '영어', his: '역사', kor: '국어', sci: '과학', read: '독서' };
   var GEN_LS = 'sp-photo-sent';
