@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>공부 현황 (부모님용)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f3f4f6;color:#111;font-size:16px;line-height:1.45}
+header{position:sticky;top:0;background:#1f3a5f;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;z-index:2}
+header h1{font-size:18px;margin:0}
+header button{background:#fff;color:#1f3a5f;border:0;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:700}
+main{padding:12px;max-width:640px;margin:0 auto}
+.when{font-size:13px;color:#555;margin:0 4px 10px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card h2{font-size:17px;margin:0 0 10px}
+.money{font-size:28px;font-weight:800}
+.red{color:#c62828;font-size:13px}
+.muted{color:#666;font-size:13px}
+.set{border-top:1px solid #eee;padding-top:10px;margin-top:10px}
+.set:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.setname{font-weight:700;margin-bottom:6px}
+.row{display:flex;align-items:flex-start;gap:8px;margin:6px 0}
+.tag{flex:none;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-top:2px}
+.pass{background:#e3f4e6;color:#1b6e2a}
+.fail{background:#fde4e4;color:#b42318}
+.wait{background:#fff4d6;color:#8a5a00}
+.none{background:#eceff3;color:#555}
+.lock{background:#eceff3;color:#888}
+.chips{margin-top:4px}
+.chip{display:inline-block;background:#fde4e4;color:#b42318;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:13px}
+.why{font-size:13px;color:#b42318;margin-top:2px}
+details summary{cursor:pointer;color:#1f3a5f;font-weight:700;margin-top:8px}
+.err{color:#b42318}
+</style>
+</head>
+<body>
+<header><h1>공부 현황 · 부모님용</h1><button id="reload">새로고침</button></header>
+<main>
+<p class="when" id="when">불러오는 중…</p>
+<div id="app"></div>
+<div class="card"><h2>여기서 안 보이는 것</h2>
+<div class="muted" id="gaps">단어 공부 체크, 주말 미션 체크, 국어 채점 결과, 아직 채점 안 된 제출, 제출한 시각은 도진이 기기에만 있거나 서버에서 읽는 길이 없어서 이 페이지에 안 나와.</div></div>
+</main>
+<script>
+(function(){
+var API='https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
+var app=document.getElementById('app');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function get(q){return fetch(API+'?'+q+'&t='+Date.now(),{credentials:'omit',redirect:'follow'}).then(function(r){return r.json();}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error?res.error:'실패');return res.data;});}
+function won(n){return Number(n||0).toLocaleString('ko-KR')+'원';}
+function stamp(d){var k=new Date(d.getTime()+9*3600e3);return (k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+k.getUTCHours()+':'+('0'+k.getUTCMinutes()).slice(-2);}
+function tag(cls,t){return '<span class="tag '+cls+'">'+esc(t)+'</span>';}
+function short(no,set){return String(no).replace(set+'-','').replace(/-/g,' ');}
+
+// 수학 오답 세트 한 개
+function mathSet(b,p){
+  var S=p.stages,h='<div class="set"><div class="setname">'+esc(b.title)+'</div>';
+  for(var s=1;s<=3;s++){var st=S[s];if(!st||!st.total)continue;
+    var st2=st.status||{},xs=[],graded=0;Object.keys(st2).forEach(function(k){graded++;if(st2[k]==='X')xs.push(k);});
+    var t,c;
+    if(st.passed){c='pass';t='통과';}else if(!st.open){c='lock';t='잠김';}else if(graded===0){c='none';t='아직';}else{c='wait';t='진행 중';}
+    var line=esc(st.name)+' · '+st.right+'/'+st.total+' 맞음 (통과 '+st.need+'문제)';
+    if(st.passed)line+=st.paid?' · '+won(st.amount)+' 받음':'';
+    var left=st.total-graded; if(st.open&&!st.passed&&left>0)line+=' · 채점 전 또는 안 낸 문제 '+left+'개';
+    h+='<div class="row">'+tag(c,t)+'<div>'+line;
+    if(xs.length){h+='<div class="chips">틀린 문제: ';xs.forEach(function(x){h+='<span class="chip">'+esc(short(x,b.set))+'</span>';});h+='</div>';}
+    h+='</div></div>';}
+  return h+'</div>';
+}
+
+// 수학 숙제 사진 확인
+function hwSet(b,p,items){
+  var st=p.stages[1]||{},S=st.status||{},H=st.hints||{},h='<div class="set"><div class="setname">'+esc(b.title.replace(/^【[^】]*】\s*/,''))+'</div>';
+  items.forEach(function(it){var r=S[it.no],lab=String(it.text).split(' (')[0],c,t,why='';
+    if(r==='O'){c='pass';t='통과';}else if(r==='X'){c='fail';t='불통과';why=H[it.no]||'';}else{c='none';t='확인 전';}
+    h+='<div class="row">'+tag(c,t)+'<div>'+esc(lab)+(why?'<div class="why">'+esc(why)+'</div>':'')+'</div></div>';});
+  return h+'<div class="muted">확인 전 = 사진이 아직 안 왔거나 아직 확인 안 함</div></div>';
+}
+
+// 영어 단어 시험 (채점된 것만)
+var DAY={sat:'토',sun:'일'};
+function vocab(items){
+  var rows=items.filter(function(x){return x.kind==='단어채점';});
+  if(!rows.length)return '<div class="muted">아직 채점된 단어 시험이 없어.</div>';
+  var h='';
+  rows.forEach(function(x){var m=/^단어W(\d+)-(sat|sun)-s(\d+)-r(\d+)$/.exec(x.no);if(!m)return;
+    var r=+m[4],txt=String(x.text).trim(),wrong=(/^(없음|0개|모두 맞음|다 맞음)/.test(txt)||!txt)?[]:(txt.match(/\d+/g)||[]);
+    var ok=r===1?wrong.length<=2:wrong.length===0;
+    var lab=DAY[m[2]]+'요일 '+m[3]+'세트 · '+(r===1?'1차 (50문제)':'재시험 '+(r-1)+'회 (25문제)');
+    h+='<div class="row">'+tag(ok?'pass':'fail',ok?'통과':'불통과')+'<div>'+esc(lab)+' · 틀림 '+wrong.length+'개'+(wrong.length?'<div class="chips">'+wrong.map(function(w){return '<span class="chip">'+esc(w)+'번</span>';}).join('')+'</div>':'')+(x.size?'<div class="muted">'+esc(x.size)+'</div>':'')+'</div></div>';});
+  return h+'<div class="muted">통과 기준: 1차 48개 이상, 재시험은 다 맞기</div>';
+}
+
+function load(){
+  app.innerHTML='';document.getElementById('when').textContent='불러오는 중…';
+  get('api=lesson').then(function(L){
+    var items=L.items||[],bundles=[];
+    items.forEach(function(x){if(x.kind==='묶음'){var set=x.no.replace(/^묶음-/,'');bundles.push({set:set,title:x.text,items:items.filter(function(y){return y.kind==='문제'&&y.no.indexOf(set+'-')===0;})});}});
+    var math=bundles.filter(function(b){return /^(오답|다시|수학)/.test(b.set)&&b.items.length;});
+    var hw=bundles.filter(function(b){return /^숙제/.test(b.set)&&b.items.length;});
+    var all=math.concat(hw);
+    return Promise.all(all.map(function(b){return get('api=progress&set='+encodeURIComponent(b.set)).then(function(p){b.p=p;},function(e){b.err=e;});})).then(function(){
+      var total=null,note='';all.forEach(function(b){if(b.p){total=b.p.allTotal;note=b.p.cancelNote||note;}});
+      var h='<div class="card"><h2>수학 오답 용돈</h2><div class="money">'+(total==null?'-':won(total))+'</div>'+(note?'<div class="red">'+esc(note)+'</div>':'')+'</div>';
+      // 수학 오답: 최근 세트 먼저, 끝난 세트는 접기
+      var order=math.slice().reverse(),now='',old='';
+      order.forEach(function(b,i){var part=b.err||!b.p?'<div class="set"><div class="setname">'+esc(b.title)+'</div><div class="err">못 불러왔어</div></div>':mathSet(b,b.p);
+        var done=b.p&&[1,2,3].every(function(s){var st=b.p.stages[s];return !st||!st.total||st.passed;});
+        if(i<3&&!done)now+=part;else old+=part;});
+      h+='<div class="card"><h2>수학 오답 세트</h2>'+(now||'<div class="muted">진행 중인 세트가 없어.</div>')+(old?'<details><summary>지난 세트 보기</summary>'+old+'</details>':'')+'</div>';
+      if(hw.length){h+='<div class="card"><h2>수학 숙제 사진 확인</h2>';hw.slice().reverse().forEach(function(b){h+=b.p?hwSet(b,b.p,b.items):'<div class="err">못 불러왔어</div>';});h+='</div>';}
+      h+='<div class="card"><h2>영어 단어 시험 (채점된 것)</h2>'+vocab(items)+'</div>';
+      app.innerHTML=h;document.getElementById('when').textContent=stamp(new Date())+' 기준 · 시트에 있는 기록만 보여';
+    });
+  }).catch(function(e){document.getElementById('when').innerHTML='<span class="err">불러오지 못했어. 새로고침을 눌러 줘. ('+esc(e&&e.message?e.message:e)+')</span>';});
+}
+document.getElementById('reload').onclick=load;
+load();
+})();
+</script>
+</body>
+</html>
