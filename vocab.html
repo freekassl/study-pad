@@ -28,6 +28,7 @@ html body .vt td.s [data-say]::after{font-size:.7em;margin-left:3px;padding:0 3p
     if(x.status!==200||!x.response){ x.onerror(); return; }
     var b=x.response, dv=new DataView(b), n=dv.getUint32(4,true);
     var js=new TextDecoder('utf-8').decode(new Uint8Array(b,8,n));
+    js=js.split("NEED=Math.ceil(SIZE*0.9)").join("NEED=SIZE").split("개 이상</b> 맞히면").join("개 모두</b> 맞히면").split("개 이상이면 통과)").join("개 모두 맞히면 통과)").split("세트마다 45개 이상 맞히면 통과").join("세트마다 50개 모두 맞히면 통과");
     window.__AUBUF=b.slice(8+n);
     el.textContent=''; el.removeAttribute('style');
     var s=document.createElement('script'); s.textContent=js; document.body.appendChild(s);
