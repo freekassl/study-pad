@@ -141,7 +141,7 @@ function showList(gs, missing) {
   var c = el('div', 'card');
   gs.forEach(function (g) {
     if (!g.key) return;
-    var a = el('a', 'set', g.title);
+    if (/^국어/.test(g.key)) return; var a = el('a', 'set', g.title);
     var h = /^역사(\d+)$/.exec(g.key);
     a.href = h ? 'history' + h[1] + '.html' : '?set=' + encodeURIComponent(g.key);
     c.appendChild(a);
