@@ -12,7 +12,7 @@ html body .vt td.m{width:112px;font-size:13px}
 html body .vt td.s{font-size:12.5px;line-height:1.2}
 html body .vt td.s [data-say]::after{font-size:.7em;margin-left:3px;padding:0 3px;vertical-align:0}
 @media(min-width:1000px){html body .vt td.w{width:160px;font-size:16px}html body .vt td.m{width:170px;font-size:14px}html body .vt td.s{font-size:14px}}
-html body .vt td.pen{position:relative;width:36px;min-width:36px;max-width:36px}html body .vt th.pen{width:36px;min-width:36px;max-width:36px;font-size:11px}html body .vt td.pen canvas.pc{position:absolute;left:0;top:0}</style>
+html body .vt td.pen{position:relative;width:36px;min-width:36px;max-width:36px}html body .vt th.pen{width:36px;min-width:36px;max-width:36px;font-size:11px}html body .vt td.pen canvas.pc{position:absolute;left:0;top:0}.twrap{max-width:1180px;margin:0 auto}.thead{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px;gap:8px}.ttl{font-size:20px;font-weight:800}.ttl span{font-size:15px;color:#6b7280;font-weight:600}.tools{display:flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;flex:none}.tb2{border:0;background:#fff;padding:8px 14px;font-size:15px;font-weight:700;color:#374151}.tb2.on{background:#1d3f8f;color:#fff}.tinfo{font-size:14px;color:#4b5563;margin-bottom:8px}#tcount{margin-left:8px;color:#1d3f8f;font-weight:700}.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:4px 14px}.trow{display:flex;align-items:center;gap:8px;border-bottom:1px solid #eef0f4;padding:6px 0;min-height:84px}.tcol .trow:last-child{border-bottom:0}.tn{width:24px;text-align:right;color:#6b7280;font-weight:700;font-size:14px;flex:none}.tp{width:112px;flex:none;line-height:1.25;word-break:keep-all}.tp.e{font-size:19px;font-weight:800;color:#1e3a8a}.tp.k{font-size:14px;font-weight:600;color:#111827}.tbox{flex:1;height:72px;border:1.5px solid #9aa3b2;border-radius:8px;position:relative;background:#fff;touch-action:none;min-width:0}.tbox canvas{position:absolute;left:0;top:0}.mine{font-size:12px;color:#9a4a00;font-weight:700}canvas.mink{display:block;border:1px solid #e5e7eb;border-radius:6px;margin-top:2px}@media(max-width:900px){.tp{width:92px}.tp.e{font-size:17px}.tp.k{font-size:14px}.tgrid{gap:0 12px;padding:4px 8px}}</style>
 </head>
 <body>
 <div class="wrap" id="app" style="font-family:-apple-system,sans-serif;padding:24px;font-size:18px">불러오는 중...</div>
@@ -20,7 +20,7 @@ html body .vt td.pen{position:relative;width:36px;min-width:36px;max-width:36px}
 (function(){
   var el=document.getElementById('app');
   var x=new XMLHttpRequest();
-  x.open('GET','upload-188ba45ad6f4bf01.bin?v=1');
+  x.open('GET','upload-7b1ad2d72dd6a7c1.bin?v=1');
   x.responseType='arraybuffer';
   x.onprogress=function(e){ if(e.lengthComputable) el.textContent='불러오는 중... '+Math.round(e.loaded/e.total*100)+'% (처음 한 번은 조금 걸려요)'; };
   x.onerror=function(){ el.textContent='불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'; };
