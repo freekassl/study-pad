@@ -913,7 +913,7 @@
   var MODE = 'pen';                  // 'pen' | 'erase'
   var PEN_W = 2.8 / 260;             // 펜 굵기(칸 높이 1 기준)
   // ── 펜 굵기(가늘게/보통/굵게): 새 획에만 적용되고, 기존 획은 각자 저장된 sw로 그대로 그려짐 ──
-  var SUBJ_PEN_W = 3.2 / 420;        // 논술형(.subjpen, 높이 420) 전용 기본 굵기(보통 ≈ 3.2~3.5px)
+  var SUBJ_PEN_W = 3.2 / 420;        // 논술형·서술형(.subjpen, 높이 420) 전용 기본 굵기(보통 ≈ 3.2~3.5px)
   var PEN_SIZES = { thin: 0.6, normal: 1, thick: 1.45 };
   var PEN_SIZE_KEY = 'penSize';
   var PEN_SIZE_LABEL = { thin: '가늘게', normal: '보통', thick: '굵게' };
@@ -946,7 +946,7 @@
     syncPenSizeUI();
   });
   var RULE_STEP = 52;                // 옅은 줄 노트 선 간격(css px)
-  var SUBJ_RULE_STEP = RULE_STEP * 0.7; // 논술형(.subjpen) 칸은 줄 간격 70% (52 → 36.4px)
+  var SUBJ_RULE_STEP = RULE_STEP * 0.7; // 논술형·서술형(.subjpen) 칸은 줄 간격 70% (52 → 36.4px)
   var ERASE_R = 14;                  // 지우개 반경(css px)
   var penDown = 0, lastPenTime = 0;  // 손바닥 거르기용
   var UNDO = {};                     // padId -> strokes 스냅샷 배열
@@ -1199,7 +1199,7 @@
         + (r.ex ? '<div class="rbex"><b>예)</b>' + esc(r.ex) + '</div>' : '') + '</li>';
     });
     h += '</ol></div>';
-    // 펜 전용 필기 칸 (논술형: 높이 1.5배·줄 간격 70% — .subjpen)
+    // 펜 전용 필기 칸 (논술형·서술형: 높이 1.5배·줄 간격 70% — .subjpen)
     h += '<div class="penwrap subjpen"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 논술형 답안 칸"></canvas></div>';
     h += '<div class="pentools" data-tools="' + s.id + '">'
       + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
@@ -1261,7 +1261,7 @@
         h += '<li><div class="rbrow1"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></div></li>';
       });
       h += '</ol></div>';
-      h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
+      h += '<div class="penwrap subjpen"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
       h += '<div class="pentools" data-tools="' + s.id + '">'
         + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
         + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
@@ -1290,8 +1290,8 @@
       +   '<span class="qm ' + (n ? 'o' : 'none') + '" id="badge_' + s.id + '">' + (n ? '✍️ 작성 완료' : '아직 안 씀') + '</span>'
       + '</span></div>';
     h += '<div class="qstem sp">' + shortPromptHtml(s.prompt) + '</div>';
-    // 펜 전용 필기 칸 (루브릭·쓰는 법 상자 없이 문제와 답안 칸만)
-    h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
+    // 펜 전용 필기 칸 (루브릭·쓰는 법 상자 없이 문제와 답안 칸만 · 논술형과 같은 .subjpen: 높이 1.5배·줄 간격 70%)
+    h += '<div class="penwrap subjpen"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
     h += '<div class="pentools" data-tools="' + s.id + '">'
       + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
       + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
@@ -1752,7 +1752,7 @@
       var ctx = canvas.getContext('2d');
       ctx.setTransform(pad.dpr, 0, 0, pad.dpr, 0, 0);
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.cw, pad.ch);
-      // 옅은 줄 노트 선 (논술형 .subjpen 칸은 70% 간격: 52 → 36.4px, 픽셀 경계에 맞춰 반올림)
+      // 옅은 줄 노트 선 (논술형·서술형 .subjpen 칸은 70% 간격: 52 → 36.4px, 픽셀 경계에 맞춰 반올림)
       ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 1;
       var isSubj = !!(canvas.closest && canvas.closest('.subjpen'));
       var step = isSubj ? SUBJ_RULE_STEP : RULE_STEP;
