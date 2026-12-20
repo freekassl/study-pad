@@ -91,9 +91,12 @@
       id: 's4', no: 4, tag: '비판적 사고', sub: '모순 찾기', pts: 20,
       prompt: '(가)는 북극의 빙하가 녹아 북극해 뱃길이 열려 경제적 혜택을 얻을 수 있다고 했어요. (나)의 내용과 함께 읽었을 때, (가)의 주장에는 어떤 아이러니(모순)가 있을까요? 내 말로 설득력 있게 써 보세요.',
       rubric: [
-        { w: 7, html: '(가) 주장 중 문제 되는 부분 정확히 짚기', plain: '(가) 주장 중 문제 되는 부분 정확히 짚기' },
-        { w: 7, html: '(나)의 근거·사실 1개 이상 연결하기', plain: '(나)의 근거·사실 1개 이상 연결하기' },
-        { w: 6, html: '왜 모순(빈틈)인지 비판적 관점으로 설명하기', plain: '왜 모순(빈틈)인지 비판적 관점으로 설명하기' }
+        { w: 7, html: '(가) 주장 중 문제 되는 부분 정확히 짚기', plain: '(가) 주장 중 문제 되는 부분 정확히 짚기',
+          ex: '"학교 앞에 자전거 거치대를 마음대로 늘리자"는 주장은, 보도가 좁아져 걸어 다니는 사람이 불편해진다는 점을 빼놓고 있어요.' },
+        { w: 7, html: '(나)의 근거·사실 1개 이상 연결하기', plain: '(나)의 근거·사실 1개 이상 연결하기',
+          ex: '<b>[앞 내용]</b> "분리수거함을 늘리면 동네가 깨끗해진다"는 주장에, <b>[근거]</b> "작년에 분리수거함을 두 배로 늘렸는데도 쓰레기 양은 그대로였다"는 조사 결과를 연결하면, <b>[뒤 내용]</b> 통만 늘리는 것으로는 부족하다는 점이 드러나요.' },
+        { w: 6, html: '왜 모순(빈틈)인지 비판적 관점으로 설명하기', plain: '왜 모순(빈틈)인지 비판적 관점으로 설명하기',
+          ex: '"시험 성적을 올리려고 잠을 줄인다"는 건 겉보기엔 열심히 사는 것 같지만, 낮에 졸아서 오히려 성적이 떨어지는 결과를 낳는 모순이에요.' }
       ],
       exTopic: '학교 매점 운영',
       exText: '"매점에서 간식을 팔아 수익을 낸다는 점은 좋지만, 학생들이 급식을 남기고 건강이 나빠진다는 조사와 붙여 보면 ‘학생 복지’라는 원래 목적과 어긋납니다."',
@@ -103,9 +106,12 @@
       id: 's5', no: 5, tag: '토론·창의적 대안', sub: '', pts: 20,
       prompt: "내가 국제 회의 대표라면 '무조건 개발'도 '무조건 금지'도 아닌 제3의 규칙을 만든다면 무엇일까요? 양쪽이 모두 받아들일 수 있게 내 생각을 펼쳐 보세요.",
       rubric: [
-        { w: 6, html: '양쪽이 받아들일 제3의 규칙(기준) 1개 제시', plain: '양쪽이 받아들일 제3의 규칙(기준) 1개 제시' },
-        { w: 7, html: '지문에 없는 <b>나만의 특별한 생각/장치</b> 포함', plain: '지문에 없는 나만의 특별한 생각/장치 포함' },
-        { w: 7, html: '(가)·(나) 각각의 걱정을 줄여 주는 이유 설명', plain: '(가)·(나) 각각의 걱정을 줄여 주는 이유 설명' }
+        { w: 6, html: '양쪽이 받아들일 제3의 규칙(기준) 1개 제시', plain: '양쪽이 받아들일 제3의 규칙(기준) 1개 제시',
+          ex: '"학교에서 스마트폰을 아예 금지하자"와 "쉬는 시간에 마음대로 쓰자" 사이에서, 저는 "수업 시작 전 보관함에 넣고 점심시간에만 꺼내기"라는 규칙을 제안해요.' },
+        { w: 7, html: '지문에 없는 <b>나만의 특별한 생각/장치</b> 포함', plain: '지문에 없는 나만의 특별한 생각/장치 포함',
+          ex: '보관함에 넣을 때마다 스탬프를 찍어 주고, 스탬프 10개를 모으면 학급 영화 시간을 얻는 "보관함 스탬프제"라는 장치를 더하면 친구들이 즐겁게 규칙을 지키게 돼요.' },
+        { w: 7, html: '(가)·(나) 각각의 걱정을 줄여 주는 이유 설명', plain: '(가)·(나) 각각의 걱정을 줄여 주는 이유 설명',
+          ex: '이 규칙은 수업에 집중하지 못할까 걱정하는 선생님의 마음도, 쉬는 시간에 친구와 연락이 끊길까 걱정하는 학생의 마음도 각각 줄여 줘요. 수업 중에는 조용하고 쉬는 시간에는 쓸 수 있기 때문이에요.' }
       ],
       exTopic: '가족 방 청소 규칙',
       exText: '"단순히 ‘반반 나누자’ 대신 ‘청소 룰렛 포인트제’라는 게임 장치를 넣어서, 귀찮아하는 쪽도 재밌게 참여하고 깔끔함을 원하는 쪽도 매주 깨끗한 방을 유지하게 합니다."',
@@ -115,9 +121,12 @@
       id: 's6', no: 6, tag: '대화·공감', sub: '', pts: 20,
       prompt: '3번 댓글에서 천둥이가 쓴 "그 정도도 몰랐다니, 신문도 안 보시나 봐요."를 본 참새가 기분 나빠하지 않으면서도 사실이 바로잡히도록, 상대 마음을 배려한 답글을 써 보세요.',
       rubric: [
-        { w: 7, html: '상대 기분을 먼저 헤아리는 말 넣기(비꼼·비난 금지)', plain: '상대 기분을 먼저 헤아리는 말 넣기(비꼼·비난 금지)' },
-        { w: 7, html: '틀린 사실은 자료 근거로 부드럽게 정정하기', plain: '틀린 사실은 자료 근거로 부드럽게 정정하기' },
-        { w: 6, html: '대화를 좋게 이어 가는 마무리 문장 쓰기', plain: '대화를 좋게 이어 가는 마무리 문장 쓰기' }
+        { w: 7, html: '상대 기분을 먼저 헤아리는 말 넣기(비꼼·비난 금지)', plain: '상대 기분을 먼저 헤아리는 말 넣기(비꼼·비난 금지)',
+          ex: '"준비물을 잘못 알고 와서 당황했겠다. 내가 어제 공지를 대충 봤어도 속상했을 거야."처럼 상대가 느꼈을 마음을 먼저 헤아리는 말로 시작해요.' },
+        { w: 7, html: '틀린 사실은 자료 근거로 부드럽게 정정하기', plain: '틀린 사실은 자료 근거로 부드럽게 정정하기',
+          ex: '"그런데 학교 안내문을 다시 보니 체험학습 날짜는 수요일이 아니라 목요일이라고 적혀 있더라. 내가 안내문 사진도 함께 보내 줄게."처럼 자료를 근거로 부드럽게 정정해요.' },
+        { w: 6, html: '대화를 좋게 이어 가는 마무리 문장 쓰기', plain: '대화를 좋게 이어 가는 마무리 문장 쓰기',
+          ex: '"우리 다 같이 다시 확인하고 준비물 챙겨서 다음 주에 재밌게 다녀오자!"처럼 대화를 좋게 이어 가는 말로 끝맺어요.' }
       ],
       exTopic: '단톡방에서 시험 시간 착각',
       exText: '"앗, 그렇게 들었으면 헷갈릴 만해! 혹시 다시 보니까 학교 공지엔 2교시가 아니라 3교시로 올라와 있더라. 우리 다 같이 챙겨서 내일 잘 보자!"',
@@ -419,13 +428,13 @@
     // 필수 요소 (루브릭)
     h += '<div class="rubble"><div class="rbh"><span>📌 필수 요소 (루브릭)</span><small>' + s.pts + '점 · 요소별 부분점수</small></div><ol class="rblist">';
     s.rubric.forEach(function (r, i) {
-      h += '<li><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></li>';
+      h += '<li><span class="rbtop"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></span>'
+        + (r.ex ? '<span class="rbex"><span class="exlbl">예시)</span> ' + r.ex + '</span>' : '')
+        + '</li>';
     });
-    h += '</ol></div>';
-    // 문제와 무관한 예시 보기 (기본 접힘)
-    h += '<details class="exview"><summary>💡 문제와 무관한 예시 보기</summary>'
-      + '<div class="exbody"><div class="extopic">주제: ' + esc(s.exTopic) + '</div>'
-      + '<div class="extext">예시: ' + esc(s.exText) + '</div></div></details>';
+    h += '</ol>'
+      + '<div class="rbnote">💡 예시)는 이 문제와 상관없는 생활 예시예요. 이 문제 내용으로 바꿔 써 보세요.</div>'
+      + '</div>';
     // 애플펜슬 전용 필기 칸
     h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 손글씨 답안 칸"></canvas></div>';
     h += '<div class="pentools" data-tools="' + s.id + '">'
@@ -1101,10 +1110,15 @@
     '.rbh{font-size:13px;font-weight:900;color:#2d5bb8;margin-bottom:5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}',
     '.rbh small{font-weight:800;color:#5a6577;font-size:12px}',
     '.rblist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}',
-    '.rblist li{display:flex;gap:7px;align-items:flex-start;font-size:14px;line-height:1.5;font-weight:700;color:#243044;word-break:keep-all}',
+    '.rblist li{display:block;font-size:14px;line-height:1.5;font-weight:700;color:#243044;word-break:keep-all;padding:2px 0}',
+    '.rbtop{display:flex;gap:7px;align-items:flex-start}',
     '.rbi{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;background:#eaf0fc;color:#2d5bb8;font-size:12px;font-weight:900}',
     '.rbt{flex:1;min-width:0}',
     '.rbw{flex:0 0 auto;font-size:12px;font-weight:900;background:#fff3d6;color:#7a4b00;border-radius:8px;padding:1px 6px;white-space:nowrap;margin-top:1px}',
+    '.rbex{display:block;margin:4px 0 1px 29px;padding:6px 9px 6px 10px;border-radius:9px;background:#eaf3ff;border-left:3px solid #6f9ee6;font-size:13px;line-height:1.55;font-weight:600;color:#2c3a52;word-break:keep-all}',
+    '.rbex .exlbl{font-weight:900;color:#2d5bb8;margin-right:2px}',
+    '.rbex b{font-weight:900;color:#1f4f9e}',
+    '.rbnote{margin-top:6px;font-size:12px;line-height:1.45;font-weight:700;color:#5a6577;word-break:keep-all}',
     '.exview{margin:8px 0 6px;border:1.5px dashed #c7d2e4;border-radius:12px;background:#fbfcff}',
     '.exview summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px;font-weight:800;color:#2d5bb8;user-select:none;-webkit-user-select:none}',
     '.exview summary::-webkit-details-marker{display:none}',
@@ -1231,6 +1245,7 @@
 '  .pentools button{min-height:42px;padding:9px 14px;font-size:14.5px}',
 '  .penwrap canvas{height:240px}',
 '  .exview summary{padding:12px}',
+'  .rbex{margin-left:0;font-size:13.5px;padding:7px 10px}',
 '  .rbfb textarea{font-size:15px;min-height:48px}',
 '  button.go{padding:14px;font-size:17px}',
 '  .sbox{flex:1 1 100px;min-width:100px}',

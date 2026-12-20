@@ -61,9 +61,12 @@
       id: 's3', no: 3, tag: '비판적 사고', sub: '예산 낭비 · 정체성', pts: 20,
       prompt: '"축제는 다른 지역처럼 대중 공연과 먹거리 장사로 열면 그만이야."라고 합니다. 이런 축제를 계속 열면 왜 예산 낭비와 지역 정체성 상실이 생기는지, 윗글의 사례와 연결해 비판적으로 써 보세요.',
       rubric: [
-        { w: 7, html: '대중 공연·먹거리 판매 방식이 다른 지역과 비슷해져 축제의 본래 역할을 못 한다는 문제점 짚기', plain: '대중 공연·먹거리 판매 방식이 다른 지역과 비슷해져 축제의 본래 역할을 못 한다는 문제점 짚기' },
-        { w: 7, html: '윗글의 사례(안동민속축제·강릉단오제·조선통신사축제, 부여·공주 세계대백제전 등) 1개 이상 연결하기', plain: '윗글의 사례(안동민속축제·강릉단오제·조선통신사축제, 부여·공주 세계대백제전 등) 1개 이상 연결하기' },
-        { w: 6, html: '예산 낭비와 정체성 상실이 생기는 까닭을 비판적 관점으로 설명하기', plain: '예산 낭비와 정체성 상실이 생기는 까닭을 비판적 관점으로 설명하기' }
+        { w: 7, html: '대중 공연·먹거리 판매 방식이 다른 지역과 비슷해져 축제의 본래 역할을 못 한다는 문제점 짚기', plain: '대중 공연·먹거리 판매 방식이 다른 지역과 비슷해져 축제의 본래 역할을 못 한다는 문제점 짚기',
+          ex: '우리 학교 도서관이 옆 학교처럼 영화만 틀어 준다면 다른 학교와 똑같아져서, 학생들이 책을 함께 읽고 토론하는 도서관 본래 역할은 못 하게 돼요.' },
+        { w: 7, html: '윗글의 사례(안동민속축제·강릉단오제·조선통신사축제, 부여·공주 세계대백제전 등) 1개 이상 연결하기', plain: '윗글의 사례(안동민속축제·강릉단오제·조선통신사축제, 부여·공주 세계대백제전 등) 1개 이상 연결하기',
+          ex: '<b>[앞 내용]</b> "동네마다 다른 분리수거 규칙을 하나로 모으면 주민들이 덜 헷갈린다"는 주장에, <b>[연결]</b> 지난해 구청이 비슷한 재활용 규칙을 하나로 통일했더니 주민들이 훨씬 쉽게 따라 했다는 사례를 붙이면, <b>[뒤 내용]</b> 통합이 실제로 효과가 있다는 근거가 돼요.' },
+        { w: 6, html: '예산 낭비와 정체성 상실이 생기는 까닭을 비판적 관점으로 설명하기', plain: '예산 낭비와 정체성 상실이 생기는 까닭을 비판적 관점으로 설명하기',
+          ex: '학급마다 똑같은 가을 운동회를 따로 열면 반마다 준비금이 쪼개져 낭비되고, 우리 반만의 개성도 남지 않아요.' }
       ],
       exTopic: '학교 축제 무대 공연',
       exText: '"옆 학교를 따라 똑같은 초대 가수 공연만 잡으면, 우리 학교만의 추억도 남지 않고 한정된 예산만 축내게 됩니다."',
@@ -73,9 +76,12 @@
       id: 's4', no: 4, tag: '창의적 기획', sub: '김포 축제 기획', pts: 25,
       prompt: '내가 김포시 축제 기획자라면, 다른 지역 축제와 겹치지 않는 ‘김포만의 지역 축제’를 하나 기획해 보세요. 우리 동네의 어떤 개성을 담을지, 어떤 특별한 프로그램을 넣을지, 한정된 예산으로 어떻게 오래 이어 갈지 함께 써 보세요.',
       rubric: [
-        { w: 8, html: '김포의 지역 개성(한강 하구·평화·생태·역사·특산물 등)을 축제 주제에 담아 다른 지역과 차별화하기', plain: '김포의 지역 개성(한강 하구·평화·생태·역사·특산물 등)을 축제 주제에 담아 다른 지역과 차별화하기' },
-        { w: 9, html: '지문에 없는 <b>나만의 특별한 프로그램·아이디어</b> 넣기', plain: '지문에 없는 나만의 특별한 프로그램·아이디어 넣기' },
-        { w: 8, html: '한정된 예산을 효율적으로 쓰고 축제를 오래 지속할 방안 제시하기', plain: '한정된 예산을 효율적으로 쓰고 축제를 오래 지속할 방안 제시하기' }
+        { w: 8, html: '김포의 지역 개성(한강 하구·평화·생태·역사·특산물 등)을 축제 주제에 담아 다른 지역과 차별화하기', plain: '김포의 지역 개성(한강 하구·평화·생태·역사·특산물 등)을 축제 주제에 담아 다른 지역과 차별화하기',
+          ex: '우리 동네에는 오래된 시장과 작은 계곡이 있으니, "시장 할머니 이야기와 계곡 물놀이"를 주제로 잡으면 다른 동네 행사와 겹치지 않고 우리 동네만의 특징이 살아나요.' },
+        { w: 9, html: '지문에 없는 <b>나만의 특별한 프로그램·아이디어</b> 넣기', plain: '지문에 없는 나만의 특별한 프로그램·아이디어 넣기',
+          ex: '프로그램으로는 동네 빵집 주인이 알려 주는 "골목 빵 만들기 교실"이나, 우리 동네 간판을 찾아다니는 "골목 이름 보물찾기" 같은 새로운 아이디어를 넣어요.' },
+        { w: 8, html: '한정된 예산을 효율적으로 쓰고 축제를 오래 지속할 방안 제시하기', plain: '한정된 예산을 효율적으로 쓰고 축제를 오래 지속할 방안 제시하기',
+          ex: '큰 무대와 비싼 초청 가수를 줄이고 주민 자원봉사로 진행하며, 마을 기업 후원금을 매년 모으면 적은 예산으로도 행사를 오래 이어 갈 수 있어요.' }
       ],
       exTopic: '우리 반 행사 기획',
       exText: '"용역 업체를 부르는 대신 우리 반만의 ‘급식 재료 낱말 퀴즈’를 직접 준비해, 준비 비용은 줄이고 반 친구들이 모두 참여하는 행사로 만들었습니다."',
@@ -85,9 +91,12 @@
       id: 's5', no: 5, tag: '대화·설득·공감', sub: '', pts: 25,
       prompt: '"굳이 통합하면 우리 동네 이름이 사라지잖아요!"라고 걱정하는 이웃 주민에게, 주제가 비슷한 축제를 통합하자고 설득하는 대화를 써 보세요. 그분의 걱정을 먼저 공감하고, 통합의 장점과 보완책을 차분히 설명해야 해요.',
       rubric: [
-        { w: 8, html: '동네 이름이 사라질지 모른다는 걱정과 자부심을 먼저 헤아리고 공감하기', plain: '동네 이름이 사라질지 모른다는 걱정과 자부심을 먼저 헤아리고 공감하기' },
-        { w: 9, html: '통합의 장점(예산 절약·내용 풍성 — 세계대백제전 사례)과 이름·정체성을 지키는 보완책 제시하기', plain: '통합의 장점(예산 절약·내용 풍성 — 세계대백제전 사례)과 이름·정체성을 지키는 보완책 제시하기' },
-        { w: 8, html: '상대를 존중하며 함께 결정하자고 마무리하기', plain: '상대를 존중하며 함께 결정하자고 마무리하기' }
+        { w: 8, html: '동네 이름이 사라질지 모른다는 걱정과 자부심을 먼저 헤아리고 공감하기', plain: '동네 이름이 사라질지 모른다는 걱정과 자부심을 먼저 헤아리고 공감하기',
+          ex: '"우리 마을 이름이 오래도록 자랑거리였는데 이름이 사라질까 봐 걱정되시는 거 당연해요. 그 마음 충분히 이해해요."처럼 상대의 자부심을 먼저 헤아려요.' },
+        { w: 9, html: '통합의 장점(예산 절약·내용 풍성 — 세계대백제전 사례)과 이름·정체성을 지키는 보완책 제시하기', plain: '통합의 장점(예산 절약·내용 풍성 — 세계대백제전 사례)과 이름·정체성을 지키는 보완책 제시하기',
+          ex: '<b>[근거]</b> 옆 동네 두 곳이 비슷한 행사를 합쳐 하나로 열었더니 준비 비용은 줄고 볼거리는 두 배가 됐다고 해요. <b>[연결]</b> 그래서 우리도 두 마을 이름을 함께 걸고 마을별 코너를 따로 두는 보완책을 함께 내면 이름도 지키면서 혜택도 얻을 수 있어요.' },
+        { w: 8, html: '상대를 존중하며 함께 결정하자고 마무리하기', plain: '상대를 존중하며 함께 결정하자고 마무리하기',
+          ex: '"제 생각만 밀어붙이지 않을게요. 다음 주 주민 회의에서 함께 이야기 나누고 같이 정해요."처럼 상대를 존중하며 마무리해요.' }
       ],
       exTopic: '동생이 만든 요리 이름',
       exText: '"‘내가 만든 요리 이름을 바꾸지 마!’라고 하는 동생에게 ‘네 이름을 소중히 여기는 마음 알아’ 하고 먼저 말한 뒤, 이름은 그대로 두고 상 차리는 일만 같이 하자고 제안한 것처럼요."',
@@ -388,13 +397,13 @@
     // 필수 요소 (루브릭)
     h += '<div class="rubble"><div class="rbh"><span>📌 필수 요소 (루브릭)</span><small>' + s.pts + '점 · 요소별 부분점수</small></div><ol class="rblist">';
     s.rubric.forEach(function (r, i) {
-      h += '<li><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></li>';
+      h += '<li><span class="rbtop"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></span>'
+        + (r.ex ? '<span class="rbex"><span class="exlbl">예시)</span> ' + r.ex + '</span>' : '')
+        + '</li>';
     });
-    h += '</ol></div>';
-    // 문제와 무관한 예시 보기 (기본 접힘)
-    h += '<details class="exview"><summary>💡 문제와 무관한 예시 보기</summary>'
-      + '<div class="exbody"><div class="extopic">주제: ' + esc(s.exTopic) + '</div>'
-      + '<div class="extext">예시: ' + esc(s.exText) + '</div></div></details>';
+    h += '</ol>'
+      + '<div class="rbnote">💡 예시)는 이 문제와 상관없는 생활 예시예요. 이 문제 내용으로 바꿔 써 보세요.</div>'
+      + '</div>';
     // 펜 전용 필기 칸
     h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 논술형 답안 칸"></canvas></div>';
     h += '<div class="pentools" data-tools="' + s.id + '">'
@@ -1070,10 +1079,15 @@
     '.rbh{font-size:13px;font-weight:900;color:#2d5bb8;margin-bottom:5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}',
     '.rbh small{font-weight:800;color:#5a6577;font-size:12px}',
     '.rblist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}',
-    '.rblist li{display:flex;gap:7px;align-items:flex-start;font-size:14px;line-height:1.5;font-weight:700;color:#243044;word-break:keep-all}',
+    '.rblist li{display:block;font-size:14px;line-height:1.5;font-weight:700;color:#243044;word-break:keep-all;padding:2px 0}',
+    '.rbtop{display:flex;gap:7px;align-items:flex-start}',
     '.rbi{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;background:#eaf0fc;color:#2d5bb8;font-size:12px;font-weight:900}',
     '.rbt{flex:1;min-width:0}',
     '.rbw{flex:0 0 auto;font-size:12px;font-weight:900;background:#fff3d6;color:#7a4b00;border-radius:8px;padding:1px 6px;white-space:nowrap;margin-top:1px}',
+    '.rbex{display:block;margin:4px 0 1px 29px;padding:6px 9px 6px 10px;border-radius:9px;background:#eaf3ff;border-left:3px solid #6f9ee6;font-size:13px;line-height:1.55;font-weight:600;color:#2c3a52;word-break:keep-all}',
+    '.rbex .exlbl{font-weight:900;color:#2d5bb8;margin-right:2px}',
+    '.rbex b{font-weight:900;color:#1f4f9e}',
+    '.rbnote{margin-top:6px;font-size:12px;line-height:1.45;font-weight:700;color:#5a6577;word-break:keep-all}',
     '.exview{margin:8px 0 6px;border:1.5px dashed #c7d2e4;border-radius:12px;background:#fbfcff}',
     '.exview summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px;font-weight:800;color:#2d5bb8;user-select:none;-webkit-user-select:none}',
     '.exview summary::-webkit-details-marker{display:none}',
@@ -1200,6 +1214,7 @@
 '  .pentools button{min-height:42px;padding:9px 14px;font-size:14.5px}',
 '  .penwrap canvas{height:240px}',
 '  .exview summary{padding:12px}',
+'  .rbex{margin-left:0;font-size:13.5px;padding:7px 10px}',
 '  .rbfb textarea{font-size:15px;min-height:48px}',
 '  button.go{padding:14px;font-size:17px}',
 '  .sbox{flex:1 1 100px;min-width:100px}',
