@@ -1,5 +1,5 @@
 // 2019 평가원(한국교육과정평가원) 중3 국어 [24~26] 극지방 개발(가) vs 보존(나)
-// 왼쪽: 지문 + <자료> (따로 스크롤) · 오른쪽: 객관식 3문항(15점) + 서술형 2문항(30점) + 논술형 3문항(55점) + 선택 보너스(+3점)
+// 왼쪽: 지문 + <자료> (따로 스크롤) · 오른쪽: 객관식 3문항(15점) + 서술형 2문항(24점: 12+12) + 논술형 3문항+연결·확장(61점: 20+15+20+사례 고르기 6) + 선택 보너스(+3점)
 //   채점표(요소별 부분점수 · 자가 체크 · ○/△/× 채점 · 선택 보너스 0/+1/+2/+3 · 피드백) + PNG 합본 저장
 // 새 유형 테스트 페이지: 기존 kor.html / kor-pen.js / 대시보드 / 구글 시트는 건드리지 않음.
 (function () {
@@ -9,7 +9,7 @@
   var LSK_OLD = 'kor-kice-polar-v1';
   var root = document.getElementById('korapp');
   var OPT = ['①', '②', '③', '④', '⑤'];
-  var BONUS_PROMPT = '이 글과 비슷한 갈등이나 문제가 우리 학교·동네·뉴스에도 하나 있다면 무엇인가요? 떠오르면 어떤 점이 닮았는지와 내 생각을 써 보세요. (안 떠오르면 비워 둬도 괜찮아요!)';
+  var BONUS_PROMPT = '오늘 학교나 집에서 이 글과 비슷한 장면이 있었다면 간단히 써 보세요! (안 써도 괜찮아요 · 잘 쓰면 +3점 보너스!)';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -86,29 +86,29 @@
     }
   ];
 
-  // ===== Section B · 서술형 2문항 (총 30점, 각 15점 · 문제 안 점수 부분별 채점) =====
+  // ===== Section B · 서술형 2문항 (총 24점, 각 12점: 3·3·6 / 4·4·4 · 문제 안 점수 부분별 채점) =====
   var SHORT = [
     {
-      id: 'b1', no: 4, idx: 1, pts: 15,
-      prompt: '(가)의 핵심 주장(4점)과 (나)의 핵심 주장(4점)을 모두 넣어, 두 글을 비교할 때 가장 큰 차이점(7점)을 한 문장으로 쓰시오.',
+      id: 'b1', no: 4, idx: 1, pts: 12,
+      prompt: '(가)의 핵심 주장(3점)과 (나)의 핵심 주장(3점)을 모두 넣어, 두 글을 비교할 때 가장 큰 차이점(6점)을 한 문장으로 쓰시오.',
       rubric: [
-        { w: 4, html: '(가)의 핵심 주장' },
-        { w: 4, html: '(나)의 핵심 주장' },
-        { w: 7, html: '두 글을 비교할 때 가장 큰 차이점' }
+        { w: 3, html: '(가)의 핵심 주장' },
+        { w: 3, html: '(나)의 핵심 주장' },
+        { w: 6, html: '두 글을 비교할 때 가장 큰 차이점' }
       ]
     },
     {
-      id: 'b2', no: 5, idx: 2, pts: 15,
-      prompt: '(가) 글쓴이가 (나)의 ‘환경 보존’ 주장을 듣는다면 어떤 점을 반박할까요? (가)의 근거(5점)를 바탕으로 반박할 내용(5점)과 그 이유(5점)를 쓰시오.',
+      id: 'b2', no: 5, idx: 2, pts: 12,
+      prompt: '(가) 글쓴이가 (나)의 ‘환경 보존’ 주장을 듣는다면 어떤 점을 반박할까요? (가)의 근거(4점)를 바탕으로 반박할 내용(4점)과 그 이유(4점)를 쓰시오.',
       rubric: [
-        { w: 5, html: '(가)의 근거' },
-        { w: 5, html: '반박할 내용' },
-        { w: 5, html: '그 이유' }
+        { w: 4, html: '(가)의 근거' },
+        { w: 4, html: '반박할 내용' },
+        { w: 4, html: '그 이유' }
       ]
     }
   ];
 
-  // ===== Section C · 논술형 3문항 (총 55점: 논리·비판 20 + 창의적 대안 15 + 공감·성찰 20 · 요소별 부분점수) =====
+  // ===== Section C · 논술형 4문항 (총 61점: 논리·비판 20 + 창의적 대안 15 + 공감·성찰 20 + 연결·확장 6 · 요소별 부분점수) =====
   var SUBJ = [
     {
       id: 's4', no: 6, tag: '논리 + 비판', sub: '', pts: 20,
@@ -143,6 +143,20 @@
         { w: 5, g: '성찰·메타인지 · 10점', html: '보완 방법 — 그 문제점을 줄이거나 고칠 현실적인 방법을 썼는가?', plain: '성찰② 보완 방법' }
       ],
       guide: '(예: 내가 (가)의 개발을 지지한다면) (나) 쪽 사람은 “북극곰과 크릴새우가 이미 생존의 위협을 받고 있는데, 경제 이익 때문에 생태계를 더 망가뜨릴 수 있다”고 걱정할 수 있어요. “환경이 걷잡을 수 없이 나빠질 수 있다는 걱정 충분히 이해합니다”처럼 먼저 달래고, 스스로 반대 입장이 되어 “개발하더라도 사고가 나면 환경 오염을 막기 어렵다”는 문제점을 찾아 “환경 보증금과 통행료 적립으로 복원 기금을 마련한다” 같은 보완책을 쓰면 좋아요.'
+    },
+    {
+      id: 's9', no: 9, tag: '연결 · 확장', sub: '사례 고르기 · 6점', pts: 6,
+      seeds: [
+        '국립공원 케이블카 설치 찬반',
+        '바다 갯벌 간척·매립 개발 vs 생태 보존',
+        '도시 숲·그린벨트 해제 vs 보존'
+      ],
+      prompt: '위 3가지 사례 중 이 글과 가장 닮은 하나를 고르고, ① 어떤 점이 닮았는지(3점)와 ② 내 생각(3점)을 써 보세요.',
+      rubric: [
+        { w: 3, html: '닮은 점 연결 (3점) — 고른 사례가 이 글 (가)·(나)의 내용(경제적 개발 vs 환경 보존)과 어떤 점이 닮았는지 썼는가?', plain: '닮은 점 연결' },
+        { w: 3, html: '내 생각 정리 (3점) — 그 사례에 대한 내 생각을 분명하게 정리했는가?', plain: '내 생각 정리' }
+      ],
+      guide: '(예: 바다 갯벌 간척·매립 개발 vs 생태 보존을 골랐다면) “갯벌을 매립하면 항만·농지·산업 용지를 얻을 수 있지만, 그 과정에서 갯벌 생태계가 파괴되고 수산 자원이 줄어든다는 점이 (가)와 (나)의 대립과 닮았습니다. 경제적 이익도 중요하지만, 한 번 훼손하면 되돌리기 어려운 생태계를 먼저 지켜야 한다고 생각합니다.”처럼 고른 사례와 두 관점의 대립을 연결하고 내 생각을 정리하면 좋아요.'
     }
   ];
 
@@ -153,7 +167,7 @@
     var d = {
       v: 2, fs: 18, pick: {}, strokes: {}, submitted: false,
       selfchk: {}, rubric: {}, feedback: {}, bonus: '',
-      retestUsed: false, retest: { mcq: {}, sub: {}, rewrite: {} }
+      retestUsed: false, retest: { mcq: {}, sub: {}, rewrite: {} }, seedIdx: -1
     };
     d.strokes.bonus = [];
     d.feedback.bonus = '';
@@ -182,7 +196,7 @@
       ['q1', 'q2', 'q3'].forEach(function (k) { if (OPT.indexOf(s.pick[k]) >= 0) d.pick[k] = s.pick[k]; });
     }
     if (s.strokes && typeof s.strokes === 'object') {
-      ['b1', 'b2', 's4', 's5', 's6', 'bonus'].forEach(function (id) {
+      ['b1', 'b2', 's4', 's5', 's6', 's9', 'bonus'].forEach(function (id) {
         if (Array.isArray(s.strokes[id])) {
           d.strokes[id] = s.strokes[id].filter(function (st) {
             return st && st.kind === 'pen' && Array.isArray(st.pts) && st.pts.length;
@@ -215,6 +229,9 @@
     });
     if (s.bonus === '0' || s.bonus === '1' || s.bonus === '2' || s.bonus === '3') d.bonus = s.bonus;
     if (s.feedback && typeof s.feedback.bonus === 'string') d.feedback.bonus = s.feedback.bonus.slice(0, 500);
+    // 사례 씨앗(연결·확장) 선택 (없으면 -1 그대로 → 기존 저장 데이터 100% 호환)
+    var si0 = parseInt(s.seedIdx, 10);
+    if (si0 >= 0 && si0 <= 2) d.seedIdx = si0;
     // 재시험·보완 상태 (없으면 빈 값 그대로 → 기존 저장 데이터 100% 호환)
     d.retestUsed = !!s.retestUsed;
     if (s.retest && typeof s.retest === 'object') {
@@ -982,6 +999,17 @@
       +   '<span class="qm sc' + (scN ? ' on' : '') + '" id="scbadge_' + s.id + '">자가 체크 ' + scN + '/' + scM + '</span>'
       +   '<span class="qm ' + (n ? 'o' : 'none') + '" id="badge_' + s.id + '">' + (n ? '✍️ 작성 완료' : '아직 안 씀') + '</span>'
       + '</span></div>';
+    if (s.seeds && s.seeds.length) {
+      h += '<div class="seedbox" role="radiogroup" aria-label="사례 씨앗 고르기">'
+        + '<div class="seedh"><b>🌱 사례 씨앗</b><small>이 글과 가장 닮은 사례 하나를 눌러 고르세요 · 자동 저장</small></div><div class="seeds">';
+      s.seeds.forEach(function (t, i) {
+        var on = ST.seedIdx === i;
+        h += '<button type="button" class="seedbtn' + (on ? ' on' : '') + '" data-seed="' + i + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">'
+          + '<span class="seedn">' + (i + 1) + '</span><span class="seedt">' + esc(t) + '</span>'
+          + (on ? '<span class="seedchk">✓ 고름</span>' : '') + '</button>';
+      });
+      h += '</div></div>';
+    }
     h += '<div class="qstem sp">' + s.prompt + '</div>';
     // 채점 요소 (요소마다 점수)
     h += '<div class="rubble"><div class="rbh"><span>📌 채점 요소</span><small>' + s.pts + '점 · 요소마다 점수가 따로 있어요</small></div><ol class="rblist">';
@@ -1102,7 +1130,7 @@
       h += '</div>';
     });
     h += '<div class="rbq" id="rbq_bonus">'
-      + '<div class="rbqh"><b>★ 선택 보너스 · 연결·확장</b><span class="qpts">최대 +3점</span><span class="rbsum" id="rbsum_bonus">+' + bonusScore() + ' / 3점</span></div>'
+      + '<div class="rbqh"><b>★ 선택 보너스 · 학교·집에서 본 장면</b><span class="qpts">최대 +3점</span><span class="rbsum" id="rbsum_bonus">+' + bonusScore() + ' / 3점</span></div>'
       + '<div class="rblegend">안 써도 감점 없어요. 잘 썼다고 생각되면 <b>0 / +1 / +2 / +3</b> 중 하나를 고르세요. (같은 칩을 다시 누르면 대기로 돌아가요)</div>'
       + '<div class="rbctl"><span class="rbchips bonuschips">'
       + [0, 1, 2, 3].map(function (n) {
@@ -1120,7 +1148,7 @@
   function bonusHtml() {
     var n = strokesOf('bonus').length;
     var h = '<div class="card scard bncard" id="card_bonus">';
-    h += '<div class="qhead"><span class="qno bn">★</span><span class="qtag bn">선택 보너스 · 연결·확장</span><span class="qpts">최대 +3점</span>'
+    h += '<div class="qhead"><span class="qno bn">★</span><span class="qtag bn">선택 보너스 · 학교·집에서 본 장면</span><span class="qpts">최대 +3점</span>'
       + '<span class="qms"><span class="qm ' + (n ? 'o' : 'none') + '" id="badge_bonus">' + (n ? '✍️ 작성 완료' : '아직 안 씀 · 비워도 OK') + '</span></span></div>';
     h += '<div class="bnnote">선택 · 안 써도 감점 없음 (잘 쓰면 최대 +3점)</div>';
     h += '<div class="qstem sp">' + BONUS_PROMPT + '</div>';
@@ -1181,9 +1209,9 @@
       h += '<div class="rbig"><span>객관식 즉시 채점 결과</span><b class="' + (mcqScore() === mcqMax() ? 'allok' : '') + '">' + mcqScore() + ' / ' + mcqMax() + '점</b></div>';
       h += rows;
       h += '<div class="rexps">' + expls + '</div>';
-      h += '<div class="rsubj">서술형: 2문항 중 <b>' + shdone + '문항</b> 작성 ✍️ · 논술형: 3문항 중 <b>' + sdone + '문항</b> 작성 ✍️ · 선택 보너스: <b>' + (bdone ? '작성 ✍️' : '비움') + '</b> — 아래 채점표에서 ○ / △ / ×로 채점해 보세요.</div>';
+      h += '<div class="rsubj">서술형: ' + SHORT.length + '문항 중 <b>' + shdone + '문항</b> 작성 ✍️ · 논술형: ' + SUBJ.length + '문항 중 <b>' + sdone + '문항</b> 작성 ✍️ · 선택 보너스: <b>' + (bdone ? '작성 ✍️' : '비움') + '</b> — 아래 채점표에서 ○ / △ / ×로 채점해 보세요.</div>';
     } else {
-      h += '<div class="rpending">‘채점 · 결과 보기’를 누르면 객관식 정답과 문항별 해설이 열리고 결과가 저장돼요. 서술형·논술형은 아래 채점표에서 ○ / △ / ×로 바로 채점할 수 있어요. (현재 서술형 2문항 중 <b>' + shdone + '문항</b>, 논술형 3문항 중 <b>' + sdone + '문항</b> 작성 ✍️ · 선택 보너스 <b>' + (bdone ? '작성 ✍️' : '비움') + '</b>)</div>';
+      h += '<div class="rpending">‘채점 · 결과 보기’를 누르면 객관식 정답과 문항별 해설이 열리고 결과가 저장돼요. 서술형·논술형은 아래 채점표에서 ○ / △ / ×로 바로 채점할 수 있어요. (현재 서술형 ' + SHORT.length + '문항 중 <b>' + shdone + '문항</b>, 논술형 ' + SUBJ.length + '문항 중 <b>' + sdone + '문항</b> 작성 ✍️ · 선택 보너스 <b>' + (bdone ? '작성 ✍️' : '비움') + '</b>)</div>';
     }
     h += shortGradeHtml();
     h += rubricTableHtml();
@@ -1194,7 +1222,7 @@
   function submitHtml() {
     var h = '<div class="card fcard" id="rescard">';
     h += '<div class="ftitle">📊 채점 · 피드백 결과 카드</div>';
-    h += '<div class="fdesc">객관식 ' + MCQ.length + '문항(' + mcqMax() + '점)은 고르는 즉시, 서술형 2문항(' + shortMax() + '점)과 논술형 3문항(' + subjMax() + '점)은 아래 채점표에서 ○ / △ / ×로 채점하면 바로 계산돼요. 선택 보너스(+3점)는 쓴 경우에만 0 / +1 / +2 / +3 중에서 골라 주세요.</div>';
+    h += '<div class="fdesc">객관식 ' + MCQ.length + '문항(' + mcqMax() + '점)은 고르는 즉시, 서술형 2문항(' + shortMax() + '점)과 논술형 4문항(' + subjMax() + '점)은 아래 채점표에서 ○ / △ / ×로 채점하면 바로 계산돼요. 선택 보너스(+3점)는 쓴 경우에만 0 / +1 / +2 / +3 중에서 골라 주세요.</div>';
     h += '<div class="fmiss" id="fmiss"></div>';
     h += '<button type="button" class="go" id="btnGrade">' + (ST.submitted ? '↻ 다시 채점 · 결과 새로 보기' : '채점 · 결과 보기') + '</button>';
     h += resultHtml();
@@ -1217,13 +1245,13 @@
     h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 ' + MCQ.length + '문항 (' + mcqMax() + '점)</b><small>원문 그대로 — 관점 비교 · 논증 근거 · 쓰기 윤리 (각 5점)</small></div>';
     MCQ.forEach(function (q) { h += mcqHtml(q); });
 
-    h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 2문항 (' + shortMax() + '점)</b><small>15점 + 15점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
+    h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 2문항 (' + shortMax() + '점)</b><small>12점 + 12점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
     SHORT.forEach(function (s) { h += shortHtml(s); });
 
-    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 3문항 (' + subjMax() + '점)</b><small>20 + 15 + 20 · 논리 + 비판 · 창의적 대안 · 공감 · 성찰</small></div>';
+    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 4문항 (' + subjMax() + '점)</b><small>20 + 15 + 20 + 연결·확장 6 · 논리 + 비판 · 창의적 대안 · 공감 · 성찰</small></div>';
     SUBJ.forEach(function (s) { h += subjHtml(s); });
 
-    h += '<div class="sect"><span class="sectn">선택 보너스</span><b>연결·확장 (+3점 · 선택)</b><small>떠오르면 쓰고, 안 떠오르면 비워 둬도 감점 없어요</small></div>';
+    h += '<div class="sect"><span class="sectn">선택 보너스</span><b>학교·집에서 본 장면 (+3점 · 선택)</b><small>안 써도 감점 없음 · 잘 쓰면 최대 +3점 보너스</small></div>';
     h += bonusHtml();
 
     h += submitHtml();
@@ -1258,6 +1286,15 @@
         renderRight();
         var c = document.getElementById('card_' + qid);
         if (c) { try { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { c.scrollIntoView(); } }
+      };
+    });
+    // 사례 씨앗 고르기 (선택은 자동 저장)
+    rt.querySelectorAll('.seedbtn').forEach(function (bt) {
+      bt.onclick = function () {
+        var i = parseInt(bt.getAttribute('data-seed'), 10);
+        ST.seedIdx = (ST.seedIdx === i) ? -1 : i;
+        save();
+        renderRight();
       };
     });
     // 채점 버튼
@@ -1682,6 +1719,14 @@
         : (s.no + '번 · ' + s.tag + (s.sub ? ' (' + s.sub + ')' : '') + '  [' + scLbl + ']');
       items.push({ t: 'head', text: headTxt, y: y });
       y += 42;
+      if (s.seeds && s.seeds.length) {
+        addText('🌱 사례 씨앗 (하나 고르기)', 'bold 20px ' + F, '#1e6b3a', 28, 2);
+        s.seeds.forEach(function (st, si) {
+          var sel = (ST.seedIdx === si);
+          addText((si + 1) + '. ' + st + (sel ? '   ◀ 선택' : ''), (sel ? 'bold ' : '') + '19px ' + F, sel ? '#1e6b3a' : '#5a6577', 26, 0);
+        });
+        addText((ST.seedIdx >= 0 && ST.seedIdx < s.seeds.length) ? ('🌱 고른 사례: ' + (ST.seedIdx + 1) + '. ' + s.seeds[ST.seedIdx]) : '🌱 고른 사례: 고르지 않음', 'bold 20px ' + F, '#1e6b3a', 28, 8);
+      }
       var lines = wrapLines(scratch, isShort ? s.prompt : stripTags(s.prompt), W - PX * 2, '23px ' + F);
       items.push({ t: 'text', lines: lines, font: '23px ' + F, color: '#33405a', lh: 33, y: y });
       y += lines.length * 33 + 10;
@@ -1729,7 +1774,7 @@
     }
     function addBonusPad() {
       var scLbl = '+' + bonusScore() + ' / 3점';
-      items.push({ t: 'head', text: '★ 선택 보너스 · 연결·확장  [' + scLbl + ' · 선택]', y: y });
+      items.push({ t: 'head', text: '★ 선택 보너스 · 학교·집에서 본 장면  [' + scLbl + ' · 선택]', y: y });
       y += 42;
       var lines = wrapLines(scratch, BONUS_PROMPT, W - PX * 2, '23px ' + F);
       items.push({ t: 'text', lines: lines, font: '23px ' + F, color: '#33405a', lh: 33, y: y });
@@ -1743,7 +1788,7 @@
     }
 
     addText('2019 평가원 중3 국어 [24~26] 극지방 개발 vs 보존', 'bold 32px ' + F, '#1d2430', 44, 6);
-    addText('내 손글씨 답안 (서술형 4~5번 · 논술형 6~8번 · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
+    addText('내 손글씨 답안 (서술형 4~5번 · 논술형 6~9번(연결·확장 포함) · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
     var subAny = anySubjScored(), shAny = anyShortScored(), scoredAny = (subAny || shAny);
     addText('객관식 점수: ' + mcqScore() + ' / ' + mcqMax() + '점   ·   서술형 점수: ' + (shAny ? (shortTotal() + ' / ' + shortMax() + '점') : '채점 대기 / ' + shortMax() + '점'), 'bold 24px ' + F, '#2d5bb8', 36, 0);
     addText('논술형 점수: ' + (subAny ? (subjTotal() + ' / ' + subjMax() + '점') : '채점 대기 / ' + subjMax() + '점')
@@ -2099,6 +2144,17 @@
     '.retryrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}',
     '.retryrow .rnote{font-size:12px;color:#5a6577;line-height:1.4}',
     '.card,.retrybox,.rbq,.passbadge{scroll-margin-top:74px}',
+    '.seedbox{margin:0 0 9px;background:#f2fbf5;border:1.5px solid #c7e6d0;border-radius:12px;padding:9px 10px}',
+    '.seedh{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}',
+    '.seedh b{font-size:13.5px;color:#1e6b3a}',
+    '.seedh small{font-size:11.5px;color:#5a6577;font-weight:700}',
+    '.seeds{display:flex;flex-direction:column;gap:6px}',
+    '.seedbtn{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;font:inherit;font-size:14.5px;line-height:1.5;padding:9px 11px;border-radius:11px;border:2px solid #cfe5d6;background:#fff;color:#1d2430;word-break:keep-all}',
+    '.seedbtn .seedn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e3f4e8;color:#1e6b3a;font-size:12px;font-weight:900;margin-top:1px}',
+    '.seedbtn .seedt{flex:1;min-width:0}',
+    '.seedchk{flex:0 0 auto;font-size:11.5px;font-weight:900;color:#fff;background:#1e8a45;border-radius:9px;padding:2px 6px;white-space:nowrap;margin-top:2px}',
+    '.seedbtn.on{border-color:#1e8a45;background:#e8f7ed}',
+    '.seedbtn.on .seedn{background:#1e8a45;color:#fff}',
     '.fnote{margin-top:12px;font-size:12.5px;color:#7a8499;line-height:1.5;border-top:1px dashed #d2d9e5;padding-top:8px}',
 '  .msw{display:none}',
 '@media (max-width:819px){',
@@ -2139,6 +2195,7 @@
 '  button.go{padding:14px;font-size:17px}',
 '  .sbox b{font-size:17px}',
 '  .passbadge .pbmain{font-size:16px}',
+'  .seedbtn{min-height:44px;padding:10px 11px;font-size:15px}',
 '  .penwrap.rwpen canvas{height:150px}',
 '  .rmode{min-height:40px}',
 '  .rdonebtn{min-height:46px}',
