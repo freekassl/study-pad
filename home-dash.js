@@ -10,12 +10,12 @@
     {
       sat: '2026-12-19', sun: '2026-12-20', mon: '2026-12-21',
       vocab: { sat: 'vocab-w1-sat', sun: 'vocab-w1-sun' },
-      vocabUrl: { sat: 'vocab.html?day=sat', sun: 'vocab.html?day=sun' },
+      vocabUrl: { sat: 'vocab.html?day=sat&v=2', sun: 'vocab.html?day=sun&v=2' },
       // 국어: 새 시험형 페이지 2지문 (100점 시험형, 이 기기 localStorage에 답안 저장, PNG 내보내기 · 시트 기록 없음)
       //   12/20: 오늘 2지문 — 지문 1 극지방 개발 vs 보존(kor-kice.html) + 지문 2 지역 축제 내실화(kor-kice-2.html)
-      kor: { sun: { set: '국어KICE', url: 'kor-kice.html', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 오늘 2지문 (100점 + 보너스 3)', status: '95점 통과 · 객관식 + 서술형 30 + 논술형', links: [
-        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 30 · 논술형 55', url: 'kor-kice.html' },
-        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-kice-2.html' }
+      kor: { sun: { set: '국어KICE', url: 'kor-kice.html?v=15', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 오늘 2지문 (100점 + 보너스 3)', status: '95점 통과 · 객관식 + 서술형 30 + 논술형', links: [
+        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 30 · 논술형 55', url: 'kor-kice.html?v=15' },
+        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-kice-2.html?v=14' }
       ] } },
       // 역사: history3-1.html 이 이 기기 localStorage[key] = {pass,sent,done} 를 남기고, 결과를 보내면 시트 제출에 '<set>-결과-통과' 줄이 생김
       his: { sun: { set: '중3역사1', url: 'history3-1.html', key: 'his-w1-sun', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' } },
@@ -668,12 +668,12 @@
   // 과목 용돈 계산에는 넣지 않고, 그 날짜에만 카드로 보여 줌.
   var K2_TRIAL = {
     '2026-12-20': [{
-      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-ajin.html',
+      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-ajin.html?v=14',
       what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 + 보너스 3)',
       status: '95점 통과 · 객관식 10 + 서술형 30 + 논술형 60',
       links: [
-        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=1' },
-        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=2' }
+        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=1&v=14' },
+        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=2&v=14' }
       ]
     }]
   };
@@ -895,7 +895,7 @@
     var mathCounted = w.math.rule !== null && tasks.length > 0;
     var mathDone = mathCounted && hwAll; // 그날 숙제 항목 모두 통과 = 수학 완료
     var kc = (w.kor && w.kor[day]) || null;
-    var kice = !!(kc && (kc.url === 'kor-kice.html' || (kc.links && kc.links.length))); // 새 시험형: 시트 채점 기록 없음
+    var kice = !!(kc && (String(kc.url || '').indexOf('kor-kice') === 0 || (kc.links && kc.links.length))); // 새 시험형: 시트 채점 기록 없음
     if (kc && !kice) loadKor(kc);
     var ks = kice ? null : korSheet(kc);
     var kItems = (kc && !kice) ? korItems(kc) : [];

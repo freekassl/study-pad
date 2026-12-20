@@ -474,6 +474,7 @@
       +   '<button type="button" data-rwact="erase" data-rwkey="' + key + '">🧽 지우개</button>'
       +   '<button type="button" data-rwact="undo" data-rwkey="' + key + '">↶ 되돌리기</button>'
       +   '<button type="button" data-rwact="clear" data-rwkey="' + key + '">전체 지우기</button>'
+      +   penSizeChipsHtml()
       +   '<span class="pstat" id="stat_rw_' + key + '"></span>'
       + '</div>';
   }
@@ -616,7 +617,7 @@
         snap(); eraseAt(p); pad.redraw();
       } else {
         snap();
-        arr().push({ kind: 'pen', color: '#111111', w: PEN_W, ar: (r.width || 1) / (r.height || 1), pts: [p] });
+        arr().push({ kind: 'pen', color: '#111111', w: PEN_W, sw: penSizeMul(), ar: (r.width || 1) / (r.height || 1), pts: [p] });
         pad.redraw();
       }
       e.preventDefault();
@@ -775,6 +776,39 @@
   // ===== 필기(펜 전용) 공통 =====
   var MODE = 'pen';                  // 'pen' | 'erase'
   var PEN_W = 2.8 / 260;             // 펜 굵기(칸 높이 1 기준)
+  // ── 펜 굵기(가늘게/보통/굵게): 새 획에만 적용되고, 기존 획은 각자 저장된 sw로 그대로 그려짐 ──
+  var SUBJ_PEN_W = 3.2 / 420;        // 논술형(.subjpen, 높이 420) 전용 기본 굵기(보통 ≈ 3.2~3.5px)
+  var PEN_SIZES = { thin: 0.6, normal: 1, thick: 1.45 };
+  var PEN_SIZE_KEY = 'penSize';
+  var PEN_SIZE_LABEL = { thin: '가늘게', normal: '보통', thick: '굵게' };
+  var penSize = (function () { try { var v = localStorage.getItem(PEN_SIZE_KEY); return PEN_SIZES[v] ? v : 'normal'; } catch (e) { return 'normal'; } })();
+  function penSizeMul() { return PEN_SIZES[penSize] || 1; }
+  function padBaseW(canvas) { return (canvas && canvas.closest && canvas.closest('.subjpen')) ? SUBJ_PEN_W : PEN_W; }
+  function penSizeChipsHtml() {
+    var h = '<span class="psize" role="group" aria-label="펜 굵기">';
+    ['thin', 'normal', 'thick'].forEach(function (k) {
+      var on = penSize === k;
+      h += '<button type="button" class="psb' + (on ? ' on' : '') + '" data-psize="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="펜 굵기 ' + PEN_SIZE_LABEL[k] + '"><i class="psdot"></i>' + PEN_SIZE_LABEL[k] + '</button>';
+    });
+    return h + '</span>';
+  }
+  function syncPenSizeUI() {
+    document.querySelectorAll('.psize [data-psize]').forEach(function (b) {
+      var on = b.getAttribute('data-psize') === penSize;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = (e.target && e.target.closest) ? e.target.closest('.psize [data-psize]') : null;
+    if (!b) return;
+    e.preventDefault();
+    var v = b.getAttribute('data-psize');
+    if (!PEN_SIZES[v]) return;
+    penSize = v;
+    try { localStorage.setItem(PEN_SIZE_KEY, v); } catch (x) {}
+    syncPenSizeUI();
+  });
   var ERASE_R = 14;                  // 지우개 반경(css px)
   var penDown = 0, lastPenTime = 0;  // 손바닥 거르기용
   var UNDO = {};                     // padId -> strokes 스냅샷 배열
@@ -801,7 +835,7 @@
     strokes.forEach(function (s) {
       var k = strokeK(s, W, H), col = s.color || '#111111';
       ctx.strokeStyle = col; ctx.fillStyle = col;
-      var pts = s.pts, w0 = s.w || PEN_W;
+      var pts = s.pts, w0 = (s.w || PEN_W) * (s.sw || 1);
       if (pts.length === 1) {
         ctx.beginPath();
         ctx.arc(pts[0].u * k, pts[0].v * k, Math.max(1.1, w0 * k * (0.6 + (pts[0].p || 0.5)) / 2), 0, Math.PI * 2);
@@ -1013,6 +1047,7 @@
       + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
       + '<button type="button" data-act="undo" data-pad="' + s.id + '">↶ 되돌리기</button>'
       + '<button type="button" data-act="clear" data-pad="' + s.id + '">전체 지우기</button>'
+      + penSizeChipsHtml()
       + '<span class="pstat" id="stat_' + s.id + '"></span>'
       + '</div>';
     h += '<div class="penhint">펜으로만 써져요 · 손가락으로는 위아래 스크롤</div>';
@@ -1073,6 +1108,7 @@
         + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
         + '<button type="button" data-act="undo" data-pad="' + s.id + '">↶ 되돌리기</button>'
         + '<button type="button" data-act="clear" data-pad="' + s.id + '">전체 지우기</button>'
+        + penSizeChipsHtml()
         + '<span class="pstat" id="stat_' + s.id + '"></span>'
         + '</div>';
       h += '<div class="penhint">펜으로만 써져요 · 손가락으로는 위아래 스크롤</div>';
@@ -1102,6 +1138,7 @@
       + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
       + '<button type="button" data-act="undo" data-pad="' + s.id + '">↶ 되돌리기</button>'
       + '<button type="button" data-act="clear" data-pad="' + s.id + '">전체 지우기</button>'
+      + penSizeChipsHtml()
       + '<span class="pstat" id="stat_' + s.id + '"></span>'
       + '</div>';
     h += '<div class="penhint">펜으로만 써져요 · 손가락으로는 위아래 스크롤</div>';
@@ -1204,6 +1241,7 @@
       + '<button type="button" data-act="erase" data-pad="bonus">🧽 지우개</button>'
       + '<button type="button" data-act="undo" data-pad="bonus">↶ 되돌리기</button>'
       + '<button type="button" data-act="clear" data-pad="bonus">전체 지우기</button>'
+      + penSizeChipsHtml()
       + '<span class="pstat" id="stat_bonus"></span>'
       + '</div>';
     h += '<div class="penhint">펜으로만 써져요 · 손가락으로는 위아래 스크롤</div>';
@@ -1604,7 +1642,7 @@
         snap(); eraseAt(p); pad.redraw();
       } else {
         snap();
-        ST.strokes[id].push({ kind: 'pen', color: '#111111', w: PEN_W, ar: (r.width || 1) / (r.height || 1), pts: [p] });
+        ST.strokes[id].push({ kind: 'pen', color: '#111111', w: padBaseW(canvas), sw: penSizeMul(), ar: (r.width || 1) / (r.height || 1), pts: [p] });
         pad.redraw();
       }
       e.preventDefault();
@@ -1889,7 +1927,7 @@
           var k = it.k, ox = it.x + 20 + Math.max(0, (it.aw - it.dw) / 2) - it.minU * k, oy = it.y + 30 - it.minV * k;
           ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111111'; ctx.fillStyle = '#111111';
           it.strokes.forEach(function (s) {
-            var pts = s.pts, w0 = s.w || PEN_W;
+            var pts = s.pts, w0 = (s.w || PEN_W) * (s.sw || 1);
             if (pts.length === 1) {
               ctx.beginPath();
               ctx.arc(ox + pts[0].u * k, oy + pts[0].v * k, Math.max(1.6, w0 * k * (0.6 + (pts[0].p || 0.5)) / 2), 0, Math.PI * 2);
@@ -2054,6 +2092,13 @@
     '.pentools button{font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:#1d2430}',
     '.pentools button.on{border-color:#1d2430;background:#1d2430;color:#fff}',
     '.pstat{margin-left:auto;font-size:12.5px;font-weight:800;color:#2d5bb8;white-space:nowrap}',
+    '.pentools .psize{display:inline-flex;align-items:center;gap:3px;padding:2px 3px;border:1.5px solid #d2d9e5;border-radius:999px;background:#f7f9fc;flex:0 0 auto;max-width:100%}',
+    '.pentools .psize .psb{display:inline-flex;align-items:center;gap:4px;min-height:0;padding:5px 8px;border:0;border-radius:999px;background:transparent;font-size:12px;font-weight:800;line-height:1;color:#4a5568;white-space:nowrap}',
+    '.pentools .psize .psb.on{background:#1d2430;color:#fff}',
+    '.pentools .psize .psdot{display:inline-block;flex:0 0 auto;border-radius:50%;background:currentColor}',
+    '.pentools .psize .psb[data-psize="thin"] .psdot{width:3px;height:3px}',
+    '.pentools .psize .psb[data-psize="normal"] .psdot{width:5px;height:5px}',
+    '.pentools .psize .psb[data-psize="thick"] .psdot{width:8px;height:8px}',
     '.penhint{font-size:12.5px;color:#7a8499;margin-top:5px;line-height:1.4}',
     '.selfchk{margin-top:9px;border-top:1.5px dashed #d8dfeb;padding-top:8px}',
     '.sc-h{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}',
