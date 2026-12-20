@@ -1,0 +1,1152 @@
+// 2019 평가원(한국교육과정평가원) 중3 국어 [22~23] 지역 축제 내실화
+// 왼쪽: 지문 + 〈자료〉 (따로 스크롤) · 오른쪽: 객관식 2문항(30점) + 논술형 3문항(70점)
+//   100점 시험형 루브릭(필수 요소별 부분점수 · 자가 체크 · ○/△/× 채점 · 피드백) + PNG 합본 저장
+// 새 유형 테스트 페이지: 기존 kor.html / kor-pen.js / 대시보드 / 구글 시트는 건드리지 않음.
+(function () {
+  if (!document.getElementById('korapp')) return;
+
+  var LSK = 'kor-kice-festival-v1';
+  var root = document.getElementById('korapp');
+  var OPT = ['①', '②', '③', '④', '⑤'];
+  var TOTALQ = 5;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // ===== 2019 KICE 중3 국어 [22~23] 원문 (PDF 9쪽 그대로) =====
+  var PASSAGE = [
+    '1990년대에 지방 자치제가 본격적으로 시행된 이후 현재 전국적으로 1,000여 개 이상의 지역 축제가 열리고 있다. 지역 축제는 지역 주민의 단합에 이바지하고 지역 경제를 활성화시키는 역할을 한다. 그러나 각 지역의 축제들이 주로 대중 공연을 하거나 기념품 및 먹거리를 판매하는 방식으로 유사하게 진행되다 보니 지역 축제는 본래의 긍정적인 역할을 다하지 못하고 있다. 이에 따라 유사한 방식의 지역 축제가 확산되는 것에 대한 우려와 함께 지역 축제 내실화의 필요성이 제기되고 있다. 지금부터 지역 축제를 내실화하기 위한 방안을 살펴보자.',
+    '지역 축제를 내실화할 수 있는 첫째 방안은 그 지역만의 개성을 담는 것이다. 성공적이라고 평가받고 있는 지역 축제들의 사례를 살펴보자. <span class="hl"><b class="sym">㉠</b>‘안동민속축제’와 ‘강릉단오제’는 각 지역의 전통문화인 안동 탈놀이와 강릉 단오굿을 활용하였다. 부산의 ‘조선통신사 축제’도 조선 통신사의 무사 항해를 기원하는 해신제를 재현하는 등 그 지역의 전통문화를 활용하였다. 그러므로 성공적인 지역 축제들은 전통문화를 활용하였음을 알 수 있다.</span> 이외에도 그 지역의 특산물과 생태 환경 등 지역적 특성을 활용한 축제를 개발해서 성공한 사례도 많다. 이렇게 그 지역만의 개성을 담아 다른 지역과 차별화한다면 지역의 자긍심 고취와 관광객 유치라는 두 마리 토끼를 모두 잡을 수 있을 것이다.',
+    '내실화의 둘째 방안은 지역 축제의 효율적 운영이다. 축제에 지원되는 정부의 예산은 한정되어 있는데, 지역 축제의 수가 많아지면서 몇몇 지방 자치 단체들은 축제 예산 확보에 어려움을 겪고 있다. 지역만의 개성을 담아 지역 축제를 차별화할 수 있는 좋은 아이디어가 있어도 예산이 부족하면 내실 있게 운영하는 데 한계가 있다. 이를 해결할 수 있는 방법은 주제가 유사한 축제를 통합하는 것이다. 부여와 공주는 ‘백제 문화’라는 주제로 각각 진행했던 지역 축제를 ‘세계대백제전’이라는 하나의 축제로 통합하였다. 그 결과 예산을 효율적으로 사용하면서도 축제의 내용은 더욱 풍성해져 관광객들로부터 좋은 반응을 얻고 있다.',
+    '지역 축제를 내실화하기 위해서는 무엇보다 내용 측면에서 지역의 개성을 담아 다른 지역 축제와 차별화하는 것이 중요하다. 그리고 이에 더해 운영 측면에서도 지방 자치 단체들이 서로 협력하여 예산을 효율적으로 활용하는 것이 필요하다. 이러한 노력을 지속적으로 해 나간다면 지역 축제는 지역 주민의 단합과 지역 경제 활성화라는 본래의 역할을 회복할 수 있게 될 것이다.'
+  ];
+
+  // 23번 <자료>: 윗글의 중심 내용을 요약한 것 (원문 그대로, ⓐ~ⓔ 포함)
+  var JARYO_HTML = ''
+    + '<div class="jwin">'
+    +   '<div class="jchrome"><span>📄 〈자 료〉</span><span>윗글의 중심 내용을 요약한 것</span></div>'
+    +   '<div class="jpost">'
+    +     '<div class="jptxt"><span class="jm">ⓐ</span>유사한 방식의 지역 축제가 확산되고 있으므로 지역 축제를 내실화하는 것이 필요하다. 이를 위해서는 <span class="jm">ⓑ</span>그 지역만의 개성을 담아 지역 축제를 다른 지역과 차별화해야 한다. 그리고 <span class="jm">ⓒ</span>축제에 지원되는 예산은 한정되어 있으므로 지역 축제 예산을 효율적으로 사용해야 한다. 이를 위해 <span class="jm">ⓓ</span>주제와 상관없이 여러 지역 축제들을 하나로 통합할 수 있다. <span class="jm">ⓔ</span>지역 축제를 내실화하면 지역 축제의 긍정적 역할을 회복할 수 있게 될 것이다.</div>'
+    +   '</div>'
+    + '</div>';
+
+  // ===== Section A · 객관식 2문항 (총 30점: 15 + 15) — 원문 22·23번, 정답 22⑤ 23④ =====
+  var MCQ = [
+    {
+      id: 'q1', no: 1, orig: '원문 22번', tag: '논증 방식', pts: 15,
+      stem: '㉠의 논증 방식에 대한 설명으로 가장 적절한 것은?',
+      opts: [
+        '일반적인 원리로부터 특수한 사실을 입증하고 있다.',
+        '보편적 법칙을 전제로 개별적 현상을 판단하고 있다.',
+        '대립되는 특성을 근거로 새로운 인식을 전개하고 있다.',
+        '두 대상의 유사성을 근거로 다른 속성을 추리하고 있다.',
+        '개별적 사례들을 바탕으로 일반적 결론을 이끌어 내고 있다.'
+      ],
+      ans: '⑤',
+      why: '㉠ 부분은 안동민속축제·강릉단오제, 부산 조선통신사 축제처럼 전통문화를 살린 ‘개별 사례’를 먼저 들고, 이어서 “그러므로 성공적인 지역 축제들은 전통문화를 활용하였음을 알 수 있다”는 ‘일반적 결론’을 이끌어 내요. 여러 사례에서 공통점을 찾아 일반 원칙으로 묶는 예시에 의한 논증(귀납)이에요. ①은 연역, ②는 보편적 원칙을 개별 현상에 적용하는 것, ③은 대립되는 특성, ④는 유추에 대한 설명이라 맞지 않아요.'
+    },
+    {
+      id: 'q2', no: 2, orig: '원문 23번', tag: '요약 평가', pts: 15,
+      stem: '<자료>는 윗글의 중심 내용을 요약한 것이다. ⓐ~ⓔ 중 적절하지 않은 것은?',
+      opts: ['ⓐ', 'ⓑ', 'ⓒ', 'ⓓ', 'ⓔ'],
+      ans: '④',
+      why: '윗글은 예산을 효율적으로 쓰는 방법으로 “주제가 유사한 축제를 통합하는 것”을 들었어요. 부여와 공주도 ‘백제 문화’라는 같은 주제로 ‘세계대백제전’을 만들었죠. 그런데 ⓓ는 “주제와 상관없이” 여러 지역 축제들을 통합할 수 있다고 했으니 글의 내용과 정반대예요. ⓐ·ⓑ·ⓒ·ⓔ는 모두 윗글의 중심 내용과 맞아요.'
+    }
+  ];
+
+  // ===== Section B · 논술형 3문항 (총 70점: 20 + 25 + 25 · 필수 요소별 부분점수) =====
+  var SUBJ = [
+    {
+      id: 's3', no: 3, tag: '비판적 사고', sub: '예산 낭비 · 정체성', pts: 20,
+      prompt: '"축제는 다른 지역처럼 대중 공연과 먹거리 장사로 열면 그만이야."라고 합니다. 이런 축제를 계속 열면 왜 예산 낭비와 지역 정체성 상실이 생기는지, 윗글의 사례와 연결해 비판적으로 써 보세요.',
+      rubric: [
+        { w: 7, html: '대중 공연·먹거리 판매 방식이 다른 지역과 비슷해져 축제의 본래 역할을 못 한다는 문제점 짚기', plain: '대중 공연·먹거리 판매 방식이 다른 지역과 비슷해져 축제의 본래 역할을 못 한다는 문제점 짚기' },
+        { w: 7, html: '윗글의 사례(안동민속축제·강릉단오제·조선통신사축제, 부여·공주 세계대백제전 등) 1개 이상 연결하기', plain: '윗글의 사례(안동민속축제·강릉단오제·조선통신사축제, 부여·공주 세계대백제전 등) 1개 이상 연결하기' },
+        { w: 6, html: '예산 낭비와 정체성 상실이 생기는 까닭을 비판적 관점으로 설명하기', plain: '예산 낭비와 정체성 상실이 생기는 까닭을 비판적 관점으로 설명하기' }
+      ],
+      exTopic: '학교 축제 무대 공연',
+      exText: '"옆 학교를 따라 똑같은 초대 가수 공연만 잡으면, 우리 학교만의 추억도 남지 않고 한정된 예산만 축내게 됩니다."',
+      guide: '대중 공연과 먹거리 판매만 하는 축제는 어느 지역이나 비슷해져 ‘지역 주민의 단합’과 ‘지역 경제 활성화’라는 본래 역할을 못 해요. 게다가 축제 수가 늘수록 한정된 정부 예산을 비슷한 축제들에 나눠 써야 해서 예산은 낭비돼요. 안동민속축제·강릉단오제처럼 그 지역 전통문화를 살린 사례와 비교하면, 우리 지역만의 개성과 정체성이 사라지는 문제를 짚을 수 있어요.'
+    },
+    {
+      id: 's4', no: 4, tag: '창의적 기획', sub: '김포 축제 기획', pts: 25,
+      prompt: '내가 김포시 축제 기획자라면, 다른 지역 축제와 겹치지 않는 ‘김포만의 지역 축제’를 하나 기획해 보세요. 우리 동네의 어떤 개성을 담을지, 어떤 특별한 프로그램을 넣을지, 한정된 예산으로 어떻게 오래 이어 갈지 함께 써 보세요.',
+      rubric: [
+        { w: 8, html: '김포의 지역 개성(한강 하구·평화·생태·역사·특산물 등)을 축제 주제에 담아 다른 지역과 차별화하기', plain: '김포의 지역 개성(한강 하구·평화·생태·역사·특산물 등)을 축제 주제에 담아 다른 지역과 차별화하기' },
+        { w: 9, html: '지문에 없는 <b>나만의 특별한 프로그램·아이디어</b> 넣기', plain: '지문에 없는 나만의 특별한 프로그램·아이디어 넣기' },
+        { w: 8, html: '한정된 예산을 효율적으로 쓰고 축제를 오래 지속할 방안 제시하기', plain: '한정된 예산을 효율적으로 쓰고 축제를 오래 지속할 방안 제시하기' }
+      ],
+      exTopic: '우리 반 행사 기획',
+      exText: '"용역 업체를 부르는 대신 우리 반만의 ‘급식 재료 낱말 퀴즈’를 직접 준비해, 준비 비용은 줄이고 반 친구들이 모두 참여하는 행사로 만들었습니다."',
+      guide: '김포는 한강 하구와 평화·생태 자원, 덕포진·문수산성·애기봉 평화 전망대 같은 역사·평화 자원, 김포금쌀·포도 같은 특산물이 있어요. 예를 들어 ‘김포 평화 생태 걷기 축제’에 주민이 직접 운영하는 체험 부스, 자전거 코스, 지역 농산물 장터 같은 특별 프로그램을 넣고, 대중 가수 초청 대신 마을 공동체가 함께 준비하면 예산도 아끼면서 해마다 이어 갈 수 있어요.'
+    },
+    {
+      id: 's5', no: 5, tag: '대화·설득·공감', sub: '', pts: 25,
+      prompt: '"굳이 통합하면 우리 동네 이름이 사라지잖아요!"라고 걱정하는 이웃 주민에게, 주제가 비슷한 축제를 통합하자고 설득하는 대화를 써 보세요. 그분의 걱정을 먼저 공감하고, 통합의 장점과 보완책을 차분히 설명해야 해요.',
+      rubric: [
+        { w: 8, html: '동네 이름이 사라질지 모른다는 걱정과 자부심을 먼저 헤아리고 공감하기', plain: '동네 이름이 사라질지 모른다는 걱정과 자부심을 먼저 헤아리고 공감하기' },
+        { w: 9, html: '통합의 장점(예산 절약·내용 풍성 — 세계대백제전 사례)과 이름·정체성을 지키는 보완책 제시하기', plain: '통합의 장점(예산 절약·내용 풍성 — 세계대백제전 사례)과 이름·정체성을 지키는 보완책 제시하기' },
+        { w: 8, html: '상대를 존중하며 함께 결정하자고 마무리하기', plain: '상대를 존중하며 함께 결정하자고 마무리하기' }
+      ],
+      exTopic: '동생이 만든 요리 이름',
+      exText: '"‘내가 만든 요리 이름을 바꾸지 마!’라고 하는 동생에게 ‘네 이름을 소중히 여기는 마음 알아’ 하고 먼저 말한 뒤, 이름은 그대로 두고 상 차리는 일만 같이 하자고 제안한 것처럼요."',
+      guide: '먼저 “우리 동네 이름이 사라질까 봐 걱정되는 마음 충분히 이해해요”처럼 상대의 자부심을 인정해 주세요. 그다음 부여와 공주의 ‘세계대백제전’처럼 주제가 비슷한 축제를 통합하면 한정된 예산을 효율적으로 써서 내용이 더 풍성해진다는 장점을 말하고, ‘두 동네 이름을 함께 넣는 축제 이름’, ‘동네별 코너를 따로 두기’ 같은 보완책을 제안하면 설득력이 높아져요.'
+    }
+  ];
+
+  // ===== 상태 =====
+  function defaultState() {
+    var d = {
+      v: 1, fs: 18, pick: {}, strokes: {}, submitted: false,
+      selfchk: {}, rubric: {}, feedback: {}
+    };
+    SUBJ.forEach(function (s) {
+      d.strokes[s.id] = [];
+      d.selfchk[s.id] = [false, false, false];
+      d.rubric[s.id] = ['', '', ''];
+      d.feedback[s.id] = '';
+    });
+    return d;
+  }
+  function loadState() {
+    var d = defaultState();
+    var raw = null;
+    try { raw = localStorage.getItem(LSK); } catch (e) {}
+    var s = null;
+    try { s = JSON.parse(raw || 'null'); } catch (e) {}
+    if (!s || typeof s !== 'object') return d;
+    if (typeof s.fs === 'number' && s.fs >= 15 && s.fs <= 24) d.fs = Math.round(s.fs);
+    if (s.pick && typeof s.pick === 'object') {
+      ['q1', 'q2'].forEach(function (k) { if (OPT.indexOf(s.pick[k]) >= 0) d.pick[k] = s.pick[k]; });
+    }
+    if (s.strokes && typeof s.strokes === 'object') {
+      ['s3', 's4', 's5'].forEach(function (id) {
+        if (Array.isArray(s.strokes[id])) {
+          d.strokes[id] = s.strokes[id].filter(function (st) {
+            return st && st.kind === 'pen' && Array.isArray(st.pts) && st.pts.length;
+          });
+        }
+      });
+    }
+    d.submitted = !!s.submitted;
+    SUBJ.forEach(function (sq) {
+      var id = sq.id;
+      if (s.selfchk && Array.isArray(s.selfchk[id])) {
+        for (var i = 0; i < 3; i++) d.selfchk[id][i] = !!s.selfchk[id][i];
+      }
+      if (s.rubric && Array.isArray(s.rubric[id])) {
+        for (var j = 0; j < 3; j++) {
+          var v = s.rubric[id][j];
+          d.rubric[id][j] = (v === 'o' || v === 't' || v === 'x') ? v : '';
+        }
+      }
+      if (s.feedback && typeof s.feedback[id] === 'string') d.feedback[id] = s.feedback[id].slice(0, 500);
+    });
+    return d;
+  }
+  function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} }
+  function strokesOf(id) {
+    return (ST.strokes[id] || []).filter(function (s) { return s && s.kind === 'pen' && s.pts && s.pts.length; });
+  }
+
+  var ST = loadState();
+
+  // ===== 시험형 루브릭 · 점수 계산 =====
+  function selfVal(sid, i) { return !!(ST.selfchk[sid] && ST.selfchk[sid][i]); }
+  function subjSelfCount(sid) {
+    var a = ST.selfchk[sid] || [];
+    var n = 0; for (var i = 0; i < 3; i++) if (a[i]) n++;
+    return n;
+  }
+  function rubricVal(sid, i) { return (ST.rubric[sid] && ST.rubric[sid][i]) || ''; }
+  function rubricItemScore(w, v) {
+    if (v === 'o') return w;
+    if (v === 't') return Math.round(w / 2);
+    return 0;
+  }
+  function subjScore(s) {
+    var t = 0;
+    s.rubric.forEach(function (r, i) { t += rubricItemScore(r.w, rubricVal(s.id, i)); });
+    return t;
+  }
+  function subjScoredCount(s) {
+    var n = 0;
+    s.rubric.forEach(function (r, i) { if (rubricVal(s.id, i)) n++; });
+    return n;
+  }
+  function anySubjScored() {
+    return SUBJ.some(function (s) { return subjScoredCount(s) > 0; });
+  }
+  function subjTotal() {
+    var t = 0; SUBJ.forEach(function (s) { t += subjScore(s); }); return t;
+  }
+  function mcqScore() {
+    var t = 0;
+    MCQ.forEach(function (q) { if (ST.pick[q.id] === q.ans) t += q.pts; });
+    return t;
+  }
+  function gradeLabel(w, v) {
+    if (v === 'o') return '○ 충분 · ' + w + '/' + w + '점';
+    if (v === 't') return '△ 보완 · ' + Math.round(w / 2) + '/' + w + '점';
+    if (v === 'x') return '× 미포함 · 0/' + w + '점';
+    return '대기';
+  }
+
+  // ===== 필기(펜 전용) 공통 =====
+  var MODE = 'pen';                  // 'pen' | 'erase'
+  var PEN_W = 2.8 / 260;             // 펜 굵기(칸 높이 1 기준)
+  var ERASE_R = 14;                  // 지우개 반경(css px)
+  var penDown = 0, lastPenTime = 0;  // 손바닥 거르기용
+  var UNDO = {};                     // padId -> strokes 스냅샷 배열
+  var PADS = {};                     // padId -> pad
+
+  function clamp01(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
+  function segDist(px, py, ax, ay, bx, by) {
+    var dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+    var t = len ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len)) : 0;
+    var cx = ax + t * dx, cy = ay + t * dy;
+    return Math.sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+  }
+  // 점을 '칸 높이 1' 기준 단위로 저장: v = y/h (0..1), u = x/h (0..가로/세로)
+  function padPos(e, r) {
+    var h = r.height || 1;
+    var u = clamp01((e.clientX - r.left) / h, 0, (r.width || h) / h);
+    var v = clamp01((e.clientY - r.top) / h, 0, 1);
+    var p = (e.pointerType === 'pen' && e.pressure > 0) ? Math.min(1, e.pressure) : 0.5;
+    return { u: Math.round(u * 10000) / 10000, v: Math.round(v * 10000) / 10000, p: Math.round(p * 100) / 100 };
+  }
+  function strokeK(s, W, H) { return Math.min(H, W / (s.ar || (W / H || 1))); }
+  function paintInk(ctx, strokes, W, H) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    strokes.forEach(function (s) {
+      var k = strokeK(s, W, H), col = s.color || '#111111';
+      ctx.strokeStyle = col; ctx.fillStyle = col;
+      var pts = s.pts, w0 = s.w || PEN_W;
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0].u * k, pts[0].v * k, Math.max(1.1, w0 * k * (0.6 + (pts[0].p || 0.5)) / 2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i];
+        ctx.lineWidth = Math.max(1.1, w0 * k * (0.6 + (b.p || 0.5)));
+        ctx.beginPath();
+        ctx.moveTo(a.u * k, a.v * k);
+        ctx.lineTo(b.u * k + 0.01, b.v * k);
+        ctx.stroke();
+      }
+    });
+  }
+
+  // ===== 화면 뼈대 =====
+  function skeleton() {
+    var h = '<div class="kx">'
+      + '<div class="bar">'
+      +   '<a class="home" href="home.html">← 주말 미션</a>'
+      +   '<h1>📝 지역 축제 내실화</h1>'
+      +   '<span class="tag">2019 평가원 중3 국어 · [22~23] 지역 축제 내실화 · 총 100점</span>'
+      +   '<span class="testnote">※ 새 유형 테스트 페이지 (기존 국어·대시보드는 변경 없음)</span>'
+      + '</div>'
+      + '<div class="main">'
+      +   '<div class="left">'
+      +     '<div class="ltool"><span>글자 크기</span>'
+      +       '<button type="button" class="fsbt" id="fsDown" aria-label="글자 작게">A−</button>'
+      +       '<span class="fsval" id="fsVal">18px</span>'
+      +       '<button type="button" class="fsbt" id="fsUp" aria-label="글자 크게">A+</button>'
+      +       '<span class="srcmini">출처: 한국교육과정평가원(KICE) 2019년 국가수준 학업성취도 평가 중3 국어 22~23번</span>'
+      +     '</div>'
+      +     '<div class="lscroll" id="lscroll"></div>'
+      +   '</div>'
+      +   '<div class="right" id="right"></div>'
+      + '</div></div>';
+    root.innerHTML = h;
+    document.getElementById('lscroll').innerHTML = leftHtml();
+
+    document.getElementById('fsDown').onclick = function () { setFontSize(ST.fs - 1); };
+    document.getElementById('fsUp').onclick = function () { setFontSize(ST.fs + 1); };
+    var jt = document.getElementById('jtog');
+    if (jt) jt.onclick = function () {
+      var b = document.getElementById('jbody');
+      var hid = b.style.display === 'none';
+      b.style.display = hid ? '' : 'none';
+      jt.textContent = hid ? '접기 ▴' : '펼치기 ▾';
+      jt.setAttribute('aria-expanded', hid ? 'true' : 'false');
+    };
+    setFontSize(ST.fs);
+  }
+
+  function leftHtml() {
+    var h = '<div class="phead">'
+      + '<span class="tag big">2019 평가원 중3 국어 · [22~23] 지역 축제 내실화</span>'
+      + '<div class="pttl">[22~23] 다음 글을 읽고 물음에 답하시오.</div>'
+      + '</div>';
+    h += '<div class="pbox">'
+      + '<div class="pass">' + PASSAGE.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>'
+      + '</div>';
+    h += '<div class="jaryo" id="jaryo">'
+      + '<div class="jbar"><span class="jttl">〈자 료〉 · 2번 문제의 요약</span><button type="button" id="jtog" aria-expanded="true">접기 ▴</button></div>'
+      + '<div id="jbody">' + JARYO_HTML + '</div>'
+      + '</div>';
+    h += '<div class="lfoot">출처: 한국교육과정평가원(KICE) 2019년 국가수준 학업성취도 평가 중학교 3학년 국어 [22~23] · 지문과 문제 원문 그대로</div>';
+    return h;
+  }
+
+  function setFontSize(v) {
+    ST.fs = Math.max(15, Math.min(24, Math.round(v)));
+    var ls = document.getElementById('lscroll');
+    if (ls) ls.style.setProperty('--pfs', ST.fs + 'px');
+    var fv = document.getElementById('fsVal');
+    if (fv) fv.textContent = ST.fs + 'px';
+    save();
+  }
+
+  // ===== 오른쪽(문제) 렌더 =====
+  function answeredCount() {
+    var n = 0;
+    MCQ.forEach(function (q) { if (ST.pick[q.id]) n++; });
+    SUBJ.forEach(function (s) { if (strokesOf(s.id).length) n++; });
+    return n;
+  }
+
+  function mcqHtml(q) {
+    var pick = ST.pick[q.id] || '';
+    var sub = !!ST.submitted;
+    var good = pick && pick === q.ans;
+    var h = '<div class="card qcard" id="card_' + q.id + '">';
+    h += '<div class="qhead"><span class="qno">' + q.no + '</span><span class="qorig">' + q.orig + '</span><span class="qtag">' + q.tag + '</span><span class="qpts">[' + q.pts + '점]</span>';
+    if (sub && pick) h += '<span class="qm ' + (good ? 'o\\\">✓ 정답 +' + q.pts + '점' : 'x\\\">✗ 오답 +0점') + '</span>';
+    else if (sub) h += '<span class="qm none">안 고름 +0점</span>';
+    h += '</div>';
+    h += '<div class="qstem">' + q.stem + '</div>';
+    h += '<div class="opts">';
+    q.opts.forEach(function (t, i) {
+      var o = OPT[i];
+      var cls = 'opt';
+      if (pick === o) cls += ' sel';
+      if (sub && pick) {
+        if (o === q.ans) cls += ' ans';
+        else if (pick === o) cls += ' bad';
+      }
+      h += '<button type="button" class="' + cls + '" data-q="' + q.id + '" data-o="' + o + '">'
+        + '<span class="oc">' + o + '</span><span class="ot">' + t + '</span>';
+      if (sub && o === q.ans) h += '<span class="obadge okb">정답</span>';
+      else if (sub && pick === o) h += '<span class="obadge nob">내 답</span>';
+      h += '</button>';
+    });
+    h += '</div>';
+    if (sub) {
+      if (good) h += '<div class="expl eo"><b>⭕ 맞았어요! (+' + q.pts + '점)</b>' + q.why + '</div>';
+      else if (pick) h += '<div class="expl ex"><b>✗ 다시 확인해 봐요 — 정답은 ' + q.ans + ' (+0점)</b>' + q.why + '</div>';
+      else h += '<div class="expl ex"><b>✗ 안 고른 문제예요 — 정답은 ' + q.ans + ' (+0점)</b>' + q.why + '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function subjHtml(s) {
+    var n = strokesOf(s.id).length;
+    var scN = subjSelfCount(s.id);
+    var h = '<div class="card scard" id="card_' + s.id + '">';
+    h += '<div class="qhead"><span class="qno sub">' + s.no + '</span><span class="qtag lit">' + s.tag + '</span>'
+      + (s.sub ? '<span class="qtag">' + s.sub + '</span>' : '')
+      + '<span class="qpts">[' + s.pts + '점]</span>'
+      + '<span class="qms">'
+      +   '<span class="qm sc' + (scN ? ' on' : '') + '" id="scbadge_' + s.id + '">자가 체크 ' + scN + '/3</span>'
+      +   '<span class="qm ' + (n ? 'o' : 'none') + '" id="badge_' + s.id + '">' + (n ? '✍️ 작성 완료' : '아직 안 씀') + '</span>'
+      + '</span></div>';
+    h += '<div class="qstem sp">' + s.prompt + '</div>';
+    // 필수 요소 (루브릭)
+    h += '<div class="rubble"><div class="rbh"><span>📌 필수 요소 (루브릭)</span><small>' + s.pts + '점 · 요소별 부분점수</small></div><ol class="rblist">';
+    s.rubric.forEach(function (r, i) {
+      h += '<li><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></li>';
+    });
+    h += '</ol></div>';
+    // 문제와 무관한 예시 보기 (기본 접힘)
+    h += '<details class="exview"><summary>💡 문제와 무관한 예시 보기</summary>'
+      + '<div class="exbody"><div class="extopic">주제: ' + esc(s.exTopic) + '</div>'
+      + '<div class="extext">예시: ' + esc(s.exText) + '</div></div></details>';
+    // 펜 전용 필기 칸
+    h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 논술형 답안 칸"></canvas></div>';
+    h += '<div class="pentools" data-tools="' + s.id + '">'
+      + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
+      + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
+      + '<button type="button" data-act="undo" data-pad="' + s.id + '">↶ 되돌리기</button>'
+      + '<button type="button" data-act="clear" data-pad="' + s.id + '">전체 지우기</button>'
+      + '<span class="pstat" id="stat_' + s.id + '"></span>'
+      + '</div>';
+    h += '<div class="penhint">펜으로만 써져요 · 손가락으로는 위아래 스크롤</div>';
+    // 제출 전 자가 체크 3칸
+    h += '<div class="selfchk" data-sc="' + s.id + '">'
+      + '<div class="sc-h"><b>제출 전 자가 체크</b><span id="scnt_' + s.id + '">자가 체크 ' + scN + '/3</span></div>';
+    s.rubric.forEach(function (r, i) {
+      var on = selfVal(s.id, i);
+      h += '<button type="button" class="sck' + (on ? ' on' : '') + '" data-sc="' + s.id + '" data-si="' + i + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">'
+        + '<span class="box">' + (on ? '☑' : '☐') + '</span>'
+        + '<span class="sct"><b>요소 ' + (i + 1) + ' 챙겼어요</b> · ' + r.html + ' <em>' + r.w + '점</em></span>'
+        + '</button>';
+    });
+    h += '</div>';
+    h += '</div>';
+    return h;
+  }
+
+  function rubricTableHtml() {
+    var h = '<div class="rbtable" id="rbtable">';
+    h += '<div class="rbttl">🧮 시험형 루브릭 채점표 <small>(논술형 70점 · 필수 요소별 부분점수)</small></div>';
+    h += '<div class="rbguide">💡 필수 요소 1개 빠지면 부분감점 · 자가 체크 vs 실제 채점 비교</div>';
+    h += '<div class="rblegend">채점 기준: <b>○ 충분</b>(만점) / <b>△ 보완</b>(절반·반올림) / <b>× 미포함</b>(0점) · 같은 칩을 다시 누르면 <b>대기</b>로 돌아가요.</div>';
+    SUBJ.forEach(function (s) {
+      var scN = subjSelfCount(s.id);
+      var gN = subjScoredCount(s), gS = subjScore(s);
+      h += '<div class="rbq" id="rbq_' + s.id + '">';
+      h += '<div class="rbqh"><b>' + s.no + '번 · ' + s.tag + (s.sub ? ' (' + s.sub + ')' : '') + '</b><span class="qpts">' + s.pts + '점</span>'
+        + '<span class="rbselfsum" id="rbselfsum_' + s.id + '">자가 체크 ' + scN + '/3</span>'
+        + '<span class="rbsum" id="rbsum_' + s.id + '">' + (gN ? (gS + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점')) + '</span></div>';
+      s.rubric.forEach(function (r, i) {
+        var v = rubricVal(s.id, i), sc = selfVal(s.id, i);
+        h += '<div class="rbrow" data-rq="' + s.id + '" data-ri="' + i + '">'
+          + '<div class="rbe"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span>'
+          + '<span class="rbself' + (sc ? ' on' : '') + '" id="rbself_' + s.id + '_' + i + '">자가 ' + (sc ? '✓' : '—') + '</span></div>'
+          + '<div class="rbctl"><span class="rbchips">'
+          + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="o" title="○ 충분 (만점)" aria-label="○ 충분"' + (v === 'o' ? ' class="on"' : '') + '>○</button>'
+          + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="t" title="△ 보완 (절반·반올림)" aria-label="△ 보완"' + (v === 't' ? ' class="on"' : '') + '>△</button>'
+          + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="x" title="× 미포함 (0점)" aria-label="× 미포함"' + (v === 'x' ? ' class="on"' : '') + '>×</button>'
+          + '</span><span class="rstate' + (v ? ' on' : '') + '" id="rbstate_' + s.id + '_' + i + '">' + gradeLabel(r.w, v) + '</span></div>'
+          + '</div>';
+      });
+      if (ST.submitted) h += '<div class="rexp rbexp"><b>해설 · 이렇게 쓰면 좋아요</b>' + s.guide + '</div>';
+      h += '<div class="rbfb"><label class="fbn" for="fb_' + s.id + '">✍️ 피드백 코멘트 (입력하면 자동 저장)</label>'
+        + '<textarea id="fb_' + s.id + '" data-fb="' + s.id + '" placeholder="아빠·선생님 한 줄 피드백을 적어 주세요 (자동 저장)">' + esc(ST.feedback[s.id] || '') + '</textarea></div>';
+      h += '</div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function resultHtml() {
+    var subAny = anySubjScored();
+    var sdone = SUBJ.filter(function (s) { return strokesOf(s.id).length > 0; }).length;
+    var h = '<div class="result" id="result">';
+    h += '<div class="scorebar">'
+      + '<div class="sbox"><span>객관식 점수</span><b id="scObj">' + mcqScore() + ' / 30점</b></div>'
+      + '<div class="sbox"><span>논술형 점수</span><b id="scSub">' + (subAny ? subjTotal() + ' / 70점' : '채점 대기 / 70점') + '</b></div>'
+      + '<div class="sbox tot"><span>총점</span><b id="scTot">' + (subAny ? (mcqScore() + subjTotal()) + ' / 100점' : '채점 대기 / 100점') + '</b></div>'
+      + '</div>';
+    h += '<div class="tnote">※ 객관식 30점 + 논술형 70점 = 총 100점 · 논술형 ○ 만점 / △ 절반(반올림) / × 0점</div>';
+    if (ST.submitted) {
+      var rows = '', expls = '';
+      MCQ.forEach(function (q) {
+        var p = ST.pick[q.id] || '';
+        var good = p === q.ans;
+        rows += '<div class="rrow ' + (good ? 'ok' : 'no') + '"><span class="rn">' + q.no + '번<small>' + q.pts + '점</small></span>'
+          + '<span class="rp">' + (p ? '내 답 ' + p : '안 고름') + '</span>'
+          + '<span class="rc">' + (good ? '✓ 맞음 (+' + q.pts + '점)' : '✗ 정답 ' + q.ans + ' (+0점)') + '</span></div>';
+        expls += '<div class="rexp ' + (good ? 'ok' : 'no') + '"><b>' + q.no + '번 해설 · 정답 ' + q.ans
+          + (good ? '' : (p ? ' (내 답 ' + p + ')' : ' (안 고름)')) + '</b>' + q.why + '</div>';
+      });
+      h += '<div class="rbig"><span>객관식 즉시 채점 결과</span><b class="' + (mcqScore() === 30 ? 'allok' : '') + '">' + mcqScore() + ' / 30점</b></div>';
+      h += rows;
+      h += '<div class="rexps">' + expls + '</div>';
+      h += '<div class="rsubj">논술형: 3문항 중 <b>' + sdone + '문항</b> 작성 ✍️ '
+        + (sdone < 3 ? '— 아직 안 쓴 칸이 있어요. 아래 루브릭 채점표에서 요소별로 채점해 보세요.' : '— 3칸 모두 썼어요. 아래 루브릭 채점표에서 요소별로 채점해 보세요.') + '</div>';
+    } else {
+      h += '<div class="rpending">‘채점 · 결과 보기’를 누르면 객관식 정답과 문항별 해설이 열리고 결과가 저장돼요. 논술형은 아래 루브릭 채점표에서 ○ / △ / ×로 바로 채점할 수 있어요. (현재 논술형 3문항 중 <b>' + sdone + '문항</b> 작성 ✍️)</div>';
+    }
+    h += rubricTableHtml();
+    h += '</div>';
+    return h;
+  }
+
+  function submitHtml() {
+    var h = '<div class="card fcard" id="rescard">';
+    h += '<div class="ftitle">📊 채점 · 피드백 결과 카드</div>';
+    h += '<div class="fdesc">객관식 2문항(30점)은 고르는 즉시, 논술형 3문항(70점)은 아래 시험형 루브릭에서 ○ / △ / ×로 채점하면 바로 계산돼요.</div>';
+    h += '<div class="fmiss" id="fmiss"></div>';
+    h += '<button type="button" class="go" id="btnGrade">' + (ST.submitted ? '↻ 다시 채점 · 결과 새로 보기' : '채점 · 결과 보기') + '</button>';
+    h += resultHtml();
+    h += '<button type="button" class="go gray" id="btnPng">🖼️ 내 답안 이미지(PNG) 합쳐서 저장 / 확인</button>';
+    h += '<div id="expArea"></div>';
+    h += '<div class="fnote">※ 새 유형 테스트 페이지 (기존 국어·대시보드는 변경 없음) · 이 페이지의 답안은 이 기기(브라우저)에만 저장되는 시험용이에요.</div>';
+    h += '</div>';
+    return h;
+  }
+
+  function renderRight() {
+    var rt = document.getElementById('right');
+    if (!rt) return;
+    var y = rt.scrollTop;
+    var done = answeredCount();
+    var h = '';
+    h += '<div class="rprog" id="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨 · 총 100점</b><span id="progTxt">' + done + ' / ' + TOTALQ + ' 완료</span></div>'
+      + '<div class="pbar"><i id="pfill" style="width:' + Math.round(done / TOTALQ * 100) + '%"></i></div></div>';
+
+    h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 2문항 (30점)</b><small>원문 그대로 — 논증 방식(15) · 요약 평가(15)</small></div>';
+    MCQ.forEach(function (q) { h += mcqHtml(q); });
+
+    h += '<div class="sect"><span class="sectn">Section B</span><b>논술형 3문항 (70점)</b><small>20·25·25점 · 필수 요소별 부분점수 — 비판 · 기획 · 설득</small></div>';
+    SUBJ.forEach(function (s) { h += subjHtml(s); });
+
+    h += submitHtml();
+    rt.innerHTML = h;
+
+    // 선택지 버튼
+    rt.querySelectorAll('.opt').forEach(function (bt) {
+      bt.onclick = function () {
+        var qid = bt.getAttribute('data-q'), o = bt.getAttribute('data-o');
+        ST.pick[qid] = (ST.pick[qid] === o) ? '' : o;
+        save();
+        renderRight();
+      };
+    });
+    // 채점 버튼
+    var bg = document.getElementById('btnGrade');
+    if (bg) bg.onclick = onGrade;
+    // PNG 버튼
+    var bp = document.getElementById('btnPng');
+    if (bp) bp.onclick = onPng;
+    // 필기 칸·도구
+    PADS = {};
+    SUBJ.forEach(function (s) { initPad(s.id); });
+    rt.querySelectorAll('.pentools [data-act]').forEach(function (bt) {
+      bt.onclick = function () {
+        var act = bt.getAttribute('data-act'), id = bt.getAttribute('data-pad');
+        if (act === 'pen') { MODE = 'pen'; syncMode(); }
+        else if (act === 'erase') { MODE = 'erase'; syncMode(); }
+        else if (act === 'undo') {
+          var st = UNDO[id]; if (!st || !st.length) return;
+          ST.strokes[id] = st.pop().slice(); save();
+          var pd = PADS[id]; if (pd) pd.redraw();
+          updatePadUI(id); updateProgress();
+        } else if (act === 'clear') {
+          if (!strokesOf(id).length) return;
+          if (!confirm('이 칸을 전부 지울까요?')) return;
+          var hh = UNDO[id] = UNDO[id] || []; hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift();
+          ST.strokes[id] = []; save();
+          var pd2 = PADS[id]; if (pd2) pd2.redraw();
+          updatePadUI(id); updateProgress();
+        }
+      };
+    });
+    // 자가 체크 체크박스
+    rt.querySelectorAll('.sck').forEach(function (bt) {
+      bt.onclick = function () {
+        var sid = bt.getAttribute('data-sc'), si = parseInt(bt.getAttribute('data-si'), 10);
+        if (!ST.selfchk[sid]) ST.selfchk[sid] = [false, false, false];
+        ST.selfchk[sid][si] = !ST.selfchk[sid][si];
+        save();
+        refreshSelfUI(sid);
+      };
+    });
+    // 루브릭 ○ / △ / × 칩
+    rt.querySelectorAll('.rbchips button').forEach(function (bt) {
+      bt.onclick = function () {
+        var sid = bt.getAttribute('data-rq'), ri = parseInt(bt.getAttribute('data-ri'), 10), v = bt.getAttribute('data-v');
+        if (!ST.rubric[sid]) ST.rubric[sid] = ['', '', ''];
+        ST.rubric[sid][ri] = (ST.rubric[sid][ri] === v) ? '' : v;
+        save();
+        refreshRubricUI(sid, ri);
+        refreshScores();
+      };
+    });
+    // 피드백 코멘트 자동 저장
+    rt.querySelectorAll('.rbfb textarea').forEach(function (ta) {
+      ta.addEventListener('input', function () {
+        var sid = ta.getAttribute('data-fb');
+        ST.feedback[sid] = ta.value;
+        save();
+      });
+    });
+    syncMode();
+    SUBJ.forEach(function (s) { updatePadUI(s.id); refreshSelfUI(s.id); });
+    refreshScores();
+    updateProgress();
+    rt.scrollTop = y;
+  }
+
+  function syncMode() {
+    document.querySelectorAll('.pentools [data-act="pen"]').forEach(function (b) { b.classList.toggle('on', MODE === 'pen'); });
+    document.querySelectorAll('.pentools [data-act="erase"]').forEach(function (b) { b.classList.toggle('on', MODE === 'erase'); });
+  }
+
+  function updatePadUI(id) {
+    var n = strokesOf(id).length;
+    var st = document.getElementById('stat_' + id);
+    if (st) st.textContent = n ? ('✍️ ' + n + '획 썼어요') : '아직 안 씀';
+    var b = document.getElementById('badge_' + id);
+    if (b) { b.className = 'qm ' + (n ? 'o' : 'none'); b.textContent = n ? '✍️ 작성 완료' : '아직 안 씀'; }
+  }
+
+  function refreshSelfUI(sid) {
+    var arr = ST.selfchk[sid] || [false, false, false];
+    var n = subjSelfCount(sid);
+    document.querySelectorAll('.sck[data-sc="' + sid + '"]').forEach(function (bt) {
+      var i = parseInt(bt.getAttribute('data-si'), 10);
+      var on = !!arr[i];
+      bt.classList.toggle('on', on);
+      bt.setAttribute('aria-checked', on ? 'true' : 'false');
+      var bx = bt.querySelector('.box'); if (bx) bx.textContent = on ? '☑' : '☐';
+    });
+    var b = document.getElementById('scbadge_' + sid);
+    if (b) { b.textContent = '자가 체크 ' + n + '/3'; b.classList.toggle('on', n > 0); }
+    var c = document.getElementById('scnt_' + sid);
+    if (c) c.textContent = '자가 체크 ' + n + '/3';
+    var cs = document.getElementById('rbselfsum_' + sid);
+    if (cs) cs.textContent = '자가 체크 ' + n + '/3';
+    for (var i = 0; i < 3; i++) {
+      var el = document.getElementById('rbself_' + sid + '_' + i);
+      if (el) {
+        el.textContent = '자가 ' + (arr[i] ? '✓' : '—');
+        el.className = 'rbself' + (arr[i] ? ' on' : '');
+      }
+    }
+  }
+
+  function refreshRubricUI(sid, ri) {
+    var s = null;
+    SUBJ.forEach(function (x) { if (x.id === sid) s = x; });
+    if (!s) return;
+    var r = s.rubric[ri], v = rubricVal(sid, ri);
+    var row = document.querySelector('.rbrow[data-rq="' + sid + '"][data-ri="' + ri + '"]');
+    if (row) {
+      row.querySelectorAll('.rbchips button').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-v') === v);
+      });
+    }
+    var stEl = document.getElementById('rbstate_' + sid + '_' + ri);
+    if (stEl) {
+      stEl.className = 'rstate' + (v ? ' on' : '');
+      stEl.textContent = gradeLabel(r.w, v);
+    }
+  }
+
+  function refreshScores() {
+    var subAny = anySubjScored();
+    var o = document.getElementById('scObj'); if (o) o.textContent = mcqScore() + ' / 30점';
+    var sb = document.getElementById('scSub');
+    if (sb) sb.textContent = subAny ? (subjTotal() + ' / 70점') : '채점 대기 / 70점';
+    var tt = document.getElementById('scTot');
+    if (tt) tt.textContent = subAny ? ((mcqScore() + subjTotal()) + ' / 100점') : '채점 대기 / 100점';
+    SUBJ.forEach(function (s) {
+      var n = subjScoredCount(s), got = subjScore(s);
+      var rbs = document.getElementById('rbsum_' + s.id);
+      if (rbs) rbs.textContent = n ? (got + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점');
+    });
+  }
+
+  function updateProgress() {
+    var n = answeredCount();
+    var t = document.getElementById('progTxt'); if (t) t.textContent = n + ' / ' + TOTALQ + ' 완료';
+    var f = document.getElementById('pfill'); if (f) f.style.width = Math.round(n / TOTALQ * 100) + '%';
+    var m = document.getElementById('fmiss');
+    if (m) {
+      var miss = [];
+      MCQ.forEach(function (q) { if (!ST.pick[q.id]) miss.push(q.no + '번'); });
+      SUBJ.forEach(function (s) { if (!strokesOf(s.id).length) miss.push(s.no + '번'); });
+      m.textContent = miss.length ? ('남은 문제: ' + miss.join(', ')) : (TOTALQ + '문항 모두 풀었어요! 🎉');
+    }
+  }
+
+  // ===== 필기 칸 초기화 =====
+  function initPad(id) {
+    var canvas = document.getElementById('cv_' + id);
+    if (!canvas) return;
+    if (!ST.strokes[id]) ST.strokes[id] = [];
+    var pad = { id: id, canvas: canvas, cw: 0, ch: 0, dpr: 1, pid: null, erasing: false, eraseChanged: false, touchScroll: {} };
+    PADS[id] = pad;
+
+    pad.redraw = function () {
+      if (!canvas.width || !canvas.height) return;
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(pad.dpr, 0, 0, pad.dpr, 0, 0);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.cw, pad.ch);
+      // 옅은 줄 노트 선
+      ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 1;
+      for (var y = 52; y < pad.ch - 8; y += 52) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(pad.cw, y + 0.5); ctx.stroke(); }
+      paintInk(ctx, strokesOf(id), pad.cw, pad.ch);
+    };
+    pad.resize = function () {
+      var r = canvas.getBoundingClientRect();
+      pad.cw = Math.max(1, Math.round(r.width)); pad.ch = Math.max(1, Math.round(r.height));
+      pad.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var pw = Math.round(pad.cw * pad.dpr), ph = Math.round(pad.ch * pad.dpr);
+      if (canvas.width !== pw) canvas.width = pw;
+      if (canvas.height !== ph) canvas.height = ph;
+      pad.redraw();
+    };
+    pad.resize();
+
+    function pos(e) { return padPos(e, canvas.getBoundingClientRect()); }
+    function snap() { var hh = UNDO[id] = UNDO[id] || []; hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift(); }
+    function eraseAt(p) {
+      var r = canvas.getBoundingClientRect(), W = r.width || 1, H = r.height || 1;
+      var keep = ST.strokes[id].filter(function (s) {
+        var k = strokeK(s, W, H), px = p.u * k, py = p.v * k, pts = s.pts || [];
+        for (var i = 0; i < pts.length; i++) {
+          var a = pts[Math.max(0, i - 1)], b = pts[i];
+          if (segDist(px, py, a.u * k, a.v * k, b.u * k, b.v * k) <= ERASE_R) return false;
+        }
+        return true;
+      });
+      if (keep.length !== ST.strokes[id].length) { ST.strokes[id] = keep; pad.eraseChanged = true; }
+    }
+
+    canvas.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'pen') {
+        // 펜으로 쓰는 중이거나 막 뗀 뒤 600ms 안에 닿은 손은 손바닥으로 보고 무시
+        var palm = penDown > 0 || (Date.now() - lastPenTime) < 600;
+        if (e.pointerType === 'touch' && !palm && pad.touchScroll[e.pointerId] === undefined) pad.touchScroll[e.pointerId] = e.clientY;
+        e.preventDefault();
+        return;
+      }
+      if (pad.pid !== null) { e.preventDefault(); return; }
+      penDown++; lastPenTime = Date.now();
+      pad.pid = e.pointerId;
+      try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+      var p = pos(e), r = canvas.getBoundingClientRect();
+      if (MODE === 'erase') {
+        pad.erasing = true; pad.eraseChanged = false;
+        snap(); eraseAt(p); pad.redraw();
+      } else {
+        snap();
+        ST.strokes[id].push({ kind: 'pen', color: '#111111', w: PEN_W, ar: (r.width || 1) / (r.height || 1), pts: [p] });
+        pad.redraw();
+      }
+      e.preventDefault();
+    });
+
+    canvas.addEventListener('pointermove', function (e) {
+      if (pad.touchScroll[e.pointerId] !== undefined) {
+        if (penDown > 0 || (Date.now() - lastPenTime) < 600) { delete pad.touchScroll[e.pointerId]; return; }
+        var rtEl = document.getElementById('right');
+        if (rtEl) rtEl.scrollTop += pad.touchScroll[e.pointerId] - e.clientY;
+        pad.touchScroll[e.pointerId] = e.clientY;
+        e.preventDefault();
+        return;
+      }
+      if (e.pointerType !== 'pen' || e.pointerId !== pad.pid) return;
+      lastPenTime = Date.now();
+      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      if (!evs || !evs.length) evs = [e];
+      if (pad.erasing) {
+        evs.forEach(function (ev) { eraseAt(pos(ev)); });
+        pad.redraw();
+      } else if (ST.strokes[id].length) {
+        var curS = ST.strokes[id][ST.strokes[id].length - 1];
+        evs.forEach(function (ev) { curS.pts.push(pos(ev)); });
+        pad.redraw();
+      }
+      e.preventDefault();
+    });
+
+    function end(e) {
+      if (pad.touchScroll[e.pointerId] !== undefined) { delete pad.touchScroll[e.pointerId]; return; }
+      if (e.pointerId !== pad.pid) return;
+      if (e.pointerType === 'pen') { penDown = Math.max(0, penDown - 1); lastPenTime = Date.now(); }
+      if (pad.erasing) {
+        if (!pad.eraseChanged) { var hh = UNDO[id]; if (hh && hh.length) hh.pop(); }
+        else save();
+      } else save();
+      pad.pid = null; pad.erasing = false; pad.eraseChanged = false;
+      updatePadUI(id); updateProgress();
+    }
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  var RPT = null;
+  function padResizeAll() {
+    Object.keys(PADS).forEach(function (id) { var p = PADS[id]; if (p && p.canvas && p.canvas.isConnected) p.resize(); });
+  }
+  window.addEventListener('resize', function () { clearTimeout(RPT); RPT = setTimeout(padResizeAll, 150); });
+  window.addEventListener('orientationchange', function () { setTimeout(padResizeAll, 250); });
+
+  // ===== 채점 =====
+  function onGrade() {
+    var miss = [];
+    MCQ.forEach(function (q) { if (!ST.pick[q.id]) miss.push(q.no + '번'); });
+    SUBJ.forEach(function (s) { if (!strokesOf(s.id).length) miss.push(s.no + '번'); });
+    if (miss.length && !ST.submitted) {
+      if (!confirm('아직 안 푼 문제가 있어요: ' + miss.join(', ') + '\n\n그래도 채점하고 결과를 볼까요?')) return;
+    }
+    ST.submitted = true; save();
+    renderRight();
+    var r = document.getElementById('result');
+    if (r) { try { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { r.scrollIntoView(); } }
+  }
+
+  // ===== 답안 PNG 합본 =====
+  var lastPngUrl = null;
+  function fmtNow() {
+    var d = new Date();
+    function p(n) { return ('0' + n).slice(-2); }
+    return d.getFullYear() + '. ' + p(d.getMonth() + 1) + '. ' + p(d.getDate()) + '. ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function ymd() {
+    var d = new Date();
+    function p(n) { return ('0' + n).slice(-2); }
+    return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+  function wrapLines(ctx, text, maxW, font) {
+    ctx.font = font;
+    var out = [], parts = String(text).split('\n');
+    parts.forEach(function (para) {
+      var l = '';
+      for (var i = 0; i < para.length; i++) {
+        var t = l + para[i];
+        if (ctx.measureText(t).width > maxW && l) { out.push(l); l = para[i]; } else l = t;
+      }
+      out.push(l);
+    });
+    return out;
+  }
+  function buildCombinedPng() {
+    var W = 1000, PX = 40;
+    var F = '-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+    var scratch = document.createElement('canvas').getContext('2d');
+    var items = [], y = 0;
+
+    function addText(text, font, color, lh, after) {
+      var lines = wrapLines(scratch, text, W - PX * 2, font);
+      items.push({ t: 'text', lines: lines, font: font, color: color, lh: lh, y: y });
+      y += lines.length * lh + (after || 0);
+    }
+    function addPad(s) {
+      var gN = subjScoredCount(s), gS = subjScore(s);
+      var scLbl = gN ? (gS + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점');
+      items.push({ t: 'head', text: s.no + '번 · ' + s.tag + (s.sub ? ' (' + s.sub + ')' : '') + '  [' + scLbl + ']', y: y });
+      y += 42;
+      var lines = wrapLines(scratch, s.prompt, W - PX * 2, '23px ' + F);
+      items.push({ t: 'text', lines: lines, font: '23px ' + F, color: '#33405a', lh: 33, y: y });
+      y += lines.length * 33 + 10;
+      // 필수 요소별 배점 · 자가 체크 · 실제 채점
+      s.rubric.forEach(function (r, i) {
+        var v = rubricVal(s.id, i), sc = selfVal(s.id, i);
+        var gl = v === 'o' ? ('○ 충분 (' + r.w + '/' + r.w + '점)')
+          : v === 't' ? ('△ 보완 (' + Math.round(r.w / 2) + '/' + r.w + '점)')
+          : v === 'x' ? ('× 미포함 (0/' + r.w + '점)') : '채점 대기';
+        var lineTxt = '필수 요소 ' + (i + 1) + ' [' + r.w + '점] ' + r.plain + '  —  자가 ' + (sc ? '✓' : '—') + ' · 채점 ' + gl;
+        var rl = wrapLines(scratch, lineTxt, W - PX * 2, '20px ' + F);
+        var col = v === 'o' ? '#1e6b3a' : v === 't' ? '#8a5a00' : v === 'x' ? '#9c1f1f' : '#5a6577';
+        items.push({ t: 'text', lines: rl, font: '20px ' + F, color: col, lh: 27, y: y });
+        y += rl.length * 27 + 2;
+      });
+      y += 8;
+      var strokes = strokesOf(s.id);
+      var box = { t: 'box', x: PX, y: y, w: W - PX * 2, h: 110, strokes: [], text: '' };
+      if (!strokes.length) {
+        box.text = '아직 쓰지 않음';
+      } else {
+        var minU = 1e9, minV = 1e9, maxU = -1e9, maxV = -1e9;
+        strokes.forEach(function (st) {
+          st.pts.forEach(function (p) {
+            if (p.u < minU) minU = p.u; if (p.u > maxU) maxU = p.u;
+            if (p.v < minV) minV = p.v; if (p.v > maxV) maxV = p.v;
+          });
+        });
+        var bw = Math.max(maxU - minU, 0.06), bh = Math.max(maxV - minV, 0.06);
+        var aw = W - PX * 2 - 40, mh = 360;
+        var k = Math.min(aw / bw, mh / bh, 620);
+        box.k = k; box.minU = minU; box.minV = minV; box.strokes = strokes;
+        box.dw = bw * k; box.aw = aw;
+        box.h = Math.max(120, Math.round(bh * k + 60));
+      }
+      items.push(box);
+      y += box.h + 14;
+      var fb = (ST.feedback[s.id] || '').trim();
+      if (fb) {
+        var fl = wrapLines(scratch, '피드백: ' + fb, W - PX * 2, '20px ' + F);
+        items.push({ t: 'text', lines: fl, font: '20px ' + F, color: '#1e5b35', lh: 28, y: y });
+        y += fl.length * 28 + 4;
+      }
+      y += 22;
+    }
+
+    addText('2019 평가원 중3 국어 [22~23] 지역 축제 내실화', 'bold 32px ' + F, '#1d2430', 44, 6);
+    addText('내 손글씨 답안 (논술형 3~5번) · 100점 시험형 루브릭 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
+    var subAny = anySubjScored();
+    addText('객관식 점수: ' + mcqScore() + ' / 30점   ·   논술형 점수: ' + (subAny ? (subjTotal() + ' / 70점') : '채점 대기 / 70점')
+      + '   ·   총점: ' + (subAny ? ((mcqScore() + subjTotal()) + ' / 100점') : '채점 대기 / 100점'), 'bold 24px ' + F, '#2d5bb8', 36, 6);
+    var objParts = [];
+    MCQ.forEach(function (q) {
+      var p = ST.pick[q.id] || '', g = p === q.ans;
+      objParts.push(q.no + '번 ' + (p || '안 고름') + (g ? (' ✓ 정답 +' + q.pts + '점') : (' ✗ 정답 ' + q.ans + ' +0점')));
+    });
+    addText('객관식 2문항: ' + objParts.join('  ·  '), '21px ' + F, '#33405a', 32, 6);
+    addText('시험형 루브릭 기준: ○ 충분 = 만점 · △ 보완 = 절반(반올림) · × 미포함 = 0점 · 필수 요소 1개 빠지면 부분감점', '19px ' + F, '#5a6577', 28, 16);
+
+    SUBJ.forEach(addPad);
+    addText('출처: 한국교육과정평가원 2019년 국가수준 학업성취도 평가 중3 국어 [22~23] · study-pad 테스트 페이지', '18px ' + F, '#7a8499', 26, 0);
+    y += 28;
+
+    var c = document.createElement('canvas');
+    c.width = W; c.height = Math.ceil(y);
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.textBaseline = 'top';
+    items.forEach(function (it) {
+      if (it.t === 'text') {
+        ctx.font = it.font; ctx.fillStyle = it.color;
+        it.lines.forEach(function (ln, i) { ctx.fillText(ln, PX, it.y + i * it.lh); });
+      } else if (it.t === 'head') {
+        ctx.font = 'bold 27px ' + F; ctx.fillStyle = '#1d2430';
+        ctx.fillText(it.text, PX, it.y);
+      } else if (it.t === 'box') {
+        ctx.fillStyle = '#fbfcfe'; ctx.fillRect(it.x, it.y, it.w, it.h);
+        ctx.strokeStyle = '#cfd6e3'; ctx.lineWidth = 2; ctx.strokeRect(it.x + 1, it.y + 1, it.w - 2, it.h - 2);
+        if (it.text) {
+          ctx.font = '22px ' + F; ctx.fillStyle = '#9aa4b5'; ctx.textBaseline = 'middle';
+          ctx.fillText(it.text, it.x + it.w / 2 - ctx.measureText(it.text).width / 2, it.y + it.h / 2);
+          ctx.textBaseline = 'top';
+        } else {
+          var k = it.k, ox = it.x + 20 + Math.max(0, (it.aw - it.dw) / 2) - it.minU * k, oy = it.y + 30 - it.minV * k;
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111111'; ctx.fillStyle = '#111111';
+          it.strokes.forEach(function (s) {
+            var pts = s.pts, w0 = s.w || PEN_W;
+            if (pts.length === 1) {
+              ctx.beginPath();
+              ctx.arc(ox + pts[0].u * k, oy + pts[0].v * k, Math.max(1.6, w0 * k * (0.6 + (pts[0].p || 0.5)) / 2), 0, Math.PI * 2);
+              ctx.fill();
+            }
+            for (var i = 1; i < pts.length; i++) {
+              var a = pts[i - 1], b = pts[i];
+              ctx.lineWidth = Math.max(1.6, w0 * k * (0.6 + (b.p || 0.5)));
+              ctx.beginPath();
+              ctx.moveTo(ox + a.u * k, oy + a.v * k);
+              ctx.lineTo(ox + b.u * k + 0.01, oy + b.v * k);
+              ctx.stroke();
+            }
+          });
+        }
+      }
+    });
+    return c;
+  }
+
+  function onPng() {
+    var area = document.getElementById('expArea');
+    if (!area) return;
+    var anyStroke = SUBJ.some(function (s) { return strokesOf(s.id).length > 0; });
+    if (!anyStroke) { alert('아직 손글씨로 쓴 답안이 없어요. 논술형 3~5번 칸에 먼저 써 줘.'); return; }
+    var c = buildCombinedPng();
+    var fname = '국어_지역축제_답안_' + ymd() + '.png';
+    c.toBlob(function (blob) {
+      if (!blob) { alert('이미지를 만들지 못했어요.'); return; }
+      if (lastPngUrl) { try { URL.revokeObjectURL(lastPngUrl); } catch (e) {} }
+      lastPngUrl = URL.createObjectURL(blob);
+      area.innerHTML = '<div class="expwrap">'
+        + '<div class="expbar"><a class="go dlbtn" id="dlPng" href="' + lastPngUrl + '" download="' + fname + '">⬇︎ PNG 저장 (' + fname + ')</a></div>'
+        + '<img class="expimg" id="expImg" src="' + lastPngUrl + '" alt="논술형 손글씨 답안 합본">'
+        + '<div class="penhint">아이패드에서는 이미지를 길게 눌러 ‘사진 앱에 저장’을 눌러도 돼요. 안 쓰고 비운 칸은 “아직 쓰지 않음”으로 들어가요.</div>'
+        + '</div>';
+      var wrap = document.getElementById('expArea');
+      if (wrap && wrap.scrollIntoView) { try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
+    }, 'image/png');
+  }
+
+  // ===== 스타일 (kor-kice.js v2와 동일) =====
+  var CSS = [
+    '*{box-sizing:border-box}',
+    'html,body{height:100%}',
+    'body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#eef1f6;color:#1d2430;-webkit-text-size-adjust:100%}',
+    '#korapp{height:100%}',
+    '.kx{display:flex;flex-direction:column;height:100vh;height:100dvh}',
+    '.bar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#fff;border-bottom:1px solid #dde3ec;flex-wrap:wrap}',
+    '.bar h1{font-size:19px;margin:0 4px 0 0;white-space:nowrap}',
+    '.home{font-size:14px;color:#2d5bb8;text-decoration:none;font-weight:700;white-space:nowrap}',
+    '.tag{font-size:13px;font-weight:800;padding:3px 9px;border-radius:12px;background:#eaf0fc;color:#2d5bb8;white-space:nowrap}',
+    '.tag.big{font-size:13.5px;display:inline-block}',
+    '.testnote{margin-left:auto;background:#fff3d6;color:#7a4b00;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:10px;line-height:1.3}',
+    '.main{flex:1;display:flex;min-height:0}',
+    '.left{flex:0 0 48%;display:flex;flex-direction:column;min-width:0;border-right:2px solid #d6dce6;background:#f4f6fa}',
+    '.ltool{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-bottom:1px solid #dde3ec;flex-wrap:wrap}',
+    '.ltool span{font-size:13px;color:#5a6577}',
+    '.ltool .fsbt{font:inherit;font-size:15px;font-weight:800;min-width:46px;padding:5px 10px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:#1d2430}',
+    '.ltool .fsval{font-size:14px;font-weight:800;color:#2d5bb8;min-width:46px;text-align:center}',
+    '.ltool .srcmini{margin-left:auto;font-size:12px;color:#7a8499;line-height:1.3;max-width:50%;text-align:right}',
+    '.lscroll{--pfs:18px;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 70px;min-height:0}',
+    '.phead{margin-bottom:10px}',
+    '.pttl{font-size:19px;font-weight:800;margin-top:8px}',
+    '.pbox{background:#fff;border:1.5px solid #cfd6e3;border-radius:16px;padding:12px 18px 16px;box-shadow:0 2px 8px rgba(20,30,60,.06)}',
+    '.plabel{display:inline-block;font-size:var(--pfs);font-weight:900;color:#2d5bb8;background:#eaf0fc;border-radius:8px;padding:0 8px;margin:6px 0 6px;line-height:1.5}',
+    '.plabel.na{color:#a35d00;background:#fff3d6}',
+    '.pass p{font-size:var(--pfs);line-height:1.9;margin:0 0 .5em;text-indent:1em;word-break:keep-all;letter-spacing:.005em}',
+    '.pass p:last-child{margin-bottom:0}',
+    '.hl{text-decoration:underline;text-decoration-thickness:1.6px;text-underline-offset:4px;background:#fff6d8;border-radius:3px}',
+    '.hl .sym{color:#2d5bb8;font-weight:900;margin-right:2px}',
+    '.jaryo{margin-top:14px;background:#fff;border:1.5px solid #cfd6e3;border-radius:16px;padding:10px 12px 12px;box-shadow:0 2px 8px rgba(20,30,60,.06)}',
+    '.jbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}',
+    '.jttl{font-size:14.5px;font-weight:800;color:#33405a}',
+    '.jbar button{font:inherit;font-size:13px;font-weight:800;padding:4px 10px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:#1d2430;white-space:nowrap}',
+    '.jwin{border:1.5px solid #9aa4b5;border-radius:10px;overflow:hidden;background:#eceff4}',
+    '.jchrome{display:flex;justify-content:space-between;gap:8px;background:#dfe4ec;padding:6px 10px;font-size:12.5px;color:#33405a;font-weight:700;flex-wrap:wrap}',
+    '.jpost{background:#fff;margin:6px;border-radius:8px;padding:10px 12px}',
+    '.jpttl{font-size:calc(var(--pfs) * .95);font-weight:900;border-bottom:1.5px dashed #b9c2d0;padding-bottom:6px;word-break:keep-all}',
+    '.jpinfo{display:flex;justify-content:space-between;gap:8px;font-size:calc(var(--pfs) * .74);color:#5a6577;padding:5px 0;border-bottom:1.5px dashed #b9c2d0;flex-wrap:wrap}',
+    '.jptxt{font-size:calc(var(--pfs) * .9);line-height:1.85;padding-top:7px;word-break:keep-all}',
+    '.jcmts{background:#fff;margin:0 6px 6px;border-radius:8px;padding:8px 12px 10px}',
+    '.jc{display:block;font-size:calc(var(--pfs) * .88);line-height:1.8;padding:4px 0;word-break:keep-all}',
+    '.jc.re{padding-left:20px}',
+    '.jc .ret{color:#7a8499;font-weight:800;margin-right:4px}',
+    '.jcn{font-weight:900;margin-right:6px}',
+    '.av{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:50%;font-size:.78em;font-weight:900;color:#fff;margin-right:5px;vertical-align:-0.25em}',
+    '.av0{background:#3b6fd8}.av1{background:#2e9d53}.av2{background:#d9822b}.av3{background:#b0305a}',
+    '.jm{font-weight:900;color:#2d5bb8;margin-right:1px}',
+    '.jwin u{text-decoration:underline;text-decoration-thickness:1.4px;text-underline-offset:3px}',
+    '.lfoot{margin:16px 2px 0;font-size:12.5px;color:#7a8499;line-height:1.5}',
+    '.right{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 48px;min-width:0}',
+    '.rprog{position:sticky;top:0;z-index:6;margin:-12px -14px 10px;padding:10px 14px 9px;background:#eef1f6;border-bottom:1px solid #dde3ec}',
+    '.rprogtop{display:flex;justify-content:space-between;font-size:14.5px;font-weight:800;margin-bottom:5px}',
+    '.rprogtop span{color:#2d5bb8}',
+    '.pbar{height:10px;border-radius:6px;background:#dde3ec;overflow:hidden}',
+    '.pbar i{display:block;height:100%;background:#3b6fd8;border-radius:6px;transition:width .2s}',
+    '.sect{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 2px 8px}',
+    '.sect .sectn{font-size:12.5px;font-weight:900;color:#fff;background:#1d2430;padding:2px 8px;border-radius:10px;letter-spacing:.02em}',
+    '.sect b{font-size:17px}',
+    '.sect small{font-size:12.5px;color:#5a6577}',
+    '.card{background:#fff;border-radius:16px;padding:14px 14px 16px;box-shadow:0 2px 8px rgba(20,30,60,.07);border:3px solid transparent;margin-bottom:12px}',
+    '.qhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}',
+    '.qno{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;background:#1d2430;color:#fff;font-size:16px;font-weight:900;padding:0 6px}',
+    '.qno.sub{background:#2d5bb8}',
+    '.qorig{font-size:12.5px;font-weight:700;color:#5a6577}',
+    '.qtag{font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:12px;background:#eaf0fc;color:#2d5bb8}',
+    '.qtag.lit{background:#fdeef3;color:#b0305a}',
+    '.qpts{font-size:12.5px;font-weight:900;padding:3px 8px;border-radius:12px;background:#fff3d6;color:#7a4b00;white-space:nowrap}',
+    '.qm{margin-left:auto;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:12px;white-space:nowrap}',
+    '.qms{margin-left:auto;display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}',
+    '.qms .qm{margin-left:0}',
+    '.qm.o{background:#e8f7ed;color:#1e6b3a}',
+    '.qm.x{background:#fdecec;color:#9c1f1f}',
+    '.qm.none{background:#f1f3f7;color:#6a7488}',
+    '.qm.sc{background:#eef1f6;color:#5a6577}',
+    '.qm.sc.on{background:#e8f0ff;color:#2d5bb8}',
+    '.qstem{font-size:16.5px;font-weight:800;line-height:1.55;margin-bottom:10px;word-break:keep-all}',
+    '.qstem.sp{font-size:15.5px;font-weight:700;line-height:1.65;color:#243044;background:#f6f8fc;border-radius:12px;padding:10px 12px;margin-bottom:10px}',
+    '.opts{display:flex;flex-direction:column;gap:7px}',
+    '.opt{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;font:inherit;font-size:15.5px;line-height:1.55;padding:10px 11px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:#1d2430;word-break:keep-all}',
+    '.opt .oc{font-size:17px;font-weight:900;line-height:1.35;flex:0 0 auto}',
+    '.opt .ot{flex:1;min-width:0}',
+    '.opt.sel{border-color:#3b6fd8;background:#eaf0fc}',
+    '.opt.ans{border-color:#2e9d53;background:#e8f7ed}',
+    '.opt.bad{border-color:#d32f2f;background:#fdecec}',
+    '.obadge{flex:0 0 auto;font-size:11.5px;font-weight:900;padding:2px 7px;border-radius:10px;margin-top:2px;white-space:nowrap}',
+    '.okb{background:#2e9d53;color:#fff}',
+    '.nob{background:#d32f2f;color:#fff}',
+    '.expl{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14.5px;line-height:1.6;word-break:keep-all}',
+    '.expl.eo{background:#e8f7ed;color:#1e5b35}',
+    '.expl.ex{background:#fdecec;color:#8a1c1c}',
+    '.expl b{display:block;margin-bottom:2px}',
+    '.rubble{margin:8px 0 8px;background:#f6f8fc;border:1.5px solid #dbe3f0;border-radius:12px;padding:9px 11px}',
+    '.rbh{font-size:13px;font-weight:900;color:#2d5bb8;margin-bottom:5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}',
+    '.rbh small{font-weight:800;color:#5a6577;font-size:12px}',
+    '.rblist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}',
+    '.rblist li{display:flex;gap:7px;align-items:flex-start;font-size:14px;line-height:1.5;font-weight:700;color:#243044;word-break:keep-all}',
+    '.rbi{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;background:#eaf0fc;color:#2d5bb8;font-size:12px;font-weight:900}',
+    '.rbt{flex:1;min-width:0}',
+    '.rbw{flex:0 0 auto;font-size:12px;font-weight:900;background:#fff3d6;color:#7a4b00;border-radius:8px;padding:1px 6px;white-space:nowrap;margin-top:1px}',
+    '.exview{margin:8px 0 6px;border:1.5px dashed #c7d2e4;border-radius:12px;background:#fbfcff}',
+    '.exview summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px;font-weight:800;color:#2d5bb8;user-select:none;-webkit-user-select:none}',
+    '.exview summary::-webkit-details-marker{display:none}',
+    '.exview summary::after{content:" ▾";color:#7a8499}',
+    '.exview[open] summary::after{content:" ▴"}',
+    '.exbody{padding:0 12px 10px;border-top:1px dashed #d8e0ee}',
+    '.extopic{font-size:12.5px;font-weight:900;color:#5a6577;margin:7px 0 3px}',
+    '.extext{font-size:14px;line-height:1.6;color:#243044;background:#fff;border:1.5px solid #e3e9f2;border-radius:10px;padding:8px 10px;word-break:keep-all}',
+    '.penwrap{position:relative;border:2px solid #cfd6e3;border-radius:12px;background:#fff;overflow:hidden;margin-top:6px}',
+    '.penwrap canvas{display:block;width:100%;height:280px;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+    '.pentools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}',
+    '.pentools button{font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:#1d2430}',
+    '.pentools button.on{border-color:#1d2430;background:#1d2430;color:#fff}',
+    '.pstat{margin-left:auto;font-size:12.5px;font-weight:800;color:#2d5bb8;white-space:nowrap}',
+    '.penhint{font-size:12.5px;color:#7a8499;margin-top:5px;line-height:1.4}',
+    '.selfchk{margin-top:9px;border-top:1.5px dashed #d8dfeb;padding-top:8px}',
+    '.sc-h{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}',
+    '.sc-h b{font-size:13.5px;color:#33405a}',
+    '.sc-h span{font-size:12.5px;font-weight:900;color:#2d5bb8;background:#eaf0fc;border-radius:10px;padding:2px 8px}',
+    '.sck{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;font:inherit;font-size:13.5px;line-height:1.45;color:#33405a;background:#fff;border:2px solid #d2d9e5;border-radius:11px;padding:8px 10px;margin-top:5px;word-break:keep-all}',
+    '.sck .box{flex:0 0 auto;font-size:17px;line-height:1.2;font-weight:900;color:#7a8499}',
+    '.sck .sct{flex:1;min-width:0}',
+    '.sck .sct b{font-weight:900;color:#1d2430}',
+    '.sck .sct em{font-style:normal;font-weight:900;color:#7a4b00;font-size:12px;white-space:nowrap}',
+    '.sck.on{border-color:#2e9d53;background:#e8f7ed}',
+    '.sck.on .box{color:#1e8a45}',
+    '.sck.on .sct b{color:#1e5b35}',
+    '.fcard{border-color:#d2d9e5}',
+    '.ftitle{font-size:18px;font-weight:900;margin-bottom:4px}',
+    '.fdesc{font-size:13.5px;color:#5a6577;line-height:1.5;margin-bottom:6px}',
+    '.fmiss{font-size:13.5px;font-weight:800;color:#a35d00;margin:2px 0}',
+    'button.go{width:100%;border:0;border-radius:14px;background:#1d2430;color:#fff;font-size:18px;font-weight:800;padding:13px;margin-top:10px;font-family:inherit}',
+    'button.go.gray{background:#e4e8ef;color:#1d2430}',
+    '.result{margin-top:12px;padding:12px 13px;border-radius:14px;background:#f6f8fc;border:2px solid #dde3ec}',
+    '.scorebar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}',
+    '.sbox{flex:1 1 140px;min-width:130px;background:#fff;border:2px solid #dde3ec;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}',
+    '.sbox span{font-size:12px;font-weight:800;color:#5a6577}',
+    '.sbox b{font-size:19px;font-weight:900;color:#2d5bb8;white-space:nowrap}',
+    '.sbox.tot{border-color:#c7d2e4;background:#eef3fc}',
+    '.sbox.tot b{color:#b0305a}',
+    '.tnote{font-size:12px;color:#7a8499;line-height:1.45;margin-bottom:4px}',
+    '.rbig{font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;gap:8px}',
+    '.rbig b{font-size:24px;color:#b0305a}',
+    '.rbig b.allok{color:#1e8a45}',
+    '.rrow{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;padding:6px 8px;border-radius:10px;margin-top:4px}',
+    '.rrow.ok{background:#e8f7ed;color:#1e5b35}',
+    '.rrow.no{background:#fdecec;color:#8a1c1c}',
+    '.rrow .rn{min-width:44px}',
+    '.rrow .rn small{font-size:11.5px;font-weight:900;color:#7a4b00;background:#fff3d6;border-radius:8px;padding:1px 4px;margin-left:2px}',
+    '.rrow .rp{flex:1}',
+    '.rrow .rc{font-weight:900;white-space:nowrap}',
+    '.rexp{margin-top:5px;padding:8px 10px;border-radius:10px;font-size:13.5px;line-height:1.55;word-break:keep-all}',
+    '.rexp b{display:block;font-size:13px;margin-bottom:2px}',
+    '.rexp.ok{background:#eff9f2;color:#1e5b35}',
+    '.rexp.no{background:#fdf0f0;color:#8a1c1c}',
+    '.rexps{margin-top:6px}',
+    '.rsubj{margin-top:8px;font-size:14px;color:#33405a;line-height:1.5}',
+    '.rpending{margin-top:8px;padding:9px 11px;border-radius:10px;background:#fff;border:1.5px dashed #cfd8e6;font-size:13.5px;font-weight:700;color:#33405a;line-height:1.55;word-break:keep-all}',
+    '.rbtable{margin-top:12px;padding:10px 11px 8px;border-radius:14px;background:#f1f4fa;border:2px solid #d3dcea}',
+    '.rbttl{font-size:16px;font-weight:900;margin-bottom:3px}',
+    '.rbttl small{font-size:12px;font-weight:800;color:#5a6577}',
+    '.rbguide{font-size:12.5px;font-weight:800;color:#7a4b00;background:#fff3d6;border-radius:9px;padding:5px 8px;margin:5px 0 6px;line-height:1.45}',
+    '.rblegend{font-size:12px;color:#5a6577;margin-bottom:6px;line-height:1.5}',
+    '.rblegend b{color:#243044}',
+    '.rbq{background:#fff;border:1.5px solid #dde3ec;border-radius:12px;padding:9px 10px;margin-top:8px}',
+    '.rbqh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}',
+    '.rbqh b{font-size:14px}',
+    '.rbselfsum{font-size:12px;font-weight:800;color:#5a6577;background:#eef1f6;border-radius:9px;padding:2px 7px}',
+    '.rbsum{margin-left:auto;font-size:13px;font-weight:900;color:#2d5bb8;background:#eaf0fc;border-radius:9px;padding:2px 7px;white-space:nowrap}',
+    '.rbrow{border-top:1px dashed #e0e6f0;padding:7px 0 5px}',
+    '.rbrow:first-of-type{border-top:0}',
+    '.rbe{display:flex;align-items:flex-start;gap:6px;font-size:13.5px;font-weight:700;line-height:1.45;color:#243044;word-break:keep-all}',
+    '.rbe .rbw{margin-top:2px}',
+    '.rbself{flex:0 0 auto;font-size:11.5px;font-weight:900;border-radius:8px;padding:2px 6px;background:#eef1f6;color:#7a8499;white-space:nowrap}',
+    '.rbself.on{background:#e8f7ed;color:#1e6b3a}',
+    '.rbctl{display:flex;align-items:center;gap:5px;margin-top:5px;flex-wrap:wrap}',
+    '.rbchips{display:inline-flex;gap:4px}',
+    '.rbchips button{font:inherit;font-size:13px;font-weight:900;min-width:34px;padding:5px 8px;border-radius:9px;border:2px solid #d2d9e5;background:#fff;color:#5a6577;white-space:nowrap;line-height:1.2}',
+    '.rbchips button.on[data-v="o"]{border-color:#1e8a45;background:#e8f7ed;color:#1e5b35}',
+    '.rbchips button.on[data-v="t"]{border-color:#c27a00;background:#fff3d6;color:#7a4b00}',
+    '.rbchips button.on[data-v="x"]{border-color:#d32f2f;background:#fdecec;color:#8a1c1c}',
+    '.rstate{margin-left:auto;font-size:12px;font-weight:900;color:#7a8499;white-space:nowrap}',
+    '.rstate.on{color:#1e5b35}',
+    '.rbfb{margin-top:6px}',
+    '.rbfb .fbn{font-size:11.5px;font-weight:800;color:#7a8499;display:block;margin-bottom:3px}',
+    '.rbfb textarea{width:100%;min-height:44px;resize:vertical;font:inherit;font-size:13.5px;line-height:1.5;padding:7px 9px;border-radius:10px;border:2px solid #d2d9e5;background:#fbfcfe;color:#1d2430}',
+    '.rbfb textarea:focus{outline:none;border-color:#3b6fd8;background:#fff}',
+    '.expwrap{margin-top:12px}',
+    '.expbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
+    'a.go.dlbtn{display:block;text-decoration:none;text-align:center;width:100%;padding:12px 16px;font-size:16px;margin-top:0;border-radius:14px;background:#2d5bb8;color:#fff;font-weight:800}',
+    '.expimg{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #cfd6e3;background:#fff;margin-top:10px}',
+    '.fnote{margin-top:12px;font-size:12.5px;color:#7a8499;line-height:1.5;border-top:1px dashed #d2d9e5;padding-top:8px}',
+    '@media (max-width:819px){',
+    '  .main{flex-direction:column}',
+    '  .left{flex:0 0 46vh;border-right:0;border-bottom:2px solid #d6dce6}',
+    '  .testnote{margin-left:0}',
+    '  .ltool .srcmini{display:none}',
+    '  .penwrap canvas{height:240px}',
+    '}'
+  ].join('\n');
+
+  var st0 = document.createElement('style'); st0.textContent = CSS; document.head.appendChild(st0);
+  skeleton();
+  renderRight();
+})();
