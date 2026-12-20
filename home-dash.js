@@ -1092,6 +1092,21 @@
     root.querySelectorAll('details[data-open]').forEach(function (dt) { dt.addEventListener('toggle', function () { openD[dt.getAttribute('data-open')] = dt.open; try { localStorage.setItem('home-open', JSON.stringify(openD)); } catch (e) {} if (dt.open && dt.getAttribute('data-open') === 'rec') loadRec(); }); });
     root.querySelectorAll('button.pic').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); showPics(b.getAttribute('data-r'), b.getAttribute('data-cap')); }; });
     root.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function () { try { sessionStorage.setItem(FLAG, '1'); } catch (e) {} }); });
+    packGrids();
+  }
+
+  // 두 칸 배치에서 짧은 카드 아래 빈 공간이 생기지 않게, 아래 카드를 더 짧은 쪽 칸으로 올려 채움
+  function packGrids() {
+    if (window.innerWidth < 640) return;
+    root.querySelectorAll('.grid').forEach(function (g) {
+      var cards = [].slice.call(g.children);
+      if (cards.length < 3) return;
+      var a = document.createElement('div'), b = document.createElement('div');
+      a.style.cssText = b.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:14px';
+      g.style.display = 'flex'; g.style.gap = '14px'; g.style.alignItems = 'flex-start';
+      g.appendChild(a); g.appendChild(b);
+      cards.forEach(function (c) { (a.offsetHeight <= b.offsetHeight ? a : b).appendChild(c); });
+    });
   }
 
   function refresh() { if (sending) return; mathP = null; mathErr = null; hwP = null; hwErr = null; korP = null; korErr = null; korFor = ''; loadStatus(true); loadLesson(true); if (recP) loadRec(true); render(); }
