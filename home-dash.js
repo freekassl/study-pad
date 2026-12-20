@@ -11,8 +11,12 @@
       sat: '2026-12-19', sun: '2026-12-20', mon: '2026-12-21',
       vocab: { sat: 'vocab-w1-sat', sun: 'vocab-w1-sun' },
       vocabUrl: { sat: 'vocab.html?day=sat', sun: 'vocab.html?day=sun' },
-      // 국어: 새 시험형 페이지 kor-kice.html v2 (100점 시험형, 이 기기 localStorage 'kor-kice-polar-v2'에 답안 저장, PNG 내보내기 · 시트 기록 없음)
-      kor: { sun: { set: '국어KICE', url: 'kor-kice.html', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 극지방 개발 vs 보존 (100점 시험형)', status: '객관식 40점 + 논술형 60점 · 필수요소 루브릭' } },
+      // 국어: 새 시험형 페이지 2지문 (100점 시험형, 이 기기 localStorage에 답안 저장, PNG 내보내기 · 시트 기록 없음)
+      //   12/20: 오늘 2지문 — 지문 1 극지방 개발 vs 보존(kor-kice.html) + 지문 2 지역 축제 내실화(kor-kice-2.html)
+      kor: { sun: { set: '국어KICE', url: 'kor-kice.html', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 오늘 2지문 (100점 시험형)', status: '객관식 + 논술형 · 필수요소 루브릭', links: [
+        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 40점 + 논술형 60점', url: 'kor-kice.html' },
+        { t: '지문 2 · 지역 축제 내실화', s: '객관식 30점 + 논술형 70점', url: 'kor-kice-2.html' }
+      ] } },
       // 역사: history3-1.html 이 이 기기 localStorage[key] = {pass,sent,done} 를 남기고, 결과를 보내면 시트 제출에 '<set>-결과-통과' 줄이 생김
       his: { sun: { set: '중3역사1', url: 'history3-1.html', key: 'his-w1-sun', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' } },
       math: {
@@ -134,6 +138,13 @@
     '.m .st.waitk{color:#8a5a00}',
     '.m a.btn-go{display:block;margin-top:14px;padding:13px 14px;border-radius:14px;background:#3b6fd8;color:#fff;text-align:center;font-size:17px;font-weight:800;text-decoration:none}',
     '.m.done a.btn-go{background:#2e9d53}',
+    '.m .kl{display:flex;flex-direction:column;gap:8px;margin-top:14px}',
+    '.m a.klb{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:#f5f8ff;border:2px solid #c9d7f5;color:#1d2430;text-decoration:none}',
+    '.m a.klb .kx{display:block;min-width:0}',
+    '.m a.klb .kt{display:block;font-size:17px;font-weight:800;color:#2d5bb8;line-height:1.3}',
+    '.m a.klb .ks{display:block;font-size:14px;font-weight:600;color:#5a6577;margin-top:2px}',
+    '.m a.klb .ka{margin-left:auto;font-size:22px;font-weight:800;color:#3b6fd8;flex:none;line-height:1}',
+    '.m.trial .name{font-size:20px}',
     '.m details.kor-rec{margin-top:12px;border-top:1px solid #e4e8f0;padding-top:10px}',
     '.m details.kor-rec>summary{cursor:pointer;font-size:16px;font-weight:800;color:#2d5bb8;padding:2px 0}',
     '.kres{margin-top:10px;padding:12px 12px 10px;border-radius:14px;background:#f7f8fb;border:2px solid #dfe4ee}',
@@ -652,6 +663,11 @@
   var NEVOCA_WEEKS = ['1221'];
   function nevocaWeek(date) { var d = dParse(date), back = (d.getDay() + 6) % 7; var m = addDays(date, back === 0 ? 0 : 7 - back); return m.slice(5, 7) + m.slice(8, 10); }
   var K2_SUBJ = { math: ['math', '📐', '수학 숙제'], eng: ['eng', '🔤', '영어 숙제'], his: ['his', '🏛️', '역사 공부'], read: ['read', '📚', '독서'], kor: ['kor', '📖', '국어 숙제'] };
+  // 둘째 날짜별 체험 카드 (12/20 부모님: "아진이는 평소에는 국어 하기로 한날에 넣어주면되고 오늘만든건 오늘거에 넣어줘 시험삼아 시켜보게")
+  // 과목 용돈 계산에는 넣지 않고, 그 날짜에만 카드로 보여 줌.
+  var K2_TRIAL = {
+    '2026-12-20': [{ ic: '📖', name: '국어 독해 · 논술형 (체험)', chip: '오늘', url: 'kor-ajin.html', what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 시험형)', status: '객관식 30점 + 논술형 70점 · 수능형 5지선다' }]
+  };
   var SUBJ_KO = { math: '수학', eng: '영어', his: '역사', kor: '국어', sci: '과학', read: '독서' };
   var GEN_LS = 'sp-photo-sent';
   var KID = /[?&]kid=2(&|$)/.test(location.search) ? 2 : 1;
@@ -784,7 +800,8 @@
     var p = (PLAN[2] || {})[date];
     var keys = (K2_WEEK[dow] || []).slice();
     if (p) Object.keys(p).forEach(function (k) { if (K2_SUBJ[k] && p[k] && p[k].length && keys.indexOf(k) < 0) keys.push(k); });
-    if (!keys.length) return '<div class="earn"><div class="l">' + dayLabel(date, today) + ' 번 용돈</div><div class="big">🎈</div><div class="s">이날은 쉬는 날이야</div></div>';
+    var trials = K2_TRIAL[date] || [];
+    if (!keys.length && !trials.length) return '<div class="earn"><div class="l">' + dayLabel(date, today) + ' 번 용돈</div><div class="big">🎈</div><div class="s">이날은 쉬는 날이야</div></div>';
     var cards = '', earned = 0, max = 0, dn = 0, cn = 0, ph = 0;
     keys.forEach(function (k) {
       var sb = K2_SUBJ[k], its = genEntries(2, date, k);
@@ -798,6 +815,13 @@
       cards += subjCardHtml(sb, its, '+' + won(MONEY.k2) + (wk ? ' · 📱' + hm(MONEY.k2Phone) : ''), '한 것을 찍어 올려. 확인되면 통과로 바뀌어.');
       cn++; max += MONEY.k2;
       if (allPass(its)) { dn++; earned += MONEY.k2; if (wk) ph += MONEY.k2Phone; }
+    });
+    trials.forEach(function (t) {
+      cards += '<a class="m trial" href="' + esc(t.url) + '" data-go="1">';
+      cards += '<div class="top"><span class="ic">' + t.ic + '</span><span class="name">' + esc(t.name) + '</span><span class="chip">' + esc(t.chip) + '</span></div>';
+      cards += '<div class="what">' + esc(t.what) + '</div>';
+      cards += '<div class="st">' + esc(t.status) + '</div>';
+      cards += '<span class="go">하러 가기 ›</span></a>';
     });
     var h = moneyBox(dayLabel(date, today) + ' 번 용돈' + (wk ? ' · 폰 사용 시간' : ''), earned, max, dn, cn, wk ? '<span class="ph"> · 📱 ' + hm(ph) + '</span>' : '');
     return h + '<div class="grid">' + cards + '</div>';
@@ -846,7 +870,7 @@
     var mathCounted = w.math.rule !== null && tasks.length > 0;
     var mathDone = mathCounted && hwAll; // 그날 숙제 항목 모두 통과 = 수학 완료
     var kc = (w.kor && w.kor[day]) || null;
-    var kice = !!(kc && kc.url === 'kor-kice.html'); // 새 시험형: 시트 채점 기록 없음
+    var kice = !!(kc && (kc.url === 'kor-kice.html' || (kc.links && kc.links.length))); // 새 시험형: 시트 채점 기록 없음
     if (kc && !kice) loadKor(kc);
     var ks = kice ? null : korSheet(kc);
     var kItems = (kc && !kice) ? korItems(kc) : [];
@@ -924,7 +948,15 @@
       h += '<div class="top"><span class="ic">📖</span><span class="name">국어 독해</span><span class="chip">+' + hm(REWARD.kor) + '</span></div>';
       h += '<div class="what">' + esc(kc.what) + '</div>';
       h += '<div class="st">' + esc(kc.status || '새 시험형') + '</div>';
-      h += '<a class="btn-go" href="' + esc(kc.url) + '" data-go="1">하러 가기 ›</a>';
+      if (kc.links && kc.links.length) {
+        h += '<div class="kl">';
+        kc.links.forEach(function (l) {
+          h += '<a class="klb" href="' + esc(l.url) + '" data-go="1"><span class="kx"><span class="kt">' + esc(l.t) + '</span><span class="ks">' + esc(l.s) + '</span></span><span class="ka">›</span></a>';
+        });
+        h += '</div>';
+      } else {
+        h += '<a class="btn-go" href="' + esc(kc.url) + '" data-go="1">하러 가기 ›</a>';
+      }
       h += '</div>';
     } else if (kc) {
       var kd = ''; for (var j = 0; j < (kv.total || 2); j++) kd += '<i class="' + (j < (kv.passed || 0) ? 'on' : '') + '"></i>';
