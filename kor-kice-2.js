@@ -189,6 +189,7 @@
       });
     }
     d.submitted = !!s.submitted;
+    if (typeof s.sentTime === 'string' && /^\d{2}:\d{2}$/.test(s.sentTime)) d.sentTime = s.sentTime;
     SUBJ.forEach(function (sq) {
       var id = sq.id;
       if (s.selfchk && Array.isArray(s.selfchk[id])) {
@@ -254,7 +255,11 @@
     }
     return d;
   }
-  function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} }
+  var draftSync;
+  function save() {
+    try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {}
+    if (draftSync) draftSync.changed();
+  }
   function strokesOf(id) {
     return (ST.strokes[id] || []).filter(function (s) { return s && s.kind === 'pen' && s.pts && s.pts.length; });
   }
@@ -817,6 +822,9 @@
   document.addEventListener('touchmove', function (e) { if (inPenPad(e.target)) e.preventDefault(); }, { passive: false });
   document.addEventListener('selectstart', function (e) { if (inPenPad(e.target)) e.preventDefault(); });
   // 열린 펜 획을 어느 경로에서든 안전하게 정리(저장)한다. pointerup/pcancel/lostpointercapture/blur/화면숨김/재렌더링에서 모두 호출.
+  function hasActivePen() {
+    return Object.keys(PADS).some(function (id) { return PADS[id] && PADS[id].pid !== null; });
+  }
   function finishPens(pointerId) {
     Object.keys(PADS).forEach(function (kid) {
       var p = PADS[kid];
@@ -1328,7 +1336,7 @@
     h += resultHtml();
     h += '<button type="button" class="go gray" id="btnPng">🖼️ 내 답안 이미지(PNG) 합쳐서 저장 / 확인</button>';
     h += '<div id="expArea"></div>';
-    h += '<div class="fnote">※ 이 페이지의 답안은 이 기기(브라우저)에만 저장돼요.</div>';
+    h += '<div class="fnote">답안은 이 기기에 자동저장돼요. 기기 간 저장을 연결하면 다른 기기에서도 이어 쓸 수 있어요.</div>';
     h += '</div>';
     return h;
   }
@@ -1973,6 +1981,7 @@
   function pngFname() { return '국어_지역축제_답안_' + ymd() + '.png'; }
   // 제출 완료 시각은 기기에 저장 → 새로고침해도 ✅ 표시 유지
   function subAt(no) {
+    if (ST.sentTime) return ST.sentTime;
     try {
       var v = JSON.parse(localStorage.getItem('sp-korsub-' + no) || 'null');
       if (v && typeof v.at === 'string') return v.at.slice(0, 5);
@@ -2073,7 +2082,7 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
-        setSubAt(no);
+        ST.sentTime = setSubAt(no); save();
         subBusy = false; subErr = '';
         renderExpArea();
         var wrap = document.getElementById('expArea');
@@ -2486,4 +2495,15 @@
   skeleton();
   bindRightDelegation();
   renderRight();
+  if (window.StudyDrafts) draftSync = StudyDrafts.observe({
+    id: '1-korean-' + LSK,
+    canApply: function () { return !hasActivePen(); },
+    read: function () { return ST; },
+    apply: function (draft) {
+      localStorage.setItem(LSK, JSON.stringify(draft));
+      ST = loadState();
+      renderRight();
+    },
+    progress: function () { return { done: answeredCount(), total: TOTALQ, submitted: !!subAt(SUBMIT_NO) }; }
+  });
 })();

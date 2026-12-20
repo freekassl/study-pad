@@ -83,7 +83,6 @@ var KCSS2 = [
   var cur = {};
   // 필기(애플펜슬 전용) 상태
   var mode = 'pen';               // 'pen' | 'erase'(획 지우개)
-  var penDown = 0, lastPenTime = 0;
   var UNDO = {};                  // b.no -> 저장해 둔 strokes 스냅샷들
   var CURPAD = null;              // 지금 화면에 떠 있는 필기 칸
   var ERASE_R = 14;               // 지우개 반경(css px)
@@ -92,7 +91,11 @@ var KCSS2 = [
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function h6(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('00000000' + h.toString(16)).slice(-8).slice(0, 6); }
   function load() { try { return JSON.parse(localStorage.getItem(LSKEY)) || {}; } catch (e) { return {}; } }
-  function save() { try { localStorage.setItem(LSKEY, JSON.stringify(ST)); } catch (e) {} }
+  var draftSync;
+  function save() {
+    try { localStorage.setItem(LSKEY, JSON.stringify(ST)); } catch (e) {}
+    if (draftSync) draftSync.changed();
+  }
   function sets() {
     var out = [], g = null;
     (DATA.items || []).forEach(function (it) {
@@ -208,6 +211,7 @@ var KCSS2 = [
   window.addEventListener('resize', function () { clearTimeout(RZT); RZT = setTimeout(function () { if (CURU) setPdf(CURU, CURN, true); }, 250); });
 
   function renderRight(b) {
+    finishCurrentPen();
     var t = VIEW, s = tState(G, t), res = s.last && s.last.no === b.no ? s.last : null, lockd = isLocked(t, b), c = cb(b), ql = qList(b);
     if (ACT >= ql.length) ACT = ql.length - 1;
     var h = '';
@@ -297,7 +301,7 @@ var KCSS2 = [
     });
   }
   function initPad(b, rt) {
-    if (CURPAD && CURPAD.canvas && !CURPAD.canvas.isConnected) penDown = 0; // 다시 그리며 칸이 사라졌을 때 펜 상태 정리
+    if (CURPAD && CURPAD.finish) CURPAD.finish();
     CURPAD = null;
     var canvas = rt.querySelector('#pencv');
     if (!canvas) return;
@@ -329,7 +333,6 @@ var KCSS2 = [
     resize();
     if (lockd) return; // 통과했거나 불통과로 잠긴 칸: 보기만
 
-    var touchScroll = {}; // pointerId -> 마지막 clientY (손가락으로 오른쪽 칸 위아래 스크롤)
     var pid = null, erasing = false, eraseChanged = false;
 
     function pos(e) { return padPos(e, canvas.getBoundingClientRect()); }
@@ -348,15 +351,8 @@ var KCSS2 = [
     }
 
     canvas.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'pen') {
-        // 펜으로 쓰는 중이거나 막 뗀 뒤 600ms 안에 닿은 손은 손바닥으로 보고 무시
-        var palm = penDown > 0 || (Date.now() - lastPenTime) < 600;
-        if (e.pointerType === 'touch' && !palm && touchScroll[e.pointerId] === undefined) touchScroll[e.pointerId] = e.clientY;
-        e.preventDefault();
-        return;
-      }
-      if (pid !== null) { e.preventDefault(); return; }
-      penDown++; lastPenTime = Date.now();
+      if (e.pointerType !== 'pen') return;
+      if (pid !== null) finish();
       pid = e.pointerId;
       try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
       var p = pos(e), r = canvas.getBoundingClientRect();
@@ -371,16 +367,7 @@ var KCSS2 = [
       e.preventDefault();
     });
     canvas.addEventListener('pointermove', function (e) {
-      if (touchScroll[e.pointerId] !== undefined) {
-        if (penDown > 0 || (Date.now() - lastPenTime) < 600) { delete touchScroll[e.pointerId]; return; }
-        var rtEl = document.getElementById('right');
-        if (rtEl) rtEl.scrollTop += touchScroll[e.pointerId] - e.clientY;
-        touchScroll[e.pointerId] = e.clientY;
-        e.preventDefault();
-        return;
-      }
       if (e.pointerType !== 'pen' || e.pointerId !== pid) return;
-      lastPenTime = Date.now();
       var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
       if (!evs || !evs.length) evs = [e];
       if (erasing) {
@@ -393,17 +380,20 @@ var KCSS2 = [
       }
       e.preventDefault();
     });
-    function end(e) {
-      if (touchScroll[e.pointerId] !== undefined) { delete touchScroll[e.pointerId]; return; }
-      if (e.pointerId !== pid) return;
-      if (e.pointerType === 'pen') { penDown = Math.max(0, penDown - 1); lastPenTime = Date.now(); }
+    function finish() {
+      if (pid === null) return;
       if (erasing) {
         if (!eraseChanged) { var h = UNDO[b.no]; if (h && h.length) h.pop(); }
         else keep();
       } else keep();
       pid = null; erasing = false; eraseChanged = false;
     }
+    pad.finish = finish;
+    pad.isActive = function () { return pid !== null; };
+    function end(e) { if (e.pointerType === 'pen' && e.pointerId === pid) finish(); }
     canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('lostpointercapture', end);
+    pad.end = end;
     canvas.addEventListener('pointercancel', end);
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
@@ -422,6 +412,13 @@ var KCSS2 = [
       snap(); c.strokes = []; keep(); redraw();
     };
   }
+  function finishCurrentPen() { if (CURPAD && CURPAD.finish) CURPAD.finish(); }
+  function endCurrentPen(event) { if (CURPAD && CURPAD.end) CURPAD.end(event); }
+  window.addEventListener('pointerup', endCurrentPen);
+  window.addEventListener('pointercancel', endCurrentPen);
+  window.addEventListener('blur', finishCurrentPen);
+  window.addEventListener('pagehide', finishCurrentPen);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) finishCurrentPen(); });
   var RPT = null;
   function padResize() { if (CURPAD && CURPAD.canvas && CURPAD.canvas.isConnected) CURPAD.resize(); }
   window.addEventListener('resize', function () { clearTimeout(RPT); RPT = setTimeout(padResize, 150); });
@@ -517,6 +514,28 @@ var KCSS2 = [
   }
 
   ST = load(); if (ST._draft) cur = ST._draft;
+  if (!TEST && window.StudyDrafts) draftSync = StudyDrafts.observe({
+    id: '1-korean-' + LSKEY,
+    canApply: function () { return !(CURPAD && CURPAD.isActive()); },
+    read: function () { return ST; },
+    apply: function (draft) {
+      localStorage.setItem(LSKEY, JSON.stringify(draft));
+      ST = load(); cur = ST._draft || {};
+      if (G && VIEW) renderRight(curBlock(VIEW));
+    },
+    progress: function () {
+      var done = 0, total = 0;
+      if (G) G.blocks.forEach(function (b) {
+        var q = qList(b), answer = cur[b.no];
+        total += q.length + 1;
+        if (answer) {
+          done += Object.keys(answer.pick || {}).filter(function (k) { return answer.pick[k]; }).length;
+          if (answer.strokes && answer.strokes.length) done++;
+        }
+      });
+      return { done: Math.min(done, total), total: total };
+    }
+  });
   root.innerHTML = '<div style="padding:24px;font-size:18px">불러오는 중...</div>';
   fetch(API + '?api=lesson', { credentials: 'omit', redirect: 'follow' })
     .then(function (r) { return r.json(); })

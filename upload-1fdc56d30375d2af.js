@@ -1,4 +1,4 @@
-// 펜 입력 칸 (애플펜슬·마우스만 그려짐, 손가락 터치는 무시)
+// 펜 입력 칸 (애플펜슬로만 그려짐)
 // PenPad.create(holder, { w, h, ink, onChange }) -> { canvas, isEmpty(), toDataURL(), load(dataURL), clear() }
 // 역사 페이지(history3-1*.html)는 이 파일 아래쪽에서 '생각 쓰기' 칸을 펜 칸으로 바꾼다.
 (function () {
@@ -16,6 +16,8 @@
   ].join('\n');
   document.head.appendChild(css);
 
+  var activeCanvas = null;
+
   function create(holder, o) {
     o = o || {};
     var W = o.w || 1000, H = o.h || 440;
@@ -31,7 +33,7 @@
     holder.appendChild(wrap);
     var ctx = cv.getContext('2d');
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    var mode = 'pen', cur = null, undo = [], inked = false;
+    var mode = 'pen', cur = null, undo = [], inked = false, edited = false;
 
     function btn(t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; return b; }
     function setMode(m) { mode = m; bPen.classList.toggle('on', m === 'pen'); bEr.classList.toggle('on', m === 'eraser'); }
@@ -42,7 +44,7 @@
     bClr.onclick = function () { if (!inked && !undo.length) return; snap(); ctx.clearRect(0, 0, W, H); changed(); };
 
     function snap() { try { undo.push(ctx.getImageData(0, 0, W, H)); if (undo.length > 20) undo.shift(); } catch (e) {} }
-    function changed() { inked = !isEmpty(); if (o.onChange) o.onChange(); }
+    function changed() { edited = true; inked = !isEmpty(); if (o.onChange) o.onChange(); }
     function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, p: e.pressure }; }
     function line(a, b) {
       ctx.globalCompositeOperation = mode === 'eraser' ? 'destination-out' : 'source-over';
@@ -50,26 +52,48 @@
       ctx.lineWidth = mode === 'eraser' ? 34 : (b.p > 0 && b.p < 1 ? 2.4 + b.p * 3.2 : 3.6);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
-    // 손가락(터치)은 그리기에 안 씀. 펜과 마우스만.
+    function finish() {
+      if (!cur) return;
+      var id = cur.id;
+      cur = null;
+      if (activeCanvas === cv) activeCanvas = null;
+      try { if (cv.hasPointerCapture(id)) cv.releasePointerCapture(id); } catch (e) {}
+      window.removeEventListener('blur', finish);
+      window.removeEventListener('pagehide', finish);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      document.removeEventListener('visibilitychange', onVisibility);
+      changed();
+    }
+    function end(e) { if (cur && e.pointerType === 'pen' && e.pointerId === cur.id) finish(); }
+    function onVisibility() { if (document.hidden) finish(); }
     cv.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'touch') return;
-      e.preventDefault(); snap();
+      if (e.pointerType !== 'pen') return;
+      e.preventDefault();
+      if (cur) finish();
+      edited = true;
+      snap();
       try { cv.setPointerCapture(e.pointerId); } catch (x) {}
       cur = { id: e.pointerId, last: pt(e) };
+      activeCanvas = cv;
+      window.addEventListener('blur', finish);
+      window.addEventListener('pagehide', finish);
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+      document.addEventListener('visibilitychange', onVisibility);
       line(cur.last, { x: cur.last.x + 0.01, y: cur.last.y, p: cur.last.p });
     });
     cv.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch' || !cur || e.pointerId !== cur.id) return;
+      if (e.pointerType !== 'pen' || !cur || e.pointerId !== cur.id) return;
       e.preventDefault();
-      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
       if (!evs.length) evs = [e];
       evs.forEach(function (ev) { var p = pt(ev); line(cur.last, p); cur.last = p; });
     });
-    function end(e) { if (e && e.pointerType === 'touch') return; if (!cur) return; cur = null; changed(); }
-    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-    cv.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') end(e); });
-    // 펜을 대도 화면이 움직이거나 확대경이 뜨지 않게
-    ['touchstart', 'touchmove'].forEach(function (t) { cv.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('lostpointercapture', end);
+    cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     function isEmpty() {
       try { var d = ctx.getImageData(0, 0, W, H).data; for (var i = 3; i < d.length; i += 16) if (d[i]) return false; return true; } catch (e) { return !inked; }
@@ -77,14 +101,15 @@
     function load(url, cb) {
       if (!url) { if (cb) cb(); return; }
       var im = new Image();
-      im.onload = function () { ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(im, 0, 0, W, H); inked = true; if (cb) cb(); };
+      im.onload = function () { if (edited) { if (cb) cb(); return; } ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(im, 0, 0, W, H); inked = true; if (cb) cb(); };
       im.src = url;
     }
     if (o.ink) load(o.ink);
     return { canvas: cv, isEmpty: isEmpty, toDataURL: function () { return cv.toDataURL('image/png'); }, load: load,
+      finish: finish,
       clear: function () { ctx.clearRect(0, 0, W, H); undo = []; inked = false; } };
   }
-  window.PenPad = { create: create };
+  window.PenPad = { create: create, active: function () { return !!(activeCanvas && activeCanvas.isConnected); } };
 })();
 
 // ===== 역사 차시 페이지: '생각 쓰기'를 펜으로 =====
@@ -117,54 +142,21 @@
     head(it, box);
     if (!state.pen) state.pen = {};
     var a = state.answers[it.no];
-    var start = state.pen[it.no] || (a && a.ink) || null;
+    var start = Object.prototype.hasOwnProperty.call(state.pen, it.no) ? state.pen[it.no] : (a && a.ink) || null;
     var pad = PenPad.create(box, { ink: start, onChange: function () {
-      state.pen[it.no] = pad.isEmpty() ? null : pad.toDataURL(); save();
+      var ink = pad.isEmpty() ? null : pad.toDataURL();
+      state.pen[it.no] = ink;
+      if (ink) state.answers[it.no] = { text: HAND, ink: ink };
+      else if (state.answers[it.no] && state.answers[it.no].ink) delete state.answers[it.no];
+      save(); updateTop();
     } });
-    var done = el('button', 'btn wide', '다 썼어');
-    var msg = el('div', 'hint');
-    box.appendChild(done); box.appendChild(msg);
-    if (a && a.text && !a.ink) {
-      var old = el('div', 'hint', '전에 글자로 쓴 답: ' + a.text + ' (다 썼어를 누르면 펜으로 쓴 답으로 바뀌어)');
-      box.insertBefore(old, done);
-    }
-    done.onclick = function () {
-      if (pad.isEmpty()) { msg.textContent = '펜으로 답을 써 줘.'; return; }
-      var url = pad.toDataURL();
-      state.answers[it.no] = { text: HAND, ink: url, at: new Date().toISOString() };
-      delete state.pen[it.no]; save(); updateTop(); imgOf(url); doneView(it, box);
-    };
-  }
-  function doneView(it, box) {
-    var a = state.answers[it.no];
-    head(it, box);
-    if (a.ink) { var im = el('img', 'pp-ink'); im.alt = '내가 쓴 답'; im.src = a.ink; box.appendChild(im); }
-    else { var t = el('div', 'fb'); t.style.background = '#fff'; t.style.border = '2px solid #d9dfea'; t.textContent = a.text; box.appendChild(t); }
-    var again = el('button', 'btn gray small', a.ink ? '고쳐 쓰기' : '펜으로 고쳐 쓰기');
-    again.style.marginTop = '6px';
-    again.onclick = function () { penView(it, box); };
-    box.appendChild(again);
-    box.appendChild(exampleFb(it));
-  }
-  // 빈칸: 쓰는 중인 글자도 칠 때마다 저장 (state.fdraft[no]), 확인을 누르면 지움
-  function fillDraft(it, box) {
-    if (!state.fdraft) state.fdraft = {};
-    var a = state.answers[it.no], open = !a || a.retry;
-    if (!open) { if (state.fdraft[it.no] !== undefined) { delete state.fdraft[it.no]; save(); } return; }
-    var inp = box.querySelector('input.ans');
-    if (!inp) return;
-    if (state.fdraft[it.no]) inp.value = state.fdraft[it.no];
-    inp.addEventListener('input', function () {
-      if (!state.fdraft) state.fdraft = {};
-      if (inp.value) state.fdraft[it.no] = inp.value; else delete state.fdraft[it.no];
-      save();
-    });
+    box.appendChild(el('div', 'hint', '펜을 뗄 때마다 저장돼.'));
+    if (a && a.text && !a.ink) box.appendChild(el('div', 'hint', '전에 글자로 쓴 답: ' + a.text));
+    if (state.graded) box.appendChild(exampleFb(it));
   }
   renderItem = function (it, box) {
-    if (it.type === 'fill') { var r = oldRender(it, box); fillDraft(it, box); return r; }
     if (it.type !== 'write') return oldRender(it, box);
-    var a = state.answers[it.no];
-    if (a && a.text && !(state.pen && state.pen[it.no])) doneView(it, box); else penView(it, box);
+    penView(it, box);
   };
   answerPng = function (it) {
     var a = state.answers[it.no];
