@@ -125,6 +125,11 @@
             '놀이터 큰 형·동생 이용 구역 나누기',
             '대중교통(지하철) 배려석 양보'
           ],
+          seedLinks: [
+            'https://www.epnews.net/news/articleView.html?idxno=30535',
+            'https://www.khan.co.kr/article/202210110600011',
+            'https://www.fnnews.com/news/202610310647509413'
+          ],
           prompt: '위 3가지 사례 중 이 글과 가장 닮은 하나를 고르고, ① 어떤 점이 닮았는지(3점)와 ② 내 생각(3점)을 써 보세요.',
           rubric: [
             { w: 3, html: '닮은 점 연결 (3점) — 고른 사례가 이 글의 내용(기본권이 부딪히는 점·서로 양보)과 어떤 점이 닮았는지 썼나요?', plain: '닮은 점 연결' },
@@ -240,6 +245,11 @@
             '지하철 임산부석 분홍 표시',
             '건물 비상구 초록 사람 그림',
             '장애인 주차 구역 그림'
+          ],
+          seedLinks: [
+            'https://www.yna.co.kr/view/MYH20210402020600797',
+            'https://www.khan.co.kr/article/202401160600025',
+            'https://www.kukinews.com/article/view/kuk201409250128'
           ],
           prompt: '위 3가지 사례 중 이 글과 가장 닮은 하나를 고르고, ① 어떤 점이 닮았는지(3점)와 ② 내 생각(3점)을 써 보세요.',
           rubric: [
@@ -1124,9 +1134,13 @@
         + '<div class="seedh"><b>🌱 사례 씨앗</b><small>이 글과 가장 닮은 사례 하나를 눌러 고르세요 · 자동 저장</small></div><div class="seeds">';
       s.seeds.forEach(function (t, i) {
         var on = ST.seedIdx === i;
-        h += '<button type="button" class="seedbtn' + (on ? ' on' : '') + '" data-seed="' + i + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">'
+        var lk = (s.seedLinks && s.seedLinks[i]) || '';
+        h += '<div class="seedrow" role="presentation">'
+          + '<button type="button" class="seedbtn' + (on ? ' on' : '') + '" data-seed="' + i + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">'
           + '<span class="seedn">' + (i + 1) + '</span><span class="seedt">' + esc(t) + '</span>'
-          + (on ? '<span class="seedchk">✓ 고름</span>' : '') + '</button>';
+          + (on ? '<span class="seedchk">✓ 고름</span>' : '') + '</button>'
+          + (lk ? '<a class="seedlnk" href="' + esc(lk) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t) + ' 관련 기사 새 창에서 열기">📰 기사 ↗</a>' : '')
+          + '</div>';
       });
       h += '</div></div>';
     }
@@ -1416,6 +1430,10 @@
         save();
         renderRight();
       };
+    });
+    // 관련 기사 링크는 씨앗 선택을 건드리지 않음
+    rt.querySelectorAll('.seedlnk').forEach(function (a) {
+      a.addEventListener('click', function (ev) { ev.stopPropagation(); });
     });
     // 채점 버튼
     var bg = document.getElementById('btnGrade');
@@ -2266,7 +2284,10 @@
     '.seedh b{font-size:13.5px;color:#1e6b3a}',
     '.seedh small{font-size:11.5px;color:#5a6577;font-weight:700}',
     '.seeds{display:flex;flex-direction:column;gap:6px}',
-    '.seedbtn{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;font:inherit;font-size:14.5px;line-height:1.5;padding:9px 11px;border-radius:11px;border:2px solid #cfe5d6;background:#fff;color:#1d2430;word-break:keep-all}',
+    '.seedrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+    '.seedbtn{display:flex;align-items:flex-start;gap:8px;flex:1 1 140px;min-width:0;width:auto;text-align:left;font:inherit;font-size:14.5px;line-height:1.5;padding:9px 11px;border-radius:11px;border:2px solid #cfe5d6;background:#fff;color:#1d2430;word-break:keep-all}',
+    '.seedlnk{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;font-size:11.5px;font-weight:900;color:#1e6b3a;background:#fff;border:1.5px solid #9ad4ae;border-radius:999px;white-space:nowrap;text-decoration:none;line-height:1.2}',
+    '.seedlnk:active,.seedlnk:focus-visible{background:#e8f7ed;outline:none}',
     '.seedbtn .seedn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e3f4e8;color:#1e6b3a;font-size:12px;font-weight:900;margin-top:1px}',
     '.seedbtn .seedt{flex:1;min-width:0}',
     '.seedchk{flex:0 0 auto;font-size:11.5px;font-weight:900;color:#fff;background:#1e8a45;border-radius:9px;padding:2px 6px;white-space:nowrap;margin-top:2px}',
