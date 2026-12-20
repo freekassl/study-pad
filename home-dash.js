@@ -149,6 +149,8 @@
     '.m a.klb .kt{display:block;font-size:17px;font-weight:800;color:#2d5bb8;line-height:1.3}',
     '.m a.klb .ks{display:block;font-size:14px;font-weight:600;color:#5a6577;margin-top:2px}',
     '.m a.klb .ka{margin-left:auto;font-size:22px;font-weight:800;color:#3b6fd8;flex:none;line-height:1}',
+    '.m a.fbb{display:block;margin:-2px 0 0;padding:8px 12px;border-radius:12px;background:#fff;border:1.5px solid #dfe4ee;color:#3a4456;text-decoration:none;font-size:14.5px;font-weight:700;text-align:center}',
+    '.m a.fbb:active{background:#f3f5f9}',
     '.m.trial .name{font-size:20px}',
     '.m details.kor-rec{margin-top:12px;border-top:1px solid #e4e8f0;padding-top:10px}',
     '.m details.kor-rec>summary{cursor:pointer;font-size:16px;font-weight:800;color:#2d5bb8;padding:2px 0}',
@@ -723,7 +725,7 @@
       what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 + 보너스 3)',
       status: '95점 통과 · 객관식 10 + 서술형 30 + 논술형 60',
       links: [
-        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=1&v=17' },
+        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=1&v=17', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
         { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=2&v=17' }
       ]
     }]
@@ -807,6 +809,7 @@
     var h = '<div class="kl">';
     links.forEach(function (l) {
       h += '<a class="klb" href="' + esc(l.url) + '" data-go="1"><span class="kx"><span class="kt">' + esc(l.t) + '</span><span class="ks">' + esc(l.s) + '</span></span><span class="ka">›</span></a>';
+      if (l.fb) h += '<a class="fbb" href="' + esc(l.fb.url) + '" data-go="1">' + esc(l.fb.label) + '</a>';
     });
     return h + '</div>';
   }
