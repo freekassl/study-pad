@@ -1280,13 +1280,28 @@
 
   var st0 = document.createElement('style'); st0.textContent = CSS + '\n' + EXTRA_CSS; document.head.appendChild(st0);
 
-  // 시작할 때 마지막으로 보던 지문(탭) 복원
-  var initIdx = 0;
-  try {
-    var savedTab = parseInt(localStorage.getItem(TABKEY), 10);
-    if (savedTab === 0 || savedTab === 1) initIdx = savedTab;
-  } catch (e) {}
+  // URL의 ?p=1 / ?p=2 (또는 ?tab=0 / ?tab=1)을 우선 적용하고, 없으면 마지막으로 보던 지문(탭) 복원
+  function tabFromQuery() {
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+    var p = q.get('p');
+    if (p === '1') return 0;
+    if (p === '2') return 1;
+    var tb = q.get('tab');
+    if (tb === '0') return 0;
+    if (tb === '1') return 1;
+    return null;
+  }
+  var queryTab = tabFromQuery();
+  var initIdx = queryTab == null ? 0 : queryTab;
+  if (queryTab == null) {
+    try {
+      var savedTab = parseInt(localStorage.getItem(TABKEY), 10);
+      if (savedTab === 0 || savedTab === 1) initIdx = savedTab;
+    } catch (e) {}
+  }
   loadTab(initIdx);
+  if (queryTab != null) { try { localStorage.setItem(TABKEY, String(initIdx)); } catch (e) {} }
   skeleton();
   syncTabUI();
   renderRight();

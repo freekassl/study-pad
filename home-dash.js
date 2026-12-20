@@ -666,7 +666,15 @@
   // 둘째 날짜별 체험 카드 (12/20 부모님: "아진이는 평소에는 국어 하기로 한날에 넣어주면되고 오늘만든건 오늘거에 넣어줘 시험삼아 시켜보게")
   // 과목 용돈 계산에는 넣지 않고, 그 날짜에만 카드로 보여 줌.
   var K2_TRIAL = {
-    '2026-12-20': [{ ic: '📖', name: '국어 독해 · 논술형 (체험)', chip: '오늘', url: 'kor-ajin.html', what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 시험형)', status: '객관식 30점 + 논술형 70점 · 수능형 5지선다' }]
+    '2026-12-20': [{
+      ic: '📖', name: '국어 독해 · 논술형 (체험)', chip: '오늘', url: 'kor-ajin.html',
+      what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 시험형)',
+      status: '객관식 30점 + 논술형 70점 · 수능형 5지선다',
+      links: [
+        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 30점 + 논술형 70점', url: 'kor-ajin.html?p=1' },
+        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 30점 + 논술형 70점', url: 'kor-ajin.html?p=2' }
+      ]
+    }]
   };
   var SUBJ_KO = { math: '수학', eng: '영어', his: '역사', kor: '국어', sci: '과학', read: '독서' };
   var GEN_LS = 'sp-photo-sent';
@@ -740,6 +748,13 @@
     h += '<div class="st">' + (done ? '✓ 완료!' : '통과 ' + p + '/' + n) + '</div><div class="hw">';
     its.forEach(function (o) { h += itemHtml(o.x, o.st, o.up, o.ready); });
     h += '</div><div class="note">' + esc(note) + '</div>';
+    return h + '</div>';
+  }
+  function linkListHtml(links) {
+    var h = '<div class="kl">';
+    links.forEach(function (l) {
+      h += '<a class="klb" href="' + esc(l.url) + '" data-go="1"><span class="kx"><span class="kt">' + esc(l.t) + '</span><span class="ks">' + esc(l.s) + '</span></span><span class="ka">›</span></a>';
+    });
     return h + '</div>';
   }
   function allPass(its) { return its.length > 0 && its.every(function (o) { return o.st.s === 'pass'; }); }
@@ -817,11 +832,20 @@
       if (allPass(its)) { dn++; earned += MONEY.k2; if (wk) ph += MONEY.k2Phone; }
     });
     trials.forEach(function (t) {
-      cards += '<a class="m trial" href="' + esc(t.url) + '" data-go="1">';
-      cards += '<div class="top"><span class="ic">' + t.ic + '</span><span class="name">' + esc(t.name) + '</span><span class="chip">' + esc(t.chip) + '</span></div>';
-      cards += '<div class="what">' + esc(t.what) + '</div>';
-      cards += '<div class="st">' + esc(t.status) + '</div>';
-      cards += '<span class="go">하러 가기 ›</span></a>';
+      if (t.links && t.links.length) {
+        cards += '<div class="m trial">';
+        cards += '<div class="top"><span class="ic">' + t.ic + '</span><span class="name">' + esc(t.name) + '</span><span class="chip">' + esc(t.chip) + '</span></div>';
+        cards += '<div class="what">' + esc(t.what) + '</div>';
+        cards += '<div class="st">' + esc(t.status) + '</div>';
+        cards += linkListHtml(t.links);
+        cards += '</div>';
+      } else {
+        cards += '<a class="m trial" href="' + esc(t.url) + '" data-go="1">';
+        cards += '<div class="top"><span class="ic">' + t.ic + '</span><span class="name">' + esc(t.name) + '</span><span class="chip">' + esc(t.chip) + '</span></div>';
+        cards += '<div class="what">' + esc(t.what) + '</div>';
+        cards += '<div class="st">' + esc(t.status) + '</div>';
+        cards += '<span class="go">하러 가기 ›</span></a>';
+      }
     });
     var h = moneyBox(dayLabel(date, today) + ' 번 용돈' + (wk ? ' · 폰 사용 시간' : ''), earned, max, dn, cn, wk ? '<span class="ph"> · 📱 ' + hm(ph) + '</span>' : '');
     return h + '<div class="grid">' + cards + '</div>';
@@ -949,11 +973,7 @@
       h += '<div class="what">' + esc(kc.what) + '</div>';
       h += '<div class="st">' + esc(kc.status || '새 시험형') + '</div>';
       if (kc.links && kc.links.length) {
-        h += '<div class="kl">';
-        kc.links.forEach(function (l) {
-          h += '<a class="klb" href="' + esc(l.url) + '" data-go="1"><span class="kx"><span class="kt">' + esc(l.t) + '</span><span class="ks">' + esc(l.s) + '</span></span><span class="ka">›</span></a>';
-        });
-        h += '</div>';
+        h += linkListHtml(kc.links);
       } else {
         h += '<a class="btn-go" href="' + esc(kc.url) + '" data-go="1">하러 가기 ›</a>';
       }
