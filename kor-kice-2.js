@@ -254,7 +254,18 @@
     }
     return d;
   }
-  function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} }
+  function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} liveReport(); }
+  function liveReport() {
+    try {
+      if (!window.KorLive) return;
+      var m = 0, sh = 0, sj = 0;
+      MCQ.forEach(function (q) { if (ST.pick[q.id]) m++; });
+      SHORT.forEach(function (q) { if (strokesOf(q.id).length) sh++; });
+      SUBJ.forEach(function (q) { if (strokesOf(q.id).length) sj++; });
+      KorLive.report({ lesson: SUBMIT_LESSON, key: SUBMIT_NO, label: '도진 지문2', mcq: [m, MCQ.length], short: [sh, SHORT.length], subj: [sj, SUBJ.length], graded: !!ST.submitted });
+    } catch (e) {}
+  }
+
   function strokesOf(id) {
     return (ST.strokes[id] || []).filter(function (s) { return s && s.kind === 'pen' && s.pts && s.pts.length; });
   }
@@ -2486,4 +2497,5 @@
   skeleton();
   bindRightDelegation();
   renderRight();
+  liveReport();
 })();

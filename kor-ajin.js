@@ -393,8 +393,20 @@
     SUBJ = T.subj;
     TOTALQ = MCQ.length + SHORT.length + SUBJ.length;
     ST = loadState(T.lsk);
+    liveReport();
   }
-  function save() { try { localStorage.setItem(T.lsk, JSON.stringify(ST)); } catch (e) {} }
+  function save() { try { localStorage.setItem(T.lsk, JSON.stringify(ST)); } catch (e) {} liveReport(); }
+  function liveReport() {
+    try {
+      if (!window.KorLive) return;
+      var m = 0, sh = 0, sj = 0;
+      MCQ.forEach(function (q) { if (ST.pick[q.id]) m++; });
+      SHORT.forEach(function (q) { if (strokesOf(q.id).length) sh++; });
+      SUBJ.forEach(function (q) { if (strokesOf(q.id).length) sj++; });
+      KorLive.report({ lesson: SUBMIT_LESSON, key: T.submitNo, label: '아진 ' + T.id, mcq: [m, MCQ.length], short: [sh, SHORT.length], subj: [sj, SUBJ.length], graded: !!ST.submitted });
+    } catch (e) {}
+  }
+
   function strokesOf(id) {
     return (ST.strokes[id] || []).filter(function (s) { return s && s.kind === 'pen' && s.pts && s.pts.length; });
   }
