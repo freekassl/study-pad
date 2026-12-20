@@ -10,6 +10,11 @@
   var root = document.getElementById('korapp');
   var OPT = ['①', '②', '③', '④', '⑤'];
   var BONUS_PROMPT = '오늘 학교나 집에서 이 글과 비슷한 장면이 있었다면 간단히 써 보세요! (안 써도 괜찮아요 · 잘 쓰면 +3점 보너스!)';
+  // 제출(구글 드라이브 · 시트 '제출') — 기존 study-pad Apps Script POST 주소 그대로
+  var SUBMIT_API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
+  var SUBMIT_LESSON = '국어도진1220';
+  var SUBMIT_NO = '국어도진1220-p1';
+  var SUBMIT_NOTE = '도진 국어 지문1(극지방) 제출';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -840,6 +845,8 @@
     try { localStorage.setItem(PEN_SIZE_KEY, v); } catch (x) {}
     syncPenSizeUI();
   });
+  var RULE_STEP = 52;                // 옅은 줄 노트 선 간격(css px)
+  var SUBJ_RULE_STEP = RULE_STEP * 0.7; // 서술형·논술형(.subjpen) 칸은 줄 간격 70% (52 → 36.4px)
   var ERASE_R = 14;                  // 지우개 반경(css px)
   var penDown = 0, lastPenTime = 0;  // 손바닥 거르기용
   var UNDO = {};                     // padId -> strokes 스냅샷 배열
@@ -1072,8 +1079,8 @@
         + (r.ex ? '<div class="rbex"><b>예)</b>' + esc(r.ex) + '</div>' : '') + '</li>';
     });
     h += '</ol></div>';
-    // 펜 전용 필기 칸
-    h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 논술형 답안 칸"></canvas></div>';
+    // 펜 전용 필기 칸 (논술형·서술형: 높이 1.5배·줄 간격 70% — .subjpen)
+    h += '<div class="penwrap subjpen"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 논술형 답안 칸"></canvas></div>';
     h += '<div class="pentools" data-tools="' + s.id + '">'
       + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
       + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
@@ -1134,7 +1141,7 @@
         h += '<li><div class="rbrow1"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></div></li>';
       });
       h += '</ol></div>';
-      h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
+      h += '<div class="penwrap subjpen"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
       h += '<div class="pentools" data-tools="' + s.id + '">'
         + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
         + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
@@ -1163,8 +1170,8 @@
       +   '<span class="qm ' + (n ? 'o' : 'none') + '" id="badge_' + s.id + '">' + (n ? '✍️ 작성 완료' : '아직 안 씀') + '</span>'
       + '</span></div>';
     h += '<div class="qstem sp">' + shortPromptHtml(s.prompt) + '</div>';
-    // 펜 전용 필기 칸 (루브릭·쓰는 법 상자 없이 문제와 답안 칸만)
-    h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
+    // 펜 전용 필기 칸 (루브릭·쓰는 법 상자 없이 문제와 답안 칸만 · 논술형과 같은 .subjpen)
+    h += '<div class="penwrap subjpen"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
     h += '<div class="pentools" data-tools="' + s.id + '">'
       + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
       + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
@@ -1420,9 +1427,10 @@
     // 채점 버튼
     var bg = document.getElementById('btnGrade');
     if (bg) bg.onclick = onGrade;
-    // PNG 버튼
+    // PNG 버튼 · 제출 영역
     var bp = document.getElementById('btnPng');
     if (bp) bp.onclick = onPng;
+    renderExpArea();
     // 필기 칸·도구
     PADS = {};
     SHORT.forEach(function (s) { initPad(s.id); });
@@ -1625,9 +1633,15 @@
       var ctx = canvas.getContext('2d');
       ctx.setTransform(pad.dpr, 0, 0, pad.dpr, 0, 0);
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.cw, pad.ch);
-      // 옅은 줄 노트 선
+      // 옅은 줄 노트 선 (서술형·논술형 .subjpen 칸은 70% 간격: 52 → 36.4px, 픽셀 경계에 맞춰 반올림)
       ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 1;
-      for (var y = 52; y < pad.ch - 8; y += 52) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(pad.cw, y + 0.5); ctx.stroke(); }
+      var isSubj = !!(canvas.closest && canvas.closest('.subjpen'));
+      var step = isSubj ? SUBJ_RULE_STEP : RULE_STEP;
+      for (var li = 1; ; li++) {
+        var y = Math.round(step * li);
+        if (y >= pad.ch - 8) break;
+        ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(pad.cw, y + 0.5); ctx.stroke();
+      }
       paintInk(ctx, strokesOf(id), pad.cw, pad.ch);
     };
     pad.resize = function () {
@@ -1742,8 +1756,11 @@
     if (r) { try { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { r.scrollIntoView(); } }
   }
 
-  // ===== 답안 PNG 합본 =====
+  // ===== 답안 PNG 합본 · 제출 =====
   var lastPngUrl = null;
+  var expImgShown = false;           // 미리보기 이미지 표시 여부
+  var subBusy = false;               // 제출 POST 진행 중
+  var subErr = '';                   // 마지막 제출 오류 메시지
   function fmtNow() {
     var d = new Date();
     function p(n) { return ('0' + n).slice(-2); }
@@ -1980,25 +1997,125 @@
     return c;
   }
 
+  function hhmmNow() {
+    var d = new Date();
+    function p(n) { return ('0' + n).slice(-2); }
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function pngFname() { return '국어_극지방_답안_' + ymd() + '.png'; }
+  // 제출 완료 시각은 기기에 저장 → 새로고침해도 ✅ 표시 유지
+  function subAt(no) {
+    try {
+      var v = JSON.parse(localStorage.getItem('sp-korsub-' + no) || 'null');
+      if (v && typeof v.at === 'string') return v.at.slice(0, 5);
+    } catch (e) {}
+    return '';
+  }
+  function setSubAt(no) {
+    var at = hhmmNow();
+    try { localStorage.setItem('sp-korsub-' + no, JSON.stringify({ at: at, ts: new Date().toISOString() })); } catch (e) {}
+    return at;
+  }
+  // 합본 캔버스 → 제출용 데이터 URL (작으면 PNG, 크면 JPEG 0.88 → 품질·크기를 낮춰 ~1.8MB 아래로)
+  function canvasDataUrlForSubmit(c) {
+    var png = '';
+    try { png = c.toDataURL('image/png'); } catch (e) {}
+    if (png && png.length <= 1400000) return png;
+    var d = c.toDataURL('image/jpeg', 0.88);
+    if (d.length <= 1800000) return d;
+    d = c.toDataURL('image/jpeg', 0.74);
+    if (d.length <= 1800000) return d;
+    var c2 = document.createElement('canvas');
+    c2.width = Math.max(1, Math.round(c.width * 0.75)); c2.height = Math.max(1, Math.round(c.height * 0.75));
+    var x2 = c2.getContext('2d');
+    x2.fillStyle = '#fff'; x2.fillRect(0, 0, c2.width, c2.height);
+    x2.drawImage(c, 0, 0, c2.width, c2.height);
+    return c2.toDataURL('image/jpeg', 0.8);
+  }
+  function expCanvasOrAlert() {
+    var anyStroke = SHORT.concat(SUBJ).some(function (s) { return strokesOf(s.id).length > 0; }) || strokesOf('bonus').length > 0;
+    if (!anyStroke) { alert('아직 손글씨로 쓴 답안이 없어요. 서술형 4~6번·논술형 7~9번·선택 보너스 칸에 먼저 써 줘.'); return null; }
+    return buildCombinedPng();
+  }
+  function expAreaHtml() {
+    var no = SUBMIT_NO, fname = pngFname(), at = subAt(no);
+    var stat;
+    if (subBusy) stat = '<div class="substat busy" id="subStat">⏳ 전송 중…</div>';
+    else if (subErr) stat = '<div class="substat err" id="subStat">⚠️ 제출 실패: ' + esc(subErr) + ' — 잠시 뒤 다시 눌러 주세요.</div>';
+    else if (at) stat = '<div class="substat ok" id="subStat">✅ 제출 완료! (' + esc(at) + ')</div>';
+    else stat = '<div class="substat" id="subStat">아직 제출 전 · 버튼을 누르면 손글씨 답안을 이미지로 만들어 선생님께 보내요.</div>';
+    var pngCtl = lastPngUrl
+      ? '<a class="go dlbtn" id="dlPng" href="' + lastPngUrl + '" download="' + fname + '">⬇︎ PNG 저장 (' + fname + ')</a>'
+      : '<button type="button" class="go dlbtn" id="dlPng">⬇︎ PNG 저장 (' + fname + ')</button>';
+    return '<div class="expwrap">'
+      + '<div class="expbar">'
+      +   '<button type="button" class="go subbtn" id="btnSubmit"' + (subBusy ? ' disabled' : '') + '>' + (subBusy ? '⏳ 전송 중…' : '📤 제출하기 (선생님께 전송)') + '</button>'
+      +   pngCtl
+      + '</div>'
+      + stat
+      + (expImgShown && lastPngUrl
+          ? '<img class="expimg" id="expImg" src="' + lastPngUrl + '" alt="서술형·논술형 손글씨 답안 합본">'
+            + '<div class="penhint">아이패드에서는 이미지를 길게 눌러 ‘사진 앱에 저장’을 눌러도 돼요. 안 쓰고 비운 칸은 “아직 쓰지 않음”으로 들어가요.</div>'
+          : '')
+      + '</div>';
+  }
+  function renderExpArea() {
+    var area = document.getElementById('expArea');
+    if (!area) return;
+    area.innerHTML = expAreaHtml();
+    var bs = document.getElementById('btnSubmit');
+    if (bs) bs.onclick = onSubmit;
+    var dl = document.getElementById('dlPng');
+    if (dl && !lastPngUrl) dl.onclick = onPng;
+  }
   function onPng() {
     var area = document.getElementById('expArea');
     if (!area) return;
-    var anyStroke = SHORT.concat(SUBJ).some(function (s) { return strokesOf(s.id).length > 0; }) || strokesOf('bonus').length > 0;
-    if (!anyStroke) { alert('아직 손글씨로 쓴 답안이 없어요. 서술형 4~6번·논술형 7~9번·선택 보너스 칸에 먼저 써 줘.'); return; }
-    var c = buildCombinedPng();
-    var fname = '국어_극지방_답안_' + ymd() + '.png';
+    var c = expCanvasOrAlert();
+    if (!c) return;
+    var fname = pngFname();
     c.toBlob(function (blob) {
       if (!blob) { alert('이미지를 만들지 못했어요.'); return; }
       if (lastPngUrl) { try { URL.revokeObjectURL(lastPngUrl); } catch (e) {} }
       lastPngUrl = URL.createObjectURL(blob);
-      area.innerHTML = '<div class="expwrap">'
-        + '<div class="expbar"><a class="go dlbtn" id="dlPng" href="' + lastPngUrl + '" download="' + fname + '">⬇︎ PNG 저장 (' + fname + ')</a></div>'
-        + '<img class="expimg" id="expImg" src="' + lastPngUrl + '" alt="서술형·논술형 손글씨 답안 합본">'
-        + '<div class="penhint">아이패드에서는 이미지를 길게 눌러 ‘사진 앱에 저장’을 눌러도 돼요. 안 쓰고 비운 칸은 “아직 쓰지 않음”으로 들어가요.</div>'
-        + '</div>';
+      expImgShown = true;
+      renderExpArea();
       var wrap = document.getElementById('expArea');
       if (wrap && wrap.scrollIntoView) { try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
     }, 'image/png');
+  }
+  function onSubmit() {
+    if (subBusy) return;
+    var c = expCanvasOrAlert();
+    if (!c) return;
+    var no = SUBMIT_NO;
+    subBusy = true; subErr = '';
+    renderExpArea();
+    var dataUrl = '';
+    try { dataUrl = canvasDataUrlForSubmit(c); } catch (e) { dataUrl = ''; }
+    if (!dataUrl || dataUrl.indexOf('data:image/') !== 0) {
+      subBusy = false; subErr = '이미지를 만들지 못했어요';
+      renderExpArea(); return;
+    }
+    fetch(SUBMIT_API, {
+      method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ lesson: SUBMIT_LESSON, note: SUBMIT_NOTE, answers: [{ no: no, data: dataUrl }] })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
+        setSubAt(no);
+        subBusy = false; subErr = '';
+        renderExpArea();
+        var wrap = document.getElementById('expArea');
+        if (wrap && wrap.scrollIntoView) { try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
+      })
+      .catch(function (err) {
+        subBusy = false;
+        subErr = String(err && err.message ? err.message : (err || '네트워크 오류')).slice(0, 120);
+        renderExpArea();
+      });
   }
 
   // ===== 스타일 =====
@@ -2120,6 +2237,7 @@
     '.extext{font-size:14px;line-height:1.6;color:#243044;background:#fff;border:1.5px solid #e3e9f2;border-radius:10px;padding:8px 10px;word-break:keep-all}',
     '.penwrap{position:relative;border:2px solid #cfd6e3;border-radius:12px;background:#fff;overflow:hidden;margin-top:6px}',
     '.penwrap canvas{display:block;width:100%;height:280px;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+    '.penwrap.subjpen canvas{height:420px}',
     '.pentools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}',
     '.pentools button{font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:#1d2430}',
     '.pentools button.on{border-color:#1d2430;background:#1d2430;color:#fff}',
@@ -2217,8 +2335,15 @@
     '@media (min-width:820px){.scorebar{grid-template-columns:repeat(3,minmax(0,1fr))}}',
     '@media (max-width:819px){.sbox b{font-size:15.5px;white-space:normal;line-height:1.25}}',
     '.expwrap{margin-top:12px}',
-    '.expbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
-    'a.go.dlbtn{display:block;text-decoration:none;text-align:center;width:100%;padding:12px 16px;font-size:16px;margin-top:0;border-radius:14px;background:#2d5bb8;color:#fff;font-weight:800}',
+    '.expbar{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}',
+    '.expbar .go{margin-top:0}',
+    '.expbar .go.subbtn{flex:1 1 260px;width:auto;padding:12px 16px;font-size:16px;border-radius:14px;background:#1e8a45;color:#fff;font-weight:900;border:2px solid #1e8a45;font-family:inherit}',
+    '.expbar .go.subbtn:disabled{opacity:.65}',
+    'a.go.dlbtn,button.go.dlbtn{display:block;text-decoration:none;text-align:center;flex:1 1 200px;width:auto;padding:12px 16px;font-size:15px;margin-top:0;border-radius:14px;background:#fff;color:#2d5bb8;font-weight:800;border:2px solid #2d5bb8;font-family:inherit;cursor:pointer}',
+    '.substat{margin-top:8px;font-size:13.5px;font-weight:800;line-height:1.45;color:#5a6577;word-break:keep-all}',
+    '.substat.busy{color:#8a5a00}',
+    '.substat.ok{color:#145c2e}',
+    '.substat.err{color:#9c1f1f}',
     '.expimg{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #cfd6e3;background:#fff;margin-top:10px}',
     '.passbadge{margin:10px 0 2px;padding:11px 12px;border-radius:14px;border:2px solid #cfd6e3;background:#fff;display:flex;flex-direction:column;gap:4px}',
     '.passbadge .pbkick{font-size:12px;font-weight:800;color:#5a6577}',
@@ -2320,6 +2445,7 @@
 '  .rbchips button{min-width:42px;min-height:40px;padding:7px 10px;font-size:14.5px}',
 '  .pentools button{min-height:42px;padding:9px 14px;font-size:14.5px}',
 '  .penwrap canvas{height:240px}',
+'  .penwrap.subjpen canvas{height:360px}',
 '  .exview summary{padding:12px}',
 '  .rbex{margin-left:0;font-size:13.5px;padding:7px 10px}',
 '  .rbfb textarea{font-size:15px;min-height:48px}',
