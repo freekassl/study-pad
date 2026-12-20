@@ -107,7 +107,7 @@
       ]
     },
     {
-      id: 's9', no: 6, idx: 3, tag: '서술 3 · 비슷한 사례 고르기', sub: '', pts: 6,
+      id: 's9', no: 6, idx: 3, tag: '서술 3', sub: '', pts: 6,
       seeds: [
         '국립공원 케이블카 설치 찬반',
         '바다 갯벌 간척·매립 개발 vs 생태 보존',
@@ -130,7 +130,7 @@
   // ===== Section C · 논술형 3문항 (총 55점: 내 주장과 이유 20 + 해결 방법 제안 15 + 반대 입장 생각하고 보완하기 20 · 요소별 부분점수) =====
   var SUBJ = [
     {
-      id: 's4', no: 7, tag: '논술 1 · 내 주장과 이유', sub: '', pts: 20,
+      id: 's4', no: 7, tag: '논술 1', sub: '', pts: 20,
       prompt: '(가)는 극지방을 적극적으로 개발해야 한다고 하고, (나)는 환경 파괴를 이유로 보존해야 한다고 합니다. 두 입장 중 따져 볼 부분을 골라, 어느 쪽이 더 타당하다고 보는지 자신의 생각과 근거를 논리적으로 쓰시오.',
       rubric: [
         { w: 7, html: '따져 볼 부분 짚기 — (가)와 (나)에서 따져 볼 부분(예: 뱃길 이익의 이면에 있는 빙하 감소, 개발과 환경 파괴의 관계 등)을 정확히 짚었는가?', plain: '따져 볼 부분 짚기 — (가)와 (나)에서 따져 볼 부분을 정확히 짚었는가?' },
@@ -140,7 +140,7 @@
       guide: '예를 들어 “(가)는 뱃길로 운송 시간과 비용이 줄어드는 경제적 이익을 말하지만, (나)에서 보듯 그 뱃길이 열리는 것 자체가 빙하가 녹고 있다는 증거이므로 경제 이익의 바탕인 극지 환경을 무너뜨리는 모순이 있다”처럼 따져 볼 부분을 짚고, 지문의 근거를 붙여 자기 입장을 분명히 쓰면 좋아요.'
     },
     {
-      id: 's5', no: 8, tag: '논술 2 · 해결 방법 제안', sub: '', pts: 15,
+      id: 's5', no: 8, tag: '논술 2', sub: '', pts: 15,
       prompt: '‘무조건 개발’도 ‘무조건 보존’도 아닌, 극지방 문제를 해결할 새로운 방법이나 규칙을 하나 제안하시오. 왜 그것이 좋은지도 함께 쓰시오.',
       rubric: [
         { w: 5, html: '지문 속 문제와 맞닿은 대안 — 한쪽만 고집하지 않고 극지방의 개발·보존 문제를 해결하려는 방법인가?', plain: '지문 속 문제와 맞닿은 대안' },
@@ -150,7 +150,7 @@
       guide: '개발 허가 전 환경 보증금을 내고 뱃길 통행료의 일부를 복원 기금으로 적립하는 규칙, 개발할 수 있는 구역과 보호할 구역을 나누는 기준처럼 지문에 없는 장치를 제안하고, 그 규칙이 (가)의 경제적 이익과 (나)의 환경 걱정을 각각 어떻게 줄여 주는지 설명하면 좋아요.'
     },
     {
-      id: 's6', no: 9, tag: '논술 3 · 반대 입장 생각하고 보완하기', sub: '', pts: 20,
+      id: 's6', no: 9, tag: '논술 3', sub: '', pts: 20,
       prompt: '<div class="partlab">반대 입장 생각해 보기 · 10점</div>'
         + '<div>내 생각과 반대 입장에 서 있는 사람(내가 개발을 지지하면 환경 보존을 주장하는 쪽, 그 반대면 개발을 주장하는 쪽)의 입장에서 생각해 보시오. ① 그 사람이 가장 억울하거나 걱정되는 점 한 가지는 무엇인가? ② 그 마음을 달래며 내 생각을 받아들이게 하려면 어떤 말부터 꺼내면 좋을까?</div>'
         + '<div class="partlab">내 주장 보완하기 · 10점</div>'
@@ -1326,7 +1326,7 @@
     h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 ' + SHORT.length + '문항 (' + shortMax() + '점)</b><small>' + SHORT.map(function (s) { return s.pts; }).join(' + ') + '점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
     SHORT.forEach(function (s) { h += shortHtml(s); });
 
-    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 ' + SUBJ.length + '문항 (' + subjMax() + '점)</b><small>' + SUBJ.map(function (s) { return s.pts; }).join(' + ') + ' · 내 주장과 이유 · 해결 방법 제안 · 반대 입장 생각하고 보완하기</small></div>';
+    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 ' + SUBJ.length + '문항 (' + subjMax() + '점)</b><small>' + SUBJ.map(function (s) { return s.pts; }).join(' + ') + '점</small></div>';
     SUBJ.forEach(function (s) { h += subjHtml(s); });
 
     h += '<div class="sect"><span class="sectn">선택 보너스</span><b>학교나 집에서 본 장면 (+3점 · 선택)</b><small>안 써도 감점 없음 · 잘 쓰면 최대 +3점 보너스</small></div>';
