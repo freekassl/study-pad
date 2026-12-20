@@ -74,24 +74,24 @@
     '.earn .bar{height:12px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden}',
     '.earn .bar i{display:block;height:100%;background:#4cd27a;border-radius:8px;width:0}',
     '.earn .s{font-size:15px;opacity:.8;margin-top:8px}',
-    '.grid{display:grid;grid-template-columns:1fr;gap:14px}',
+    '.grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}',
     '@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}',
     'a.m,div.m{display:block;background:#fff;border-radius:20px;padding:18px 18px 16px;box-shadow:0 2px 10px rgba(20,30,60,.07);color:inherit;text-decoration:none;border:3px solid transparent;position:relative;min-height:150px}',
-    '.m.done{border-color:#2e9d53;background:#f1fbf4}',
+    '.m.done{border-color:#dfe8e2;background:#f8faf9;box-shadow:none}',
     '.m.wait{opacity:.55;box-shadow:none;background:#eceff4}',
     '.m .top{display:flex;align-items:center;gap:10px}',
     '.m .ic{font-size:34px;line-height:1}',
     '.m .name{font-size:23px;font-weight:800}',
     '.m .chip{margin-left:auto;font-size:16px;font-weight:800;padding:5px 12px;border-radius:20px;background:#fff3d6;color:#a35d00;white-space:nowrap}',
-    '.m.done .chip{background:#2e9d53;color:#fff}',
+    '.m.done .chip{background:#e3efe7;color:#3f7a52}',
     '.m.wait .chip{background:#dde2ea;color:#5a6577}',
     '.m .what{font-size:17px;line-height:1.5;margin:10px 0 8px;color:#3a4456}',
     '.m .st{font-size:17px;font-weight:700;color:#2d5bb8}',
-    '.m.done .st{color:#2e7d32}',
+    '.m.done .st{color:#5b8a69}',
     '.m.wait .st{color:#5a6577;font-weight:600}',
     '.m .note{font-size:14px;color:#8a5a00;margin-top:6px}',
     '.m .go{position:absolute;right:16px;bottom:14px;font-size:16px;font-weight:700;color:#3b6fd8}',
-    '.m.done .go{color:#2e7d32}',
+    '.m.done .go{color:#5b8a69}',
     '.dots{display:flex;gap:6px;margin-top:8px}',
     '.dots i{flex:1;height:10px;border-radius:6px;background:#e4e8f0}',
     '.dots i.on{background:#2e9d53}',
@@ -107,9 +107,9 @@
     '.hwi details.gr summary{list-style:none;cursor:pointer;text-align:center}',
     '.hwi details.gr summary::-webkit-details-marker{display:none}',
     '.hwi .gtxt{white-space:pre-line;color:#1d2430;margin:8px 0 0 40px}',
-    '.hwi.pass{border-color:#2e9d53;background:#f1fbf4;color:#2e7d32}',
-    '.hwi.pass .bx{background:#2e9d53;border-color:#2e9d53}',
-    '.hwi.pass .hs{color:#2e7d32}',
+    '.hwi.pass{border-color:#dfe8e2;background:#f8faf9;color:#4f7a5c}',
+    '.hwi.pass .bx{background:#8fb89c;border-color:#8fb89c}',
+    '.hwi.pass .hs{color:#5b8a69}',
     '.hwi.wait{border-color:#f3c969;background:#fffbea}',
     '.hwi.wait .hs{color:#8a5a00}',
     '.hwi.fail{border-color:#f04438;background:#fff5f4}',
@@ -205,6 +205,7 @@
       .then(function () { hwLoading = false; render(); });
   }
 
+  var grOpen = {};
   var monP = null, monErr = null, monLoading = false;
   function loadMon(w) {
     if (monLoading || monP || !w.math.monSet) return;
@@ -753,7 +754,7 @@
   function itemHtml(x, st, upAttr, ready) {
     var s2 = st.s, busy = sending && sending.no === x.no;
     var h = '<div class="hwi ' + s2 + '"><div class="hl"><span class="bx">' + (s2 === 'pass' ? '✓' : (s2 === 'fail' ? '!' : '')) + '</span><span>' + esc(x.label) + '</span></div>';
-    if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (openD['gr-' + x.no] ? ' open' : '') + ' data-open="gr-' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '');
+    if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (grOpen[x.no] ? ' open' : '') + ' data-gr="' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '');
     else if (busy) h += '<div class="hs">보내는 중… ' + sending.i + '/' + sending.n + '장</div>';
     else if (s2 === 'wait') h += '<div class="hs">확인 중 · 사진 ' + ((st.sent && st.sent.n) || '') + '장 보냄</div><button class="hb gray" ' + upAttr + '>📷 사진 다시 올리기</button>';
     else if (s2 === 'fail') h += '<div class="hs">불통과</div><div class="why">' + esc(st.why || '') + '</div><button class="hb" ' + upAttr + '>📷 다시 올리기</button>';
@@ -1086,6 +1087,7 @@
     root.querySelectorAll('[data-upg]').forEach(function (b) {
       b.onclick = function () { if (sending) return; var no = b.getAttribute('data-upg'), ls = b.getAttribute('data-lesson'); pickFiles(function (fs) { sendGen(no, ls, fs); }); };
     });
+    root.querySelectorAll('details[data-gr]').forEach(function (dt) { dt.addEventListener('toggle', function () { grOpen[dt.getAttribute('data-gr')] = dt.open; }); });
     root.querySelectorAll('details[data-open]').forEach(function (dt) { dt.addEventListener('toggle', function () { openD[dt.getAttribute('data-open')] = dt.open; try { localStorage.setItem('home-open', JSON.stringify(openD)); } catch (e) {} if (dt.open && dt.getAttribute('data-open') === 'rec') loadRec(); }); });
     root.querySelectorAll('button.pic').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); showPics(b.getAttribute('data-r'), b.getAttribute('data-cap')); }; });
     root.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function () { try { sessionStorage.setItem(FLAG, '1'); } catch (e) {} }); });
