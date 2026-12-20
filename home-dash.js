@@ -220,7 +220,7 @@
     var res = st && st.status ? st.status[no] : '';
     var hint = st && st.hints ? (st.hints[no] || '') : '';
     var sent = (readLS(w.math.hwKey) || {})[no];
-    if (res === 'O') return { s: 'pass', note: hint };
+    if (res === 'O') return { s: 'pass', note: hint || ((photoRes(no) || {}).why || '') };
     if (res === 'X') {
       if (sent && sent.prevStatus === 'X' && sent.prevHint === hint) return { s: 'wait', sent: sent };
       return { s: 'fail', why: hint };
