@@ -12,7 +12,7 @@
       vocab: { sat: 'vocab-w1-sat', sun: 'vocab-w1-sun' },
       vocabUrl: { sat: 'vocab.html?day=sat', sun: 'vocab.html?day=sun' },
       // 국어: 새 시험형 페이지 kor-kice.html v2 (100점 시험형, 이 기기 localStorage 'kor-kice-polar-v2'에 답안 저장, PNG 내보내기 · 시트 기록 없음)
-      kor: { sun: { set: '국어KICE', url: 'kor-kice.html', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 극지방 개발 vs 보존 (100점 시험형)', status: '객관식 40점 + 애플펜슬 논술 60점 · 필수요소 루브릭' } },
+      kor: { sun: { set: '국어KICE', url: 'kor-kice.html', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 극지방 개발 vs 보존 (100점 시험형)', status: '객관식 40점 + 논술형 60점 · 필수요소 루브릭' } },
       // 역사: history3-1.html 이 이 기기 localStorage[key] = {pass,sent,done} 를 남기고, 결과를 보내면 시트 제출에 '<set>-결과-통과' 줄이 생김
       his: { sun: { set: '중3역사1', url: 'history3-1.html', key: 'his-w1-sun', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' } },
       math: {
