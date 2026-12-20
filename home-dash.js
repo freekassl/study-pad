@@ -102,6 +102,9 @@
     '.hwi .hb{display:block;margin:10px 0 0 40px;width:calc(100% - 40px);padding:11px 12px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#3b6fd8;color:#fff}',
     '.hwi .hb.gray{background:#e4e8f0;color:#1d2430}',
     '.hwi .hb:disabled{opacity:.5}',
+    '.hwi details.gr summary{list-style:none;cursor:pointer;text-align:center}',
+    '.hwi details.gr summary::-webkit-details-marker{display:none}',
+    '.hwi .gtxt{white-space:pre-line;color:#1d2430;margin:8px 0 0 40px}',
     '.hwi.pass{border-color:#2e9d53;background:#f1fbf4;color:#2e7d32}',
     '.hwi.pass .bx{background:#2e9d53;border-color:#2e9d53}',
     '.hwi.pass .hs{color:#2e7d32}',
@@ -217,7 +220,7 @@
     var res = st && st.status ? st.status[no] : '';
     var hint = st && st.hints ? (st.hints[no] || '') : '';
     var sent = (readLS(w.math.hwKey) || {})[no];
-    if (res === 'O') return { s: 'pass' };
+    if (res === 'O') return { s: 'pass', note: hint };
     if (res === 'X') {
       if (sent && sent.prevStatus === 'X' && sent.prevHint === hint) return { s: 'wait', sent: sent };
       return { s: 'fail', why: hint };
@@ -727,7 +730,7 @@
   function itemHtml(x, st, upAttr, ready) {
     var s2 = st.s, busy = sending && sending.no === x.no;
     var h = '<div class="hwi ' + s2 + '"><div class="hl"><span class="bx">' + (s2 === 'pass' ? '✓' : (s2 === 'fail' ? '!' : '')) + '</span><span>' + esc(x.label) + '</span></div>';
-    if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>';
+    if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (openD['gr-' + x.no] ? ' open' : '') + ' data-open="gr-' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '');
     else if (busy) h += '<div class="hs">보내는 중… ' + sending.i + '/' + sending.n + '장</div>';
     else if (s2 === 'wait') h += '<div class="hs">확인 중 · 사진 ' + ((st.sent && st.sent.n) || '') + '장 보냄</div><button class="hb gray" ' + upAttr + '>📷 사진 다시 올리기</button>';
     else if (s2 === 'fail') h += '<div class="hs">불통과</div><div class="why">' + esc(st.why || '') + '</div><button class="hb" ' + upAttr + '>📷 다시 올리기</button>';
