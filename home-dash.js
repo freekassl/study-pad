@@ -994,6 +994,7 @@
       if (hwErr) h += '<div class="note">확인 결과를 못 불러왔어. 새로고침해 줘.</div>';
     }
     h += '<a class="clinic" href="answer.html?set=' + encodeURIComponent(w.math.set) + '" data-go="1">' + esc(w.math.label) + ' · ' + esc(ms.text) + ' ›</a>';
+    if (w.math.monSet) h += '<a class="clinic" href="answer.html?set=' + encodeURIComponent(w.math.monSet) + '" data-go="1">✏️ ' + esc(w.math.monLabel) + ' · 월요일 과제 · 다시 풀기 + 쌍둥이 ›</a>';
     h += '</div>';
 
     // 국어 카드 (새 시험형 kor-kice.html): 시트 채점 기록 없음 — 기기에 저장·PNG 내보내기
