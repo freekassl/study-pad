@@ -45,6 +45,7 @@
   .wide { width: 100%; margin-top: 10px; }
   .opts { display: grid; gap: 8px; }
   .opt { text-align: left; padding: 12px 14px; font-size: 16px; line-height: 1.5; border: 2px solid #d9dfea; border-radius: 12px; background: #fff; color: #1d2430; }
+  .opt.sel { border-color: #3b6fd8; background: #eaf0fc; font-weight: 700; }
   .opt:disabled { cursor: default; opacity: 1; }
   .fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 16px; line-height: 1.6; white-space: pre-line; }
   .fb.right { background: #e9f7ef; border: 0; }
@@ -131,6 +132,7 @@
     <div class="big" id="finalScore"></div>
     <div class="pct" id="pctText"></div>
     <div class="pass" id="passText"></div>
+    <button class="btn wide" id="gradeBtn" disabled>결과 제출 (채점하기)</button>
     <button class="btn gray wide hidden" id="retryBtn">틀린 문제 다시 풀기</button>
   </div>
 
@@ -471,7 +473,7 @@ var NUM = ['①', '②', '③', '④', '⑤'];
 
 var ITEMS = [];
 PARTS.forEach(function (p) { (p.items || []).forEach(function (it) { ITEMS.push(it); }); });
-var state = { answers: {} };
+var state = { answers: {}, picks: {}, graded: false };
 
 // ===== 실시간 진행 공유: 풀거나 쓰는 동안 시트 '제출'에 진행 줄(<set>-진행-…)을 자동으로 올려서 부모님 대시보드에 보이게 함 =====
 // 정답·이름은 보내지 않고 숫자만 보냄. 30초에 한 번까지, 바뀐 것이 있을 때만.
@@ -479,20 +481,19 @@ var typing = {}, liveT = null, liveLast = 0, liveSig = '', liveBusy = false;
 function liveState() {
   var q = quizItems(), a = 0, f = 0, w = 0, t = 0, wm = 0, p = 0, pi = 0;
   PARTS.forEach(function (pt, i) { (pt.items || []).forEach(function (it) { var x = state.answers[it.no]; if (x || (it.type === 'write' && typing[it.no] > 0)) pi = Math.max(pi, i + 1); }); });
-  q.forEach(function (s) { var x = state.answers[s.no]; if (x) { a++; if (x.first) f++; } });
-  ITEMS.forEach(function (s) { if (s.type !== 'write') return; wm++; var x = state.answers[s.no]; if (x && x.text) w++; else if (typing[s.no] > 0) t++; });
-  return { a: a, f: f, m: q.length, w: w, t: t, wm: wm, p: pi, pn: PARTS.length, k: (q.length && a === q.length && firstPass()) ? 1 : 0 };
+  q.forEach(function (s) { var x = state.answers[s.no]; if (x) { a++; if (x.first) f++; } else if (state.picks && state.picks[s.no] && state.picks[s.no].given) a++; });
+  ITEMS.forEach(function (s) { if (s.type !== 'write') return; wm++; var x = state.answers[s.no]; if (x && x.text) w++; else if (typing[s.no] > 0 || (state.pen && state.pen[s.no])) t++; });
+  return { a: a, f: f, m: q.length, w: w, t: t, wm: wm, p: pi, pn: PARTS.length, k: (state.graded && firstPass()) ? 1 : 0, g: state.graded ? 1 : 0 };
 }
-function liveNo(s) { return LESSON.key + '-진행-a' + s.a + '-f' + s.f + '-m' + s.m + '-w' + s.w + '-t' + s.t + '-x' + s.wm + '-p' + s.p + '-n' + s.pn + '-k' + s.k; }
+function liveNo(s) { return LESSON.key + '-진행-a' + s.a + '-f' + s.f + '-m' + s.m + '-w' + s.w + '-t' + s.t + '-x' + s.wm + '-p' + s.p + '-n' + s.pn + '-k' + s.k + '-g' + s.g; }
 function liveSched() {
   if (location.hostname !== 'freekassl.github.io' || /test/.test(location.pathname)) return;
   if (liveT) return;
-  var wait = Math.max(4000, liveLast + 30000 - Date.now());
-  liveT = setTimeout(function () { liveT = null; liveFlush(false); }, wait);
+  liveT = setTimeout(function () { liveT = null; liveFlush(false); }, 1500);
 }
 function liveFlush(unload) {
   if (location.hostname !== 'freekassl.github.io' || /test/.test(location.pathname)) return;
-  if (liveBusy && !unload) return;
+  if (liveBusy && !unload) { liveSched(); return; }
   var s = liveState(), no = liveNo(s);
   if (no === liveSig || (!s.a && !s.w && !s.t)) return;
   var img;
@@ -505,7 +506,7 @@ function liveFlush(unload) {
     .then(function (res) { if (res && res.ok) liveSig = no; liveBusy = false; })
     .catch(function () { liveBusy = false; });
 }
-setInterval(function () { liveFlush(false); }, 120000);
+setInterval(function () { liveFlush(false); }, 20000);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') liveFlush(true); });
 window.addEventListener('pagehide', function () { liveFlush(true); });
 
@@ -514,7 +515,7 @@ function norm(s) { return String(s).replace(/[\s.·ㆍ‧・\-()（）]/g, '').t
 function isQuiz(s) { return s.type === 'fill' || s.type === 'choice'; }
 function quizItems() { return ITEMS.filter(isQuiz); }
 function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (x) {} liveSched(); }
-function load() { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.answers) return s; } catch (x) {} return null; }
+function load() { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.answers) { s.picks = s.picks || {}; if (s.graded === undefined) s.graded = quizItems().every(function (q) { return s.answers[q.no]; }); return s; } } catch (x) {} return null; }
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function answerText(it) { return it.type === 'choice' ? NUM[it.answer] + ' ' + it.options[it.answer] : it.answer; }
 
@@ -536,10 +537,20 @@ function scoreFirst() { var q = quizItems(); var n = q.filter(function (s) { var
 
 function updateTop() {
   var q = quizItems(), w = ITEMS.filter(function (s) { return s.type === 'write'; });
-  var doneQ = q.filter(function (s) { return state.answers[s.no]; }).length;
+  var doneQ = q.filter(function (s) { return state.answers[s.no] || (state.picks[s.no] && state.picks[s.no].given); }).length;
   var doneW = w.filter(function (s) { var a = state.answers[s.no]; return a && a.text; }).length;
   var sc = scoreFirst();
-  $('stat').textContent = '빈칸·고르기 ' + doneQ + '/' + q.length + ' 풀었어 (처음에 맞힘 ' + sc.n + ') · 생각 쓰기 ' + doneW + '/' + w.length;
+  $('stat').textContent = '빈칸·고르기 ' + doneQ + '/' + q.length + ' 풀었어' + (state.graded ? ' (처음에 맞힘 ' + sc.n + ')' : ' (채점 전)') + ' · 생각 쓰기 ' + doneW + '/' + w.length;
+  var gb = $('gradeBtn'), sb = $('sendBtn');
+  if (gb) { gb.classList.toggle('hidden', !!state.graded); gb.disabled = doneQ < q.length; }
+  if (sb) sb.classList.toggle('hidden', !state.graded);
+  if (!state.graded) {
+    $('finalScore').textContent = '채점 전'; $('pctText').textContent = '';
+    var p0 = $('passText'); p0.className = 'pass'; p0.textContent = doneQ < q.length ? '다 풀고 아래 “결과 제출”을 누르면 한꺼번에 채점해. 안 푼 문제 ' + (q.length - doneQ) + '개.' : '다 풀었어! “결과 제출”을 누르면 채점해.';
+    $('retryBtn').classList.add('hidden');
+    $('barFill').style.width = ((doneQ + doneW) / (q.length + w.length) * 100) + '%';
+    return;
+  }
   $('barFill').style.width = ((doneQ + doneW) / (q.length + w.length) * 100) + '%';
   var p = $('passText'), rb = $('retryBtn');
   $('pctText').textContent = '';
@@ -557,6 +568,15 @@ function updateTop() {
   var wrongNow = q.filter(function (s) { var a = state.answers[s.no]; return a && !a.ok && !a.retry; });
   rb.classList.toggle('hidden', !wrongNow.length);
   if (sc.m && pc >= 85 && !dashGet().pass) dashSet({ pass: true, pct: pc });
+}
+function gradeAll() {
+  quizItems().forEach(function (it) {
+    var d = state.picks[it.no] || {}, good = false, given = d.given || '';
+    if (it.type === 'choice') good = d.pick !== undefined && d.pick === it.answer;
+    else good = it.accept.some(function (x) { return norm(x) === norm(given); });
+    state.answers[it.no] = { given: given, pick: d.pick, first: good, ok: good, tries: 1 };
+  });
+  state.graded = true; save(); renderAll(); $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function firstPass() { var q = quizItems(), sc = scoreFirst(); var all = q.every(function (s) { return state.answers[s.no]; }); return all && sc.m && pctOf(sc) >= 85; }
 function summaryPng(text) {
@@ -604,6 +624,12 @@ function renderItem(it, box) {
       showFb(box, it, a.ok, a.tries > 1);
       return;
     }
+    if (!state.graded) {
+      ok.style.display = 'none';
+      var dr = state.picks[it.no]; if (dr && dr.given) inp.value = dr.given;
+      inp.oninput = function () { state.picks[it.no] = { given: inp.value.trim() }; save(); updateTop(); };
+      return;
+    }
     var go = function () {
       var v = inp.value.trim(); if (!v) { inp.focus(); return; }
       var good = it.accept.some(function (x) { return norm(x) === norm(v); });
@@ -621,6 +647,11 @@ function renderItem(it, box) {
         if (i === it.answer) b.classList.add('right');
         if (String(a.pick) === String(i) && i !== it.answer) b.classList.add('wrong');
       } else {
+        if (!state.graded) {
+          var dp = state.picks[it.no]; if (dp && dp.pick === i) b.classList.add('sel');
+          b.onclick = function () { state.picks[it.no] = { pick: i, given: NUM[i] + ' ' + o }; save(); updateTop(); renderItem(it, box); };
+          opts.appendChild(b); return;
+        }
         b.onclick = function () {
           var good = i === it.answer, again = !!state.answers[it.no];
           record(it, good, NUM[i] + ' ' + o);
@@ -635,24 +666,19 @@ function renderItem(it, box) {
     if (!open) showFb(box, it, a.ok, a.tries > 1);
   } else if (it.type === 'write') {
     var ta = el('textarea', 'ans'); ta.placeholder = '한두 문장으로 써 줘';
-    ta.addEventListener('input', function () { typing[it.no] = ta.value.trim().length; liveSched(); });
-    var done = el('button', 'btn wide', '다 썼어');
-    box.appendChild(ta); box.appendChild(done);
-    if (a && a.text) {
-      ta.value = a.text; ta.disabled = true; done.textContent = '고쳐 쓰기'; done.className = 'btn gray small';
-      done.style.marginTop = '10px';
+    box.appendChild(ta);
+    if (a && a.text) ta.value = a.text;
+    ta.addEventListener('input', function () {
+      var t = ta.value.trim(); typing[it.no] = t.length;
+      if (t) state.answers[it.no] = { text: t }; else delete state.answers[it.no];
+      save(); updateTop();
+    });
+    if (state.graded) {
       var fb = el('div', 'fb note');
       fb.appendChild(el('b', '', '예시 답'));
       fb.appendChild(document.createTextNode('\n' + it.example + '\n\n' + (it.note || '이런 뜻이면 맞아. 네 답은 오늘 밤 채점해 줄게.')));
       box.appendChild(fb);
-      done.onclick = function () { ta.disabled = false; ta.focus(); done.textContent = '다 썼어'; done.className = 'btn wide'; done.style.marginTop = ''; fb.remove();
-        done.onclick = function () { if (ta.value.trim().length < 2) { ta.focus(); return; } state.answers[it.no] = { text: ta.value.trim() }; save(); updateTop(); renderItem(it, box); }; };
-      return;
     }
-    done.onclick = function () {
-      if (ta.value.trim().length < 2) { ta.focus(); return; }
-      state.answers[it.no] = { text: ta.value.trim() }; save(); updateTop(); renderItem(it, box);
-    };
   }
 }
 
@@ -783,15 +809,16 @@ $('title').textContent = LESSON.title;
 $('subtitle').textContent = LESSON.sub;
 $('retryBtn').onclick = retry;
 $('sendBtn').onclick = send;
+$('gradeBtn').onclick = function () { if (!confirm('결과를 제출할까? 제출하면 한꺼번에 채점돼.')) return; gradeAll(); send(); };
 $('resetBtn').onclick = function () {
   if (!confirm('처음부터 다시 할까? 지금까지 쓴 답은 지워져.')) return;
-  state = { answers: {} }; save(); renderAll(); window.scrollTo(0, 0);
+  state = { answers: {}, picks: {}, graded: false }; typing = {}; save(); renderAll(); window.scrollTo(0, 0);
 };
-state = load() || { answers: {} };
+state = load() || { answers: {}, picks: {}, graded: false };
 renderAll();
 </script>
 </div>
-<script src="upload-1fdc56d30375d2af.js?v=1"></script><button class="booktoggle" id="bookToggle" type="button">교과서 접기</button>
+<script src="upload-1fdc56d30375d2af.js?v=2"></script><button class="booktoggle" id="bookToggle" type="button">교과서 접기</button>
 <script>
 function bookUrl(n) { return BOOK + '&page=' + n; }
 function showBook(n, label) {

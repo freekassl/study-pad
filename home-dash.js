@@ -445,7 +445,7 @@
     return o;
   }
   function hisLiveText(v) {
-    return '퀴즈 ' + v.a + '/' + v.m + '문제 풀었고 처음 맞힌 것 ' + v.f + '개 · 생각 쓰기 ' + v.w + '/' + v.x + ' 완료' + (v.t ? ' (' + v.t + '개 쓰는 중)' : '') + ' · 장면 ' + v.p + '/' + v.n + (v.k ? ' · 1차 통과 기준 넘음' : '');
+    return '퀴즈 ' + v.a + '/' + v.m + '문제 풀었고 ' + (v.g ? '채점 끝, 처음 맞힌 것 ' + v.f + '개' : '아직 채점 전(결과 제출 안 함)') + ' · 생각 쓰기 ' + v.w + '/' + v.x + ' 완료' + (v.t ? ' (' + v.t + '개 쓰는 중)' : '') + ' · 장면 ' + v.p + '/' + v.n + (v.k ? ' · 1차 통과 기준 넘음' : '');
   }
   function hisLiveAge(v) { return v.min == null ? '' : (v.min < 1 ? '방금' : v.min < 60 ? v.min + '분 전' : Math.floor(v.min / 60) + '시간 전'); }
   function hisLiveCard() {
@@ -1137,7 +1137,7 @@
   function refresh() { if (sending) return; mathP = null; mathErr = null; hwP = null; hwErr = null; korP = null; korErr = null; korFor = ''; loadStatus(true); loadLesson(true); if (recP) loadRec(true); render(); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
   // 도진이가 푸는 동안 이 화면이 열려 있으면 45초마다 시트 기록을 다시 읽어 옴 (최근 20분 안에 진행 줄이 있을 때만)
-  setInterval(function () { if (document.visibilityState !== 'visible' || sending) return; var v = hisLive('중3역사1'); if (v && v.min != null && v.min <= 20) loadStatus(true); }, 45000);
+  setInterval(function () { if (document.visibilityState !== 'visible' || sending) return; var v = hisLive('중3역사1'); if (v && v.min != null && v.min <= 20) loadStatus(true); }, 4000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(); });
   render();
 })();

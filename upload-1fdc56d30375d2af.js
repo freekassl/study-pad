@@ -118,12 +118,19 @@
     if (!state.pen) state.pen = {};
     var a = state.answers[it.no];
     var start = state.pen[it.no] || (a && a.ink) || null;
+    // 쓰는 대로 바로 저장 + 답으로 셈 (따로 '다 썼어' 없음). 채점·예시 답은 '결과 제출' 뒤에.
     var pad = PenPad.create(box, { ink: start, onChange: function () {
-      state.pen[it.no] = pad.isEmpty() ? null : pad.toDataURL(); save();
+      var url = pad.isEmpty() ? null : pad.toDataURL();
+      state.pen[it.no] = url;
+      if (url) state.answers[it.no] = { text: HAND, ink: url, at: new Date().toISOString() };
+      else if (state.answers[it.no] && state.answers[it.no].ink) delete state.answers[it.no];
+      save(); updateTop();
     } });
-    var done = el('button', 'btn wide', '다 썼어');
+    var done = el('button', 'btn wide', '다 썼어'); done.style.display = 'none';
     var msg = el('div', 'hint');
-    box.appendChild(done); box.appendChild(msg);
+    box.appendChild(msg);
+    msg.textContent = '쓰는 대로 자동 저장돼.';
+    if (state.graded) box.appendChild(exampleFb(it));
     if (a && a.text && !a.ink) {
       var old = el('div', 'hint', '전에 글자로 쓴 답: ' + a.text + ' (다 썼어를 누르면 펜으로 쓴 답으로 바뀌어)');
       box.insertBefore(old, done);
@@ -164,7 +171,7 @@
     if (it.type === 'fill') { var r = oldRender(it, box); fillDraft(it, box); return r; }
     if (it.type !== 'write') return oldRender(it, box);
     var a = state.answers[it.no];
-    if (a && a.text && !(state.pen && state.pen[it.no])) doneView(it, box); else penView(it, box);
+    penView(it, box);
   };
   answerPng = function (it) {
     var a = state.answers[it.no];
