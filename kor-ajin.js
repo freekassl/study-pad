@@ -911,6 +911,8 @@
   // ===== 필기(펜 전용) 공통 =====
   var MODE = 'pen';                  // 'pen' | 'erase'
   var PEN_W = 2.8 / 260;             // 펜 굵기(칸 높이 1 기준)
+  var RULE_STEP = 52;                // 옅은 줄 노트 선 간격(css px)
+  var SUBJ_RULE_STEP = RULE_STEP * 0.7; // 논술형(.subjpen) 칸은 줄 간격 70% (52 → 36.4px)
   var ERASE_R = 14;                  // 지우개 반경(css px)
   var penDown = 0, lastPenTime = 0;  // 손바닥 거르기용
   var UNDO = {};                     // padId -> strokes 스냅샷 배열
@@ -1163,8 +1165,8 @@
         + (r.ex ? '<div class="rbex"><b>예)</b>' + esc(r.ex) + '</div>' : '') + '</li>';
     });
     h += '</ol></div>';
-    // 펜 전용 필기 칸
-    h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 논술형 답안 칸"></canvas></div>';
+    // 펜 전용 필기 칸 (논술형: 높이 1.5배·줄 간격 70% — .subjpen)
+    h += '<div class="penwrap subjpen"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 논술형 답안 칸"></canvas></div>';
     h += '<div class="pentools" data-tools="' + s.id + '">'
       + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
       + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
@@ -1712,9 +1714,15 @@
       var ctx = canvas.getContext('2d');
       ctx.setTransform(pad.dpr, 0, 0, pad.dpr, 0, 0);
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.cw, pad.ch);
-      // 옅은 줄 노트 선
+      // 옅은 줄 노트 선 (논술형 .subjpen 칸은 70% 간격: 52 → 36.4px, 픽셀 경계에 맞춰 반올림)
       ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 1;
-      for (var y = 52; y < pad.ch - 8; y += 52) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(pad.cw, y + 0.5); ctx.stroke(); }
+      var isSubj = !!(canvas.closest && canvas.closest('.subjpen'));
+      var step = isSubj ? SUBJ_RULE_STEP : RULE_STEP;
+      for (var li = 1; ; li++) {
+        var y = Math.round(step * li);
+        if (y >= pad.ch - 8) break;
+        ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(pad.cw, y + 0.5); ctx.stroke();
+      }
       paintInk(ctx, strokesOf(id), pad.cw, pad.ch);
     };
     pad.resize = function () {
@@ -2204,6 +2212,7 @@
     '.extext{font-size:14px;line-height:1.6;color:#243044;background:#fff;border:1.5px solid #e3e9f2;border-radius:10px;padding:8px 10px;word-break:keep-all}',
     '.penwrap{position:relative;border:2px solid #cfd6e3;border-radius:12px;background:#fff;overflow:hidden;margin-top:6px}',
     '.penwrap canvas{display:block;width:100%;height:280px;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+    '.penwrap.subjpen canvas{height:420px}',
     '.pentools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}',
     '.pentools button{font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:#1d2430}',
     '.pentools button.on{border-color:#1d2430;background:#1d2430;color:#fff}',
@@ -2396,6 +2405,7 @@
     '  .rbchips button{min-width:42px;min-height:40px;padding:7px 10px;font-size:14.5px}',
     '  .pentools button{min-height:42px;padding:9px 14px;font-size:14.5px}',
     '  .penwrap canvas{height:240px}',
+    '  .penwrap.subjpen canvas{height:360px}',
     '  .exview summary{padding:12px}',
     '  .rbfb textarea{font-size:15px;min-height:48px}',
     '  button.go{padding:14px;font-size:17px}',
