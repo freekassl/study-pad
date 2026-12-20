@@ -433,29 +433,6 @@
 
   // 국어: 시트의 제출 기록 (지문별 통과)
   function hisSheet(hc) { return !!(hc && stRows && stRows.some(function (r) { return r.no === hc.set + '-결과-통과'; })); }
-
-  // 도진이 역사 푸는 중: history3-1.html 이 자동으로 올리는 '<set>-진행-a..-f..-m..-w..-t..-x..-p..-n..-k..' 줄 중 가장 최근 것
-  function hisLive(set) {
-    if (!stRows) return null;
-    var last = null, pre = set + '-진행-';
-    stRows.forEach(function (r) { if (String(r.no).indexOf(pre) === 0 && (!last || r.t >= last.t)) last = r; });
-    if (!last) return null;
-    var o = { t: last.t }, m, re = /-([a-z])(\d+)/g, body = String(last.no).slice(set.length);
-    while ((m = re.exec(body))) o[m[1]] = +m[2];
-    var ms = Date.now() - new Date(String(last.t).replace(' ', 'T') + '+09:00').getTime();
-    o.min = isNaN(ms) ? null : Math.max(0, Math.round(ms / 60000));
-    return o;
-  }
-  function hisLiveText(v) {
-    return '퀴즈 ' + v.a + '/' + v.m + '문제 풀었고 처음 맞힌 것 ' + v.f + '개 · 생각 쓰기 ' + v.w + '/' + v.x + ' 완료' + (v.t ? ' (' + v.t + '개 쓰는 중)' : '') + ' · 장면 ' + v.p + '/' + v.n + (v.k ? ' · 1차 통과 기준 넘음' : '');
-  }
-  function hisLiveAge(v) { return v.min == null ? '' : (v.min < 1 ? '방금' : v.min < 60 ? v.min + '분 전' : Math.floor(v.min / 60) + '시간 전'); }
-  function hisLiveCard() {
-    var v = hisLive('중3역사1');
-    if (!v) return '';
-    var on = v.min != null && v.min <= 10;
-    return '<div class="rcard"><div class="rh">🏛️ 역사 ' + (on ? '푸는 중' : '마지막 진행') + ' <small style="font-weight:500;color:#5a6577">' + esc(hisLiveAge(v)) + ' 업데이트</small></div><div class="rrow">' + tg(on ? 'wait' : 'none', on ? '진행 중' : '쉬는 중') + '<div>중3 역사② 1차시 · 고조선의 성립<div class="rmuted">' + esc(hisLiveText(v)) + '</div></div></div></div>';
-  }
   function korSheet(kc) {
     if (!kc || !stRows) return null;
     var types = [], pass = {};
@@ -585,9 +562,8 @@
     var h = '<details class="recs" data-open="rec"' + (openD.rec ? ' open' : '') + '><summary>📋 기록 전체 보기 <small>최근 제출 · 채점 대기 · 수학 오답 · 용돈 · 국어</small></summary>';
     if (!stRows && !stErr) return h + '<div class="rmuted">불러오는 중…</div></details>';
     if (stErr && !stRows) return h + '<div class="rmuted">기록을 못 불러왔어. 새로고침해 줘.</div></details>';
-    var rows1 = stRows.filter(function (r) { return !/^숙제K2-/.test(r.no) && !/-진행-/.test(r.no); });
+    var rows1 = stRows.filter(function (r) { return !/^숙제K2-/.test(r.no); });
     var lt = rows1.length ? rows1[rows1.length - 1].t : '', wt = waitingHtml(rows1);
-    h += hisLiveCard();
     h += '<div class="rcard"><div class="rh">최근 제출</div>' + (lt ? '<div class="rmuted">마지막 제출: ' + esc(tShort(lt)) + '</div>' : '') + (wt ? '<div class="rset"><div class="rname">채점 기다리는 것</div>' + wt + '</div>' : '') + '<div class="rset">' + recentHtml(rows1) + '</div></div>';
     if (lesson && openD.rec) loadRec();
     var total = null, note = '';
@@ -1071,11 +1047,10 @@
       h += '<div class="what">기출 지문 읽고 문제 풀기 + 요지 쓰기</div><div class="st">' + (day === 'sat' ? '일요일부터 열려' : '곧 열려') + '</div></div>';
     }
     if (hc) {
-      var hlv = hisLive(hc.set);
       h += '<a class="m' + (hisDone ? ' done' : '') + '" href="' + hc.url + '" data-go="1">';
       h += '<div class="top"><span class="ic">🏛️</span><span class="name">역사</span><span class="chip">' + (hisDone ? '✓ +' : '+') + hm(REWARD.his) + '</span></div>';
       h += '<div class="what">' + esc(hc.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>';
-      h += '<div class="st">' + (hisDone ? '✓ 완료!' : (hv.pass ? '1차 통과 · 결과 보내기 남음' : (hv.sent ? '보냄 · 1차 통과 못 함' : (hlv ? '푸는 중 · 퀴즈 ' + hlv.a + '/' + hlv.m + ' · 생각 쓰기 ' + hlv.w + '/' + hlv.x + ' (' + hisLiveAge(hlv) + ')' : '시작 전')))) + '</div>';
+      h += '<div class="st">' + (hisDone ? '✓ 완료!' : (hv.pass ? '1차 통과 · 결과 보내기 남음' : (hv.sent ? '보냄 · 1차 통과 못 함' : '시작 전'))) + '</div>';
       h += '<span class="go">' + (hisDone ? '다시 보기 ›' : '하러 가기 ›') + '</span></a>';
     }
     [['🔬', '과학'], ['🏛️', '역사']].filter(function (x) { return !(hc && x[1] === '역사'); }).forEach(function (x) {
@@ -1139,8 +1114,6 @@
 
   function refresh() { if (sending) return; mathP = null; mathErr = null; hwP = null; hwErr = null; korP = null; korErr = null; korFor = ''; loadStatus(true); loadLesson(true); if (recP) loadRec(true); render(); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
-  // 도진이가 푸는 동안 이 화면이 열려 있으면 45초마다 시트 기록을 다시 읽어 옴 (최근 20분 안에 진행 줄이 있을 때만)
-  setInterval(function () { if (document.visibilityState !== 'visible' || sending) return; var v = hisLive('중3역사1'); if (v && v.min != null && v.min <= 20) loadStatus(true); }, 45000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(); });
   render();
 })();
