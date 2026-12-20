@@ -1,5 +1,5 @@
 // 아진(초5) 국어 · 오늘 2지문 — [지문 1] 기본권 충돌(노키즈존) / [지문 2] 픽토그램(성 고정 관념)
-// 지문마다 100점 시험형: 객관식 2문항(30점) + 논술형 3문항(70점 · 필수 요소별 부분점수)
+// 지문마다 100점 시험형: 객관식 2문항(24점) + 서술형 2문항(16점) + 논술형 3문항(60점 · 필수 요소별 부분점수)
 //   100점 시험형 루브릭(필수 요소별 부분점수 · 자가 체크 · ○/△/× 채점 · 피드백) + PNG 합본 저장
 // 왼쪽: 지문(원문 그대로) · 오른쪽: 문제 · 위쪽 탭으로 지문 1 ↔ 지문 2 전환
 // 새 유형 테스트 페이지: 기존 kor.html / kor-pen.js / 대시보드 / 구글 시트는 건드리지 않음.
@@ -9,7 +9,7 @@
   var TABKEY = 'kor-ajin-tab-v1';
   var root = document.getElementById('korapp');
   var OPT = ['①', '②', '③', '④', '⑤'];
-  var TOTALQ = 5;
+  var TOTALQ = 7;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -35,7 +35,7 @@
       ],
       mcq: [
         {
-          id: 'q1', no: 1, tag: '내용 이해', pts: 15,
+          id: 'q1', no: 1, tag: '내용 이해', pts: 12,
           stem: '이 글을 읽고 ‘노키즈존(어린이 출입 금지 가게)’ 갈등을 바르게 이해한 것은 무엇인가요?',
           opts: [
             '가게 주인이 가게를 운영할 자유는 기본권이지만, 어린이가 가게에 들어가고 싶어 하는 건 그냥 개인적인 바람일 뿐이다.',
@@ -48,7 +48,7 @@
           why: '이 글은 어린이 출입을 막는 문제를 “어린이와 부모가 가게를 자유롭게 이용할 권리”와 “가게 주인이 자유롭게 장사할 권리”가 서로 부딪히는 일이라고 설명해요. 어느 쪽도 그냥 개인적인 바람이 아니라 헌법이 지켜 주는 기본권이라서 부딪히는 것이므로 ②가 맞아요. ③은 국가 인권 위원회가 오히려 어린이의 자유를 해친다고 보고 고칠 것을 요구했으니 반대예요. ④는 ‘평등권’을 너무 넓게 해석한 말이고, ⑤에 나오는 참정권은 이 갈등과 상관이 없어요.'
         },
         {
-          id: 'q2', no: 2, tag: '<보기> 적용', pts: 15,
+          id: 'q2', no: 2, tag: '<보기> 적용', pts: 12,
           stem: '이 글의 내용을 바탕으로 <보기>의 층간 소음 갈등을 잘 판단한 것은 무엇인가요?',
           bogi: '윗집(어린아이 둘)은 집 안에서 자유롭게 지내고 싶고, 아랫집은 조용히 쉬고 싶다. 아랫집이 "아이 있는 집은 저녁 6시가 지나면 집 안에서 돌아다니지 말자"고 하자, 윗집은 "내 집이니 조심할 필요가 없다"고 맞선다.',
           opts: [
@@ -62,9 +62,29 @@
           why: '아랫집은 ‘저녁 6시가 지나면 돌아다니지 말자’고 해서 윗집의 자유를 너무 많이 막고 있고, 윗집은 ‘조심할 필요가 없다’고 해서 아랫집의 권리를 생각하지 않아요. 이 글은 “양쪽 모두의 권리를 존중하는 방법을 찾고 서로 양보하자”고 하니까, 매트를 깔거나 시간을 맞추는 것처럼 서로 조금씩 양보해 맞추는 ④가 가장 맞아요. ①은 한쪽 자유를 모두 막는 것, ③은 한쪽이 완전히 포기하는 것, ⑤는 기본권과 상관없다는 말이라서 모두 이 글의 태도와 달라요.'
         }
       ],
+      short: [
+        {
+          id: 'b1', no: 3, idx: 1, pts: 8,
+          prompt: '노키즈존에서 부딪히는 두 사람의 권리(2점)와 갈등이 생기는 이유(2점)를 넣어, 이 글이 말하는 해결 태도(4점)를 한 문장으로 쓰시오.',
+          rubric: [
+            { w: 2, html: '노키즈존에서 부딪히는 두 사람의 권리' },
+            { w: 2, html: '갈등이 생기는 이유' },
+            { w: 4, html: '이 글이 말하는 해결 태도' }
+          ]
+        },
+        {
+          id: 'b2', no: 4, idx: 2, pts: 8,
+          prompt: '만약 어른이 “가게 주인 마음대로 해도 된다”며 어린이 출입을 무조건 막기만 하면 어떤 문제가 생길까요? 글의 내용(2점)을 바탕으로 생길 수 있는 문제(3점)와 이유(3점)를 쓰시오.',
+          rubric: [
+            { w: 2, html: '글의 내용' },
+            { w: 3, html: '생길 수 있는 문제' },
+            { w: 3, html: '이유' }
+          ]
+        }
+      ],
       subj: [
         {
-          id: 's3', no: 3, tag: '비판적 사고', sub: '빈틈 찾기', pts: 20,
+          id: 's3', no: 5, tag: '비판적 사고', sub: '빈틈 찾기', pts: 20,
           prompt: '“어린이는 시끄러우니까 무조건 가게에 못 들어오게 하자”고 말하는 사람이 있어요. 이 말에서 틀리거나 위험한 점은 무엇인지 내 말로 써 보세요.',
           rubric: [
             { w: 7, html: '어린이를 모두 같다고 몰아넣는 말이 왜 위험한지 썼나요?', plain: '어린이를 모두 같다고 몰아넣는 말이 왜 위험한지 썼나요?', ex: '“쉬는 시간에 떠든 친구 몇 명 때문에 아무도 말을 못 하게 하면, 조용히 책을 보던 친구까지 같이 벌을 받아서 억울해.”' },
@@ -74,22 +94,22 @@
           guide: '“어린이는 모두 시끄럽다”고 한꺼번에 몰아넣는 말은 틀렸어요. 어린이도 국민이니까 똑같이 차별받지 않을 평등권과, 가고 싶은 가게에 갈 자유권이 있어요. 가게 주인의 자유도 소중하지만 ‘무조건’ 막으면 조용한 어린이나 부모까지 같이 차별을 받아 억울해질 수 있다는 점을 쓰면 좋아요.'
         },
         {
-          id: 's4', no: 4, tag: '창의적 해결', sub: '새 규칙 만들기', pts: 25,
+          id: 's4', no: 6, tag: '창의적 해결', sub: '새 규칙 만들기', pts: 20,
           prompt: '가게 주인도 편하고 어린이 가족도 기뻐할 ‘우리만의 새로운 가게 규칙’을 하나 만들어 보세요.',
           rubric: [
-            { w: 8, html: '‘무조건 안 돼’도 ‘무조건 돼’도 아닌 새 규칙을 하나 썼나요?', plain: '‘무조건 안 돼’도 ‘무조건 돼’도 아닌 새 규칙을 하나 썼나요?', ex: '“복도에서 뛰면 바로 혼내지 말고, 먼저 ‘천천히 걸어가자’고 한 번 알려 주는 규칙을 만들자.”' },
-            { w: 9, html: '이 글에 없는 나만의 특별한 방법을 넣었나요?', plain: '이 글에 없는 나만의 특별한 방법을 넣었나요?', ex: '“모둠 발표 순서는 ‘운명의 룰렛’을 돌려서 정하면 누구도 싸우지 않을 것 같아.”' },
-            { w: 8, html: '가게 주인과 손님, 둘 다 좋아할 이유를 썼나요?', plain: '가게 주인과 손님, 둘 다 좋아할 이유를 썼나요?', ex: '“TV 볼 시간을 동생은 30분, 나는 30분으로 나누면 동생은 만화를 보고 나는 축구를 볼 수 있어서 둘 다 좋아.”' }
+            { w: 6, html: '‘무조건 안 돼’도 ‘무조건 돼’도 아닌 새 규칙을 하나 썼나요?', plain: '‘무조건 안 돼’도 ‘무조건 돼’도 아닌 새 규칙을 하나 썼나요?', ex: '“복도에서 뛰면 바로 혼내지 말고, 먼저 ‘천천히 걸어가자’고 한 번 알려 주는 규칙을 만들자.”' },
+            { w: 8, html: '이 글에 없는 나만의 특별한 방법을 넣었나요?', plain: '이 글에 없는 나만의 특별한 방법을 넣었나요?', ex: '“모둠 발표 순서는 ‘운명의 룰렛’을 돌려서 정하면 누구도 싸우지 않을 것 같아.”' },
+            { w: 6, html: '가게 주인과 손님, 둘 다 좋아할 이유를 썼나요?', plain: '가게 주인과 손님, 둘 다 좋아할 이유를 썼나요?', ex: '“TV 볼 시간을 동생은 30분, 나는 30분으로 나누면 동생은 만화를 보고 나는 축구를 볼 수 있어서 둘 다 좋아.”' }
           ],
           guide: '예를 들어 “조용히 밥을 먹는 어린이 손님에게는 아이스크림을 하나 더 주기”, “오후 3~5시는 어린이가 있는 손님도 반갑게 맞이하고 자리를 미리 비워 두기”처럼 주인과 손님이 함께 좋아하는 규칙을 만들어 보세요. 주인은 장사도 잘되고, 어린이 가족은 차별받지 않고 편하게 가게에 올 수 있어야 해요.'
         },
         {
-          id: 's5', no: 5, tag: '대화·공감', sub: '', pts: 25,
+          id: 's5', no: 7, tag: '대화·공감', sub: '', pts: 20,
           prompt: '가게 문 앞 ‘어린이 출입 금지’ 안내문을 보고 속상해하는 친구나 동생에게 해 줄 따뜻한 말을 써 보세요.',
           rubric: [
-            { w: 8, html: '속상한 마음을 먼저 알아 주는 말을 썼나요?', plain: '속상한 마음을 먼저 알아 주는 말을 썼나요?', ex: '“네가 매번 먼저 청소해서 힘들었겠다. 나도 그런 기분 알아.”' },
-            { w: 9, html: '가게 주인의 입장도 부드럽게 설명했나요?', plain: '가게 주인의 입장도 부드럽게 설명했나요?', ex: '“사서 선생님이 큰 소리로 떠들지 말라고 하신 건, 책을 읽는 다른 친구들도 있어서래.”' },
-            { w: 8, html: '기분이 나아지게 하는 말로 마무리했나요?', plain: '기분이 나아지게 하는 말로 마무리했나요?', ex: '“그래도 우리 재밌는 거 보러 다른 데 가자! 내가 옆에 있어 줄게.”' }
+            { w: 6, html: '속상한 마음을 먼저 알아 주는 말을 썼나요?', plain: '속상한 마음을 먼저 알아 주는 말을 썼나요?', ex: '“네가 매번 먼저 청소해서 힘들었겠다. 나도 그런 기분 알아.”' },
+            { w: 8, html: '가게 주인의 입장도 부드럽게 설명했나요?', plain: '가게 주인의 입장도 부드럽게 설명했나요?', ex: '“사서 선생님이 큰 소리로 떠들지 말라고 하신 건, 책을 읽는 다른 친구들도 있어서래.”' },
+            { w: 6, html: '기분이 나아지게 하는 말로 마무리했나요?', plain: '기분이 나아지게 하는 말로 마무리했나요?', ex: '“그래도 우리 재밌는 거 보러 다른 데 가자! 내가 옆에 있어 줄게.”' }
           ],
           guide: '“못 들어가서 정말 속상했겠다”처럼 친구의 마음을 먼저 읽어 주세요. 그리고 “가게 주인도 조용히 쉬고 싶은 손님이 있을까 봐 그랬대”처럼 가게 주인의 입장도 부드럽게 들려주세요. 마지막으로 “우리랑 잘 맞는 다른 가게를 찾아보자”처럼 기분이 나아지는 말로 마무리하면 좋아요.'
         }
@@ -113,7 +133,7 @@
       ],
       mcq: [
         {
-          id: 'q1', no: 1, tag: '㉡ 이해', pts: 15,
+          id: 'q1', no: 1, tag: '㉡ 이해', pts: 12,
           stem: '㉡이 뜻하는 바로 가장 알맞은 것은 무엇인가요?',
           opts: [
             '픽토그램은 누구나 아는 모양을 쓰기 때문에, 나라마다 다른 문화도 하나로 똑같아진다.',
@@ -126,7 +146,7 @@
           why: '이 글은 픽토그램이 늘 보던 모양을 써서 편리함을 주는 동시에, 사람들의 고정 관념을 더 세게 만들기도 한다고 했어요. 마치 ㉡ 동전의 양면과 같은 특성이라고 했으니, 하나의 픽토그램에 좋은 점(편리함)과 나쁜 점(고정 관념이 세지는 것)이 동시에 들어 있다는 뜻이라서 ④가 맞아요. ⑤는 이 글과 반대예요. 이 글에서는 화장실마다 픽토그램을 제각각 쓰면 한눈에 구별하기 어려워서 쓰는 사람이 불편하다고 했어요.'
         },
         {
-          id: 'q2', no: 2, tag: '<보기> 적용', pts: 15,
+          id: 'q2', no: 2, tag: '<보기> 적용', pts: 12,
           stem: '이 글의 생각에 따라 <보기>의 새로운 픽토그램을 어떻게 평가해야 할까요?',
           bogi: '한 학교가 복도에 ‘도서관’ 픽토그램을 새로 만들었다. 예전에는 안경을 쓴 남자아이 그림을 썼는데, “도서관은 남자아이만 가는 곳이 아니잖아”라는 말이 나오자 책을 펴 든 두 사람 그림으로 바꾸고, 남자·여자 상관없이 초록색과 주황색을 함께 칠했다. 이 그림은 여러 학교가 다 같이 정한 모양이라 누구나 한눈에 도서관이라는 것을 알아봤고, “이제 특정 성별만 떠올리지 않게 됐다”는 말도 나왔다.',
           opts: [
@@ -140,9 +160,29 @@
           why: '이 글에서 픽토그램을 볼 때 기준은 두 가지예요. 첫째, 누구나 한눈에 알아볼 수 있도록 다 같이 정한 단순한 모양을 쓸 것. 둘째, 고정 관념이나 편견을 더 세게 만들지 말 것. <보기>의 새 픽토그램은 남자아이 그림을 없애서 특정 성별만 떠올리지 않게 했고, 여러 학교가 다 같이 정한 모양이라 누구나 한눈에 알아봤어요. 두 가지를 모두 지킨 ④가 맞아요. ③은 “누구나 한눈에 알아봤다”는 <보기>의 내용과 달라요.'
         }
       ],
+      short: [
+        {
+          id: 'b1', no: 3, idx: 1, pts: 8,
+          prompt: '이 글에 나온 픽토그램의 장점(2점)과 단점(2점)을 넣어, 글쓴이가 최종적으로 하고 싶은 말(4점)을 한 문장으로 쓰시오.',
+          rubric: [
+            { w: 2, html: '이 글에 나온 픽토그램의 장점' },
+            { w: 2, html: '픽토그램의 단점' },
+            { w: 4, html: '글쓴이가 최종적으로 하고 싶은 말' }
+          ]
+        },
+        {
+          id: 'b2', no: 4, idx: 2, pts: 8,
+          prompt: '만약 동네마다 화장실 픽토그램 모양이 전부 다르면 어떤 일이 생길까요? 글의 내용(2점)을 바탕으로 생길 수 있는 문제(3점)와 이유(3점)를 한두 문장으로 쓰시오.',
+          rubric: [
+            { w: 2, html: '글의 내용' },
+            { w: 3, html: '생길 수 있는 문제' },
+            { w: 3, html: '이유' }
+          ]
+        }
+      ],
       subj: [
         {
-          id: 's3', no: 3, tag: '비판적 사고', sub: '고정 관념', pts: 20,
+          id: 's3', no: 5, tag: '비판적 사고', sub: '고정 관념', pts: 20,
           prompt: '“바지 입은 파란색 사람, 치마 입은 빨간색 사람 그림이 제일 편해!” 하면서 지금 화장실 그림을 그대로 쓰자고 해요. 그냥 편하다는 이유만으로 이 그림을 계속 쓰면 왜 성 고정 관념이 더 세지고 공평하지 않게 될까요? 내 말로 써 보세요.',
           rubric: [
             { w: 7, html: '바지=남자, 치마=여자처럼 옷차림과 색깔이 성별을 딱 정해 놓는다는 점을 썼나요?', plain: '바지=남자, 치마=여자처럼 옷차림과 색깔이 성별을 딱 정해 놓는다는 점을 썼나요?', ex: '“파란색을 좋아하는 남자아이가 분홍색 필통을 쓰면 ‘여자 같다’고 놀리는 건, 색깔에 성별을 딱 붙여 놓은 거야.”' },
@@ -152,22 +192,22 @@
           guide: '이 글은 “화장실 픽토그램은 성에 대한 사람들의 고정 관념이나 편견을 더 강하게 만든다”고 했어요. 바지 입은 파란 사람과 치마 입은 빨간 사람을 계속 쓰면, ‘남자는 이래야 하고 여자는 저래야 한다’는 틀이 당연한 것처럼 굳어져요. 편리하다는 이유만으로 그 그림을 계속 쓰면, 그 틀에 맞지 않는 옷차림이나 색깔을 좋아하는 사람이 이상해 보이거나 따돌려질 수 있어서 공평하지 않아요.'
         },
         {
-          id: 's4', no: 4, tag: '창의적 해결', sub: '새 픽토그램 만들기', pts: 25,
+          id: 's4', no: 6, tag: '창의적 해결', sub: '새 픽토그램 만들기', pts: 20,
           prompt: '성 고정 관념이 없으면서도 누가 봐도 한눈에 알아볼 수 있는 ‘새로운 화장실 픽토그램’을 글로 만들어 보세요. 어떤 모양과 색깔을 쓸지 구체적으로 설명해 보세요.',
           rubric: [
-            { w: 8, html: '누구나 한눈에 알아볼 수 있게 단순하고 다 같이 정한 모양과 색깔로 만들었나요?', plain: '누구나 한눈에 알아볼 수 있게 단순하고 다 같이 정한 모양과 색깔로 만들었나요?', ex: '“급식 줄은 ‘빨강 팀은 왼쪽, 파랑 팀은 오른쪽’처럼 한 가지 규칙으로 정해 두면, 누가 봐도 헷갈리지 않고 금방 줄을 설 수 있어.”' },
-            { w: 9, html: '이 글에 없는 나만의 새로운 아이디어를 넣었나요? (색깔 대신 모양으로 나누기, 어느 성별과도 상관없는 그림 등)', plain: '이 글에 없는 나만의 새로운 아이디어를 넣었나요? (색깔 대신 모양으로 나누기, 어느 성별과도 상관없는 그림 등)', ex: '“모둠 자리를 매주 바꿀 때 내가 좋아하는 동물 스티커를 책상에 붙여 두면, 내 자리를 헷갈리지 않고 어디든 쉽게 찾을 수 있어.”' },
-            { w: 8, html: '왜 이 그림이 성 고정 관념을 없애는지, 그리고 왜 쓰기 편한지 두 가지 이유를 설명했나요?', plain: '왜 이 그림이 성 고정 관념을 없애는지, 그리고 왜 쓰기 편한지 두 가지 이유를 설명했나요?', ex: '“남자아이도 요리를 배우게 하면 집에서 아빠가 바쁠 때 남자아이도 도와줄 수 있고, 여자아이도 부담이 줄어서 둘 다 편해져.”' }
+            { w: 6, html: '누구나 한눈에 알아볼 수 있게 단순하고 다 같이 정한 모양과 색깔로 만들었나요?', plain: '누구나 한눈에 알아볼 수 있게 단순하고 다 같이 정한 모양과 색깔로 만들었나요?', ex: '“급식 줄은 ‘빨강 팀은 왼쪽, 파랑 팀은 오른쪽’처럼 한 가지 규칙으로 정해 두면, 누가 봐도 헷갈리지 않고 금방 줄을 설 수 있어.”' },
+            { w: 8, html: '이 글에 없는 나만의 새로운 아이디어를 넣었나요? (색깔 대신 모양으로 나누기, 어느 성별과도 상관없는 그림 등)', plain: '이 글에 없는 나만의 새로운 아이디어를 넣었나요? (색깔 대신 모양으로 나누기, 어느 성별과도 상관없는 그림 등)', ex: '“모둠 자리를 매주 바꿀 때 내가 좋아하는 동물 스티커를 책상에 붙여 두면, 내 자리를 헷갈리지 않고 어디든 쉽게 찾을 수 있어.”' },
+            { w: 6, html: '왜 이 그림이 성 고정 관념을 없애는지, 그리고 왜 쓰기 편한지 두 가지 이유를 설명했나요?', plain: '왜 이 그림이 성 고정 관념을 없애는지, 그리고 왜 쓰기 편한지 두 가지 이유를 설명했나요?', ex: '“남자아이도 요리를 배우게 하면 집에서 아빠가 바쁠 때 남자아이도 도와줄 수 있고, 여자아이도 부담이 줄어서 둘 다 편해져.”' }
           ],
           guide: '예를 들어 “치마·바지 대신 변기 그림 두 개를 모양만 다르게 그리기”, “성별과 상관없는 초록색 하나로 정하고 점자 표시를 함께 넣기”, “남자·여자가 함께 걷는 두 사람 그림”처럼 단순한 그림 하나로 만들어 보세요. 그리고 “다 같이 정한 모양이라 한눈에 알아보기 쉽고, 특정 성별을 떠올리게 하는 옷차림이나 색깔을 쓰지 않아 고정 관념이 세지지 않는다”는 두 가지 이유를 함께 설명하면 좋아요.'
         },
         {
-          id: 's5', no: 5, tag: '대화·공감', sub: '', pts: 25,
+          id: 's5', no: 7, tag: '대화·공감', sub: '', pts: 20,
           prompt: '친구가 “남자는 파랑, 여자는 분홍이 편한데 왜 바꿔?” 하면서 새 화장실 픽토그램을 싫어해요. 친구를 혼내지 않고 마음을 헤아려 주면서, 새 그림이 왜 필요한지 따뜻하게 설명해 보세요.',
           rubric: [
-            { w: 8, html: '친구가 왜 편하다고 느끼는지 그 마음을 먼저 알아 줬나요? (혼내거나 놀리지 않기)', plain: '친구가 왜 편하다고 느끼는지 그 마음을 먼저 알아 줬나요? (혼내거나 놀리지 않기)', ex: '“내가 어렸을 때부터 파란색이 좋았는데, 갑자기 바뀌면 나도 헷갈릴 것 같아. 네 마음 이해돼.”' },
-            { w: 9, html: '색깔과 옷차림이 성 고정 관념을 세게 만들 수 있다는 것과, 새 그림도 다 같이 정한 모양이라야 한눈에 알아볼 수 있다는 것을 부드럽게 설명했나요?', plain: '색깔과 옷차림이 성 고정 관념을 세게 만들 수 있다는 것과, 새 그림도 다 같이 정한 모양이라야 한눈에 알아볼 수 있다는 것을 부드럽게 설명했나요?', ex: '“선생님이 ‘남자아이는 파랑, 여자아이는 분홍’이라고 정해 두면, 분홍을 좋아하는 남자아이가 놀림받을 수 있어. 그런데 우리 반 모두가 아는 모양으로 만들면 누구나 쉽게 찾을 수 있지.”' },
-            { w: 8, html: '친구 기분이 상하지 않게 따뜻하게 마무리했나요?', plain: '친구 기분이 상하지 않게 따뜻하게 마무리했나요?', ex: '“그래도 네가 좋아하는 파란색을 같이 넣어 보자! 우리 반 그림을 함께 만들면 더 좋을 것 같아.”' }
+            { w: 6, html: '친구가 왜 편하다고 느끼는지 그 마음을 먼저 알아 줬나요? (혼내거나 놀리지 않기)', plain: '친구가 왜 편하다고 느끼는지 그 마음을 먼저 알아 줬나요? (혼내거나 놀리지 않기)', ex: '“내가 어렸을 때부터 파란색이 좋았는데, 갑자기 바뀌면 나도 헷갈릴 것 같아. 네 마음 이해돼.”' },
+            { w: 8, html: '색깔과 옷차림이 성 고정 관념을 세게 만들 수 있다는 것과, 새 그림도 다 같이 정한 모양이라야 한눈에 알아볼 수 있다는 것을 부드럽게 설명했나요?', plain: '색깔과 옷차림이 성 고정 관념을 세게 만들 수 있다는 것과, 새 그림도 다 같이 정한 모양이라야 한눈에 알아볼 수 있다는 것을 부드럽게 설명했나요?', ex: '“선생님이 ‘남자아이는 파랑, 여자아이는 분홍’이라고 정해 두면, 분홍을 좋아하는 남자아이가 놀림받을 수 있어. 그런데 우리 반 모두가 아는 모양으로 만들면 누구나 쉽게 찾을 수 있지.”' },
+            { w: 6, html: '친구 기분이 상하지 않게 따뜻하게 마무리했나요?', plain: '친구 기분이 상하지 않게 따뜻하게 마무리했나요?', ex: '“그래도 네가 좋아하는 파란색을 같이 넣어 보자! 우리 반 그림을 함께 만들면 더 좋을 것 같아.”' }
           ],
           guide: '“파랑·분홍이 익숙해서 편하다고 느끼는 마음은 알아”처럼 먼저 공감해 주세요. 그다음 “바지=남자, 치마=여자처럼 색깔과 옷차림이 성별을 정해 버린다고 느끼는 사람도 있어”, “새 그림도 다 같이 정한 모양으로 만들면 한눈에 알아볼 수 있어”처럼 이 글의 내용을 부드럽게 들려주고, “우리 같이 어떤 모양이 좋을지 골라 보자”처럼 따뜻하게 마무리하면 좋아요.'
         }
@@ -177,7 +217,7 @@
 
   // ===== 상태 (지문(탭)마다 따로 저장) =====
   var TAB_IDX = 0;
-  var T = null, MCQ = [], SUBJ = [];
+  var T = null, MCQ = [], SHORT = [], SUBJ = [];
   var ST = null;
 
   function defaultState() {
@@ -185,6 +225,10 @@
       v: 1, fs: 18, pick: {}, strokes: {}, submitted: false,
       selfchk: {}, rubric: {}, feedback: {}
     };
+    SHORT.forEach(function (s) {
+      d.strokes[s.id] = [];
+      d.rubric[s.id] = ['', '', ''];
+    });
     SUBJ.forEach(function (s) {
       d.strokes[s.id] = [];
       d.selfchk[s.id] = [false, false, false];
@@ -205,7 +249,7 @@
       ['q1', 'q2'].forEach(function (k) { if (OPT.indexOf(s.pick[k]) >= 0) d.pick[k] = s.pick[k]; });
     }
     if (s.strokes && typeof s.strokes === 'object') {
-      ['s3', 's4', 's5'].forEach(function (id) {
+      ['b1', 'b2', 's3', 's4', 's5'].forEach(function (id) {
         if (Array.isArray(s.strokes[id])) {
           d.strokes[id] = s.strokes[id].filter(function (st) {
             return st && st.kind === 'pen' && Array.isArray(st.pts) && st.pts.length;
@@ -227,13 +271,24 @@
       }
       if (s.feedback && typeof s.feedback[id] === 'string') d.feedback[id] = s.feedback[id].slice(0, 500);
     });
+    SHORT.forEach(function (sq) {
+      var id = sq.id;
+      if (s.rubric && Array.isArray(s.rubric[id])) {
+        for (var j = 0; j < 3; j++) {
+          var v = s.rubric[id][j];
+          d.rubric[id][j] = (v === 'o' || v === 't' || v === 'x') ? v : '';
+        }
+      }
+    });
     return d;
   }
   function loadTab(i) {
     TAB_IDX = i;
     T = TABS[i];
     MCQ = T.mcq;
+    SHORT = T.short;
     SUBJ = T.subj;
+    TOTALQ = MCQ.length + SHORT.length + SUBJ.length;
     ST = loadState(T.lsk);
   }
   function save() { try { localStorage.setItem(T.lsk, JSON.stringify(ST)); } catch (e) {} }
@@ -269,6 +324,12 @@
   }
   function subjTotal() {
     var t = 0; SUBJ.forEach(function (s) { t += subjScore(s); }); return t;
+  }
+  function anyShortScored() {
+    return SHORT.some(function (s) { return subjScoredCount(s) > 0; });
+  }
+  function shortTotal() {
+    var t = 0; SHORT.forEach(function (s) { t += subjScore(s); }); return t;
   }
   function mcqScore() {
     var t = 0;
@@ -444,6 +505,7 @@
   function answeredCount() {
     var n = 0;
     MCQ.forEach(function (q) { if (ST.pick[q.id]) n++; });
+    SHORT.forEach(function (s) { if (strokesOf(s.id).length) n++; });
     SUBJ.forEach(function (s) { if (strokesOf(s.id).length) n++; });
     return n;
   }
@@ -528,9 +590,62 @@
     return h;
   }
 
+  function shortPromptHtml(p) {
+    return String(p).replace(/\((\d)점\)/g, '<span class="shpt">($1점)</span>');
+  }
+
+  function shortHtml(s) {
+    var n = strokesOf(s.id).length;
+    var h = '<div class="card scard shcard" id="card_' + s.id + '">';
+    h += '<div class="qhead"><span class="qno sh">' + s.no + '</span><span class="qtag sh">서술형 ' + s.idx + '</span>'
+      + '<span class="qpts">[' + s.pts + '점]</span>'
+      + '<span class="qms">'
+      +   '<span class="qm ' + (n ? 'o' : 'none') + '" id="badge_' + s.id + '">' + (n ? '✍️ 작성 완료' : '아직 안 씀') + '</span>'
+      + '</span></div>';
+    h += '<div class="qstem sp">' + shortPromptHtml(s.prompt) + '</div>';
+    // 펜 전용 필기 칸 (루브릭·쓰는 법 상자 없이 문제와 답안 칸만)
+    h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
+    h += '<div class="pentools" data-tools="' + s.id + '">'
+      + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
+      + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
+      + '<button type="button" data-act="undo" data-pad="' + s.id + '">↶ 되돌리기</button>'
+      + '<button type="button" data-act="clear" data-pad="' + s.id + '">전체 지우기</button>'
+      + '<span class="pstat" id="stat_' + s.id + '"></span>'
+      + '</div>';
+    h += '<div class="penhint">펜으로만 써져요 · 손가락으로는 위아래 스크롤</div>';
+    h += '</div>';
+    return h;
+  }
+
+  function shortGradeHtml() {
+    var h = '<div class="rbtable shtable" id="shtable">';
+    h += '<div class="rbttl">✍️ 서술형 채점표 <small>(서술형 16점 · 문항당 8점)</small></div>';
+    h += '<div class="rblegend">문제 안의 점수 부분마다 <b>○ 충분</b>(만점) / <b>△ 보완</b>(절반·반올림) / <b>× 미포함</b>(0점) · 같은 칩을 다시 누르면 <b>대기</b>로 돌아가요.</div>';
+    SHORT.forEach(function (s) {
+      var gN = subjScoredCount(s), gS = subjScore(s);
+      h += '<div class="rbq" id="rbq_' + s.id + '">';
+      h += '<div class="rbqh"><b>서술형 ' + s.idx + ' · ' + s.no + '번</b><span class="qpts">' + s.pts + '점</span>'
+        + '<span class="rbsum" id="rbsum_' + s.id + '">' + (gN ? (gS + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점')) + '</span></div>';
+      s.rubric.forEach(function (r, i) {
+        var v = rubricVal(s.id, i);
+        h += '<div class="rbrow" data-rq="' + s.id + '" data-ri="' + i + '">'
+          + '<div class="rbe"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></div>'
+          + '<div class="rbctl"><span class="rbchips">'
+          + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="o" title="○ 충분 (만점)" aria-label="○ 충분"' + (v === 'o' ? ' class="on"' : '') + '>○</button>'
+          + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="t" title="△ 보완 (절반·반올림)" aria-label="△ 보완"' + (v === 't' ? ' class="on"' : '') + '>△</button>'
+          + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="x" title="× 미포함 (0점)" aria-label="× 미포함"' + (v === 'x' ? ' class="on"' : '') + '>×</button>'
+          + '</span><span class="rstate' + (v ? ' on' : '') + '" id="rbstate_' + s.id + '_' + i + '">' + gradeLabel(r.w, v) + '</span></div>'
+          + '</div>';
+      });
+      h += '</div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
   function rubricTableHtml() {
     var h = '<div class="rbtable" id="rbtable">';
-    h += '<div class="rbttl">🧮 시험형 루브릭 채점표 <small>(논술형 70점 · 필수 요소별 부분점수)</small></div>';
+    h += '<div class="rbttl">🧮 논술형 루브릭 채점표 <small>(논술형 60점 · 필수 요소별 부분점수)</small></div>';
     h += '<div class="rbguide">💡 필수 요소 1개 빠지면 부분감점 · 자가 체크 vs 실제 채점 비교</div>';
     h += '<div class="rblegend">채점 기준: <b>○ 충분</b>(만점) / <b>△ 보완</b>(절반·반올림) / <b>× 미포함</b>(0점) · 같은 칩을 다시 누르면 <b>대기</b>로 돌아가요.</div>';
     SUBJ.forEach(function (s) {
@@ -562,15 +677,17 @@
   }
 
   function resultHtml() {
-    var subAny = anySubjScored();
+    var subAny = anySubjScored(), shAny = anyShortScored();
     var sdone = SUBJ.filter(function (s) { return strokesOf(s.id).length > 0; }).length;
+    var shdone = SHORT.filter(function (s) { return strokesOf(s.id).length > 0; }).length;
     var h = '<div class="result" id="result">';
     h += '<div class="scorebar">'
-      + '<div class="sbox"><span>객관식 점수</span><b id="scObj">' + mcqScore() + ' / 30점</b></div>'
-      + '<div class="sbox"><span>논술형 점수</span><b id="scSub">' + (subAny ? subjTotal() + ' / 70점' : '채점 대기 / 70점') + '</b></div>'
-      + '<div class="sbox tot"><span>총점</span><b id="scTot">' + (subAny ? (mcqScore() + subjTotal()) + ' / 100점' : '채점 대기 / 100점') + '</b></div>'
+      + '<div class="sbox"><span>객관식</span><b id="scObj">' + mcqScore() + ' / 24점</b></div>'
+      + '<div class="sbox"><span>서술형</span><b id="scShort">' + (shAny ? shortTotal() + ' / 16점' : '채점 대기 / 16점') + '</b></div>'
+      + '<div class="sbox"><span>논술형</span><b id="scSub">' + (subAny ? subjTotal() + ' / 60점' : '채점 대기 / 60점') + '</b></div>'
+      + '<div class="sbox tot"><span>총점</span><b id="scTot">' + ((subAny || shAny) ? (mcqScore() + shortTotal() + subjTotal()) + ' / 100점' : '채점 대기 / 100점') + '</b></div>'
       + '</div>';
-    h += '<div class="tnote">※ 객관식 30점 + 논술형 70점 = 총 100점 · 논술형 ○ 만점 / △ 절반(반올림) / × 0점</div>';
+    h += '<div class="tnote">※ 객관식 24점 + 서술형 16점 + 논술형 60점 = 총 100점 · ○ 만점 / △ 절반(반올림) / × 0점</div>';
     if (ST.submitted) {
       var rows = '', expls = '';
       MCQ.forEach(function (q) {
@@ -582,14 +699,14 @@
         expls += '<div class="rexp ' + (good ? 'ok' : 'no') + '"><b>' + q.no + '번 해설 · 정답 ' + q.ans
           + (good ? '' : (p ? ' (내 답 ' + p + ')' : ' (안 고름)')) + '</b>' + q.why + '</div>';
       });
-      h += '<div class="rbig"><span>객관식 즉시 채점 결과</span><b class="' + (mcqScore() === 30 ? 'allok' : '') + '">' + mcqScore() + ' / 30점</b></div>';
+      h += '<div class="rbig"><span>객관식 즉시 채점 결과</span><b class="' + (mcqScore() === 24 ? 'allok' : '') + '">' + mcqScore() + ' / 24점</b></div>';
       h += rows;
       h += '<div class="rexps">' + expls + '</div>';
-      h += '<div class="rsubj">논술형: 3문항 중 <b>' + sdone + '문항</b> 작성 ✍️ '
-        + (sdone < 3 ? '— 아직 안 쓴 칸이 있어요. 아래 루브릭 채점표에서 요소별로 채점해 보세요.' : '— 3칸 모두 썼어요. 아래 루브릭 채점표에서 요소별로 채점해 보세요.') + '</div>';
+      h += '<div class="rsubj">서술형: 2문항 중 <b>' + shdone + '문항</b> 작성 ✍️ · 논술형: 3문항 중 <b>' + sdone + '문항</b> 작성 ✍️ — 아래 채점표에서 ○ / △ / ×로 채점해 보세요.</div>';
     } else {
-      h += '<div class="rpending">‘채점 · 결과 보기’를 누르면 객관식 정답과 문항별 해설이 열리고 결과가 저장돼요. 논술형은 아래 루브릭 채점표에서 ○ / △ / ×로 바로 채점할 수 있어요. (현재 논술형 3문항 중 <b>' + sdone + '문항</b> 작성 ✍️)</div>';
+      h += '<div class="rpending">‘채점 · 결과 보기’를 누르면 객관식 정답과 문항별 해설이 열리고 결과가 저장돼요. 서술형·논술형은 아래 채점표에서 ○ / △ / ×로 바로 채점할 수 있어요. (현재 서술형 2문항 중 <b>' + shdone + '문항</b>, 논술형 3문항 중 <b>' + sdone + '문항</b> 작성 ✍️)</div>';
     }
+    h += shortGradeHtml();
     h += rubricTableHtml();
     h += '</div>';
     return h;
@@ -598,7 +715,7 @@
   function submitHtml() {
     var h = '<div class="card fcard" id="rescard">';
     h += '<div class="ftitle">📊 채점 · 피드백 결과 카드</div>';
-    h += '<div class="fdesc">객관식 2문항(30점)은 고르는 즉시, 논술형 3문항(70점)은 아래 시험형 루브릭에서 ○ / △ / ×로 채점하면 바로 계산돼요.</div>';
+    h += '<div class="fdesc">객관식 2문항(24점)은 고르는 즉시, 서술형 2문항(16점)과 논술형 3문항(60점)은 아래 채점표에서 ○ / △ / ×로 채점하면 바로 계산돼요.</div>';
     h += '<div class="fmiss" id="fmiss"></div>';
     h += '<button type="button" class="go" id="btnGrade">' + (ST.submitted ? '↻ 다시 채점 · 결과 새로 보기' : '채점 · 결과 보기') + '</button>';
     h += resultHtml();
@@ -618,10 +735,13 @@
     h += '<div class="rprog" id="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨 · 총 100점</b><span id="progTxt">' + done + ' / ' + TOTALQ + ' 완료</span></div>'
       + '<div class="pbar"><i id="pfill" style="width:' + Math.round(done / TOTALQ * 100) + '%"></i></div></div>';
 
-    h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 2문항 (30점)</b><small>수능형 5지선다 — 각 15점</small></div>';
+    h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 2문항 (24점)</b><small>수능형 5지선다 — 각 12점</small></div>';
     MCQ.forEach(function (q) { h += mcqHtml(q); });
 
-    h += '<div class="sect"><span class="sectn">Section B</span><b>논술형 3문항 (70점)</b><small>20·25·25점 · 필수 요소별 부분점수 — 비판 · 창의 · 공감</small></div>';
+    h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 2문항 (16점)</b><small>8점 + 8점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
+    SHORT.forEach(function (s) { h += shortHtml(s); });
+
+    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 3문항 (60점)</b><small>20점 × 3 · 필수 요소별 부분점수 — 비판 · 창의 · 공감</small></div>';
     SUBJ.forEach(function (s) { h += subjHtml(s); });
 
     h += submitHtml();
@@ -644,6 +764,7 @@
     if (bp) bp.onclick = onPng;
     // 필기 칸·도구
     PADS = {};
+    SHORT.forEach(function (s) { initPad(s.id); });
     SUBJ.forEach(function (s) { initPad(s.id); });
     rt.querySelectorAll('.pentools [data-act]').forEach(function (bt) {
       bt.onclick = function () {
@@ -695,6 +816,7 @@
       });
     });
     syncMode();
+    SHORT.forEach(function (s) { updatePadUI(s.id); });
     SUBJ.forEach(function (s) { updatePadUI(s.id); refreshSelfUI(s.id); });
     refreshScores();
     updateProgress();
@@ -742,6 +864,7 @@
   function refreshRubricUI(sid, ri) {
     var s = null;
     SUBJ.forEach(function (x) { if (x.id === sid) s = x; });
+    SHORT.forEach(function (x) { if (x.id === sid) s = x; });
     if (!s) return;
     var r = s.rubric[ri], v = rubricVal(sid, ri);
     var row = document.querySelector('.rbrow[data-rq="' + sid + '"][data-ri="' + ri + '"]');
@@ -758,12 +881,19 @@
   }
 
   function refreshScores() {
-    var subAny = anySubjScored();
-    var o = document.getElementById('scObj'); if (o) o.textContent = mcqScore() + ' / 30점';
+    var subAny = anySubjScored(), shAny = anyShortScored();
+    var o = document.getElementById('scObj'); if (o) o.textContent = mcqScore() + ' / 24점';
+    var sh = document.getElementById('scShort');
+    if (sh) sh.textContent = shAny ? (shortTotal() + ' / 16점') : '채점 대기 / 16점';
     var sb = document.getElementById('scSub');
-    if (sb) sb.textContent = subAny ? (subjTotal() + ' / 70점') : '채점 대기 / 70점';
+    if (sb) sb.textContent = subAny ? (subjTotal() + ' / 60점') : '채점 대기 / 60점';
     var tt = document.getElementById('scTot');
-    if (tt) tt.textContent = subAny ? ((mcqScore() + subjTotal()) + ' / 100점') : '채점 대기 / 100점';
+    if (tt) tt.textContent = (subAny || shAny) ? ((mcqScore() + shortTotal() + subjTotal()) + ' / 100점') : '채점 대기 / 100점';
+    SHORT.forEach(function (s) {
+      var n = subjScoredCount(s), got = subjScore(s);
+      var el = document.getElementById('rbsum_' + s.id);
+      if (el) el.textContent = n ? (got + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점');
+    });
     SUBJ.forEach(function (s) {
       var n = subjScoredCount(s), got = subjScore(s);
       var rbs = document.getElementById('rbsum_' + s.id);
@@ -779,6 +909,7 @@
     if (m) {
       var miss = [];
       MCQ.forEach(function (q) { if (!ST.pick[q.id]) miss.push(q.no + '번'); });
+      SHORT.forEach(function (s) { if (!strokesOf(s.id).length) miss.push(s.no + '번'); });
       SUBJ.forEach(function (s) { if (!strokesOf(s.id).length) miss.push(s.no + '번'); });
       m.textContent = miss.length ? ('남은 문제: ' + miss.join(', ')) : (TOTALQ + '문항 모두 풀었어요! 🎉');
     }
@@ -903,6 +1034,7 @@
   function onGrade() {
     var miss = [];
     MCQ.forEach(function (q) { if (!ST.pick[q.id]) miss.push(q.no + '번'); });
+    SHORT.forEach(function (s) { if (!strokesOf(s.id).length) miss.push(s.no + '번'); });
     SUBJ.forEach(function (s) { if (!strokesOf(s.id).length) miss.push(s.no + '번'); });
     if (miss.length && !ST.submitted) {
       if (!confirm('아직 안 푼 문제가 있어요: ' + miss.join(', ') + '\n\n그래도 채점하고 결과를 볼까요?')) return;
@@ -949,26 +1081,43 @@
       items.push({ t: 'text', lines: lines, font: font, color: color, lh: lh, y: y });
       y += lines.length * lh + (after || 0);
     }
-    function addPad(s) {
+    function addPad(s, isShort) {
       var gN = subjScoredCount(s), gS = subjScore(s);
       var scLbl = gN ? (gS + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점');
-      items.push({ t: 'head', text: s.no + '번 · ' + s.tag + (s.sub ? ' (' + s.sub + ')' : '') + '  [' + scLbl + ']', y: y });
+      var headTxt = isShort ? ('서술형 ' + s.idx + ' · ' + s.no + '번  [' + scLbl + ']')
+        : (s.no + '번 · ' + s.tag + (s.sub ? ' (' + s.sub + ')' : '') + '  [' + scLbl + ']');
+      items.push({ t: 'head', text: headTxt, y: y });
       y += 42;
       var lines = wrapLines(scratch, s.prompt, W - PX * 2, '23px ' + F);
       items.push({ t: 'text', lines: lines, font: '23px ' + F, color: '#33405a', lh: 33, y: y });
       y += lines.length * 33 + 10;
-      // 필수 요소별 배점 · 자가 체크 · 실제 채점
-      s.rubric.forEach(function (r, i) {
-        var v = rubricVal(s.id, i), sc = selfVal(s.id, i);
-        var gl = v === 'o' ? ('○ 충분 (' + r.w + '/' + r.w + '점)')
-          : v === 't' ? ('△ 보완 (' + Math.round(r.w / 2) + '/' + r.w + '점)')
-          : v === 'x' ? ('× 미포함 (0/' + r.w + '점)') : '채점 대기';
-        var lineTxt = '필수 요소 ' + (i + 1) + ' [' + r.w + '점] ' + r.plain + '  —  자가 ' + (sc ? '✓' : '—') + ' · 채점 ' + gl;
-        var rl = wrapLines(scratch, lineTxt, W - PX * 2, '20px ' + F);
-        var col = v === 'o' ? '#1e6b3a' : v === 't' ? '#8a5a00' : v === 'x' ? '#9c1f1f' : '#5a6577';
-        items.push({ t: 'text', lines: rl, font: '20px ' + F, color: col, lh: 27, y: y });
-        y += rl.length * 27 + 2;
-      });
+      if (isShort) {
+        // 서술형: 문제 안 점수 부분별 채점 결과
+        s.rubric.forEach(function (r, i) {
+          var v = rubricVal(s.id, i);
+          var gl = v === 'o' ? ('○ 충분 (' + r.w + '/' + r.w + '점)')
+            : v === 't' ? ('△ 보완 (' + Math.round(r.w / 2) + '/' + r.w + '점)')
+            : v === 'x' ? ('× 미포함 (0/' + r.w + '점)') : '채점 대기';
+          var lineTxt = '요소 ' + (i + 1) + ' [' + r.w + '점] ' + r.html + '  —  채점 ' + gl;
+          var rl = wrapLines(scratch, lineTxt, W - PX * 2, '20px ' + F);
+          var col = v === 'o' ? '#1e6b3a' : v === 't' ? '#8a5a00' : v === 'x' ? '#9c1f1f' : '#5a6577';
+          items.push({ t: 'text', lines: rl, font: '20px ' + F, color: col, lh: 27, y: y });
+          y += rl.length * 27 + 2;
+        });
+      } else {
+        // 필수 요소별 배점 · 자가 체크 · 실제 채점
+        s.rubric.forEach(function (r, i) {
+          var v = rubricVal(s.id, i), sc = selfVal(s.id, i);
+          var gl = v === 'o' ? ('○ 충분 (' + r.w + '/' + r.w + '점)')
+            : v === 't' ? ('△ 보완 (' + Math.round(r.w / 2) + '/' + r.w + '점)')
+            : v === 'x' ? ('× 미포함 (0/' + r.w + '점)') : '채점 대기';
+          var lineTxt = '필수 요소 ' + (i + 1) + ' [' + r.w + '점] ' + r.plain + '  —  자가 ' + (sc ? '✓' : '—') + ' · 채점 ' + gl;
+          var rl = wrapLines(scratch, lineTxt, W - PX * 2, '20px ' + F);
+          var col = v === 'o' ? '#1e6b3a' : v === 't' ? '#8a5a00' : v === 'x' ? '#9c1f1f' : '#5a6577';
+          items.push({ t: 'text', lines: rl, font: '20px ' + F, color: col, lh: 27, y: y });
+          y += rl.length * 27 + 2;
+        });
+      }
       y += 8;
       var strokes = strokesOf(s.id);
       var box = { t: 'box', x: PX, y: y, w: W - PX * 2, h: 110, strokes: [], text: '' };
@@ -1001,10 +1150,11 @@
     }
 
     addText(T.pngTitle, 'bold 32px ' + F, '#1d2430', 44, 6);
-    addText('내 손글씨 답안 (논술형 3~5번) · 100점 시험형 루브릭 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
-    var subAny = anySubjScored();
-    addText('객관식 점수: ' + mcqScore() + ' / 30점   ·   논술형 점수: ' + (subAny ? (subjTotal() + ' / 70점') : '채점 대기 / 70점')
-      + '   ·   총점: ' + (subAny ? ((mcqScore() + subjTotal()) + ' / 100점') : '채점 대기 / 100점'), 'bold 24px ' + F, '#2d5bb8', 36, 6);
+    addText('내 손글씨 답안 (서술형 3~4번 · 논술형 5~7번) · 100점 시험형 루브릭 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
+    var subAny = anySubjScored(), shAny = anyShortScored();
+    addText('객관식 점수: ' + mcqScore() + ' / 24점   ·   서술형 점수: ' + (shAny ? (shortTotal() + ' / 16점') : '채점 대기 / 16점'), 'bold 24px ' + F, '#2d5bb8', 36, 0);
+    addText('논술형 점수: ' + (subAny ? (subjTotal() + ' / 60점') : '채점 대기 / 60점')
+      + '   ·   총점: ' + ((subAny || shAny) ? ((mcqScore() + shortTotal() + subjTotal()) + ' / 100점') : '채점 대기 / 100점'), 'bold 24px ' + F, '#2d5bb8', 36, 6);
     var objParts = [];
     MCQ.forEach(function (q) {
       var p = ST.pick[q.id] || '', g = p === q.ans;
@@ -1013,7 +1163,8 @@
     addText('객관식 2문항: ' + objParts.join('  ·  '), '21px ' + F, '#33405a', 32, 6);
     addText('시험형 루브릭 기준: ○ 충분 = 만점 · △ 보완 = 절반(반올림) · × 미포함 = 0점 · 필수 요소 1개 빠지면 부분감점', '19px ' + F, '#5a6577', 28, 16);
 
-    SUBJ.forEach(addPad);
+    SHORT.forEach(function (s) { addPad(s, true); });
+    SUBJ.forEach(function (s) { addPad(s, false); });
     addText(T.sourceLine + ' · study-pad 테스트 페이지', '18px ' + F, '#7a8499', 26, 0);
     y += 28;
 
@@ -1064,8 +1215,8 @@
   function onPng() {
     var area = document.getElementById('expArea');
     if (!area) return;
-    var anyStroke = SUBJ.some(function (s) { return strokesOf(s.id).length > 0; });
-    if (!anyStroke) { alert('아직 손글씨로 쓴 답안이 없어요. 논술형 3~5번 칸에 먼저 써 줘.'); return; }
+    var anyStroke = SHORT.concat(SUBJ).some(function (s) { return strokesOf(s.id).length > 0; });
+    if (!anyStroke) { alert('아직 손글씨로 쓴 답안이 없어요. 서술형 3~4번·논술형 5~7번 칸에 먼저 써 줘.'); return; }
     var c = buildCombinedPng();
     var fname = '국어_아진_' + T.fileTag + '_답안_' + ymd() + '.png';
     c.toBlob(function (blob) {
@@ -1074,7 +1225,7 @@
       lastPngUrl = URL.createObjectURL(blob);
       area.innerHTML = '<div class="expwrap">'
         + '<div class="expbar"><a class="go dlbtn" id="dlPng" href="' + lastPngUrl + '" download="' + fname + '">⬇︎ PNG 저장 (' + fname + ')</a></div>'
-        + '<img class="expimg" id="expImg" src="' + lastPngUrl + '" alt="논술형 손글씨 답안 합본">'
+        + '<img class="expimg" id="expImg" src="' + lastPngUrl + '" alt="서술형·논술형 손글씨 답안 합본">'
         + '<div class="penhint">아이패드에서는 이미지를 길게 눌러 ‘사진 앱에 저장’을 눌러도 돼요. 안 쓰고 비운 칸은 “아직 쓰지 않음”으로 들어가요.</div>'
         + '</div>';
       var wrap = document.getElementById('expArea');
@@ -1146,6 +1297,9 @@
     '.qhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}',
     '.qno{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;background:#1d2430;color:#fff;font-size:16px;font-weight:900;padding:0 6px}',
     '.qno.sub{background:#2d5bb8}',
+    '.qno.sh{background:#0f766e}',
+    '.qtag.sh{background:#e6f5f1;color:#0f6b5c}',
+    '.shpt{color:#b0305a;font-weight:900}',
     '.qorig{font-size:12.5px;font-weight:700;color:#5a6577}',
     '.qtag{font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:12px;background:#eaf0fc;color:#2d5bb8}',
     '.qtag.lit{background:#fdeef3;color:#b0305a}',
@@ -1219,10 +1373,10 @@
     'button.go{width:100%;border:0;border-radius:14px;background:#1d2430;color:#fff;font-size:18px;font-weight:800;padding:13px;margin-top:10px;font-family:inherit}',
     'button.go.gray{background:#e4e8ef;color:#1d2430}',
     '.result{margin-top:12px;padding:12px 13px;border-radius:14px;background:#f6f8fc;border:2px solid #dde3ec}',
-    '.scorebar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}',
-    '.sbox{flex:1 1 140px;min-width:130px;background:#fff;border:2px solid #dde3ec;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}',
+    '.scorebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:4px}',
+    '.sbox{min-width:0;background:#fff;border:2px solid #dde3ec;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}',
     '.sbox span{font-size:12px;font-weight:800;color:#5a6577}',
-    '.sbox b{font-size:19px;font-weight:900;color:#2d5bb8;white-space:nowrap}',
+    '.sbox b{font-size:18px;font-weight:900;color:#2d5bb8;white-space:nowrap}',
     '.sbox.tot{border-color:#c7d2e4;background:#eef3fc}',
     '.sbox.tot b{color:#b0305a}',
     '.tnote{font-size:12px;color:#7a8499;line-height:1.45;margin-bottom:4px}',
@@ -1312,7 +1466,7 @@
     '  .exview summary{padding:12px}',
     '  .rbfb textarea{font-size:15px;min-height:48px}',
     '  button.go{padding:14px;font-size:17px}',
-    '  .sbox{flex:1 1 100px;min-width:100px}',
+    '  .sbox b{font-size:17px}',
     '}'
   ].join('\n');
   var EXTRA_CSS = [
