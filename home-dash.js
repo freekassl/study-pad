@@ -27,7 +27,9 @@
           sat: [['숙제1217-토', '개념원리 56~60쪽']],
           sun: [['숙제1217-일1', '1타임: 개념원리 61~64쪽 + RPM 144~165번'], ['숙제1217-일2', '2타임: RPM 166~188번']],
           mon: [['숙제1217-월', '개념원리·RPM 틀린 문제 다시 풀기']]
-        }
+        },
+        // 월요일 과제: 일요일 숙제에서 틀리거나 못 푼 문제의 오답 노트 (answer.html?set=...)
+        monSet: '오답1221', monLabel: '12/21 오답 노트'
       }
     }
   ];
@@ -201,6 +203,27 @@
       .then(function (res) { if (!res || !res.ok) throw new Error('불러오기 실패'); hwP = res.data; })
       .catch(function (e) { hwErr = e && e.message ? e.message : String(e); })
       .then(function () { hwLoading = false; render(); });
+  }
+
+  var monP = null, monErr = null, monLoading = false;
+  function loadMon(w) {
+    if (monLoading || monP || !w.math.monSet) return;
+    monLoading = true;
+    fetch(API + '?api=progress&set=' + encodeURIComponent(w.math.monSet), { credentials: 'omit', redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (!res || !res.ok) throw new Error('불러오기 실패'); monP = res.data; })
+      .catch(function (e) { monErr = e && e.message ? e.message : String(e); })
+      .then(function () { monLoading = false; render(); });
+  }
+  // 월요일 오답 노트: 1단계(다시 풀기)·2단계(쌍둥이) 통과 여부 → 카드 항목
+  function monItems(w) {
+    var url = 'answer.html?set=' + encodeURIComponent(w.math.monSet);
+    var names = { 1: '1단계 · 오답 다시 풀기', 2: '2단계 · 쌍둥이 문제' };
+    return [1, 2].map(function (n) {
+      var st = monP && monP.stages && monP.stages[n] ? monP.stages[n] : null;
+      var pass = !!(st && st.passed);
+      return { x: { no: w.math.monSet + '-' + n, label: w.math.monLabel + ' · ' + names[n], lk: { url: url, text: '✏️ 오답 노트 하러 가기 ›' } }, st: { s: pass ? 'pass' : 'todo' }, up: '', ready: true };
+    });
   }
 
   // 국어 독해 채점 현황 (시트 단계 기록 + 문제 H열 코멘트)
@@ -734,6 +757,7 @@
     else if (busy) h += '<div class="hs">보내는 중… ' + sending.i + '/' + sending.n + '장</div>';
     else if (s2 === 'wait') h += '<div class="hs">확인 중 · 사진 ' + ((st.sent && st.sent.n) || '') + '장 보냄</div><button class="hb gray" ' + upAttr + '>📷 사진 다시 올리기</button>';
     else if (s2 === 'fail') h += '<div class="hs">불통과</div><div class="why">' + esc(st.why || '') + '</div><button class="hb" ' + upAttr + '>📷 다시 올리기</button>';
+    else if (x.lk && s2 !== 'pass') h += '<a class="hb" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + esc(x.lk.text) + '</a>';
     else if (x.vq && s2 === 'todo') h += '<div class="hs">단어 시험 DAY ' + x.vq.p + '/' + x.vq.n + ' 통과</div><a class="hb" style="text-align:center;text-decoration:none" href="' + esc(x.vq.url) + '">✏️ 단어 시험 하러 가기 ›</a>';
     else h += '<button class="hb" ' + upAttr + (ready ? '' : ' disabled') + '>📷 인증 사진 올리기</button>';
     h += picBtn(hwUp(x.no).imgs, '사진 보기', '');
@@ -771,11 +795,12 @@
   // 첫째 평일: K1_FLOW 과목 카드. 그날 카드 모두 완료하면 용돈 5,000원
   function k1Weekday(date, today) {
     var f = wOf(date), w = f && f.key === 'mon' ? f.w : null;
-    if (w) loadHw(w);
+    if (w) { loadHw(w); loadMon(w); }
     var flow = K1_FLOW[dParse(date).getDay()] || [], cards = '', dn = 0, cn = 0;
     flow.forEach(function (fl) {
       var k = fl[0], sb = K1_SUBJ[k], its = [];
-      if (w && k === 'math') ((w.math.tasks && w.math.tasks.mon) || []).forEach(function (t) {
+      if (w && k === 'math' && w.math.monSet) its = monItems(w);
+      else if (w && k === 'math') ((w.math.tasks && w.math.tasks.mon) || []).forEach(function (t) {
         its.push({ x: { no: t[0], label: t[1] }, st: hwItem(w, t[0]), up: 'data-up="' + esc(t[0]) + '"', ready: !!(hwP || hwErr) });
       });
       if (!its.length) its = k1Its(date, k, fl[1]);
