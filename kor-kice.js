@@ -600,7 +600,9 @@
     if (!canvas) return;
     if (!Array.isArray(ST.retest.rewrite[key])) ST.retest.rewrite[key] = [];
     var id = 'rw_' + key;
-    var pad = { id: id, canvas: canvas, cw: 0, ch: 0, dpr: 1, pid: null, erasing: false, eraseChanged: false, touchScroll: {} };
+    if (canvas._penPad) { PADS[id] = canvas._penPad; return; }
+    var pad = { id: id, canvas: canvas, cw: 0, ch: 0, dpr: 1, pid: null, erasing: false, eraseChanged: false };
+    canvas._penPad = pad;
     PADS[id] = pad;
     pad.redraw = function () {
       if (!canvas.width || !canvas.height) return;
@@ -637,14 +639,9 @@
       if (keep.length !== arr().length) { ST.retest.rewrite[key] = keep; pad.eraseChanged = true; }
     }
     canvas.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'pen') {
-        var palm = penDown > 0 || (Date.now() - lastPenTime) < 600;
-        if (e.pointerType === 'touch' && !palm && pad.touchScroll[e.pointerId] === undefined) pad.touchScroll[e.pointerId] = e.clientY;
-        e.preventDefault();
-        return;
-      }
-      if (pad.pid !== null) { e.preventDefault(); return; }
-      penDown++; lastPenTime = Date.now();
+      if (e.pointerType !== 'pen') return; // 펜만 글씨 — 손가락·마우스는 그리지도, 상태를 건드리지도 않는다
+      e.preventDefault();
+      if (pad.pid !== null) finishPen(); // 이전 획의 pointerup을 놓쳤어도 새 펜 입력을 막지 않는다(먹통 방지)
       pad.pid = e.pointerId;
       try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
       var p = pos(e), r = canvas.getBoundingClientRect();
@@ -656,19 +653,10 @@
         arr().push({ kind: 'pen', color: '#111111', w: PEN_W, sw: penSizeMul(), ar: (r.width || 1) / (r.height || 1), pts: [p] });
         pad.redraw();
       }
-      e.preventDefault();
     });
     canvas.addEventListener('pointermove', function (e) {
-      if (pad.touchScroll[e.pointerId] !== undefined) {
-        if (penDown > 0 || (Date.now() - lastPenTime) < 600) { delete pad.touchScroll[e.pointerId]; return; }
-        var rtEl = document.getElementById('right');
-        if (rtEl) rtEl.scrollTop += pad.touchScroll[e.pointerId] - e.clientY;
-        pad.touchScroll[e.pointerId] = e.clientY;
-        e.preventDefault();
-        return;
-      }
       if (e.pointerType !== 'pen' || e.pointerId !== pad.pid) return;
-      lastPenTime = Date.now();
+      e.preventDefault();
       var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
       if (!evs || !evs.length) evs = [e];
       if (pad.erasing) {
@@ -679,12 +667,9 @@
         evs.forEach(function (ev) { curS.pts.push(pos(ev)); });
         pad.redraw();
       }
-      e.preventDefault();
     });
-    function end(e) {
-      if (pad.touchScroll[e.pointerId] !== undefined) { delete pad.touchScroll[e.pointerId]; return; }
-      if (e.pointerId !== pad.pid) return;
-      if (e.pointerType === 'pen') { penDown = Math.max(0, penDown - 1); lastPenTime = Date.now(); }
+    function finishPen() {
+      if (pad.pid === null) return;
       if (pad.erasing) {
         if (!pad.eraseChanged) { var hh = UNDO[id]; if (hh && hh.length) hh.pop(); }
         else save();
@@ -692,8 +677,14 @@
       pad.pid = null; pad.erasing = false; pad.eraseChanged = false;
       updateRetryPadUI(key);
     }
+    pad.finishPen = finishPen;
+    function end(e) {
+      if (e.pointerType !== 'pen' || e.pointerId !== pad.pid) return;
+      finishPen();
+    }
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('lostpointercapture', end);
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     updateRetryPadUI(key);
   }
@@ -768,6 +759,7 @@
   function refreshRetryArea() {
     var area = document.getElementById('retryArea');
     if (!area) return;
+    finishPens();
     area.innerHTML = retryAreaHtml();
     bindRetryArea();
     refreshPassUI();
@@ -848,9 +840,26 @@
   var RULE_STEP = 52;                // 옅은 줄 노트 선 간격(css px)
   var SUBJ_RULE_STEP = RULE_STEP * 0.7; // 서술형·논술형(.subjpen) 칸은 줄 간격 70% (52 → 36.4px)
   var ERASE_R = 14;                  // 지우개 반경(css px)
-  var penDown = 0, lastPenTime = 0;  // 손바닥 거르기용
   var UNDO = {};                     // padId -> strokes 스냅샷 배열
   var PADS = {};                     // padId -> pad
+  // 필기 칸은 펜(Apple Pencil / S-Pen) 전용 — 영어 단어(vocab) 필기와 같은 방식으로 손가락 터치를 막는다.
+  function inPenPad(t) { if (t && t.nodeType !== 1) t = t.parentNode; return !!(t && t.closest && t.closest('.penwrap')); }
+  document.addEventListener('touchstart', function (e) { if (inPenPad(e.target)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', function (e) { if (inPenPad(e.target)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('selectstart', function (e) { if (inPenPad(e.target)) e.preventDefault(); });
+  // 열린 펜 획을 어느 경로에서든 안전하게 정리(저장)한다. pointerup/pcancel/lostpointercapture/blur/화면숨김/재렌더링에서 모두 호출.
+  function finishPens(pointerId) {
+    Object.keys(PADS).forEach(function (kid) {
+      var p = PADS[kid];
+      if (!p || !p.finishPen) return;
+      if (pointerId === undefined || p.pid === pointerId) p.finishPen();
+    });
+  }
+  window.addEventListener('pointerup', function (e) { if (e.pointerType === 'pen') finishPens(e.pointerId); });
+  window.addEventListener('pointercancel', function (e) { if (e.pointerType === 'pen') finishPens(e.pointerId); });
+  window.addEventListener('blur', function () { finishPens(); });
+  window.addEventListener('pagehide', function () { finishPens(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) finishPens(); });
 
   function clamp01(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
   function segDist(px, py, ax, ay, bx, by) {
@@ -1359,6 +1368,7 @@
   function renderRight() {
     var rt = document.getElementById('right');
     if (!rt) return;
+    finishPens();
     var y = rt.scrollTop;
     var done = answeredCount();
     var h = '';
@@ -1625,7 +1635,9 @@
     var canvas = document.getElementById('cv_' + id);
     if (!canvas) return;
     if (!ST.strokes[id]) ST.strokes[id] = [];
-    var pad = { id: id, canvas: canvas, cw: 0, ch: 0, dpr: 1, pid: null, erasing: false, eraseChanged: false, touchScroll: {} };
+    if (canvas._penPad) { PADS[id] = canvas._penPad; return; }
+    var pad = { id: id, canvas: canvas, cw: 0, ch: 0, dpr: 1, pid: null, erasing: false, eraseChanged: false };
+    canvas._penPad = pad;
     PADS[id] = pad;
 
     pad.redraw = function () {
@@ -1671,15 +1683,9 @@
     }
 
     canvas.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'pen') {
-        // 펜으로 쓰는 중이거나 막 뗀 뒤 600ms 안에 닿은 손은 손바닥으로 보고 무시
-        var palm = penDown > 0 || (Date.now() - lastPenTime) < 600;
-        if (e.pointerType === 'touch' && !palm && pad.touchScroll[e.pointerId] === undefined) pad.touchScroll[e.pointerId] = e.clientY;
-        e.preventDefault();
-        return;
-      }
-      if (pad.pid !== null) { e.preventDefault(); return; }
-      penDown++; lastPenTime = Date.now();
+      if (e.pointerType !== 'pen') return; // 펜만 글씨 — 손가락·마우스는 그리지도, 상태를 건드리지도 않는다
+      e.preventDefault();
+      if (pad.pid !== null) finishPen(); // 이전 획의 pointerup을 놓쳤어도 새 펜 입력을 막지 않는다(먹통 방지)
       pad.pid = e.pointerId;
       try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
       var p = pos(e), r = canvas.getBoundingClientRect();
@@ -1691,20 +1697,11 @@
         ST.strokes[id].push({ kind: 'pen', color: '#111111', w: padBaseW(canvas), sw: penSizeMul(), ar: (r.width || 1) / (r.height || 1), pts: [p] });
         pad.redraw();
       }
-      e.preventDefault();
     });
 
     canvas.addEventListener('pointermove', function (e) {
-      if (pad.touchScroll[e.pointerId] !== undefined) {
-        if (penDown > 0 || (Date.now() - lastPenTime) < 600) { delete pad.touchScroll[e.pointerId]; return; }
-        var rtEl = document.getElementById('right');
-        if (rtEl) rtEl.scrollTop += pad.touchScroll[e.pointerId] - e.clientY;
-        pad.touchScroll[e.pointerId] = e.clientY;
-        e.preventDefault();
-        return;
-      }
       if (e.pointerType !== 'pen' || e.pointerId !== pad.pid) return;
-      lastPenTime = Date.now();
+      e.preventDefault();
       var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
       if (!evs || !evs.length) evs = [e];
       if (pad.erasing) {
@@ -1715,13 +1712,10 @@
         evs.forEach(function (ev) { curS.pts.push(pos(ev)); });
         pad.redraw();
       }
-      e.preventDefault();
     });
 
-    function end(e) {
-      if (pad.touchScroll[e.pointerId] !== undefined) { delete pad.touchScroll[e.pointerId]; return; }
-      if (e.pointerId !== pad.pid) return;
-      if (e.pointerType === 'pen') { penDown = Math.max(0, penDown - 1); lastPenTime = Date.now(); }
+    function finishPen() {
+      if (pad.pid === null) return;
       if (pad.erasing) {
         if (!pad.eraseChanged) { var hh = UNDO[id]; if (hh && hh.length) hh.pop(); }
         else save();
@@ -1729,8 +1723,14 @@
       pad.pid = null; pad.erasing = false; pad.eraseChanged = false;
       updatePadUI(id); updateProgress();
     }
+    pad.finishPen = finishPen;
+    function end(e) {
+      if (e.pointerType !== 'pen' || e.pointerId !== pad.pid) return;
+      finishPen();
+    }
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('lostpointercapture', end);
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
@@ -2235,8 +2235,8 @@
     '.exbody{padding:0 12px 10px;border-top:1px dashed #d8e0ee}',
     '.extopic{font-size:12.5px;font-weight:900;color:#5a6577;margin:7px 0 3px}',
     '.extext{font-size:14px;line-height:1.6;color:#243044;background:#fff;border:1.5px solid #e3e9f2;border-radius:10px;padding:8px 10px;word-break:keep-all}',
-    '.penwrap{position:relative;border:2px solid #cfd6e3;border-radius:12px;background:#fff;overflow:hidden;margin-top:6px}',
-    '.penwrap canvas{display:block;width:100%;height:280px;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+    '.penwrap{position:relative;border:2px solid #cfd6e3;border-radius:12px;background:#fff;overflow:hidden;margin-top:6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+    '.penwrap canvas{display:block;width:100%;height:280px;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}',
     '.penwrap.subjpen canvas{height:420px}',
     '.pentools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}',
     '.pentools button{font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:#1d2430}',
