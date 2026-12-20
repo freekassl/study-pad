@@ -2,8 +2,8 @@
 
 기존 채점·제출 웹앱은 그대로 사용합니다. 자동저장에는 별도 Apps Script 프로젝트가 필요합니다.
 
-1. 저장을 맡을 Google 계정에서 [Apps Script](https://script.google.com/home)를 열고 새 프로젝트를 만듭니다. `StudyDrafts.gs` 내용을 붙여 넣습니다.
-2. 편집기에서 `setupStudyDrafts`를 한 번 실행하고 Drive 사용을 승인합니다. 내 드라이브에 비공개 저장 폴더가 생성됩니다. 프로젝트 설정의 스크립트 속성에서 `DRAFT_KEY`를 확인합니다.
+1. 저장을 맡을 Google 계정에서 [Apps Script](https://script.google.com/home)를 열고 새 프로젝트를 만듭니다. `StudyDrafts.gs`를 편집기에 붙여 넣고, 프로젝트 설정에서 표시한 `appsscript.json`에 이 폴더의 매니페스트를 넣습니다.
+2. 편집기에서 `setupStudyDrafts`를 한 번 실행하고 이 앱이 사용하는 Drive 파일에 대한 권한을 승인합니다. 내 드라이브에 비공개 저장 폴더가 생성됩니다. 프로젝트 설정의 스크립트 속성에서 `DRAFT_KEY`를 확인합니다.
 3. 새 배포에서 유형을 웹 앱, 실행 계정을 본인, 액세스 권한을 모든 사용자로 설정합니다. 이 웹앱은 저장과 열람 모두 요청 본문의 가족 연결 키를 검사합니다.
 4. 각 기기의 공부 대시보드에서 **기기 간 자동저장 연결 → 연결 설정**을 열고 웹앱의 `/exec` 주소와 `DRAFT_KEY`를 입력합니다. 가족 연결 키는 GitHub나 공개 페이지에 올리지 않습니다.
 

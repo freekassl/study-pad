@@ -5,8 +5,11 @@ function setupStudyDrafts() {
   lock.waitLock(10000);
   try {
     if (!properties.getProperty('DRAFT_FOLDER')) {
-      const folder = DriveApp.createFolder('공부관리 자동저장');
-      properties.setProperty('DRAFT_FOLDER', folder.getId());
+      const folder = Drive.Files.create({
+        name: '공부관리 자동저장',
+        mimeType: 'application/vnd.google-apps.folder'
+      });
+      properties.setProperty('DRAFT_FOLDER', folder.id);
     }
     if (!properties.getProperty('DRAFT_KEY')) {
       properties.setProperty('DRAFT_KEY', Utilities.getUuid() + Utilities.getUuid());
@@ -43,15 +46,21 @@ function draftRequest_(event) {
     if (typeof id !== 'string' || !/^[12]-(history|korean)-[a-zA-Z0-9_가-힣.-]{1,70}$/.test(id)) {
       return { ok: false, error: 'lesson' };
     }
-    const folder = DriveApp.getFolderById(properties.getProperty('DRAFT_FOLDER'));
+    const folderId = properties.getProperty('DRAFT_FOLDER');
     const filename = id + '.json';
     function findDraft() {
-      const matches = folder.getFilesByName(filename);
-      return matches.hasNext() ? matches.next() : null;
+      const matching = Drive.Files.list({
+        q: "'" + folderId + "' in parents and name = '" + filename + "' and trashed = false",
+        fields: 'files(id)',
+        pageSize: 1
+      });
+      return matching.files && matching.files[0];
     }
     function readDraft(file) {
       if (!file) return null;
-      return JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+      const url = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(file.id) + '?alt=media';
+      const response = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+      return JSON.parse(response.getContentText());
     }
     if (request.op === 'get') {
       const file = findDraft();
@@ -81,8 +90,9 @@ function draftRequest_(event) {
       const draft = { rev: rev + 1, writeId: request.writeId, data: request.data, progress };
       const encoded = JSON.stringify(draft);
       if (Utilities.newBlob(encoded).getBytes().length > 9000000) return { ok: false, error: 'request-size' };
-      if (file) file.setContent(encoded);
-      else folder.createFile(filename, encoded, MimeType.PLAIN_TEXT);
+      const content = Utilities.newBlob(encoded, 'application/json', filename);
+      if (file) Drive.Files.update({}, file.id, content, { fields: 'id' });
+      else Drive.Files.create({ name: filename, parents: [folderId] }, content, { fields: 'id' });
       properties.setProperty('DRAFT_INFO_' + id, JSON.stringify(progress));
       return { ok: true, rev: draft.rev };
     } finally {
