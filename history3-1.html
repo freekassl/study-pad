@@ -515,7 +515,7 @@ function norm(s) { return String(s).replace(/[\s.·ㆍ‧・\-()（）]/g, '').t
 function isQuiz(s) { return s.type === 'fill' || s.type === 'choice'; }
 function quizItems() { return ITEMS.filter(isQuiz); }
 function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (x) {} liveSched(); }
-function load() { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.answers) { s.picks = s.picks || {}; if (s.graded === undefined) s.graded = quizItems().every(function (q) { return s.answers[q.no]; }); return s; } } catch (x) {} return null; }
+function load() { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.answers) { s.picks = s.picks || {}; if (s.graded === undefined) s.graded = quizItems().some(function (q) { return s.answers[q.no]; }); return s; } } catch (x) {} return null; }
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function answerText(it) { return it.type === 'choice' ? NUM[it.answer] + ' ' + it.options[it.answer] : it.answer; }
 
