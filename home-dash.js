@@ -13,9 +13,9 @@
       vocabUrl: { sat: 'vocab.html?day=sat&v=2', sun: 'vocab.html?day=sun&v=2' },
       // 국어: 새 시험형 페이지 2지문 (100점 시험형, 이 기기 localStorage에 답안 저장, PNG 내보내기 · 시트 기록 없음)
       //   12/20: 오늘 2지문 — 지문 1 극지방 개발 vs 보존(kor-kice.html) + 지문 2 지역 축제 내실화(kor-kice-2.html)
-      kor: { sun: { set: '국어KICE', url: 'kor-kice.html?v=19', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 오늘 2지문 (100점 + 보너스 3)', status: '95점 통과 · 객관식 + 서술형 30 + 논술형', links: [
-        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 30 · 논술형 55', url: 'kor-kice.html?v=19', live: '국어도진1220-p1' },
-        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-kice-2.html?v=18', live: '국어도진1220-p2' }
+      kor: { sun: { set: '국어KICE', url: 'kor-kice.html?v=18', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 오늘 2지문 (100점 + 보너스 3)', status: '95점 통과 · 객관식 + 서술형 30 + 논술형', links: [
+        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 30 · 논술형 55', url: 'kor-kice.html?v=18' },
+        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-kice-2.html?v=17' }
       ] } },
       // 역사: history3-1.html 이 이 기기 localStorage[key] = {pass,sent,done} 를 남기고, 결과를 보내면 시트 제출에 '<set>-결과-통과' 줄이 생김
       his: { sun: { set: '중3역사1', url: 'history3-1.html', key: 'his-w1-sun', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' } },
@@ -447,13 +447,9 @@
     return o;
   }
   function hisLiveText(v) {
-    return '퀴즈 ' + v.a + '/' + v.m + '문제 풀었고 ' + (v.g ? '채점 끝, 처음 맞힌 것 ' + v.f + '개' : '아직 채점 전(결과 제출 안 함)') + ' · 생각 쓰기 ' + v.w + '/' + v.x + ' 완료' + (v.t ? ' (' + v.t + '개 쓰는 중)' : '') + ' · 장면 ' + v.p + '/' + v.n + (v.k ? ' · 1차 통과 기준 넘음' : '');
+    return '퀴즈 ' + v.a + '/' + v.m + '문제 풀었고 처음 맞힌 것 ' + v.f + '개 · 생각 쓰기 ' + v.w + '/' + v.x + ' 완료' + (v.t ? ' (' + v.t + '개 쓰는 중)' : '') + ' · 장면 ' + v.p + '/' + v.n + (v.k ? ' · 1차 통과 기준 넘음' : '');
   }
   function hisLiveAge(v) { return v.min == null ? '' : (v.min < 1 ? '방금' : v.min < 60 ? v.min + '분 전' : Math.floor(v.min / 60) + '시간 전'); }
-  // 국어 푸는 중: kor-live.js 가 올리는 '<key>-진행-a..-m..-b..-c..-s..-u..-g..' 줄 중 가장 최근 것
-  function korLive(key) { return hisLive(key); }
-  function korLiveText(v) { return '객관식 ' + v.a + '/' + v.m + ' · 서술형 ' + v.b + '/' + v.c + ' · 논술형 ' + v.s + '/' + v.u; }
-  var KOR_LIVE_KEYS = ['국어도진1220-p1', '국어도진1220-p2', '국어아진1220-p1', '국어아진1220-p2'];
   function hisLiveCard() {
     var v = hisLive('중3역사1');
     if (!v) return '';
@@ -725,12 +721,12 @@
   // 과목 용돈 계산에는 넣지 않고, 그 날짜에만 카드로 보여 줌.
   var K2_TRIAL = {
     '2026-12-20': [{
-      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-ajin.html?v=18',
+      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-ajin.html?v=17',
       what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 + 보너스 3)',
       status: '95점 통과 · 객관식 10 + 서술형 30 + 논술형 60',
       links: [
-        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=1&v=18', live: '국어아진1220-p1', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
-        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=2&v=18', live: '국어아진1220-p2' }
+        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=1&v=17', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
+        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=2&v=17' }
       ]
     }]
   };
@@ -813,7 +809,6 @@
     var h = '<div class="kl">';
     links.forEach(function (l) {
       h += '<a class="klb" href="' + esc(l.url) + '" data-go="1"><span class="kx"><span class="kt">' + esc(l.t) + '</span><span class="ks">' + esc(l.s) + '</span></span><span class="ka">›</span></a>';
-      if (l.live) { var kv0 = korLive(l.live); if (kv0) h += '<div class="rmuted" style="margin:2px 4px 6px">' + (kv0.min != null && kv0.min <= 10 && !kv0.g ? '✍️ 푸는 중' : kv0.g ? '✅ 채점 눌러서 결과 봄' : '마지막 진행') + ' · ' + esc(korLiveText(kv0)) + ' · ' + esc(hisLiveAge(kv0)) + '</div>'; }
       if (l.fb) h += '<a class="fbb" href="' + esc(l.fb.url) + '" data-go="1">' + esc(l.fb.label) + '</a>';
     });
     return h + '</div>';
@@ -1145,7 +1140,7 @@
   function refresh() { if (sending) return; mathP = null; mathErr = null; hwP = null; hwErr = null; korP = null; korErr = null; korFor = ''; loadStatus(true); loadLesson(true); if (recP) loadRec(true); render(); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
   // 도진이가 푸는 동안 이 화면이 열려 있으면 45초마다 시트 기록을 다시 읽어 옴 (최근 20분 안에 진행 줄이 있을 때만)
-  setInterval(function () { if (document.visibilityState !== 'visible' || sending) return; var ks = ['중3역사1'].concat(KOR_LIVE_KEYS), on = ks.some(function (k) { var v = hisLive(k); return v && v.min != null && v.min <= 20; }); if (on) loadStatus(true); }, 4000);
+  setInterval(function () { if (document.visibilityState !== 'visible' || sending) return; var v = hisLive('중3역사1'); if (v && v.min != null && v.min <= 20) loadStatus(true); }, 45000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(); });
   render();
 })();
