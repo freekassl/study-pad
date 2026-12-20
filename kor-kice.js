@@ -271,12 +271,16 @@
 
   // ===== 화면 뼈대 =====
   function skeleton() {
-    var h = '<div class="kx">'
+    var h = '<div class="kx mview-pass">'
       + '<div class="bar">'
       +   '<a class="home" href="home.html">← 주말 미션</a>'
       +   '<h1>📝 극지방 개발 vs 보존</h1>'
       +   '<span class="tag">2019 평가원 중3 국어 · [24~26] 대립형 비문학 · 총 100점</span>'
       +   '<span class="testnote">※ 새 유형 테스트 페이지 (기존 국어·대시보드는 변경 없음)</span>'
+      + '</div>'
+      + '<div class="msw" id="msw" role="tablist" aria-label="보기 전환">'
+      +   '<button type="button" class="mswb on" id="mswPass" data-view="passage" role="tab" aria-selected="true">📖 지문 보기</button>'
+      +   '<button type="button" class="mswb" id="mswQuiz" data-view="quiz" role="tab" aria-selected="false">✏️ 문제 보기</button>'
       + '</div>'
       + '<div class="main">'
       +   '<div class="left">'
@@ -293,6 +297,9 @@
     root.innerHTML = h;
     document.getElementById('lscroll').innerHTML = leftHtml();
 
+    document.querySelectorAll('.mswb').forEach(function (bt) {
+      bt.onclick = function () { setMobileView(bt.getAttribute('data-view')); };
+    });
     document.getElementById('fsDown').onclick = function () { setFontSize(ST.fs - 1); };
     document.getElementById('fsUp').onclick = function () { setFontSize(ST.fs + 1); };
     var jt = document.getElementById('jtog');
@@ -330,6 +337,28 @@
     var fv = document.getElementById('fsVal');
     if (fv) fv.textContent = ST.fs + 'px';
     save();
+  }
+
+  // ===== 휴대폰: 지문 ↔ 문제 단일 화면 전환 (넓은 화면에서는 CSS로 숨겨 2단 그대로) =====
+  var MVIEW = 'passage';
+  function setMobileView(v) {
+    if (v !== 'passage' && v !== 'quiz') return;
+    MVIEW = v;
+    var kx = document.querySelector('.kx');
+    if (kx) {
+      kx.classList.toggle('mview-pass', v === 'passage');
+      kx.classList.toggle('mview-quiz', v === 'quiz');
+    }
+    document.querySelectorAll('.mswb').forEach(function (bt) {
+      var on = bt.getAttribute('data-view') === v;
+      bt.classList.toggle('on', on);
+      bt.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    // 숨겨져 있던 동안 크기가 잡히지 않았던 필기 캔버스를 다시 재고 기존 획을 다시 그린다
+    if (v === 'quiz') {
+      requestAnimationFrame(function () { requestAnimationFrame(padResizeAll); });
+      setTimeout(padResizeAll, 80);
+    }
   }
 
   // ===== 오른쪽(문제) 렌더 =====
@@ -1168,13 +1197,44 @@
     'a.go.dlbtn{display:block;text-decoration:none;text-align:center;width:100%;padding:12px 16px;font-size:16px;margin-top:0;border-radius:14px;background:#2d5bb8;color:#fff;font-weight:800}',
     '.expimg{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #cfd6e3;background:#fff;margin-top:10px}',
     '.fnote{margin-top:12px;font-size:12.5px;color:#7a8499;line-height:1.5;border-top:1px dashed #d2d9e5;padding-top:8px}',
-    '@media (max-width:819px){',
-    '  .main{flex-direction:column}',
-    '  .left{flex:0 0 46vh;border-right:0;border-bottom:2px solid #d6dce6}',
-    '  .testnote{margin-left:0}',
-    '  .ltool .srcmini{display:none}',
-    '  .penwrap canvas{height:240px}',
-    '}'
+'  .msw{display:none}',
+'@media (max-width:819px){',
+'  html,body{overflow-x:hidden}',
+'  .bar{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:6px}',
+'  .bar h1{font-size:16.5px;white-space:normal;margin:0;line-height:1.3}',
+'  .home{font-size:13px;padding:4px 2px;flex:0 0 auto}',
+'  .tag{font-size:11.5px;padding:2px 8px;white-space:normal;line-height:1.35}',
+'  .tag.big{font-size:12px}',
+'  .testnote{display:none}',
+'  .main{flex-direction:column;min-height:0}',
+'  .left{flex:1 1 auto;min-height:0;border-right:0;border-bottom:0}',
+'  .right{flex:1 1 auto;min-height:0;padding:10px 10px 48px}',
+'  .kx.mview-pass .right{display:none}',
+'  .kx.mview-quiz .left{display:none}',
+'  .msw{display:flex;gap:8px;padding:8px 10px;background:#fff;border-bottom:1px solid #dde3ec;flex:0 0 auto}',
+'  .mswb{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:15.5px;font-weight:800;border-radius:12px;border:2px solid #d2d9e5;background:#f6f8fc;color:#33405a;padding:8px 10px;line-height:1.2}',
+'  .mswb.on{background:#2d5bb8;border-color:#2d5bb8;color:#fff;box-shadow:0 2px 6px rgba(45,91,184,.28)}',
+'  .ltool{padding:6px 10px}',
+'  .ltool .srcmini{display:none}',
+'  .ltool .fsbt{min-height:40px;min-width:50px}',
+'  .lscroll{padding:12px 10px 64px}',
+'  .pbox{padding:10px 12px 14px;border-radius:14px}',
+'  .pttl{font-size:17px}',
+'  .pass p{line-height:1.85}',
+'  .jaryo{padding:8px 8px 10px}',
+'  .jbar button{min-height:36px;padding:6px 12px}',
+'  .rprog{margin:-10px -10px 10px;padding:10px 12px 9px}',
+'  .card{padding:12px 12px 14px;border-radius:14px}',
+'  .opt{min-height:44px;padding:12px 12px;font-size:16px}',
+'  .sck{min-height:44px;padding:10px 12px;font-size:14px}',
+'  .rbchips button{min-width:42px;min-height:40px;padding:7px 10px;font-size:14.5px}',
+'  .pentools button{min-height:42px;padding:9px 14px;font-size:14.5px}',
+'  .penwrap canvas{height:240px}',
+'  .exview summary{padding:12px}',
+'  .rbfb textarea{font-size:15px;min-height:48px}',
+'  button.go{padding:14px;font-size:17px}',
+'  .sbox{flex:1 1 100px;min-width:100px}',
+'}'
   ].join('\n');
 
   var st0 = document.createElement('style'); st0.textContent = CSS; document.head.appendChild(st0);
