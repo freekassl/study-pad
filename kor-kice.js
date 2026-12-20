@@ -1,5 +1,5 @@
 // 2019 평가원(한국교육과정평가원) 중3 국어 [24~26] 극지방 개발(가) vs 보존(나)
-// 왼쪽: 지문 + <자료> (따로 스크롤) · 오른쪽: 객관식 3문항(15점) + 서술형 2문항(24점: 12+12) + 논술형 4문항(61점: 20+15+20+사례 고르기 6) + 선택 보너스(+3점)
+// 왼쪽: 지문 + <자료> (따로 스크롤) · 오른쪽: 객관식 3문항(15점) + 서술형 3문항(30점: 12+12+사례 고르기 6) + 논술형 3문항(55점: 20+15+20) + 선택 보너스(+3점)
 //   채점표(요소별 부분점수 · 자가 체크 · ○/△/× 채점 · 선택 보너스 0/+1/+2/+3 · 피드백) + PNG 합본 저장
 // 기존 kor.html / kor-pen.js / 대시보드 / 구글 시트는 건드리지 않음.
 (function () {
@@ -86,7 +86,7 @@
     }
   ];
 
-  // ===== Section B · 서술형 2문항 (총 24점, 각 12점: 3·3·6 / 4·4·4 · 문제 안 점수 부분별 채점) =====
+  // ===== Section B · 서술형 3문항 (총 30점: 12점(3·3·6) + 12점(4·4·4) + 비슷한 사례 고르기 6점(3+3) · 문제 안 점수 부분별 채점) =====
   var SHORT = [
     {
       id: 'b1', no: 4, idx: 1, pts: 12,
@@ -105,47 +105,9 @@
         { w: 4, html: '반박할 내용' },
         { w: 4, html: '그 이유' }
       ]
-    }
-  ];
-
-  // ===== Section C · 논술형 4문항 (총 61점: 내 주장과 이유 20 + 해결 방법 제안 15 + 반대 입장 생각하고 보완하기 20 + 비슷한 사례 고르기 6 · 요소별 부분점수) =====
-  var SUBJ = [
-    {
-      id: 's4', no: 6, tag: '논술 1 · 내 주장과 이유', sub: '', pts: 20,
-      prompt: '(가)는 극지방을 적극적으로 개발해야 한다고 하고, (나)는 환경 파괴를 이유로 보존해야 한다고 합니다. 두 입장 중 따져 볼 부분을 골라, 어느 쪽이 더 타당하다고 보는지 자신의 생각과 근거를 논리적으로 쓰시오.',
-      rubric: [
-        { w: 7, html: '따져 볼 부분 짚기 — (가)와 (나)에서 따져 볼 부분(예: 뱃길 이익의 이면에 있는 빙하 감소, 개발과 환경 파괴의 관계 등)을 정확히 짚었는가?', plain: '따져 볼 부분 짚기 — (가)와 (나)에서 따져 볼 부분을 정확히 짚었는가?' },
-        { w: 7, html: '근거·이유 연결 — 지문의 근거·사실을 바탕으로 주장과 이유가 논리적으로 이어지는가?', plain: '근거·이유 연결 — 지문의 근거를 바탕으로 주장과 이유가 이어지는가?' },
-        { w: 6, html: '분명한 주장과 이유 — 내 입장이 분명하게 드러나고 설득력 있게 정리했는가?', plain: '분명한 주장과 이유 — 내 입장이 분명하고 설득력 있게 정리했는가?' }
-      ],
-      guide: '예를 들어 “(가)는 뱃길로 운송 시간과 비용이 줄어드는 경제적 이익을 말하지만, (나)에서 보듯 그 뱃길이 열리는 것 자체가 빙하가 녹고 있다는 증거이므로 경제 이익의 바탕인 극지 환경을 무너뜨리는 모순이 있다”처럼 따져 볼 부분을 짚고, 지문의 근거를 붙여 자기 입장을 분명히 쓰면 좋아요.'
     },
     {
-      id: 's5', no: 7, tag: '논술 2 · 해결 방법 제안', sub: '', pts: 15,
-      prompt: '‘무조건 개발’도 ‘무조건 보존’도 아닌, 극지방 문제를 해결할 새로운 방법이나 규칙을 하나 제안하시오. 왜 그것이 좋은지도 함께 쓰시오.',
-      rubric: [
-        { w: 5, html: '지문 속 문제와 맞닿은 대안 — 한쪽만 고집하지 않고 극지방의 개발·보존 문제를 해결하려는 방법인가?', plain: '지문 속 문제와 맞닿은 대안' },
-        { w: 5, html: '새롭고 구체적인 아이디어 — 이 글에 없는 새롭고 구체적인 방법이나 규칙을 제시했는가?', plain: '새롭고 구체적인 아이디어' },
-        { w: 5, html: '기대되는 효과·장점 — 그 아이디어가 왜 좋은지, 양쪽의 걱정을 어떻게 줄여 주는지 설명했는가?', plain: '기대되는 효과·장점' }
-      ],
-      guide: '개발 허가 전 환경 보증금을 내고 뱃길 통행료의 일부를 복원 기금으로 적립하는 규칙, 개발할 수 있는 구역과 보호할 구역을 나누는 기준처럼 지문에 없는 장치를 제안하고, 그 규칙이 (가)의 경제적 이익과 (나)의 환경 걱정을 각각 어떻게 줄여 주는지 설명하면 좋아요.'
-    },
-    {
-      id: 's6', no: 8, tag: '논술 3 · 반대 입장 생각하고 보완하기', sub: '', pts: 20,
-      prompt: '<div class="partlab">반대 입장 생각해 보기 · 10점</div>'
-        + '<div>내 생각과 반대 입장에 서 있는 사람(내가 개발을 지지하면 환경 보존을 주장하는 쪽, 그 반대면 개발을 주장하는 쪽)의 입장에서 생각해 보시오. ① 그 사람이 가장 억울하거나 걱정되는 점 한 가지는 무엇인가? ② 그 마음을 달래며 내 생각을 받아들이게 하려면 어떤 말부터 꺼내면 좋을까?</div>'
-        + '<div class="partlab">내 주장 보완하기 · 10점</div>'
-        + '<div>이제 스스로 반대 입장이 되어 보시오. ① 앞에서 쓴 내 주장·대안의 문제점은 무엇인가? ② 그것을 보완할 방법을 쓰시오.</div>',
-      rubric: [
-        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '억울·걱정 — 반대 입장의 사람이 가장 억울하거나 걱정되는 점 1가지를 알맞게 짚었는가?', plain: '반대 입장 ① 억울·걱정' },
-        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '달래는 첫마디 — 상대를 나무라지 않고 마음을 달래며 내 생각을 꺼내는 첫말을 썼는가?', plain: '반대 입장 ② 달래는 첫마디' },
-        { w: 5, g: '내 주장 보완하기 · 10점', html: '내 주장의 문제점 — 스스로 반대 입장이 되어 앞에서 쓴 내 주장·대안의 문제점을 찾았는가?', plain: '주장 보완 ① 내 주장의 문제점' },
-        { w: 5, g: '내 주장 보완하기 · 10점', html: '보완 방법 — 그 문제점을 줄이거나 고칠 현실적인 방법을 썼는가?', plain: '주장 보완 ② 보완 방법' }
-      ],
-      guide: '(예: 내가 (가)의 개발을 지지한다면) (나) 쪽 사람은 “북극곰과 크릴새우가 이미 생존의 위협을 받고 있는데, 경제 이익 때문에 생태계를 더 망가뜨릴 수 있다”고 걱정할 수 있어요. “환경이 걷잡을 수 없이 나빠질 수 있다는 걱정 충분히 이해합니다”처럼 먼저 달래고, 스스로 반대 입장이 되어 “개발하더라도 사고가 나면 환경 오염을 막기 어렵다”는 문제점을 찾아 “환경 보증금과 통행료 적립으로 복원 기금을 마련한다” 같은 보완책을 쓰면 좋아요.'
-    },
-    {
-      id: 's9', no: 9, tag: '논술 4 · 비슷한 사례 고르기', sub: '', pts: 6,
+      id: 's9', no: 6, idx: 3, tag: '서술 3 · 비슷한 사례 고르기', sub: '', pts: 6,
       seeds: [
         '국립공원 케이블카 설치 찬반',
         '바다 갯벌 간척·매립 개발 vs 생태 보존',
@@ -165,6 +127,44 @@
     }
   ];
 
+  // ===== Section C · 논술형 3문항 (총 55점: 내 주장과 이유 20 + 해결 방법 제안 15 + 반대 입장 생각하고 보완하기 20 · 요소별 부분점수) =====
+  var SUBJ = [
+    {
+      id: 's4', no: 7, tag: '논술 1 · 내 주장과 이유', sub: '', pts: 20,
+      prompt: '(가)는 극지방을 적극적으로 개발해야 한다고 하고, (나)는 환경 파괴를 이유로 보존해야 한다고 합니다. 두 입장 중 따져 볼 부분을 골라, 어느 쪽이 더 타당하다고 보는지 자신의 생각과 근거를 논리적으로 쓰시오.',
+      rubric: [
+        { w: 7, html: '따져 볼 부분 짚기 — (가)와 (나)에서 따져 볼 부분(예: 뱃길 이익의 이면에 있는 빙하 감소, 개발과 환경 파괴의 관계 등)을 정확히 짚었는가?', plain: '따져 볼 부분 짚기 — (가)와 (나)에서 따져 볼 부분을 정확히 짚었는가?' },
+        { w: 7, html: '근거·이유 연결 — 지문의 근거·사실을 바탕으로 주장과 이유가 논리적으로 이어지는가?', plain: '근거·이유 연결 — 지문의 근거를 바탕으로 주장과 이유가 이어지는가?' },
+        { w: 6, html: '분명한 주장과 이유 — 내 입장이 분명하게 드러나고 설득력 있게 정리했는가?', plain: '분명한 주장과 이유 — 내 입장이 분명하고 설득력 있게 정리했는가?' }
+      ],
+      guide: '예를 들어 “(가)는 뱃길로 운송 시간과 비용이 줄어드는 경제적 이익을 말하지만, (나)에서 보듯 그 뱃길이 열리는 것 자체가 빙하가 녹고 있다는 증거이므로 경제 이익의 바탕인 극지 환경을 무너뜨리는 모순이 있다”처럼 따져 볼 부분을 짚고, 지문의 근거를 붙여 자기 입장을 분명히 쓰면 좋아요.'
+    },
+    {
+      id: 's5', no: 8, tag: '논술 2 · 해결 방법 제안', sub: '', pts: 15,
+      prompt: '‘무조건 개발’도 ‘무조건 보존’도 아닌, 극지방 문제를 해결할 새로운 방법이나 규칙을 하나 제안하시오. 왜 그것이 좋은지도 함께 쓰시오.',
+      rubric: [
+        { w: 5, html: '지문 속 문제와 맞닿은 대안 — 한쪽만 고집하지 않고 극지방의 개발·보존 문제를 해결하려는 방법인가?', plain: '지문 속 문제와 맞닿은 대안' },
+        { w: 5, html: '새롭고 구체적인 아이디어 — 이 글에 없는 새롭고 구체적인 방법이나 규칙을 제시했는가?', plain: '새롭고 구체적인 아이디어' },
+        { w: 5, html: '기대되는 효과·장점 — 그 아이디어가 왜 좋은지, 양쪽의 걱정을 어떻게 줄여 주는지 설명했는가?', plain: '기대되는 효과·장점' }
+      ],
+      guide: '개발 허가 전 환경 보증금을 내고 뱃길 통행료의 일부를 복원 기금으로 적립하는 규칙, 개발할 수 있는 구역과 보호할 구역을 나누는 기준처럼 지문에 없는 장치를 제안하고, 그 규칙이 (가)의 경제적 이익과 (나)의 환경 걱정을 각각 어떻게 줄여 주는지 설명하면 좋아요.'
+    },
+    {
+      id: 's6', no: 9, tag: '논술 3 · 반대 입장 생각하고 보완하기', sub: '', pts: 20,
+      prompt: '<div class="partlab">반대 입장 생각해 보기 · 10점</div>'
+        + '<div>내 생각과 반대 입장에 서 있는 사람(내가 개발을 지지하면 환경 보존을 주장하는 쪽, 그 반대면 개발을 주장하는 쪽)의 입장에서 생각해 보시오. ① 그 사람이 가장 억울하거나 걱정되는 점 한 가지는 무엇인가? ② 그 마음을 달래며 내 생각을 받아들이게 하려면 어떤 말부터 꺼내면 좋을까?</div>'
+        + '<div class="partlab">내 주장 보완하기 · 10점</div>'
+        + '<div>이제 스스로 반대 입장이 되어 보시오. ① 앞에서 쓴 내 주장·대안의 문제점은 무엇인가? ② 그것을 보완할 방법을 쓰시오.</div>',
+      rubric: [
+        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '억울·걱정 — 반대 입장의 사람이 가장 억울하거나 걱정되는 점 1가지를 알맞게 짚었는가?', plain: '반대 입장 ① 억울·걱정' },
+        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '달래는 첫마디 — 상대를 나무라지 않고 마음을 달래며 내 생각을 꺼내는 첫말을 썼는가?', plain: '반대 입장 ② 달래는 첫마디' },
+        { w: 5, g: '내 주장 보완하기 · 10점', html: '내 주장의 문제점 — 스스로 반대 입장이 되어 앞에서 쓴 내 주장·대안의 문제점을 찾았는가?', plain: '주장 보완 ① 내 주장의 문제점' },
+        { w: 5, g: '내 주장 보완하기 · 10점', html: '보완 방법 — 그 문제점을 줄이거나 고칠 현실적인 방법을 썼는가?', plain: '주장 보완 ② 보완 방법' }
+      ],
+      guide: '(예: 내가 (가)의 개발을 지지한다면) (나) 쪽 사람은 “북극곰과 크릴새우가 이미 생존의 위협을 받고 있는데, 경제 이익 때문에 생태계를 더 망가뜨릴 수 있다”고 걱정할 수 있어요. “환경이 걷잡을 수 없이 나빠질 수 있다는 걱정 충분히 이해합니다”처럼 먼저 달래고, 스스로 반대 입장이 되어 “개발하더라도 사고가 나면 환경 오염을 막기 어렵다”는 문제점을 찾아 “환경 보증금과 통행료 적립으로 복원 기금을 마련한다” 같은 보완책을 쓰면 좋아요.'
+    }
+  ];
+
   var TOTALQ = MCQ.length + SHORT.length + SUBJ.length;
 
   // ===== 상태 =====
@@ -179,6 +179,11 @@
     SHORT.forEach(function (s) {
       d.strokes[s.id] = [];
       d.rubric[s.id] = s.rubric.map(function () { return ''; });
+      // 사례 씨앗 카드(서술 3) — 자가 체크·피드백도 저장 (Section C에서 이동, 기존 저장 데이터 그대로 호환)
+      if (s.seeds && s.seeds.length) {
+        d.selfchk[s.id] = s.rubric.map(function () { return false; });
+        d.feedback[s.id] = '';
+      }
     });
     SUBJ.forEach(function (s) {
       d.strokes[s.id] = [];
@@ -225,12 +230,16 @@
     });
     SHORT.forEach(function (sq) {
       var id = sq.id;
+      if (sq.seeds && s.selfchk && Array.isArray(s.selfchk[id])) {
+        for (var i = 0; i < d.selfchk[id].length; i++) d.selfchk[id][i] = !!s.selfchk[id][i];
+      }
       if (s.rubric && Array.isArray(s.rubric[id])) {
         for (var j = 0; j < d.rubric[id].length; j++) {
           var v = s.rubric[id][j];
           d.rubric[id][j] = (v === 'o' || v === 't' || v === 'x') ? v : '';
         }
       }
+      if (sq.seeds && s.feedback && typeof s.feedback[id] === 'string') d.feedback[id] = s.feedback[id].slice(0, 500);
     });
     if (s.bonus === '0' || s.bonus === '1' || s.bonus === '2' || s.bonus === '3') d.bonus = s.bonus;
     if (s.feedback && typeof s.feedback.bonus === 'string') d.feedback.bonus = s.feedback.bonus.slice(0, 500);
@@ -1060,7 +1069,58 @@
 
   function shortHtml(s) {
     var n = strokesOf(s.id).length;
+    var seedCard = !!(s.seeds && s.seeds.length);
     var h = '<div class="card scard shcard" id="card_' + s.id + '">';
+    if (seedCard) {
+      // 사례 씨앗 카드(서술 3) — Section C에서 이동: 씨앗 고르기·📰 기사 링크·채점 요소·자가 체크까지 그대로 유지
+      var scN = subjSelfCount(s.id), scM = s.rubric.length;
+      h += '<div class="qhead"><span class="qno sh">' + s.no + '</span><span class="qtag lit">' + s.tag + '</span>'
+        + '<span class="qpts">[' + s.pts + '점]</span>'
+        + '<span class="qms">'
+        +   '<span class="qm sc' + (scN ? ' on' : '') + '" id="scbadge_' + s.id + '">자가 체크 ' + scN + '/' + scM + '</span>'
+        +   '<span class="qm ' + (n ? 'o' : 'none') + '" id="badge_' + s.id + '">' + (n ? '✍️ 작성 완료' : '아직 안 씀') + '</span>'
+        + '</span></div>';
+      h += '<div class="seedbox" role="radiogroup" aria-label="사례 씨앗 고르기">'
+        + '<div class="seedh"><b>🌱 사례 씨앗</b><small>이 글과 가장 닮은 사례 하나를 눌러 고르세요 · 자동 저장</small></div><div class="seeds">';
+      s.seeds.forEach(function (t, i) {
+        var on = ST.seedIdx === i;
+        var lk = (s.seedLinks && s.seedLinks[i]) || '';
+        h += '<div class="seedrow" role="presentation">'
+          + '<button type="button" class="seedbtn' + (on ? ' on' : '') + '" data-seed="' + i + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">'
+          + '<span class="seedn">' + (i + 1) + '</span><span class="seedt">' + esc(t) + '</span>'
+          + (on ? '<span class="seedchk">✓ 고름</span>' : '') + '</button>'
+          + (lk ? '<a class="seedlnk" href="' + esc(lk) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t) + ' 관련 기사 새 창에서 열기">📰 기사 ↗</a>' : '')
+          + '</div>';
+      });
+      h += '</div></div>';
+      h += '<div class="qstem sp">' + shortPromptHtml(s.prompt) + '</div>';
+      h += '<div class="rubble"><div class="rbh"><span>📌 채점 요소</span><small>' + s.pts + '점 · 요소마다 점수가 따로 있어요</small></div><ol class="rblist">';
+      s.rubric.forEach(function (r, i) {
+        h += '<li><div class="rbrow1"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></div></li>';
+      });
+      h += '</ol></div>';
+      h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
+      h += '<div class="pentools" data-tools="' + s.id + '">'
+        + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
+        + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
+        + '<button type="button" data-act="undo" data-pad="' + s.id + '">↶ 되돌리기</button>'
+        + '<button type="button" data-act="clear" data-pad="' + s.id + '">전체 지우기</button>'
+        + '<span class="pstat" id="stat_' + s.id + '"></span>'
+        + '</div>';
+      h += '<div class="penhint">펜으로만 써져요 · 손가락으로는 위아래 스크롤</div>';
+      h += '<div class="selfchk" data-sc="' + s.id + '">'
+        + '<div class="sc-h"><b>제출 전 자가 체크</b><span id="scnt_' + s.id + '">자가 체크 ' + scN + '/' + scM + '</span></div>';
+      s.rubric.forEach(function (r, i) {
+        var on = selfVal(s.id, i);
+        h += '<button type="button" class="sck' + (on ? ' on' : '') + '" data-sc="' + s.id + '" data-si="' + i + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">'
+          + '<span class="box">' + (on ? '☑' : '☐') + '</span>'
+          + '<span class="sct"><b>요소 ' + (i + 1) + ' 챙겼어요</b> · ' + r.html + ' <em>' + r.w + '점</em></span>'
+          + '</button>';
+      });
+      h += '</div>';
+      h += '</div>';
+      return h;
+    }
     h += '<div class="qhead"><span class="qno sh">' + s.no + '</span><span class="qtag sh">서술형 ' + s.idx + '</span>'
       + '<span class="qpts">[' + s.pts + '점]</span>'
       + '<span class="qms">'
@@ -1083,17 +1143,23 @@
 
   function shortGradeHtml() {
     var h = '<div class="rbtable shtable" id="shtable">';
-    h += '<div class="rbttl">✍️ 서술형 채점표 <small>(서술형 ' + shortMax() + '점 · 문항당 ' + (SHORT[0] ? SHORT[0].pts : 15) + '점)</small></div>';
+    h += '<div class="rbttl">✍️ 서술형 채점표 <small>(서술형 ' + shortMax() + '점 · ' + SHORT.map(function (s) { return s.pts; }).join(' + ') + '점)</small></div>';
     h += '<div class="rblegend">문제 안의 점수 부분마다 <b>○ 충분</b>(만점) / <b>△ 보완</b>(절반·반올림) / <b>× 미포함</b>(0점) · 같은 칩을 다시 누르면 <b>대기</b>로 돌아가요.</div>';
     SHORT.forEach(function (s) {
       var gN = subjScoredCount(s), gS = subjScore(s);
+      var seedCard = !!(s.seeds && s.seeds.length);
+      var ttl = seedCard ? String(s.tag).split(' · ').slice(1).join(' · ') : '';
+      var scM = s.rubric.length, scN = subjSelfCount(s.id);
       h += '<div class="rbq" id="rbq_' + s.id + '">';
-      h += '<div class="rbqh"><b>서술형 ' + s.idx + ' · ' + s.no + '번</b><span class="qpts">' + s.pts + '점</span>'
+      h += '<div class="rbqh"><b>서술형 ' + s.idx + ' · ' + s.no + '번' + (ttl ? ' · ' + ttl : '') + '</b><span class="qpts">' + s.pts + '점</span>'
+        + (seedCard ? '<span class="rbselfsum" id="rbselfsum_' + s.id + '">자가 체크 ' + scN + '/' + scM + '</span>' : '')
         + '<span class="rbsum" id="rbsum_' + s.id + '">' + (gN ? (gS + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점')) + '</span></div>';
       s.rubric.forEach(function (r, i) {
-        var v = rubricVal(s.id, i);
+        var v = rubricVal(s.id, i), sc = selfVal(s.id, i);
         h += '<div class="rbrow" data-rq="' + s.id + '" data-ri="' + i + '">'
-          + '<div class="rbe"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></div>'
+          + '<div class="rbe"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span>'
+          + (seedCard ? '<span class="rbself' + (sc ? ' on' : '') + '" id="rbself_' + s.id + '_' + i + '">자가 ' + (sc ? '✓' : '—') + '</span>' : '')
+          + '</div>'
           + '<div class="rbctl"><span class="rbchips">'
           + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="o" title="○ 충분 (만점)" aria-label="○ 충분"' + (v === 'o' ? ' class="on"' : '') + '>○</button>'
           + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="t" title="△ 보완 (절반·반올림)" aria-label="△ 보완"' + (v === 't' ? ' class="on"' : '') + '>△</button>'
@@ -1101,6 +1167,9 @@
           + '</span><span class="rstate' + (v ? ' on' : '') + '" id="rbstate_' + s.id + '_' + i + '">' + gradeLabel(r.w, v) + '</span></div>'
           + '</div>';
       });
+      if (seedCard && ST.submitted) h += '<div class="rexp rbexp"><b>해설 · 이렇게 쓰면 좋아요</b>' + s.guide + '</div>';
+      if (seedCard) h += '<div class="rbfb"><label class="fbn" for="fb_' + s.id + '">✍️ 피드백 코멘트 (입력하면 자동 저장)</label>'
+        + '<textarea id="fb_' + s.id + '" data-fb="' + s.id + '" placeholder="아빠·선생님 한 줄 피드백을 적어 주세요 (자동 저장)">' + esc(ST.feedback[s.id] || '') + '</textarea></div>';
       h += '</div>';
     });
     h += '</div>';
@@ -1231,7 +1300,7 @@
   function submitHtml() {
     var h = '<div class="card fcard" id="rescard">';
     h += '<div class="ftitle">📊 채점 · 피드백 결과 카드</div>';
-    h += '<div class="fdesc">객관식 ' + MCQ.length + '문항(' + mcqMax() + '점)은 고르는 즉시, 서술형 2문항(' + shortMax() + '점)과 논술형 4문항(' + subjMax() + '점)은 아래 채점표에서 ○ / △ / ×로 채점하면 바로 계산돼요. 선택 보너스(+3점)는 쓴 경우에만 0 / +1 / +2 / +3 중에서 골라 주세요.</div>';
+    h += '<div class="fdesc">객관식 ' + MCQ.length + '문항(' + mcqMax() + '점)은 고르는 즉시, 서술형 ' + SHORT.length + '문항(' + shortMax() + '점)과 논술형 ' + SUBJ.length + '문항(' + subjMax() + '점)은 아래 채점표에서 ○ / △ / ×로 채점하면 바로 계산돼요. 선택 보너스(+3점)는 쓴 경우에만 0 / +1 / +2 / +3 중에서 골라 주세요.</div>';
     h += '<div class="fmiss" id="fmiss"></div>';
     h += '<button type="button" class="go" id="btnGrade">' + (ST.submitted ? '↻ 다시 채점 · 결과 새로 보기' : '채점 · 결과 보기') + '</button>';
     h += resultHtml();
@@ -1254,10 +1323,10 @@
     h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 ' + MCQ.length + '문항 (' + mcqMax() + '점)</b><small>원문 그대로 — 두 입장 비교 · 근거 찾기 · 올바른 글쓰기 (각 5점)</small></div>';
     MCQ.forEach(function (q) { h += mcqHtml(q); });
 
-    h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 2문항 (' + shortMax() + '점)</b><small>12점 + 12점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
+    h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 ' + SHORT.length + '문항 (' + shortMax() + '점)</b><small>' + SHORT.map(function (s) { return s.pts; }).join(' + ') + '점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
     SHORT.forEach(function (s) { h += shortHtml(s); });
 
-    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 4문항 (' + subjMax() + '점)</b><small>20 + 15 + 20 + 사례 6 · 내 주장과 이유 · 해결 방법 제안 · 반대 입장 생각하고 보완하기 · 비슷한 사례 고르기</small></div>';
+    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 ' + SUBJ.length + '문항 (' + subjMax() + '점)</b><small>' + SUBJ.map(function (s) { return s.pts; }).join(' + ') + ' · 내 주장과 이유 · 해결 방법 제안 · 반대 입장 생각하고 보완하기</small></div>';
     SUBJ.forEach(function (s) { h += subjHtml(s); });
 
     h += '<div class="sect"><span class="sectn">선택 보너스</span><b>학교나 집에서 본 장면 (+3점 · 선택)</b><small>안 써도 감점 없음 · 잘 쓰면 최대 +3점 보너스</small></div>';
@@ -1393,7 +1462,7 @@
       });
     });
     syncMode();
-    SHORT.forEach(function (s) { updatePadUI(s.id); });
+    SHORT.forEach(function (s) { updatePadUI(s.id); if (s.seeds && s.seeds.length) refreshSelfUI(s.id); });
     SUBJ.forEach(function (s) { updatePadUI(s.id); refreshSelfUI(s.id); });
     updatePadUI('bonus');
     refreshBonusUI();
@@ -1730,6 +1799,7 @@
       var scLbl = gN ? (gS + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점');
       var headTxt = isShort ? ('서술형 ' + s.idx + ' · ' + s.no + '번  [' + scLbl + ']')
         : (s.no + '번 · ' + s.tag + (s.sub ? ' (' + s.sub + ')' : '') + '  [' + scLbl + ']');
+      var seedCard = isShort && !!(s.seeds && s.seeds.length);
       items.push({ t: 'head', text: headTxt, y: y });
       y += 42;
       if (s.seeds && s.seeds.length) {
@@ -1755,7 +1825,7 @@
         var gl = v === 'o' ? ('○ 충분 (' + r.w + '/' + r.w + '점)')
           : v === 't' ? ('△ 보완 (' + Math.round(r.w / 2) + '/' + r.w + '점)')
           : v === 'x' ? ('× 미포함 (0/' + r.w + '점)') : '채점 대기';
-        var lineTxt = isShort
+        var lineTxt = (isShort && !seedCard)
           ? ('요소 ' + (i + 1) + ' [' + r.w + '점] ' + r.html + '  —  채점 ' + gl)
           : ('채점 요소 ' + (i + 1) + ' [' + r.w + '점] ' + (r.plain || stripTags(r.html)) + '  —  자가 ' + (sc ? '✓' : '—') + ' · 채점 ' + gl);
         var rl = wrapLines(scratch, lineTxt, W - PX * 2, '20px ' + F);
@@ -1801,7 +1871,7 @@
     }
 
     addText('2019 평가원 중3 국어 [24~26] 극지방 개발 vs 보존', 'bold 32px ' + F, '#1d2430', 44, 6);
-    addText('내 손글씨 답안 (서술형 4~5번 · 논술형 6~9번 · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
+    addText('내 손글씨 답안 (서술형 4~6번 · 논술형 7~9번 · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
     var subAny = anySubjScored(), shAny = anyShortScored(), scoredAny = (subAny || shAny);
     addText('객관식 점수: ' + mcqScore() + ' / ' + mcqMax() + '점   ·   서술형 점수: ' + (shAny ? (shortTotal() + ' / ' + shortMax() + '점') : '채점 대기 / ' + shortMax() + '점'), 'bold 24px ' + F, '#2d5bb8', 36, 0);
     addText('논술형 점수: ' + (subAny ? (subjTotal() + ' / ' + subjMax() + '점') : '채점 대기 / ' + subjMax() + '점')
@@ -1876,7 +1946,7 @@
     var area = document.getElementById('expArea');
     if (!area) return;
     var anyStroke = SHORT.concat(SUBJ).some(function (s) { return strokesOf(s.id).length > 0; }) || strokesOf('bonus').length > 0;
-    if (!anyStroke) { alert('아직 손글씨로 쓴 답안이 없어요. 서술형 4~5번·논술형 6~8번·선택 보너스 칸에 먼저 써 줘.'); return; }
+    if (!anyStroke) { alert('아직 손글씨로 쓴 답안이 없어요. 서술형 4~6번·논술형 7~9번·선택 보너스 칸에 먼저 써 줘.'); return; }
     var c = buildCombinedPng();
     var fname = '국어_극지방_답안_' + ymd() + '.png';
     c.toBlob(function (blob) {

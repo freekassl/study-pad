@@ -13,9 +13,9 @@
       vocabUrl: { sat: 'vocab.html?day=sat', sun: 'vocab.html?day=sun' },
       // 국어: 새 시험형 페이지 2지문 (100점 시험형, 이 기기 localStorage에 답안 저장, PNG 내보내기 · 시트 기록 없음)
       //   12/20: 오늘 2지문 — 지문 1 극지방 개발 vs 보존(kor-kice.html) + 지문 2 지역 축제 내실화(kor-kice-2.html)
-      kor: { sun: { set: '국어KICE', url: 'kor-kice.html', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 오늘 2지문 (100점 + 보너스 3)', status: '95점 통과 · 객관식 + 서술형 24 + 논술형', links: [
-        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 24 · 논술형 61', url: 'kor-kice.html' },
-        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 24 · 논술형 66', url: 'kor-kice-2.html' }
+      kor: { sun: { set: '국어KICE', url: 'kor-kice.html', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 오늘 2지문 (100점 + 보너스 3)', status: '95점 통과 · 객관식 + 서술형 30 + 논술형', links: [
+        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 30 · 논술형 55', url: 'kor-kice.html' },
+        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-kice-2.html' }
       ] } },
       // 역사: history3-1.html 이 이 기기 localStorage[key] = {pass,sent,done} 를 남기고, 결과를 보내면 시트 제출에 '<set>-결과-통과' 줄이 생김
       his: { sun: { set: '중3역사1', url: 'history3-1.html', key: 'his-w1-sun', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' } },
@@ -670,10 +670,10 @@
     '2026-12-20': [{
       ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-ajin.html',
       what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 + 보너스 3)',
-      status: '95점 통과 · 객관식 10 + 서술형 24 + 논술형 66',
+      status: '95점 통과 · 객관식 10 + 서술형 30 + 논술형 60',
       links: [
-        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 24 · 논술형 66', url: 'kor-ajin.html?p=1' },
-        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 24 · 논술형 66', url: 'kor-ajin.html?p=2' }
+        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=1' },
+        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=2' }
       ]
     }]
   };

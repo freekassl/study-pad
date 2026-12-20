@@ -1,5 +1,5 @@
 // 2019 평가원(한국교육과정평가원) 중3 국어 [22~23] 지역 축제 내실화
-// 왼쪽: 지문 + 〈자료〉 (따로 스크롤) · 오른쪽: 객관식 2문항(10점) + 서술형 2문항(24점: 12+12) + 논술형 4문항(66점: 20+20+20+사례 고르기 6) + 선택 보너스(+3점)
+// 왼쪽: 지문 + 〈자료〉 (따로 스크롤) · 오른쪽: 객관식 2문항(10점) + 서술형 3문항(30점: 12+12+사례 고르기 6) + 논술형 3문항(60점: 20+20+20) + 선택 보너스(+3점)
 //   채점표(요소별 부분점수 · 자가 체크 · ○/△/× 채점 · 선택 보너스 0/+1/+2/+3 · 피드백) + PNG 합본 저장
 // 기존 kor.html / kor-pen.js / 대시보드 / 구글 시트는 건드리지 않음.
 (function () {
@@ -56,7 +56,7 @@
     }
   ];
 
-  // ===== Section B · 서술형 2문항 (총 24점, 각 12점: 3·3·6 / 4·4·4 · 문제 안 점수 부분별 채점) =====
+  // ===== Section B · 서술형 3문항 (총 30점: 12점(3·3·6) + 12점(4·4·4) + 비슷한 사례 고르기 6점(3+3) · 문제 안 점수 부분별 채점) =====
   var SHORT = [
     {
       id: 'b1', no: 3, idx: 1, pts: 12,
@@ -75,47 +75,9 @@
         { w: 4, html: '생길 결과' },
         { w: 4, html: '이유' }
       ]
-    }
-  ];
-
-  // ===== Section C · 논술형 4문항 (총 66점: 내 주장과 이유 20 + 해결 방법 제안 20 + 반대 입장 생각하고 보완하기 20 + 비슷한 사례 고르기 6 · 요소별 부분점수) =====
-  var SUBJ = [
-    {
-      id: 's3', no: 5, tag: '논술 1 · 내 주장과 이유', sub: '', pts: 20,
-      prompt: '윗글은 지역 축제를 내실화하려면 ‘지역만의 개성’과 ‘효율적 운영’이 필요하다고 합니다. “축제는 다른 지역처럼 대중 공연과 먹거리 판매로 열면 그만”이라는 주장을 비롯해, 글에서 따져 볼 부분을 골라 자신의 생각과 근거를 논리적으로 쓰시오.',
-      rubric: [
-        { w: 7, html: '따져 볼 부분 짚기 — 대중 공연·먹거리 판매만 하는 축제, 또는 윗글의 주장에서 따져 볼 부분을 정확히 짚었는가?', plain: '따져 볼 부분 짚기 — 글에서 따져 볼 부분을 정확히 짚었는가?' },
-        { w: 7, html: '근거·이유 연결 — 윗글의 사례(안동민속축제·강릉단오제·조선통신사 축제, 세계대백제전 등)나 내용을 근거로 이유를 이어 썼는가?', plain: '근거·이유 연결 — 윗글의 사례·내용을 근거로 이유를 이어 썼는가?' },
-        { w: 6, html: '분명한 주장과 이유 — 내 입장이 분명하게 드러나고 설득력 있게 정리했는가?', plain: '분명한 주장과 이유 — 내 입장이 분명하고 설득력 있게 정리했는가?' }
-      ],
-      guide: '대중 공연과 먹거리 판매만 하는 축제는 어느 지역이나 비슷해져 ‘지역 주민의 단합’과 ‘지역 경제 활성화’라는 본래 역할을 못 하고, 축제 수가 늘수록 한정된 예산이 나뉘어 낭비돼요. 안동민속축제·강릉단오제처럼 그 지역 전통문화를 살린 사례나 부여·공주의 세계대백제전처럼 주제가 비슷한 축제를 통합한 사례를 근거로 붙여 내 생각을 분명히 쓰면 좋아요.'
     },
     {
-      id: 's4', no: 6, tag: '논술 2 · 해결 방법 제안', sub: '', pts: 20,
-      prompt: '지역 축제를 내실 있게 만드는 새로운 방법이나 아이디어를 하나 제안하시오. 예를 들어 김포만의 축제를 기획하거나 한정된 예산으로 축제를 알차게 운영할 방법을 새롭게 제안하고, 왜 좋은지 쓰시오.',
-      rubric: [
-        { w: 6, html: '지문 속 문제와 맞닿은 대안 — 지역 축제가 비슷해지거나 예산이 부족한 문제를 해결하려는 제안인가?', plain: '지문 속 문제와 맞닿은 대안' },
-        { w: 8, html: '새롭고 구체적인 아이디어 — 지문에 없는 새롭고 구체적인 프로그램·방법·장치를 넣었는가?', plain: '새롭고 구체적인 아이디어' },
-        { w: 6, html: '기대되는 효과·장점 — 그 아이디어가 왜 좋은지, 지역에 어떤 도움이 되는지 설명했는가?', plain: '기대되는 효과·장점' }
-      ],
-      guide: '김포는 한강 하구와 평화·생태 자원, 덕포진·문수산성·애기봉 평화 전망대 같은 역사·평화 자원, 김포금쌀·포도 같은 특산물이 있어요. 예를 들어 ‘김포 평화 생태 걷기 축제’에 주민이 직접 운영하는 체험 부스, 자전거 코스, 지역 농산물 장터를 넣고, 대중 가수 초청 대신 마을 공동체가 함께 준비하면 예산도 아끼면서 해마다 이어 갈 수 있어요.'
-    },
-    {
-      id: 's5', no: 7, tag: '논술 3 · 반대 입장 생각하고 보완하기', sub: '', pts: 20,
-      prompt: '<div class="partlab">반대 입장 생각해 보기 · 10점</div>'
-        + '<div>“굳이 통합하면 우리 동네 이름이 사라지잖아요!”라고 걱정하는 주민(또는 내 생각과 반대 입장인 사람)의 처지에서 생각해 보시오. ① 그 사람이 가장 억울하거나 걱정되는 점 한 가지는 무엇인가? ② 그 마음을 달래며 내 생각을 받아들이게 하려면 어떤 말부터 꺼내면 좋을까?</div>'
-        + '<div class="partlab">내 주장 보완하기 · 10점</div>'
-        + '<div>이제 스스로 반대 입장이 되어 보시오. ① 앞에서 쓴 내 주장·대안의 문제점은 무엇인가? ② 그것을 보완할 방법을 쓰시오.</div>',
-      rubric: [
-        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '억울·걱정 — 반대 입장의 주민이 가장 억울하거나 걱정되는 점 1가지를 알맞게 짚었는가?', plain: '반대 입장 ① 억울·걱정' },
-        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '달래는 첫마디 — 상대를 나무라지 않고 마음을 달래며 내 생각을 꺼내는 첫말을 썼는가?', plain: '반대 입장 ② 달래는 첫마디' },
-        { w: 5, g: '내 주장 보완하기 · 10점', html: '내 주장의 문제점 — 스스로 반대 입장이 되어 앞에서 쓴 내 주장·대안의 문제점을 찾았는가?', plain: '주장 보완 ① 내 주장의 문제점' },
-        { w: 5, g: '내 주장 보완하기 · 10점', html: '보완 방법 — 그 문제점을 줄이거나 고칠 현실적인 방법을 썼는가?', plain: '주장 보완 ② 보완 방법' }
-      ],
-      guide: '“우리 동네 이름이 사라질까 봐 걱정되는 마음 충분히 이해해요”처럼 상대의 자부심을 먼저 인정해 주세요. 그다음 부여와 공주의 ‘세계대백제전’처럼 주제가 비슷한 축제를 통합하면 한정된 예산을 효율적으로 써서 내용이 더 풍성해진다는 점을 말하고, 스스로 반대 입장이 되어 “이름이 사라지면 주민들의 자긍심이 떨어질 수 있다”는 문제점을 찾아 ‘두 동네 이름을 함께 넣는 축제 이름’, ‘동네별 코너를 따로 두기’ 같은 보완책을 쓰면 좋아요.'
-    },
-    {
-      id: 's8', no: 8, tag: '논술 4 · 비슷한 사례 고르기', sub: '', pts: 6,
+      id: 's8', no: 5, idx: 3, tag: '서술 3 · 비슷한 사례 고르기', sub: '', pts: 6,
       seeds: [
         '동네마다 비슷한 빛축제·거리 행사만 따라 여는 문제',
         '예산만 많이 쓰고 주민이 외면하는 썰렁한 축제 문제',
@@ -135,6 +97,44 @@
     }
   ];
 
+  // ===== Section C · 논술형 3문항 (총 60점: 내 주장과 이유 20 + 해결 방법 제안 20 + 반대 입장 생각하고 보완하기 20 · 요소별 부분점수) =====
+  var SUBJ = [
+    {
+      id: 's3', no: 6, tag: '논술 1 · 내 주장과 이유', sub: '', pts: 20,
+      prompt: '윗글은 지역 축제를 내실화하려면 ‘지역만의 개성’과 ‘효율적 운영’이 필요하다고 합니다. “축제는 다른 지역처럼 대중 공연과 먹거리 판매로 열면 그만”이라는 주장을 비롯해, 글에서 따져 볼 부분을 골라 자신의 생각과 근거를 논리적으로 쓰시오.',
+      rubric: [
+        { w: 7, html: '따져 볼 부분 짚기 — 대중 공연·먹거리 판매만 하는 축제, 또는 윗글의 주장에서 따져 볼 부분을 정확히 짚었는가?', plain: '따져 볼 부분 짚기 — 글에서 따져 볼 부분을 정확히 짚었는가?' },
+        { w: 7, html: '근거·이유 연결 — 윗글의 사례(안동민속축제·강릉단오제·조선통신사 축제, 세계대백제전 등)나 내용을 근거로 이유를 이어 썼는가?', plain: '근거·이유 연결 — 윗글의 사례·내용을 근거로 이유를 이어 썼는가?' },
+        { w: 6, html: '분명한 주장과 이유 — 내 입장이 분명하게 드러나고 설득력 있게 정리했는가?', plain: '분명한 주장과 이유 — 내 입장이 분명하고 설득력 있게 정리했는가?' }
+      ],
+      guide: '대중 공연과 먹거리 판매만 하는 축제는 어느 지역이나 비슷해져 ‘지역 주민의 단합’과 ‘지역 경제 활성화’라는 본래 역할을 못 하고, 축제 수가 늘수록 한정된 예산이 나뉘어 낭비돼요. 안동민속축제·강릉단오제처럼 그 지역 전통문화를 살린 사례나 부여·공주의 세계대백제전처럼 주제가 비슷한 축제를 통합한 사례를 근거로 붙여 내 생각을 분명히 쓰면 좋아요.'
+    },
+    {
+      id: 's4', no: 7, tag: '논술 2 · 해결 방법 제안', sub: '', pts: 20,
+      prompt: '지역 축제를 내실 있게 만드는 새로운 방법이나 아이디어를 하나 제안하시오. 예를 들어 김포만의 축제를 기획하거나 한정된 예산으로 축제를 알차게 운영할 방법을 새롭게 제안하고, 왜 좋은지 쓰시오.',
+      rubric: [
+        { w: 6, html: '지문 속 문제와 맞닿은 대안 — 지역 축제가 비슷해지거나 예산이 부족한 문제를 해결하려는 제안인가?', plain: '지문 속 문제와 맞닿은 대안' },
+        { w: 8, html: '새롭고 구체적인 아이디어 — 지문에 없는 새롭고 구체적인 프로그램·방법·장치를 넣었는가?', plain: '새롭고 구체적인 아이디어' },
+        { w: 6, html: '기대되는 효과·장점 — 그 아이디어가 왜 좋은지, 지역에 어떤 도움이 되는지 설명했는가?', plain: '기대되는 효과·장점' }
+      ],
+      guide: '김포는 한강 하구와 평화·생태 자원, 덕포진·문수산성·애기봉 평화 전망대 같은 역사·평화 자원, 김포금쌀·포도 같은 특산물이 있어요. 예를 들어 ‘김포 평화 생태 걷기 축제’에 주민이 직접 운영하는 체험 부스, 자전거 코스, 지역 농산물 장터를 넣고, 대중 가수 초청 대신 마을 공동체가 함께 준비하면 예산도 아끼면서 해마다 이어 갈 수 있어요.'
+    },
+    {
+      id: 's5', no: 8, tag: '논술 3 · 반대 입장 생각하고 보완하기', sub: '', pts: 20,
+      prompt: '<div class="partlab">반대 입장 생각해 보기 · 10점</div>'
+        + '<div>“굳이 통합하면 우리 동네 이름이 사라지잖아요!”라고 걱정하는 주민(또는 내 생각과 반대 입장인 사람)의 처지에서 생각해 보시오. ① 그 사람이 가장 억울하거나 걱정되는 점 한 가지는 무엇인가? ② 그 마음을 달래며 내 생각을 받아들이게 하려면 어떤 말부터 꺼내면 좋을까?</div>'
+        + '<div class="partlab">내 주장 보완하기 · 10점</div>'
+        + '<div>이제 스스로 반대 입장이 되어 보시오. ① 앞에서 쓴 내 주장·대안의 문제점은 무엇인가? ② 그것을 보완할 방법을 쓰시오.</div>',
+      rubric: [
+        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '억울·걱정 — 반대 입장의 주민이 가장 억울하거나 걱정되는 점 1가지를 알맞게 짚었는가?', plain: '반대 입장 ① 억울·걱정' },
+        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '달래는 첫마디 — 상대를 나무라지 않고 마음을 달래며 내 생각을 꺼내는 첫말을 썼는가?', plain: '반대 입장 ② 달래는 첫마디' },
+        { w: 5, g: '내 주장 보완하기 · 10점', html: '내 주장의 문제점 — 스스로 반대 입장이 되어 앞에서 쓴 내 주장·대안의 문제점을 찾았는가?', plain: '주장 보완 ① 내 주장의 문제점' },
+        { w: 5, g: '내 주장 보완하기 · 10점', html: '보완 방법 — 그 문제점을 줄이거나 고칠 현실적인 방법을 썼는가?', plain: '주장 보완 ② 보완 방법' }
+      ],
+      guide: '“우리 동네 이름이 사라질까 봐 걱정되는 마음 충분히 이해해요”처럼 상대의 자부심을 먼저 인정해 주세요. 그다음 부여와 공주의 ‘세계대백제전’처럼 주제가 비슷한 축제를 통합하면 한정된 예산을 효율적으로 써서 내용이 더 풍성해진다는 점을 말하고, 스스로 반대 입장이 되어 “이름이 사라지면 주민들의 자긍심이 떨어질 수 있다”는 문제점을 찾아 ‘두 동네 이름을 함께 넣는 축제 이름’, ‘동네별 코너를 따로 두기’ 같은 보완책을 쓰면 좋아요.'
+    }
+  ];
+
   TOTALQ = MCQ.length + SHORT.length + SUBJ.length;
 
   // ===== 상태 =====
@@ -149,6 +149,11 @@
     SHORT.forEach(function (s) {
       d.strokes[s.id] = [];
       d.rubric[s.id] = s.rubric.map(function () { return ''; });
+      // 사례 씨앗 카드(서술 3) — 자가 체크·피드백도 저장 (Section C에서 이동, 기존 저장 데이터 그대로 호환)
+      if (s.seeds && s.seeds.length) {
+        d.selfchk[s.id] = s.rubric.map(function () { return false; });
+        d.feedback[s.id] = '';
+      }
     });
     SUBJ.forEach(function (s) {
       d.strokes[s.id] = [];
@@ -194,12 +199,16 @@
     });
     SHORT.forEach(function (sq) {
       var id = sq.id;
+      if (sq.seeds && s.selfchk && Array.isArray(s.selfchk[id])) {
+        for (var i = 0; i < d.selfchk[id].length; i++) d.selfchk[id][i] = !!s.selfchk[id][i];
+      }
       if (s.rubric && Array.isArray(s.rubric[id])) {
         for (var j = 0; j < d.rubric[id].length; j++) {
           var v = s.rubric[id][j];
           d.rubric[id][j] = (v === 'o' || v === 't' || v === 'x') ? v : '';
         }
       }
+      if (sq.seeds && s.feedback && typeof s.feedback[id] === 'string') d.feedback[id] = s.feedback[id].slice(0, 500);
     });
     if (s.bonus === '0' || s.bonus === '1' || s.bonus === '2' || s.bonus === '3') d.bonus = s.bonus;
     if (s.feedback && typeof s.feedback.bonus === 'string') d.feedback.bonus = s.feedback.bonus.slice(0, 500);
@@ -1028,7 +1037,58 @@
 
   function shortHtml(s) {
     var n = strokesOf(s.id).length;
+    var seedCard = !!(s.seeds && s.seeds.length);
     var h = '<div class="card scard shcard" id="card_' + s.id + '">';
+    if (seedCard) {
+      // 사례 씨앗 카드(서술 3) — Section C에서 이동: 씨앗 고르기·📰 기사 링크·채점 요소·자가 체크까지 그대로 유지
+      var scN = subjSelfCount(s.id), scM = s.rubric.length;
+      h += '<div class="qhead"><span class="qno sh">' + s.no + '</span><span class="qtag lit">' + s.tag + '</span>'
+        + '<span class="qpts">[' + s.pts + '점]</span>'
+        + '<span class="qms">'
+        +   '<span class="qm sc' + (scN ? ' on' : '') + '" id="scbadge_' + s.id + '">자가 체크 ' + scN + '/' + scM + '</span>'
+        +   '<span class="qm ' + (n ? 'o' : 'none') + '" id="badge_' + s.id + '">' + (n ? '✍️ 작성 완료' : '아직 안 씀') + '</span>'
+        + '</span></div>';
+      h += '<div class="seedbox" role="radiogroup" aria-label="사례 씨앗 고르기">'
+        + '<div class="seedh"><b>🌱 사례 씨앗</b><small>이 글과 가장 닮은 사례 하나를 눌러 고르세요 · 자동 저장</small></div><div class="seeds">';
+      s.seeds.forEach(function (t, i) {
+        var on = ST.seedIdx === i;
+        var lk = (s.seedLinks && s.seedLinks[i]) || '';
+        h += '<div class="seedrow" role="presentation">'
+          + '<button type="button" class="seedbtn' + (on ? ' on' : '') + '" data-seed="' + i + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">'
+          + '<span class="seedn">' + (i + 1) + '</span><span class="seedt">' + esc(t) + '</span>'
+          + (on ? '<span class="seedchk">✓ 고름</span>' : '') + '</button>'
+          + (lk ? '<a class="seedlnk" href="' + esc(lk) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t) + ' 관련 기사 새 창에서 열기">📰 기사 ↗</a>' : '')
+          + '</div>';
+      });
+      h += '</div></div>';
+      h += '<div class="qstem sp">' + shortPromptHtml(s.prompt) + '</div>';
+      h += '<div class="rubble"><div class="rbh"><span>📌 채점 요소</span><small>' + s.pts + '점 · 요소마다 점수가 따로 있어요</small></div><ol class="rblist">';
+      s.rubric.forEach(function (r, i) {
+        h += '<li><div class="rbrow1"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></div></li>';
+      });
+      h += '</ol></div>';
+      h += '<div class="penwrap"><canvas id="cv_' + s.id + '" role="img" aria-label="' + s.no + '번 서술형 답안 칸"></canvas></div>';
+      h += '<div class="pentools" data-tools="' + s.id + '">'
+        + '<button type="button" data-act="pen" data-pad="' + s.id + '">✏️ 펜</button>'
+        + '<button type="button" data-act="erase" data-pad="' + s.id + '">🧽 지우개</button>'
+        + '<button type="button" data-act="undo" data-pad="' + s.id + '">↶ 되돌리기</button>'
+        + '<button type="button" data-act="clear" data-pad="' + s.id + '">전체 지우기</button>'
+        + '<span class="pstat" id="stat_' + s.id + '"></span>'
+        + '</div>';
+      h += '<div class="penhint">펜으로만 써져요 · 손가락으로는 위아래 스크롤</div>';
+      h += '<div class="selfchk" data-sc="' + s.id + '">'
+        + '<div class="sc-h"><b>제출 전 자가 체크</b><span id="scnt_' + s.id + '">자가 체크 ' + scN + '/' + scM + '</span></div>';
+      s.rubric.forEach(function (r, i) {
+        var on = selfVal(s.id, i);
+        h += '<button type="button" class="sck' + (on ? ' on' : '') + '" data-sc="' + s.id + '" data-si="' + i + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">'
+          + '<span class="box">' + (on ? '☑' : '☐') + '</span>'
+          + '<span class="sct"><b>요소 ' + (i + 1) + ' · ' + r.w + '점</b> ' + r.html + '</span>'
+          + '</button>';
+      });
+      h += '</div>';
+      h += '</div>';
+      return h;
+    }
     h += '<div class="qhead"><span class="qno sh">' + s.no + '</span><span class="qtag sh">서술형 ' + s.idx + '</span>'
       + '<span class="qpts">[' + s.pts + '점]</span>'
       + '<span class="qms">'
@@ -1051,17 +1111,23 @@
 
   function shortGradeHtml() {
     var h = '<div class="rbtable shtable" id="shtable">';
-    h += '<div class="rbttl">✍️ 서술형 채점표 <small>(서술형 ' + shortMax() + '점 · 문항당 ' + (SHORT[0] ? SHORT[0].pts : 15) + '점)</small></div>';
+    h += '<div class="rbttl">✍️ 서술형 채점표 <small>(서술형 ' + shortMax() + '점 · ' + SHORT.map(function (s) { return s.pts; }).join(' + ') + '점)</small></div>';
     h += '<div class="rblegend">문제 안의 점수 부분마다 <b>○ 충분</b>(만점) / <b>△ 보완</b>(절반·반올림) / <b>× 미포함</b>(0점) · 같은 칩을 다시 누르면 <b>대기</b>로 돌아가요.</div>';
     SHORT.forEach(function (s) {
       var gN = subjScoredCount(s), gS = subjScore(s);
+      var seedCard = !!(s.seeds && s.seeds.length);
+      var ttl = seedCard ? String(s.tag).split(' · ').slice(1).join(' · ') : '';
+      var scM = s.rubric.length, scN = subjSelfCount(s.id);
       h += '<div class="rbq" id="rbq_' + s.id + '">';
-      h += '<div class="rbqh"><b>서술형 ' + s.idx + ' · ' + s.no + '번</b><span class="qpts">' + s.pts + '점</span>'
+      h += '<div class="rbqh"><b>서술형 ' + s.idx + ' · ' + s.no + '번' + (ttl ? ' · ' + ttl : '') + '</b><span class="qpts">' + s.pts + '점</span>'
+        + (seedCard ? '<span class="rbselfsum" id="rbselfsum_' + s.id + '">자가 체크 ' + scN + '/' + scM + '</span>' : '')
         + '<span class="rbsum" id="rbsum_' + s.id + '">' + (gN ? (gS + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점')) + '</span></div>';
       s.rubric.forEach(function (r, i) {
-        var v = rubricVal(s.id, i);
+        var v = rubricVal(s.id, i), sc = selfVal(s.id, i);
         h += '<div class="rbrow" data-rq="' + s.id + '" data-ri="' + i + '">'
-          + '<div class="rbe"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></div>'
+          + '<div class="rbe"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span>'
+          + (seedCard ? '<span class="rbself' + (sc ? ' on' : '') + '" id="rbself_' + s.id + '_' + i + '">자가 ' + (sc ? '✓' : '—') + '</span>' : '')
+          + '</div>'
           + '<div class="rbctl"><span class="rbchips">'
           + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="o" title="○ 충분 (만점)" aria-label="○ 충분"' + (v === 'o' ? ' class="on"' : '') + '>○</button>'
           + '<button type="button" data-rq="' + s.id + '" data-ri="' + i + '" data-v="t" title="△ 보완 (절반·반올림)" aria-label="△ 보완"' + (v === 't' ? ' class="on"' : '') + '>△</button>'
@@ -1069,6 +1135,9 @@
           + '</span><span class="rstate' + (v ? ' on' : '') + '" id="rbstate_' + s.id + '_' + i + '">' + gradeLabel(r.w, v) + '</span></div>'
           + '</div>';
       });
+      if (seedCard && ST.submitted) h += '<div class="rexp rbexp"><b>해설 · 이렇게 쓰면 좋아요</b>' + s.guide + '</div>';
+      if (seedCard) h += '<div class="rbfb"><label class="fbn" for="fb_' + s.id + '">✍️ 피드백 코멘트 (입력하면 자동 저장)</label>'
+        + '<textarea id="fb_' + s.id + '" data-fb="' + s.id + '" placeholder="아빠·선생님 한 줄 피드백을 적어 주세요 (자동 저장)">' + esc(ST.feedback[s.id] || '') + '</textarea></div>';
       h += '</div>';
     });
     h += '</div>';
@@ -1199,7 +1268,7 @@
   function submitHtml() {
     var h = '<div class="card fcard" id="rescard">';
     h += '<div class="ftitle">📊 채점 · 피드백 결과 카드</div>';
-    h += '<div class="fdesc">객관식 ' + MCQ.length + '문항(' + mcqMax() + '점)은 고르는 즉시, 서술형 2문항(' + shortMax() + '점)과 논술형 4문항(' + subjMax() + '점)은 아래 채점표에서 ○ / △ / ×로 채점하면 바로 계산돼요. 선택 보너스(+3점)는 쓴 경우에만 0 / +1 / +2 / +3 중에서 골라 주세요.</div>';
+    h += '<div class="fdesc">객관식 ' + MCQ.length + '문항(' + mcqMax() + '점)은 고르는 즉시, 서술형 ' + SHORT.length + '문항(' + shortMax() + '점)과 논술형 ' + SUBJ.length + '문항(' + subjMax() + '점)은 아래 채점표에서 ○ / △ / ×로 채점하면 바로 계산돼요. 선택 보너스(+3점)는 쓴 경우에만 0 / +1 / +2 / +3 중에서 골라 주세요.</div>';
     h += '<div class="fmiss" id="fmiss"></div>';
     h += '<button type="button" class="go" id="btnGrade">' + (ST.submitted ? '↻ 다시 채점 · 결과 새로 보기' : '채점 · 결과 보기') + '</button>';
     h += resultHtml();
@@ -1222,10 +1291,10 @@
     h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 ' + MCQ.length + '문항 (' + mcqMax() + '점)</b><small>원문 그대로 — 설명하는 방법 · 요약한 내용 점검 (각 5점)</small></div>';
     MCQ.forEach(function (q) { h += mcqHtml(q); });
 
-    h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 2문항 (' + shortMax() + '점)</b><small>12점 + 12점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
+    h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 ' + SHORT.length + '문항 (' + shortMax() + '점)</b><small>' + SHORT.map(function (s) { return s.pts; }).join(' + ') + '점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
     SHORT.forEach(function (s) { h += shortHtml(s); });
 
-    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 4문항 (' + subjMax() + '점)</b><small>20 + 20 + 20 + 사례 6 · 내 주장과 이유 · 해결 방법 제안 · 반대 입장 생각하고 보완하기 · 비슷한 사례 고르기</small></div>';
+    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 ' + SUBJ.length + '문항 (' + subjMax() + '점)</b><small>' + SUBJ.map(function (s) { return s.pts; }).join(' + ') + ' · 내 주장과 이유 · 해결 방법 제안 · 반대 입장 생각하고 보완하기</small></div>';
     SUBJ.forEach(function (s) { h += subjHtml(s); });
 
     h += '<div class="sect"><span class="sectn">선택 보너스</span><b>학교나 집에서 본 장면 (+3점 · 선택)</b><small>안 써도 감점 없음 · 잘 쓰면 최대 +3점 보너스</small></div>';
@@ -1361,7 +1430,7 @@
       });
     });
     syncMode();
-    SHORT.forEach(function (s) { updatePadUI(s.id); });
+    SHORT.forEach(function (s) { updatePadUI(s.id); if (s.seeds && s.seeds.length) refreshSelfUI(s.id); });
     SUBJ.forEach(function (s) { updatePadUI(s.id); refreshSelfUI(s.id); });
     updatePadUI('bonus');
     refreshBonusUI();
@@ -1698,6 +1767,7 @@
       var scLbl = gN ? (gS + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점');
       var headTxt = isShort ? ('서술형 ' + s.idx + ' · ' + s.no + '번  [' + scLbl + ']')
         : (s.no + '번 · ' + s.tag + (s.sub ? ' (' + s.sub + ')' : '') + '  [' + scLbl + ']');
+      var seedCard = isShort && !!(s.seeds && s.seeds.length);
       items.push({ t: 'head', text: headTxt, y: y });
       y += 42;
       if (s.seeds && s.seeds.length) {
@@ -1723,7 +1793,7 @@
         var gl = v === 'o' ? ('○ 충분 (' + r.w + '/' + r.w + '점)')
           : v === 't' ? ('△ 보완 (' + Math.round(r.w / 2) + '/' + r.w + '점)')
           : v === 'x' ? ('× 미포함 (0/' + r.w + '점)') : '채점 대기';
-        var lineTxt = isShort
+        var lineTxt = (isShort && !seedCard)
           ? ('요소 ' + (i + 1) + ' [' + r.w + '점] ' + r.html + '  —  채점 ' + gl)
           : ('채점 요소 ' + (i + 1) + ' [' + r.w + '점] ' + (r.plain || stripTags(r.html)) + '  —  자가 ' + (sc ? '✓' : '—') + ' · 채점 ' + gl);
         var rl = wrapLines(scratch, lineTxt, W - PX * 2, '20px ' + F);
@@ -1769,7 +1839,7 @@
     }
 
     addText('2019 평가원 중3 국어 [22~23] 지역 축제 내실화', 'bold 32px ' + F, '#1d2430', 44, 6);
-    addText('내 손글씨 답안 (서술형 3~4번 · 논술형 5~8번 · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
+    addText('내 손글씨 답안 (서술형 3~5번 · 논술형 6~8번 · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
     var subAny = anySubjScored(), shAny = anyShortScored(), scoredAny = (subAny || shAny);
     addText('객관식 점수: ' + mcqScore() + ' / ' + mcqMax() + '점   ·   서술형 점수: ' + (shAny ? (shortTotal() + ' / ' + shortMax() + '점') : '채점 대기 / ' + shortMax() + '점'), 'bold 24px ' + F, '#2d5bb8', 36, 0);
     addText('논술형 점수: ' + (subAny ? (subjTotal() + ' / ' + subjMax() + '점') : '채점 대기 / ' + subjMax() + '점')
@@ -1844,7 +1914,7 @@
     var area = document.getElementById('expArea');
     if (!area) return;
     var anyStroke = SHORT.concat(SUBJ).some(function (s) { return strokesOf(s.id).length > 0; }) || strokesOf('bonus').length > 0;
-    if (!anyStroke) { alert('아직 손글씨로 쓴 답안이 없어요. 서술형 3~4번·논술형 5~7번·선택 보너스 칸에 먼저 써 줘.'); return; }
+    if (!anyStroke) { alert('아직 손글씨로 쓴 답안이 없어요. 서술형 3~5번·논술형 6~8번·선택 보너스 칸에 먼저 써 줘.'); return; }
     var c = buildCombinedPng();
     var fname = '국어_지역축제_답안_' + ymd() + '.png';
     c.toBlob(function (blob) {
