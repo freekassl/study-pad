@@ -120,7 +120,8 @@
   function defaultState() {
     var d = {
       v: 1, fs: 18, pick: {}, strokes: {}, submitted: false,
-      selfchk: {}, rubric: {}, feedback: {}, bonus: ''
+      selfchk: {}, rubric: {}, feedback: {}, bonus: '',
+      retestUsed: false, retest: { mcq: {}, sub: {}, rewrite: {} }
     };
     d.strokes.bonus = [];
     d.feedback.bonus = '';
@@ -181,6 +182,38 @@
     });
     if (s.bonus === '0' || s.bonus === '1' || s.bonus === '2' || s.bonus === '3') d.bonus = s.bonus;
     if (s.feedback && typeof s.feedback.bonus === 'string') d.feedback.bonus = s.feedback.bonus.slice(0, 500);
+    // 재시험·보완 상태 (없으면 빈 값 그대로 → 기존 저장 데이터 100% 호환)
+    d.retestUsed = !!s.retestUsed;
+    if (s.retest && typeof s.retest === 'object') {
+      if (s.retest.mcq && typeof s.retest.mcq === 'object') {
+        Object.keys(s.retest.mcq).forEach(function (k) {
+          if (/^q\d+$/.test(k) && (s.retest.mcq[k] === 'active' || s.retest.mcq[k] === 'done')) d.retest.mcq[k] = s.retest.mcq[k];
+        });
+      }
+      if (s.retest.sub && typeof s.retest.sub === 'object') {
+        Object.keys(s.retest.sub).forEach(function (sid) {
+          var arr = s.retest.sub[sid];
+          if (!Array.isArray(arr)) return;
+          d.retest.sub[sid] = arr.map(function (x) {
+            if (!x || typeof x !== 'object') return null;
+            return {
+              mode: (x.mode === 'missing' || x.mode === 'fix') ? x.mode : '',
+              done: !!x.done,
+              hint: typeof x.hint === 'string' ? x.hint.slice(0, 400) : ''
+            };
+          });
+        });
+      }
+      if (s.retest.rewrite && typeof s.retest.rewrite === 'object') {
+        Object.keys(s.retest.rewrite).forEach(function (k) {
+          if (Array.isArray(s.retest.rewrite[k])) {
+            d.retest.rewrite[k] = s.retest.rewrite[k].filter(function (st) {
+              return st && st.kind === 'pen' && Array.isArray(st.pts) && st.pts.length;
+            });
+          }
+        });
+      }
+    }
     return d;
   }
   function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} }
@@ -254,6 +287,456 @@
   }
   function stripTags(s) {
     return String(s == null ? '' : s).replace(/<br\s*\/?>/gi, ' ').replace(/<\/div>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  // ===== 95점 통과 기준 + 재시험·감점 보완 루프 =====
+  var PASS_LINE = 95;
+  var RTXT = {
+    modeMissing: '누락(아예 안 씀)',
+    modeFix: '틀림/보완 필요',
+    missMsg: '아예 빠진 내용이에요! 기존 답에 이 부분만 덧붙여 쓰면 점수를 받을 수 있어요.',
+    missLabel: '추가·수정한 답 쓰기',
+    fixMsg: '조금만 더 고치면 됩니다. 아래 친절한 힌트를 보고, 왜 아쉬웠는지와 고쳐 쓴 답을 펜으로 써 보세요.',
+    hintLabel: '✍️ 친절 힌트 (선생님·학부모 작성 · 자동 저장)',
+    hintPh: '예: 어디가 아쉬운지, 어떤 방향으로 고치면 좋을지 친절하게 적어 주세요',
+    fixC1: '① 내가 틀린(아쉬운) 이유 쓰기',
+    fixC2: '② 고쳐 쓴 맞는 답',
+    doneBtn: '보완 완료(점수 반영)',
+    doneTag: '✅ 보완 완료 · 점수 반영됨',
+    keepNote: '원래 쓴 답은 지워지지 않습니다. 보완 완료를 누르면 이 요소가 ○ 만점으로 바뀌어 점수에 바로 반영됩니다.',
+    doneNote: '보완한 답은 PNG 합본에도 함께 들어갑니다.',
+    areaNote: '감점된 부분을 다시 써서 95점을 넘기면 최종 통과입니다!',
+    retryHelp: '👉 재시험·보완으로 95점을 넘겨도 최종 통과입니다. 천천히 다시 해 보세요.',
+    passNote: '한 번에 기준 95점을 넘겼습니다. 정말 잘했습니다! 🎉',
+    retestPassNote: '다시 풀고 보완까지 마쳐 통과했습니다. 정말 잘했습니다! 🎉',
+    progressNote: '모든 문항을 채점하면 통과 여부가 나옵니다. (통과 기준 95점)',
+    mcRetryHelp: '틀린 문제는 <b>이 문제 다시 풀기</b>로 정답을 가리고 한 번 더 고를 수 있습니다. 맞히면 점수가 바로 올라갑니다.',
+    mcActiveHelp: '위 문제 카드에서 정답을 다시 골라 보세요. (정답은 아직 가려 두었습니다)',
+    mcActiveWrong: '🔄 아직 정답이 아닙니다 — 정답은 아직 가려 두었습니다. 다시 골라 보세요.',
+    mcActiveFirst: '🔄 다시 풀기 — 정답을 가렸습니다. 다시 골라 보세요!',
+    mcDoneMsg: '🎉 다시 풀어 맞혔습니다! (+{pts}점 · 재시험)',
+    mcDoneNote: '다시 풀기로 맞혔습니다. 이제 이 문항 점수가 합계에 들어갔습니다.',
+    hintDefault: function (nm) { return '‘' + nm + '’ 부분이 조금 아쉬워요. 내가 쓴 답에서 어떤 점을 보완하면 좋을지 생각하며 다시 써 보세요.'; }
+  };
+
+  function gradedMcqCount() {
+    var n = 0; MCQ.forEach(function (q) { if (ST.pick[q.id] || ST.submitted) n++; }); return n;
+  }
+  function gradedShortCount() { var n = 0; SHORT.forEach(function (s) { n += subjScoredCount(s); }); return n; }
+  function shortRubricMax() { var n = 0; SHORT.forEach(function (s) { n += s.rubric.length; }); return n; }
+  function gradedSubjCount() { var n = 0; SUBJ.forEach(function (s) { n += subjScoredCount(s); }); return n; }
+  function subjRubricMax() { var n = 0; SUBJ.forEach(function (s) { n += s.rubric.length; }); return n; }
+  function gradedAllCount() { return gradedMcqCount() + gradedShortCount() + gradedSubjCount(); }
+  function rubricAllCount() { return MCQ.length + shortRubricMax() + subjRubricMax(); }
+  function allRequiredGraded() {
+    return gradedMcqCount() === MCQ.length && gradedShortCount() === shortRubricMax() && gradedSubjCount() === subjRubricMax();
+  }
+  function passStatus() {
+    if (!allRequiredGraded()) return { kind: 'progress', label: '채점 진행 중 · 통과 기준 ' + PASS_LINE + '점', remain: 0 };
+    var tot = finalScore();
+    if (tot >= PASS_LINE) {
+      if (ST.retestUsed) return { kind: 'retestpass', label: '🎉 재시험 통과! (기준 ' + PASS_LINE + '점 달성)', remain: 0 };
+      return { kind: 'pass', label: '🎉 통과! (기준 ' + PASS_LINE + '점 달성)', remain: 0 };
+    }
+    return { kind: 'retry', label: '🔁 보완 필요 · ' + PASS_LINE + '점까지 ' + (PASS_LINE - tot) + '점 남음', remain: PASS_LINE - tot };
+  }
+  function passKickText() {
+    if (passStatus().kind === 'progress') return '통과 기준 ' + PASS_LINE + '점 · 채점 ' + gradedAllCount() + '/' + rubricAllCount() + '항목';
+    return '통과 기준 ' + PASS_LINE + '점 · 현재 합계 ' + finalScore() + ' / 100점';
+  }
+  function passNoteHtml(st) {
+    if (st.kind === 'retry') return RTXT.retryHelp;
+    if (st.kind === 'retestpass') return RTXT.retestPassNote;
+    if (st.kind === 'pass') return RTXT.passNote;
+    return RTXT.progressNote;
+  }
+  function findItem(sid) {
+    var f = null;
+    SHORT.forEach(function (s) { if (s.id === sid) f = s; });
+    SUBJ.forEach(function (s) { if (s.id === sid) f = s; });
+    return f;
+  }
+  function retestEntry(sid, ri) {
+    var arr = ST.retest.sub[sid];
+    return (arr && arr[ri]) ? arr[ri] : null;
+  }
+  function ensureRetestEntry(sid, ri, defMode) {
+    if (!Array.isArray(ST.retest.sub[sid])) ST.retest.sub[sid] = [];
+    var e = ST.retest.sub[sid][ri];
+    if (!e || typeof e !== 'object') e = ST.retest.sub[sid][ri] = { mode: '', done: false, hint: '' };
+    if (!e.mode) e.mode = defMode || '';
+    return e;
+  }
+  function defaultRetestMode(v) { return v === 'x' ? 'missing' : (v === 't' ? 'fix' : ''); }
+  function retestModeOf(sid, ri) {
+    var e = retestEntry(sid, ri), v = rubricVal(sid, ri);
+    if (e && e.mode) return e.mode;
+    return defaultRetestMode(v) || 'missing';
+  }
+  function rubricShortName(r) {
+    var t = String(r.plain || stripTags(r.html)).split(' — ')[0].trim();
+    if (t.length > 36) t = t.slice(0, 35) + '…';
+    return t;
+  }
+  function defaultHintFor(sid, ri) {
+    var s = findItem(sid); if (!s || !s.rubric[ri]) return '';
+    return RTXT.hintDefault(rubricShortName(s.rubric[ri]));
+  }
+  function effectiveHint(sid, ri) {
+    var e = retestEntry(sid, ri);
+    if (e && e.hint) return e.hint;
+    return defaultHintFor(sid, ri);
+  }
+  function rewriteStrokes(key) {
+    return (ST.retest.rewrite[key] || []).filter(function (s) { return s && s.kind === 'pen' && s.pts && s.pts.length; });
+  }
+  function retryJumpLinksHtml() {
+    var links = [];
+    if (ST.submitted) {
+      MCQ.forEach(function (q) {
+        var p = ST.pick[q.id] || '', rs = ST.retest.mcq[q.id] || '';
+        if (rs === 'done' || (p && p === q.ans)) return;
+        links.push('<a class="rjl" href="#card_' + q.id + '" data-jump="card_' + q.id + '">🔄 ' + q.no + '번 객관식 다시 풀기</a>');
+      });
+    }
+    SHORT.concat(SUBJ).forEach(function (s) {
+      var isShort = SHORT.indexOf(s) >= 0;
+      s.rubric.forEach(function (r, i) {
+        var v = rubricVal(s.id, i), e = retestEntry(s.id, i);
+        if (e && e.done) return;
+        if (v === 't' || v === 'x') {
+          var lbl = isShort ? ('서술형 ' + s.idx + ' · ' + s.no + '번') : (s.no + '번');
+          links.push('<a class="rjl" href="#retry_' + s.id + '_' + i + '" data-jump="retry_' + s.id + '_' + i + '">🔁 ' + lbl + ' 요소 ' + (i + 1) + ' 보완하기</a>');
+        }
+      });
+    });
+    if (!links.length) return '';
+    return '<span>바로 가기</span>' + links.join('');
+  }
+  function passBadgeHtml() {
+    var st = passStatus();
+    return '<div class="passbadge ' + st.kind + '" id="passBadge">'
+      + '<div class="pbkick" id="pbKick">' + esc(passKickText()) + '</div>'
+      + '<div class="pbmain" id="pbMain">' + esc(st.label) + '</div>'
+      + '<div class="pbnote" id="pbNote">' + passNoteHtml(st) + '</div>'
+      + '<div class="pblinks" id="pbLinks">' + retryJumpLinksHtml() + '</div>'
+      + '</div>';
+  }
+  function refreshPassUI() {
+    var box = document.getElementById('passBadge');
+    if (!box) return;
+    var st = passStatus();
+    box.className = 'passbadge ' + st.kind;
+    var k = document.getElementById('pbKick'); if (k) k.textContent = passKickText();
+    var m = document.getElementById('pbMain'); if (m) m.textContent = st.label;
+    var n = document.getElementById('pbNote'); if (n) n.innerHTML = passNoteHtml(st);
+    var l = document.getElementById('pbLinks'); if (l) l.innerHTML = retryJumpLinksHtml();
+  }
+  function rewritePadHtml(key, label) {
+    var l = String(label).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    return '<div class="rwlab"><b>' + label + '</b><small>✏️ 펜으로만 써져요 · 손가락으로는 스크롤</small></div>'
+      + '<div class="penwrap rwpen"><canvas id="cv_rw_' + key + '" role="img" aria-label="' + l + '"></canvas></div>'
+      + '<div class="pentools rtools">'
+      +   '<button type="button" data-rwact="pen" data-rwkey="' + key + '">✏️ 펜</button>'
+      +   '<button type="button" data-rwact="erase" data-rwkey="' + key + '">🧽 지우개</button>'
+      +   '<button type="button" data-rwact="undo" data-rwkey="' + key + '">↶ 되돌리기</button>'
+      +   '<button type="button" data-rwact="clear" data-rwkey="' + key + '">전체 지우기</button>'
+      +   '<span class="pstat" id="stat_rw_' + key + '"></span>'
+      + '</div>';
+  }
+  function retryBoxHtml(s, r, i, isShort, v, completed) {
+    var sid = s.id, key = sid + '_' + i;
+    var e = retestEntry(sid, i);
+    var mode = completed ? ((e && e.mode) || defaultRetestMode(v) || 'missing') : retestModeOf(sid, i);
+    var itemLbl = isShort ? ('서술형 ' + s.idx + ' · ' + s.no + '번') : (s.no + '번 · ' + s.tag);
+    var nowTxt = completed ? ('✅ 보완 완료 · ○ ' + r.w + '/' + r.w + '점') : gradeLabel(r.w, v);
+    var h = '<div class="retrybox' + (completed ? ' done' : '') + '" id="retry_' + key + '">';
+    h += '<div class="rbhead"><span class="rbtag">🔁 감점 보완 · 다시 쓰기</span><b>' + itemLbl + ' · 요소 ' + (i + 1) + '</b>'
+      + '<span class="rnow' + (completed ? ' ok' : (v === 'x' ? ' bad' : ' warn')) + '">' + nowTxt + '</span></div>';
+    h += '<div class="rpart"><span class="rbi">' + (i + 1) + '</span><span class="rbt">' + r.html + '</span><span class="rbw">' + r.w + '점</span></div>';
+    if (completed) {
+      h += '<div class="rmsg okmsg">' + RTXT.doneTag + ' — 이 요소가 ○ ' + r.w + '/' + r.w + '점 만점으로 바뀌어 점수에 들어갔어요. ' + RTXT.doneNote + '</div>';
+    } else if (mode === 'missing') {
+      h += '<div class="rmsg missmsg">💛 ' + RTXT.missMsg + '</div>';
+    } else {
+      h += '<div class="rmsg fixmsg">🌱 ' + RTXT.fixMsg + '</div>';
+    }
+    h += '<div class="rmodes"><span class="rmlab">감점 이유</span>'
+      + '<button type="button" class="rmode' + (mode === 'missing' ? ' on' : '') + '" data-rmode="missing" data-rsid="' + sid + '" data-ri="' + i + '">' + RTXT.modeMissing + '</button>'
+      + '<button type="button" class="rmode' + (mode === 'fix' ? ' on' : '') + '" data-rmode="fix" data-rsid="' + sid + '" data-ri="' + i + '">' + RTXT.modeFix + '</button>'
+      + '</div>';
+    if (mode === 'missing') {
+      h += rewritePadHtml(key + '_m1', RTXT.missLabel);
+    } else {
+      h += '<div class="rhintbox"><label class="fbn" for="rhint_' + key + '">' + RTXT.hintLabel + '</label>'
+        + '<textarea id="rhint_' + key + '" class="rhint" data-rhint="1" data-rsid="' + sid + '" data-ri="' + i + '" placeholder="' + RTXT.hintPh + '">' + esc(effectiveHint(sid, i)) + '</textarea></div>';
+      h += rewritePadHtml(key + '_f1', RTXT.fixC1);
+      h += rewritePadHtml(key + '_f2', RTXT.fixC2);
+    }
+    if (!completed) h += '<div class="rbtns"><button type="button" class="rdonebtn" data-rdone="' + key + '">✅ ' + RTXT.doneBtn + '</button></div>';
+    if (!completed) h += '<div class="rnote2">' + RTXT.keepNote + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function retryAreaHtml() {
+    var rows = '';
+    SHORT.concat(SUBJ).forEach(function (s) {
+      var isShort = SHORT.indexOf(s) >= 0;
+      s.rubric.forEach(function (r, i) {
+        var v = rubricVal(s.id, i), e = retestEntry(s.id, i);
+        var completed = !!(e && e.done);
+        var deducted = (v === 't' || v === 'x');
+        if (!deducted && !completed) return;
+        rows += retryBoxHtml(s, r, i, isShort, v, completed);
+      });
+    });
+    if (ST.submitted) {
+      MCQ.forEach(function (q) {
+        var p = ST.pick[q.id] || '', rs = ST.retest.mcq[q.id] || '';
+        var good = p && p === q.ans;
+        if (rs === 'done') {
+          rows += '<div class="retrybox done" id="retry_' + q.id + '">'
+            + '<div class="rbhead"><span class="rbtag">🔄 객관식 재시험</span><b>' + q.no + '번</b><span class="rnow ok">✅ 다시 풀어 맞혔어요 · +' + q.pts + '점 (' + q.ans + ')</span></div>'
+            + '<div class="rmsg okmsg">' + RTXT.mcDoneNote + '</div>'
+            + '</div>';
+        } else if (!good) {
+          if (rs === 'active') {
+            rows += '<div class="retrybox" id="retry_' + q.id + '">'
+              + '<div class="rbhead"><span class="rbtag">🔄 객관식 재시험</span><b>' + q.no + '번</b><span class="rnow warn">🔄 다시 푸는 중</span></div>'
+              + '<div class="rmsg fixmsg">' + RTXT.mcActiveHelp + '</div>'
+              + '<div class="rbtns"><button type="button" class="rbtn" data-jump="card_' + q.id + '">⬆ ' + q.no + '번 문제로 가기</button></div>'
+              + '</div>';
+          } else {
+            rows += '<div class="retrybox" id="retry_' + q.id + '">'
+              + '<div class="rbhead"><span class="rbtag">🔄 객관식 재시험</span><b>' + q.no + '번</b><span class="rnow bad">' + (p ? ('✗ 내 답 ' + p + ' · +0점') : '안 고름 · +0점') + '</span></div>'
+              + '<div class="rmsg">' + RTXT.mcRetryHelp + '</div>'
+              + '<div class="rbtns"><button type="button" class="rbtn" data-mretry="' + q.id + '">🔄 이 문제 다시 풀기</button></div>'
+              + '</div>';
+          }
+        }
+      });
+    }
+    if (!rows) return '';
+    return '<div class="retrywrap" id="retryWrap">'
+      + '<div class="retryttl">🔁 감점 보완 · 다시 쓰기 <small>' + RTXT.areaNote + '</small></div>'
+      + rows + '</div>';
+  }
+  function updateRetryPadUI(key) {
+    var n = rewriteStrokes(key).length;
+    var st = document.getElementById('stat_rw_' + key);
+    if (st) st.textContent = n ? ('✍️ ' + n + '획 썼어요') : '아직 안 씀';
+  }
+  function initRewritePad(key, canvas) {
+    if (!canvas) return;
+    if (!Array.isArray(ST.retest.rewrite[key])) ST.retest.rewrite[key] = [];
+    var id = 'rw_' + key;
+    var pad = { id: id, canvas: canvas, cw: 0, ch: 0, dpr: 1, pid: null, erasing: false, eraseChanged: false, touchScroll: {} };
+    PADS[id] = pad;
+    pad.redraw = function () {
+      if (!canvas.width || !canvas.height) return;
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(pad.dpr, 0, 0, pad.dpr, 0, 0);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.cw, pad.ch);
+      ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 1;
+      for (var yy = 44; yy < pad.ch - 8; yy += 44) { ctx.beginPath(); ctx.moveTo(0, yy + 0.5); ctx.lineTo(pad.cw, yy + 0.5); ctx.stroke(); }
+      paintInk(ctx, rewriteStrokes(key), pad.cw, pad.ch);
+    };
+    pad.resize = function () {
+      var r = canvas.getBoundingClientRect();
+      pad.cw = Math.max(1, Math.round(r.width)); pad.ch = Math.max(1, Math.round(r.height));
+      pad.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var pw = Math.round(pad.cw * pad.dpr), ph = Math.round(pad.ch * pad.dpr);
+      if (canvas.width !== pw) canvas.width = pw;
+      if (canvas.height !== ph) canvas.height = ph;
+      pad.redraw();
+    };
+    pad.resize();
+    function arr() { if (!Array.isArray(ST.retest.rewrite[key])) ST.retest.rewrite[key] = []; return ST.retest.rewrite[key]; }
+    function pos(e) { return padPos(e, canvas.getBoundingClientRect()); }
+    function snap() { var hh = UNDO[id] = UNDO[id] || []; hh.push(arr().slice()); if (hh.length > 60) hh.shift(); }
+    function eraseAt(p) {
+      var r = canvas.getBoundingClientRect(), W = r.width || 1, H = r.height || 1;
+      var keep = arr().filter(function (s) {
+        var k = strokeK(s, W, H), px = p.u * k, py = p.v * k, pts = s.pts || [];
+        for (var i = 0; i < pts.length; i++) {
+          var a = pts[Math.max(0, i - 1)], b = pts[i];
+          if (segDist(px, py, a.u * k, a.v * k, b.u * k, b.v * k) <= ERASE_R) return false;
+        }
+        return true;
+      });
+      if (keep.length !== arr().length) { ST.retest.rewrite[key] = keep; pad.eraseChanged = true; }
+    }
+    canvas.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'pen') {
+        var palm = penDown > 0 || (Date.now() - lastPenTime) < 600;
+        if (e.pointerType === 'touch' && !palm && pad.touchScroll[e.pointerId] === undefined) pad.touchScroll[e.pointerId] = e.clientY;
+        e.preventDefault();
+        return;
+      }
+      if (pad.pid !== null) { e.preventDefault(); return; }
+      penDown++; lastPenTime = Date.now();
+      pad.pid = e.pointerId;
+      try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+      var p = pos(e), r = canvas.getBoundingClientRect();
+      if (MODE === 'erase') {
+        pad.erasing = true; pad.eraseChanged = false;
+        snap(); eraseAt(p); pad.redraw();
+      } else {
+        snap();
+        arr().push({ kind: 'pen', color: '#111111', w: PEN_W, ar: (r.width || 1) / (r.height || 1), pts: [p] });
+        pad.redraw();
+      }
+      e.preventDefault();
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (pad.touchScroll[e.pointerId] !== undefined) {
+        if (penDown > 0 || (Date.now() - lastPenTime) < 600) { delete pad.touchScroll[e.pointerId]; return; }
+        var rtEl = document.getElementById('right');
+        if (rtEl) rtEl.scrollTop += pad.touchScroll[e.pointerId] - e.clientY;
+        pad.touchScroll[e.pointerId] = e.clientY;
+        e.preventDefault();
+        return;
+      }
+      if (e.pointerType !== 'pen' || e.pointerId !== pad.pid) return;
+      lastPenTime = Date.now();
+      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      if (!evs || !evs.length) evs = [e];
+      if (pad.erasing) {
+        evs.forEach(function (ev) { eraseAt(pos(ev)); });
+        pad.redraw();
+      } else if (arr().length) {
+        var curS = arr()[arr().length - 1];
+        evs.forEach(function (ev) { curS.pts.push(pos(ev)); });
+        pad.redraw();
+      }
+      e.preventDefault();
+    });
+    function end(e) {
+      if (pad.touchScroll[e.pointerId] !== undefined) { delete pad.touchScroll[e.pointerId]; return; }
+      if (e.pointerId !== pad.pid) return;
+      if (e.pointerType === 'pen') { penDown = Math.max(0, penDown - 1); lastPenTime = Date.now(); }
+      if (pad.erasing) {
+        if (!pad.eraseChanged) { var hh = UNDO[id]; if (hh && hh.length) hh.pop(); }
+        else save();
+      } else save();
+      pad.pid = null; pad.erasing = false; pad.eraseChanged = false;
+      updateRetryPadUI(key);
+    }
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    updateRetryPadUI(key);
+  }
+  function bindRetryArea() {
+    var area = document.getElementById('retryArea');
+    if (!area) return;
+    area.querySelectorAll('[data-rmode]').forEach(function (bt) {
+      bt.onclick = function () {
+        var sid = bt.getAttribute('data-rsid'), ri = parseInt(bt.getAttribute('data-ri'), 10);
+        var mode = bt.getAttribute('data-rmode');
+        var e = ensureRetestEntry(sid, ri, mode);
+        e.mode = mode;
+        if (mode === 'fix' && !e.hint) e.hint = defaultHintFor(sid, ri);
+        save();
+        refreshRetryArea();
+      };
+    });
+    area.querySelectorAll('[data-rdone]').forEach(function (bt) {
+      bt.onclick = function () {
+        var key = bt.getAttribute('data-rdone');
+        var p = key.lastIndexOf('_');
+        var sid = key.slice(0, p), ri = parseInt(key.slice(p + 1), 10);
+        var s = findItem(sid); if (!s) return;
+        var e = ensureRetestEntry(sid, ri, defaultRetestMode(rubricVal(sid, ri)) || 'missing');
+        if (e.mode === 'fix' && !e.hint) e.hint = defaultHintFor(sid, ri);
+        if (!ST.rubric[sid]) ST.rubric[sid] = [];
+        ST.rubric[sid][ri] = 'o';
+        e.done = true;
+        ST.retestUsed = true;
+        save();
+        refreshRubricUI(sid, ri);
+        refreshScores();
+        refreshRetryArea();
+        var box = document.getElementById('retry_' + key);
+        if (box) { try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (x) { box.scrollIntoView(); } }
+      };
+    });
+    area.querySelectorAll('textarea[data-rhint]').forEach(function (ta) {
+      ta.addEventListener('input', function () {
+        var sid = ta.getAttribute('data-rsid'), ri = parseInt(ta.getAttribute('data-ri'), 10);
+        var e = ensureRetestEntry(sid, ri, 'fix');
+        e.hint = ta.value.slice(0, 400);
+        save();
+      });
+    });
+    area.querySelectorAll('.pentools [data-rwact]').forEach(function (bt) {
+      bt.onclick = function () {
+        var act = bt.getAttribute('data-rwact'), key = bt.getAttribute('data-rwkey');
+        var pid = 'rw_' + key;
+        if (act === 'pen') { MODE = 'pen'; syncMode(); }
+        else if (act === 'erase') { MODE = 'erase'; syncMode(); }
+        else if (act === 'undo') {
+          var st = UNDO[pid]; if (!st || !st.length) return;
+          ST.retest.rewrite[key] = st.pop().slice(); save();
+          var pd = PADS[pid]; if (pd) pd.redraw();
+          updateRetryPadUI(key);
+        } else if (act === 'clear') {
+          if (!rewriteStrokes(key).length) return;
+          if (!confirm('이 칸을 전부 지울까요?')) return;
+          var hh = UNDO[pid] = UNDO[pid] || []; hh.push((ST.retest.rewrite[key] || []).slice()); if (hh.length > 60) hh.shift();
+          ST.retest.rewrite[key] = []; save();
+          var pd2 = PADS[pid]; if (pd2) pd2.redraw();
+          updateRetryPadUI(key);
+        }
+      };
+    });
+    area.querySelectorAll('canvas[id^="cv_rw_"]').forEach(function (cv) {
+      initRewritePad(cv.id.slice(6), cv);
+    });
+    syncMode();
+  }
+  function refreshRetryArea() {
+    var area = document.getElementById('retryArea');
+    if (!area) return;
+    area.innerHTML = retryAreaHtml();
+    bindRetryArea();
+    refreshPassUI();
+  }
+  function jumpTo(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); }
+  }
+  function bindRightDelegation() {
+    var rt = document.getElementById('right');
+    if (!rt) return;
+    rt.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== rt && !(t.getAttribute && t.getAttribute('data-jump'))) t = t.parentNode;
+      if (!t || t === rt) return;
+      e.preventDefault();
+      jumpTo(t.getAttribute('data-jump'));
+    });
+  }
+  function retryRecordLines() {
+    var out = [];
+    MCQ.forEach(function (q) {
+      var rsm = ST.retest.mcq[q.id] || '';
+      if (rsm === 'done') out.push(q.no + '번 객관식 다시 풀기 성공 (+' + q.pts + '점)');
+      else if (rsm === 'active') out.push(q.no + '번 객관식 다시 푸는 중');
+    });
+    SHORT.concat(SUBJ).forEach(function (s) {
+      var isShort = SHORT.indexOf(s) >= 0;
+      s.rubric.forEach(function (r, i) {
+        var v = rubricVal(s.id, i), e = retestEntry(s.id, i);
+        var done = !!(e && e.done);
+        if (!done && v !== 't' && v !== 'x') return;
+        var md = (e && e.mode) ? e.mode : (defaultRetestMode(v) || 'missing');
+        var lbl = (isShort ? ('서술형 ' + s.idx + '(' + s.no + '번)') : (s.no + '번')) + ' 요소 ' + (i + 1);
+        out.push(lbl + ' [' + (md === 'missing' ? '누락' : '틀림/보완 필요') + '] ' + (done ? '보완 완료' : '보완 진행 중'));
+      });
+    });
+    return out;
   }
 
   // ===== 필기(펜 전용) 공통 =====
@@ -396,7 +879,7 @@
   // ===== 오른쪽(문제) 렌더 =====
   function answeredCount() {
     var n = 0;
-    MCQ.forEach(function (q) { if (ST.pick[q.id]) n++; });
+    MCQ.forEach(function (q) { if (ST.pick[q.id] || ST.retest.mcq[q.id]) n++; });
     SHORT.forEach(function (s) { if (strokesOf(s.id).length) n++; });
     SUBJ.forEach(function (s) { if (strokesOf(s.id).length) n++; });
     return n;
@@ -405,33 +888,50 @@
   function mcqHtml(q) {
     var pick = ST.pick[q.id] || '';
     var sub = !!ST.submitted;
+    var rsm = ST.retest.mcq[q.id] || '';
+    var retrying = sub && rsm === 'active';
+    var retestDone = sub && rsm === 'done';
     var good = pick && pick === q.ans;
     var h = '<div class="card qcard" id="card_' + q.id + '">';
-    h += '<div class="qhead"><span class="qno">' + q.no + '</span><span class="qorig">' + q.orig + '</span><span class="qtag">' + q.tag + '</span><span class="qpts">[' + q.pts + '점]</span>';
-    if (sub && pick) h += '<span class="qm ' + (good ? 'o\\\">✓ 정답 +' + q.pts + '점' : 'x\\\">✗ 오답 +0점') + '</span>';
+    h += '<div class="qhead"><span class="qno">' + q.no + '</span><span class="qtag">' + q.tag + '</span><span class="qpts">[' + q.pts + '점]</span>';
+    if (sub && retestDone) h += '<span class="qm o">🎉 재시험 정답 +' + q.pts + '점</span>';
+    else if (retrying) h += '<span class="qm none">🔄 다시 푸는 중</span>';
+    else if (sub && pick) h += '<span class="qm ' + (good ? 'o">✓ 정답 +' + q.pts + '점' : 'x">✗ 오답 +0점') + '</span>';
     else if (sub) h += '<span class="qm none">안 고름 +0점</span>';
     h += '</div>';
     h += '<div class="qstem">' + q.stem + '</div>';
+    if (q.bogi) h += '<div class="bogi"><div class="bogih">&lt;보 기&gt;</div><div class="bogit">' + esc(q.bogi) + '</div></div>';
     h += '<div class="opts">';
     q.opts.forEach(function (t, i) {
       var o = OPT[i];
       var cls = 'opt';
       if (pick === o) cls += ' sel';
-      if (sub && pick) {
+      if (sub && !retrying) {
         if (o === q.ans) cls += ' ans';
         else if (pick === o) cls += ' bad';
       }
       h += '<button type="button" class="' + cls + '" data-q="' + q.id + '" data-o="' + o + '">'
         + '<span class="oc">' + o + '</span><span class="ot">' + t + '</span>';
-      if (sub && o === q.ans) h += '<span class="obadge okb">정답</span>';
+      if (sub && !retrying && o === q.ans) h += '<span class="obadge okb">정답</span>';
       else if (sub && pick === o) h += '<span class="obadge nob">내 답</span>';
       h += '</button>';
     });
     h += '</div>';
     if (sub) {
-      if (good) h += '<div class="expl eo"><b>⭕ 맞았어요! (+' + q.pts + '점)</b>' + q.why + '</div>';
-      else if (pick) h += '<div class="expl ex"><b>✗ 다시 확인해 봐요 — 정답은 ' + q.ans + ' (+0점)</b>' + q.why + '</div>';
-      else h += '<div class="expl ex"><b>✗ 안 고른 문제예요 — 정답은 ' + q.ans + ' (+0점)</b>' + q.why + '</div>';
+      if (retrying) {
+        if (pick) h += '<div class="expl ex"><b>' + RTXT.mcActiveWrong + '</b>위 선택지에서 다시 골라 보세요. 정답은 맞혔을 때 알려 줄게요.</div>';
+        else h += '<div class="expl eo"><b>' + RTXT.mcActiveFirst + '</b>' + RTXT.mcActiveHelp + '</div>';
+      } else if (retestDone) {
+        h += '<div class="expl eo"><b>' + RTXT.mcDoneMsg.replace('{pts}', q.pts) + '</b>' + q.why + '</div>';
+      } else if (good) {
+        h += '<div class="expl eo"><b>⭕ 맞았어요! (+' + q.pts + '점)</b>' + q.why + '</div>';
+      } else if (pick) {
+        h += '<div class="expl ex"><b>✗ 다시 확인해 봐요 — 정답은 ' + q.ans + ' (+0점)</b>' + q.why + '</div>';
+        h += '<div class="retryrow"><button type="button" class="rbtn" data-mretry="' + q.id + '">🔄 이 문제 다시 풀기</button><span class="rnote">정답을 가리고 한 번 더 고를 수 있어요</span></div>';
+      } else {
+        h += '<div class="expl ex"><b>✗ 안 고른 문제예요 — 정답은 ' + q.ans + ' (+0점)</b>' + q.why + '</div>';
+        h += '<div class="retryrow"><button type="button" class="rbtn" data-mretry="' + q.id + '">🔄 이 문제 다시 풀기</button><span class="rnote">정답을 가리고 한 번 더 고를 수 있어요</span></div>';
+      }
     }
     h += '</div>';
     return h;
@@ -630,7 +1130,9 @@
       + '<div class="sbox"><span>보너스</span><b id="scBonus">+' + bonusScore() + ' / 3점</b></div>'
       + '<div class="sbox tot"><span>합계 (기본 + 보너스)</span><b id="scTot">' + (scoredAny ? finalScore() + ' / 100점' : '채점 대기 / 100점') + '</b></div>'
       + '</div>';
-    h += '<div class="tnote">※ 객관식 ' + mcqMax() + '점 + 서술형 ' + shortMax() + '점 + 논술형 ' + subjMax() + '점 = 기본 100점 · 선택 보너스 최대 +3점을 더한 <b>합계</b>(최대 100점) · ○ 만점 / △ 절반(반올림) / × 0점</div>';
+    h += '<div class="tnote">※ 객관식 ' + mcqMax() + '점 + 서술형 ' + shortMax() + '점 + 논술형 ' + subjMax() + '점 = 기본 100점 · 선택 보너스 최대 +3점을 더한 <b>합계</b>(최대 100점) · ○ 만점 / △ 절반(반올림) / × 0점 · <b>통과 기준 95점</b>(재시험·보완 가능)</div>';
+    h += passBadgeHtml();
+    h += '<div id="retryArea">' + retryAreaHtml() + '</div>';
     if (ST.submitted) {
       var rows = '', expls = '';
       MCQ.forEach(function (q) {
@@ -693,13 +1195,35 @@
     h += submitHtml();
     rt.innerHTML = h;
 
-    // 선택지 버튼
+    // 선택지 버튼 (객관식 재시험 중이면 정답을 가린 채 다시 고르기)
     rt.querySelectorAll('.opt').forEach(function (bt) {
       bt.onclick = function () {
         var qid = bt.getAttribute('data-q'), o = bt.getAttribute('data-o');
+        var q = null; MCQ.forEach(function (x) { if (x.id === qid) q = x; });
+        var rsm = ST.retest.mcq[qid] || '';
+        if (ST.submitted && rsm && rsm !== 'done') {
+          ST.pick[qid] = o;
+          if (q && o === q.ans) { ST.retest.mcq[qid] = 'done'; ST.retestUsed = true; }
+          else { ST.retest.mcq[qid] = 'active'; }
+          save();
+          renderRight();
+          return;
+        }
         ST.pick[qid] = (ST.pick[qid] === o) ? '' : o;
         save();
         renderRight();
+      };
+    });
+    // 객관식 다시 풀기 버튼 (카드 안 + 재시험 체크리스트 양쪽)
+    rt.querySelectorAll('[data-mretry]').forEach(function (bt) {
+      bt.onclick = function () {
+        var qid = bt.getAttribute('data-mretry');
+        ST.pick[qid] = '';
+        ST.retest.mcq[qid] = 'active';
+        save();
+        renderRight();
+        var c = document.getElementById('card_' + qid);
+        if (c) { try { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { c.scrollIntoView(); } }
       };
     });
     // 채점 버튼
@@ -743,15 +1267,27 @@
         refreshSelfUI(sid);
       };
     });
-    // 채점 ○ / △ / × 칩
+    // 채점 ○ / △ / × 칩 (△·×면 감점 보완 상자 자동 표시)
     rt.querySelectorAll('.rbchips button[data-rq]').forEach(function (bt) {
       bt.onclick = function () {
         var sid = bt.getAttribute('data-rq'), ri = parseInt(bt.getAttribute('data-ri'), 10), v = bt.getAttribute('data-v');
         if (!ST.rubric[sid]) ST.rubric[sid] = [];
-        ST.rubric[sid][ri] = (ST.rubric[sid][ri] === v) ? '' : v;
+        var prev = ST.rubric[sid][ri] || '';
+        var nv = (prev === v) ? '' : v;
+        ST.rubric[sid][ri] = nv;
+        if (nv === 't' || nv === 'x') {
+          var e = ensureRetestEntry(sid, ri, defaultRetestMode(nv));
+          if (prev !== nv) { e.mode = defaultRetestMode(nv); e.done = false; }
+          if (!e.mode) e.mode = defaultRetestMode(nv);
+          if (e.mode === 'fix' && !e.hint) e.hint = defaultHintFor(sid, ri);
+        } else {
+          var e2 = retestEntry(sid, ri);
+          if (e2 && e2.done) e2.done = false;
+        }
         save();
         refreshRubricUI(sid, ri);
         refreshScores();
+        refreshRetryArea();
       };
     });
     // 선택 보너스 0 / +1 / +2 / +3 칩
@@ -779,12 +1315,13 @@
     refreshBonusUI();
     refreshScores();
     updateProgress();
+    bindRetryArea();
     rt.scrollTop = y;
   }
 
   function syncMode() {
-    document.querySelectorAll('.pentools [data-act="pen"]').forEach(function (b) { b.classList.toggle('on', MODE === 'pen'); });
-    document.querySelectorAll('.pentools [data-act="erase"]').forEach(function (b) { b.classList.toggle('on', MODE === 'erase'); });
+    document.querySelectorAll('.pentools [data-act="pen"], .pentools [data-rwact="pen"]').forEach(function (b) { b.classList.toggle('on', MODE === 'pen'); });
+    document.querySelectorAll('.pentools [data-act="erase"], .pentools [data-rwact="erase"]').forEach(function (b) { b.classList.toggle('on', MODE === 'erase'); });
   }
 
   function updatePadUI(id) {
@@ -867,6 +1404,7 @@
     });
     var rb = document.getElementById('rbsum_bonus');
     if (rb) rb.textContent = '+' + bonusScore() + ' / 3점';
+    refreshPassUI();
   }
 
   function updateProgress() {
@@ -1079,6 +1617,30 @@
       }
       y += 22;
     }
+    function addRetryStrokeBox(key, label) {
+      var strokes = rewriteStrokes(key);
+      addText(label, '19px ' + F, '#5a6577', 26, 2);
+      var box = { t: 'box', x: PX, y: y, w: W - PX * 2, h: 110, strokes: [], text: '' };
+      if (!strokes.length) {
+        box.text = '아직 쓰지 않음';
+      } else {
+        var minU = 1e9, minV = 1e9, maxU = -1e9, maxV = -1e9;
+        strokes.forEach(function (st) {
+          st.pts.forEach(function (p) {
+            if (p.u < minU) minU = p.u; if (p.u > maxU) maxU = p.u;
+            if (p.v < minV) minV = p.v; if (p.v > maxV) maxV = p.v;
+          });
+        });
+        var bw = Math.max(maxU - minU, 0.06), bh = Math.max(maxV - minV, 0.06);
+        var aw = W - PX * 2 - 40, mh = 280;
+        var k = Math.min(aw / bw, mh / bh, 560);
+        box.k = k; box.minU = minU; box.minV = minV; box.strokes = strokes;
+        box.dw = bw * k; box.aw = aw;
+        box.h = Math.max(110, Math.round(bh * k + 50));
+      }
+      items.push(box);
+      y += box.h + 10;
+    }
     function addPad(s, isShort) {
       var gN = subjScoredCount(s), gS = subjScore(s);
       var scLbl = gN ? (gS + ' / ' + s.pts + '점') : ('채점 대기 / ' + s.pts + '점');
@@ -1111,6 +1673,25 @@
       });
       y += 8;
       addStrokeBox(s.id);
+      s.rubric.forEach(function (r, i) {
+        var v = rubricVal(s.id, i), e = retestEntry(s.id, i);
+        var done = !!(e && e.done);
+        if (!done && v !== 't' && v !== 'x') return;
+        var md = (e && e.mode) ? e.mode : (defaultRetestMode(v) || 'missing');
+        var stTxt = done ? ('보완 완료 (○ ' + r.w + '/' + r.w + '점 반영)') : '보완 진행 중 (점수 반영 전)';
+        addText('🔁 감점 보완 · 요소 ' + (i + 1) + ' [' + (md === 'missing' ? '누락(아예 안 씀)' : '틀림/보완 필요') + '] — ' + stTxt, 'bold 20px ' + F, '#7a4b00', 28, 2);
+        if (md === 'fix') {
+          var ht = (e && e.hint) ? e.hint : defaultHintFor(s.id, i);
+          var hl = wrapLines(scratch, '친절 힌트: ' + (ht || '(없음)'), W - PX * 2, '20px ' + F);
+          items.push({ t: 'text', lines: hl, font: '20px ' + F, color: '#1e5b35', lh: 28, y: y });
+          y += hl.length * 28 + 4;
+          addRetryStrokeBox(s.id + '_' + i + '_f1', '① 내가 틀린(아쉬운) 이유');
+          addRetryStrokeBox(s.id + '_' + i + '_f2', '② 고쳐 쓴 맞는 답');
+        } else {
+          addRetryStrokeBox(s.id + '_' + i + '_m1', '추가·수정한 답');
+        }
+        y += 8;
+      });
     }
     function addBonusPad() {
       var scLbl = '+' + bonusScore() + ' / 3점';
@@ -1135,12 +1716,18 @@
       + '   ·   기본: ' + (scoredAny ? (baseScore() + ' / 100점') : '채점 대기 / 100점')
       + '   ·   보너스: +' + bonusScore() + ' / 3점', 'bold 24px ' + F, '#2d5bb8', 36, 0);
     addText('합계 (기본 + 보너스): ' + (scoredAny ? (finalScore() + ' / 100점') : '채점 대기 / 100점'), 'bold 24px ' + F, '#b0305a', 36, 6);
+    var pst = passStatus();
+    var pcol = (pst.kind === 'pass' || pst.kind === 'retestpass') ? '#1e6b3a' : (pst.kind === 'retry' ? '#9a5b00' : '#5a6577');
+    addText('판정: ' + pst.label + (pst.kind === 'retry' ? ' — 재시험·보완으로 95점을 넘겨도 최종 통과!' : ''), 'bold 26px ' + F, pcol, 36, 6);
     var objParts = [];
     MCQ.forEach(function (q) {
       var p = ST.pick[q.id] || '', g = p === q.ans;
-      objParts.push(q.no + '번 ' + (p || '안 고름') + (g ? (' ✓ 정답 +' + q.pts + '점') : (' ✗ 정답 ' + q.ans + ' +0점')));
+      var rsm = ST.retest.mcq[q.id] || '';
+      objParts.push(q.no + '번 ' + (p || '안 고름') + (g ? (' ✓ 정답 +' + q.pts + '점') : (' ✗ 정답 ' + q.ans + ' +0점')) + (rsm === 'done' ? ' (재시험)' : (rsm === 'active' ? ' (재시험 중)' : '')));
     });
     addText('객관식 ' + MCQ.length + '문항: ' + objParts.join('  ·  '), '21px ' + F, '#33405a', 32, 6);
+    var rr = retryRecordLines();
+    if (rr.length) addText('재시험·보완 기록: ' + rr.join(' · '), '20px ' + F, '#7a4b00', 28, 6);
     addText('채점 기준: ○ 충분 = 만점 · △ 보완 = 절반(반올림) · × 미포함 = 0점 · 요소 1개 빠지면 부분감점 · 선택 보너스는 0 / +1 / +2 / +3점(안 써도 감점 없음)', '19px ' + F, '#5a6577', 28, 16);
 
     SHORT.forEach(function (s) { addPad(s, true); });
@@ -1426,6 +2013,58 @@
     '.expbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
     'a.go.dlbtn{display:block;text-decoration:none;text-align:center;width:100%;padding:12px 16px;font-size:16px;margin-top:0;border-radius:14px;background:#2d5bb8;color:#fff;font-weight:800}',
     '.expimg{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #cfd6e3;background:#fff;margin-top:10px}',
+    '.passbadge{margin:10px 0 2px;padding:11px 12px;border-radius:14px;border:2px solid #cfd6e3;background:#fff;display:flex;flex-direction:column;gap:4px}',
+    '.passbadge .pbkick{font-size:12px;font-weight:800;color:#5a6577}',
+    '.passbadge .pbmain{font-size:18px;font-weight:900;line-height:1.35;word-break:keep-all}',
+    '.passbadge .pbnote{font-size:13px;font-weight:700;color:#33405a;line-height:1.5;word-break:keep-all}',
+    '.passbadge.progress{background:#f6f8fc;border-color:#cfd8e6}',
+    '.passbadge.progress .pbmain{color:#33405a}',
+    '.passbadge.pass,.passbadge.retestpass{background:#e8f7ed;border-color:#2e9d53}',
+    '.passbadge.pass .pbmain,.passbadge.retestpass .pbmain{color:#145c2e}',
+    '.passbadge.retry{background:#fff3d6;border-color:#e0a800}',
+    '.passbadge.retry .pbmain{color:#7a4b00}',
+    '.pblinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}',
+    '.pblinks:empty{display:none}',
+    '.pblinks>span{font-size:11.5px;font-weight:900;color:#7a8499}',
+    'a.rjl{font-size:12.5px;font-weight:800;color:#2d5bb8;background:#eaf0fc;border:1.5px solid #c7d6f5;border-radius:10px;padding:4px 9px;text-decoration:none;line-height:1.3}',
+    '.retrywrap{margin-top:12px;padding:10px 11px 4px;border-radius:14px;background:#fff8e8;border:2px solid #ecd28a}',
+    '.retryttl{font-size:16px;font-weight:900;color:#7a4b00;margin-bottom:2px}',
+    '.retryttl small{display:block;font-size:12px;font-weight:800;color:#8a6a1f;margin-top:2px;line-height:1.4}',
+    '.retrybox{background:#fff;border:1.5px solid #ecd28a;border-radius:12px;padding:9px 10px 10px;margin-top:8px}',
+    '.retrybox.done{border-color:#9ad4ae;background:#fbfffc}',
+    '.rbhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}',
+    '.rbtag{font-size:11.5px;font-weight:900;color:#fff;background:#b06a00;border-radius:9px;padding:2px 7px;white-space:nowrap}',
+    '.retrybox.done .rbtag{background:#1e8a45}',
+    '.rbhead b{font-size:14px}',
+    '.rnow{margin-left:auto;font-size:12px;font-weight:900;border-radius:9px;padding:2px 7px;white-space:nowrap;background:#fff3d6;color:#7a4b00}',
+    '.rnow.bad{background:#fdecec;color:#9c1f1f}',
+    '.rnow.ok{background:#e8f7ed;color:#145c2e}',
+    '.retrybox .rpart{display:flex;align-items:flex-start;gap:6px;font-size:13px;font-weight:700;line-height:1.45;color:#243044;word-break:keep-all}',
+    '.rmodes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}',
+    '.rmlab{font-size:12px;font-weight:900;color:#5a6577}',
+    '.rmode{font:inherit;font-size:13px;font-weight:800;padding:6px 10px;border-radius:10px;border:2px solid #d2d9e5;background:#fff;color:#5a6577;line-height:1.2}',
+    '.rmode.on{border-color:#b06a00;background:#fff3d6;color:#7a4b00}',
+    '.rmsg{margin-top:7px;padding:8px 10px;border-radius:10px;font-size:13.5px;font-weight:700;line-height:1.55;word-break:keep-all}',
+    '.rmsg.missmsg{background:#eef6ff;color:#1f4a86;border:1.5px solid #c7d9f5}',
+    '.rmsg.fixmsg{background:#f0faf3;color:#1e5b35;border:1.5px solid #bfe3cc}',
+    '.rmsg.okmsg{background:#e8f7ed;color:#145c2e;border:1.5px solid #9ad4ae}',
+    '.rwlab{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:8px}',
+    '.rwlab b{font-size:13.5px;color:#1d2430}',
+    '.rwlab small{font-size:11.5px;color:#7a8499}',
+    '.penwrap.rwpen{margin-top:4px}',
+    '.penwrap.rwpen canvas{height:170px}',
+    '.rtools button{font-size:13px;padding:6px 10px}',
+    '.rhintbox{margin-top:7px}',
+    '.rhintbox .fbn{font-size:12px;font-weight:800;color:#33405a;display:block;margin-bottom:3px}',
+    'textarea.rhint{width:100%;min-height:106px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;padding:8px 10px;border-radius:10px;border:2px solid #bfe3cc;background:#fbfffc;color:#1d2430}',
+    'textarea.rhint:focus{outline:none;border-color:#2e9d53;background:#fff}',
+    '.rbtns{display:flex;gap:8px;margin-top:9px}',
+    'button.rdonebtn{flex:1;font:inherit;font-size:15px;font-weight:900;padding:11px 12px;border-radius:12px;border:0;background:#1e8a45;color:#fff;line-height:1.25}',
+    '.rnote2{margin-top:6px;font-size:12px;color:#7a8499;line-height:1.45;word-break:keep-all}',
+    '.rbtn{font:inherit;font-size:14px;font-weight:900;padding:9px 12px;border-radius:12px;border:2px solid #2d5bb8;background:#eaf0fc;color:#2d5bb8;line-height:1.25}',
+    '.retryrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}',
+    '.retryrow .rnote{font-size:12px;color:#5a6577;line-height:1.4}',
+    '.card,.retrybox,.rbq,.passbadge{scroll-margin-top:74px}',
     '.fnote{margin-top:12px;font-size:12.5px;color:#7a8499;line-height:1.5;border-top:1px dashed #d2d9e5;padding-top:8px}',
 '  .msw{display:none}',
 '@media (max-width:819px){',
@@ -1465,10 +2104,17 @@
 '  .rbfb textarea{font-size:15px;min-height:48px}',
 '  button.go{padding:14px;font-size:17px}',
 '  .sbox b{font-size:17px}',
+'  .passbadge .pbmain{font-size:16px}',
+'  .penwrap.rwpen canvas{height:150px}',
+'  .rmode{min-height:40px}',
+'  .rdonebtn{min-height:46px}',
+'  .rbhead b{font-size:13.5px}',
+'  .rnow{margin-left:0}',
 '}'
   ].join('\n');
 
   var st0 = document.createElement('style'); st0.textContent = CSS; document.head.appendChild(st0);
   skeleton();
+  bindRightDelegation();
   renderRight();
 })();
