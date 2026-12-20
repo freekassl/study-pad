@@ -11,8 +11,8 @@
       sat: '2026-12-19', sun: '2026-12-20', mon: '2026-12-21',
       vocab: { sat: 'vocab-w1-sat', sun: 'vocab-w1-sun' },
       vocabUrl: { sat: 'vocab.html?day=sat', sun: 'vocab.html?day=sun' },
-      // 국어 독해: kor.html 이 이 기기 localStorage[key] = {passed,total,done} 를 남김
-      kor: { sun: { set: '국어1220', key: 'kor-w1-sun', what: '고1 3월 학평 기출 · 비문학 1지문 + 문학 1작품 (문법 1문제씩)' } },
+      // 국어: 새 시험형 페이지 kor-kice.html v2 (100점 시험형, 이 기기 localStorage 'kor-kice-polar-v2'에 답안 저장, PNG 내보내기 · 시트 기록 없음)
+      kor: { sun: { set: '국어KICE', url: 'kor-kice.html', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 극지방 개발 vs 보존 (100점 시험형)', status: '객관식 40점 + 애플펜슬 논술 60점 · 필수요소 루브릭' } },
       // 역사: history3-1.html 이 이 기기 localStorage[key] = {pass,sent,done} 를 남기고, 결과를 보내면 시트 제출에 '<set>-결과-통과' 줄이 생김
       his: { sun: { set: '중3역사1', url: 'history3-1.html', key: 'his-w1-sun', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' } },
       math: {
@@ -846,15 +846,16 @@
     var mathCounted = w.math.rule !== null && tasks.length > 0;
     var mathDone = mathCounted && hwAll; // 그날 숙제 항목 모두 통과 = 수학 완료
     var kc = (w.kor && w.kor[day]) || null;
-    if (kc) loadKor(kc);
-    var ks = korSheet(kc);
-    var kItems = kc ? korItems(kc) : [];
-    var kv = kc ? (readLS(kc.key) || { passed: 0, total: 2, done: false }) : null;
+    var kice = !!(kc && kc.url === 'kor-kice.html'); // 새 시험형: 시트 채점 기록 없음
+    if (kc && !kice) loadKor(kc);
+    var ks = kice ? null : korSheet(kc);
+    var kItems = (kc && !kice) ? korItems(kc) : [];
+    var kv = kc ? (kice ? { passed: 0, total: 0, done: false } : (readLS(kc.key) || { passed: 0, total: 2, done: false })) : null;
     var kPassMap = {};
     kItems.forEach(function (it) { if (it.res === 'O' && kc) kPassMap[korLabel(it.no, kc.set).type] = 1; });
     var kPassN = Object.keys(kPassMap).length;
     var korDone = false;
-    if (kc) {
+    if (kc && !kice) {
       if (kItems.length) { // 시트에 기록이 있으면 시트 기준
         korDone = !!(ks && (ks.done || (ks.total && kPassN >= ks.total)));
         kv = { passed: Math.max((ks && ks.passed) || 0, kPassN), total: (ks && ks.total) || (kv && kv.total) || 2, done: korDone };
@@ -917,8 +918,15 @@
     h += '<a class="clinic" href="answer.html?set=' + encodeURIComponent(w.math.set) + '" data-go="1">' + esc(w.math.label) + ' · ' + esc(ms.text) + ' ›</a>';
     h += '</div>';
 
-    // 국어 카드
-    if (kc) {
+    // 국어 카드 (새 시험형 kor-kice.html): 시트 채점 기록 없음 — 기기에 저장·PNG 내보내기
+    if (kc && kice) {
+      h += '<div class="m">';
+      h += '<div class="top"><span class="ic">📖</span><span class="name">국어 독해</span><span class="chip">+' + hm(REWARD.kor) + '</span></div>';
+      h += '<div class="what">' + esc(kc.what) + '</div>';
+      h += '<div class="st">' + esc(kc.status || '새 시험형') + '</div>';
+      h += '<a class="btn-go" href="' + esc(kc.url) + '" data-go="1">하러 가기 ›</a>';
+      h += '</div>';
+    } else if (kc) {
       var kd = ''; for (var j = 0; j < (kv.total || 2); j++) kd += '<i class="' + (j < (kv.passed || 0) ? 'on' : '') + '"></i>';
       var latest = kItems[0] || null, stTxt = '', stCls = '';
       if (latest) {
