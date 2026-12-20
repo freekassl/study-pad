@@ -1,7 +1,7 @@
 // 2019 평가원(한국교육과정평가원) 중3 국어 [22~23] 지역 축제 내실화
-// 왼쪽: 지문 + 〈자료〉 (따로 스크롤) · 오른쪽: 객관식 2문항(10점) + 서술형 2문항(24점: 12+12) + 논술형 3문항+연결·확장(66점: 20+20+20+사례 고르기 6) + 선택 보너스(+3점)
+// 왼쪽: 지문 + 〈자료〉 (따로 스크롤) · 오른쪽: 객관식 2문항(10점) + 서술형 2문항(24점: 12+12) + 논술형 4문항(66점: 20+20+20+사례 고르기 6) + 선택 보너스(+3점)
 //   채점표(요소별 부분점수 · 자가 체크 · ○/△/× 채점 · 선택 보너스 0/+1/+2/+3 · 피드백) + PNG 합본 저장
-// 새 유형 테스트 페이지: 기존 kor.html / kor-pen.js / 대시보드 / 구글 시트는 건드리지 않음.
+// 기존 kor.html / kor-pen.js / 대시보드 / 구글 시트는 건드리지 않음.
 (function () {
   if (!document.getElementById('korapp')) return;
 
@@ -35,7 +35,7 @@
   // ===== Section A · 객관식 2문항 (총 10점: 5 + 5) — 원문 22·23번, 정답 22⑤ 23④ =====
   var MCQ = [
     {
-      id: 'q1', no: 1, orig: '원문 22번', tag: '논증 방식', pts: 5,
+      id: 'q1', no: 1, orig: '원문 22번', tag: '설명하는 방법', pts: 5,
       stem: '㉠의 논증 방식에 대한 설명으로 가장 적절한 것은?',
       opts: [
         '일반적인 원리로부터 특수한 사실을 입증하고 있다.',
@@ -48,7 +48,7 @@
       why: '㉠ 부분은 안동민속축제·강릉단오제, 부산 조선통신사 축제처럼 전통문화를 살린 ‘개별 사례’를 먼저 들고, 이어서 “그러므로 성공적인 지역 축제들은 전통문화를 활용하였음을 알 수 있다”는 ‘일반적 결론’을 이끌어 내요. 여러 사례에서 공통점을 찾아 일반 원칙으로 묶는 예시에 의한 논증(귀납)이에요. ①은 연역, ②는 보편적 원칙을 개별 현상에 적용하는 것, ③은 대립되는 특성, ④는 유추에 대한 설명이라 맞지 않아요.'
     },
     {
-      id: 'q2', no: 2, orig: '원문 23번', tag: '요약 평가', pts: 5,
+      id: 'q2', no: 2, orig: '원문 23번', tag: '요약한 내용 점검', pts: 5,
       stem: '<자료>는 윗글의 중심 내용을 요약한 것이다. ⓐ~ⓔ 중 적절하지 않은 것은?',
       opts: ['ⓐ', 'ⓑ', 'ⓒ', 'ⓓ', 'ⓔ'],
       ans: '④',
@@ -78,20 +78,20 @@
     }
   ];
 
-  // ===== Section C · 논술형 4문항 (총 66점: 논리·비판 20 + 창의적 대안 20 + 공감·성찰 20 + 연결·확장 6 · 요소별 부분점수) =====
+  // ===== Section C · 논술형 4문항 (총 66점: 내 주장과 이유 20 + 해결 방법 제안 20 + 반대 입장 생각하고 보완하기 20 + 비슷한 사례 고르기 6 · 요소별 부분점수) =====
   var SUBJ = [
     {
-      id: 's3', no: 5, tag: '논리 + 비판', sub: '', pts: 20,
+      id: 's3', no: 5, tag: '논술 1 · 내 주장과 이유', sub: '', pts: 20,
       prompt: '윗글은 지역 축제를 내실화하려면 ‘지역만의 개성’과 ‘효율적 운영’이 필요하다고 합니다. “축제는 다른 지역처럼 대중 공연과 먹거리 판매로 열면 그만”이라는 주장을 비롯해, 글에서 따져 볼 부분을 골라 자신의 생각과 근거를 논리적으로 쓰시오.',
       rubric: [
         { w: 7, html: '따져 볼 부분 짚기 — 대중 공연·먹거리 판매만 하는 축제, 또는 윗글의 주장에서 따져 볼 부분을 정확히 짚었는가?', plain: '따져 볼 부분 짚기 — 글에서 따져 볼 부분을 정확히 짚었는가?' },
         { w: 7, html: '근거·이유 연결 — 윗글의 사례(안동민속축제·강릉단오제·조선통신사 축제, 세계대백제전 등)나 내용을 근거로 이유를 이어 썼는가?', plain: '근거·이유 연결 — 윗글의 사례·내용을 근거로 이유를 이어 썼는가?' },
-        { w: 6, html: '분명한 내 생각 정리 — 내 입장이 분명하게 드러나고 설득력 있게 정리했는가?', plain: '분명한 내 생각 정리 — 내 입장이 분명하고 설득력 있게 정리했는가?' }
+        { w: 6, html: '분명한 주장과 이유 — 내 입장이 분명하게 드러나고 설득력 있게 정리했는가?', plain: '분명한 주장과 이유 — 내 입장이 분명하고 설득력 있게 정리했는가?' }
       ],
       guide: '대중 공연과 먹거리 판매만 하는 축제는 어느 지역이나 비슷해져 ‘지역 주민의 단합’과 ‘지역 경제 활성화’라는 본래 역할을 못 하고, 축제 수가 늘수록 한정된 예산이 나뉘어 낭비돼요. 안동민속축제·강릉단오제처럼 그 지역 전통문화를 살린 사례나 부여·공주의 세계대백제전처럼 주제가 비슷한 축제를 통합한 사례를 근거로 붙여 내 생각을 분명히 쓰면 좋아요.'
     },
     {
-      id: 's4', no: 6, tag: '창의적 대안', sub: '', pts: 20,
+      id: 's4', no: 6, tag: '논술 2 · 해결 방법 제안', sub: '', pts: 20,
       prompt: '지역 축제를 내실 있게 만드는 새로운 방법이나 아이디어를 하나 제안하시오. 예를 들어 김포만의 축제를 기획하거나 한정된 예산으로 축제를 알차게 운영할 방법을 새롭게 제안하고, 왜 좋은지 쓰시오.',
       rubric: [
         { w: 6, html: '지문 속 문제와 맞닿은 대안 — 지역 축제가 비슷해지거나 예산이 부족한 문제를 해결하려는 제안인가?', plain: '지문 속 문제와 맞닿은 대안' },
@@ -101,21 +101,21 @@
       guide: '김포는 한강 하구와 평화·생태 자원, 덕포진·문수산성·애기봉 평화 전망대 같은 역사·평화 자원, 김포금쌀·포도 같은 특산물이 있어요. 예를 들어 ‘김포 평화 생태 걷기 축제’에 주민이 직접 운영하는 체험 부스, 자전거 코스, 지역 농산물 장터를 넣고, 대중 가수 초청 대신 마을 공동체가 함께 준비하면 예산도 아끼면서 해마다 이어 갈 수 있어요.'
     },
     {
-      id: 's5', no: 7, tag: '공감 · 성찰', sub: '', pts: 20,
-      prompt: '<div class="partlab">공감·관점 전환 · 10점</div>'
+      id: 's5', no: 7, tag: '논술 3 · 반대 입장 생각하고 보완하기', sub: '', pts: 20,
+      prompt: '<div class="partlab">반대 입장 생각해 보기 · 10점</div>'
         + '<div>“굳이 통합하면 우리 동네 이름이 사라지잖아요!”라고 걱정하는 주민(또는 내 생각과 반대 입장인 사람)의 처지에서 생각해 보시오. ① 그 사람이 가장 억울하거나 걱정되는 점 한 가지는 무엇인가? ② 그 마음을 달래며 내 생각을 받아들이게 하려면 어떤 말부터 꺼내면 좋을까?</div>'
-        + '<div class="partlab">성찰·메타인지 · 10점</div>'
+        + '<div class="partlab">내 주장 보완하기 · 10점</div>'
         + '<div>이제 스스로 반대 입장이 되어 보시오. ① 앞에서 쓴 내 주장·대안의 문제점은 무엇인가? ② 그것을 보완할 방법을 쓰시오.</div>',
       rubric: [
-        { w: 5, g: '공감·관점 전환 · 10점', html: '억울·걱정 — 반대 입장의 주민이 가장 억울하거나 걱정되는 점 1가지를 알맞게 짚었는가?', plain: '공감① 억울·걱정' },
-        { w: 5, g: '공감·관점 전환 · 10점', html: '달래는 첫마디 — 상대를 나무라지 않고 마음을 달래며 내 생각을 꺼내는 첫말을 썼는가?', plain: '공감② 달래는 첫마디' },
-        { w: 5, g: '성찰·메타인지 · 10점', html: '내 주장의 문제점 — 스스로 반대 입장이 되어 앞에서 쓴 내 주장·대안의 문제점을 찾았는가?', plain: '성찰① 내 주장의 문제점' },
-        { w: 5, g: '성찰·메타인지 · 10점', html: '보완 방법 — 그 문제점을 줄이거나 고칠 현실적인 방법을 썼는가?', plain: '성찰② 보완 방법' }
+        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '억울·걱정 — 반대 입장의 주민이 가장 억울하거나 걱정되는 점 1가지를 알맞게 짚었는가?', plain: '반대 입장 ① 억울·걱정' },
+        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '달래는 첫마디 — 상대를 나무라지 않고 마음을 달래며 내 생각을 꺼내는 첫말을 썼는가?', plain: '반대 입장 ② 달래는 첫마디' },
+        { w: 5, g: '내 주장 보완하기 · 10점', html: '내 주장의 문제점 — 스스로 반대 입장이 되어 앞에서 쓴 내 주장·대안의 문제점을 찾았는가?', plain: '주장 보완 ① 내 주장의 문제점' },
+        { w: 5, g: '내 주장 보완하기 · 10점', html: '보완 방법 — 그 문제점을 줄이거나 고칠 현실적인 방법을 썼는가?', plain: '주장 보완 ② 보완 방법' }
       ],
       guide: '“우리 동네 이름이 사라질까 봐 걱정되는 마음 충분히 이해해요”처럼 상대의 자부심을 먼저 인정해 주세요. 그다음 부여와 공주의 ‘세계대백제전’처럼 주제가 비슷한 축제를 통합하면 한정된 예산을 효율적으로 써서 내용이 더 풍성해진다는 점을 말하고, 스스로 반대 입장이 되어 “이름이 사라지면 주민들의 자긍심이 떨어질 수 있다”는 문제점을 찾아 ‘두 동네 이름을 함께 넣는 축제 이름’, ‘동네별 코너를 따로 두기’ 같은 보완책을 쓰면 좋아요.'
     },
     {
-      id: 's8', no: 8, tag: '연결 · 확장', sub: '사례 고르기 · 6점', pts: 6,
+      id: 's8', no: 8, tag: '논술 4 · 비슷한 사례 고르기', sub: '6점', pts: 6,
       seeds: [
         '동네마다 비슷한 빛축제·거리 행사만 따라 여는 문제',
         '예산만 많이 쓰고 주민이 외면하는 썰렁한 축제 문제',
@@ -126,12 +126,12 @@
         'https://www.idaegu.com/news/articleView.html?idxno=666415',
         'https://www.hankookilbo.com/news/article/A2026100118040000285'
       ],
-      prompt: '위 3가지 사례 중 이 글과 가장 닮은 하나를 고르고, ① 어떤 점이 닮았는지(3점)와 ② 내 생각(3점)을 써 보세요.',
+      prompt: '위 3가지 사례 중 이 글과 가장 닮은 하나를 고르고, ① 어떤 점이 닮았는지(3점)와 ② 그 사례에 대한 나의 주장과 이유 1가지(3점)를 쓰시오.',
       rubric: [
         { w: 3, html: '닮은 점 연결 (3점) — 고른 사례가 이 글의 내용(지역 축제의 유사성·내실화 방안)과 어떤 점이 닮았는지 썼는가?', plain: '닮은 점 연결' },
-        { w: 3, html: '내 생각 정리 (3점) — 그 사례에 대한 내 생각을 분명하게 정리했는가?', plain: '내 생각 정리' }
+        { w: 3, html: '주장과 이유 1가지 (3점) — 그 사례에 대한 나의 주장과 그 이유를 분명하게 썼는가?', plain: '주장과 이유 1가지' }
       ],
-      guide: '(예: 동네마다 비슷한 빛축제·거리 행사만 따라 여는 문제를 골랐다면) “동네마다 비슷한 빛축제와 거리 행사만 따라 열어서 처음에는 재미있지만 곧 지루해진다는 점이, 지역 축제들이 대중 공연과 먹거리 판매로 유사해진 문제와 닮았습니다. 동네마다 자기만의 특색을 살린 축제를 만들어야 한다고 생각합니다.”처럼 고른 사례와 이 글의 내용을 연결하고 내 생각을 정리하면 좋아요.'
+      guide: '(예: 동네마다 비슷한 빛축제·거리 행사만 따라 여는 문제를 골랐다면) “동네마다 비슷한 빛축제와 거리 행사만 따라 열어서 처음에는 재미있지만 곧 지루해진다는 점이, 지역 축제들이 대중 공연과 먹거리 판매로 유사해진 문제와 닮았습니다. 동네마다 자기만의 특색을 살린 축제를 만들어야 한다고 생각합니다.”처럼 고른 사례와 이 글의 내용을 연결하고, 그 사례에 대한 나의 주장과 이유를 분명하게 쓰면 좋아요.'
     }
   ];
 
@@ -203,7 +203,7 @@
     });
     if (s.bonus === '0' || s.bonus === '1' || s.bonus === '2' || s.bonus === '3') d.bonus = s.bonus;
     if (s.feedback && typeof s.feedback.bonus === 'string') d.feedback.bonus = s.feedback.bonus.slice(0, 500);
-    // 사례 씨앗(연결·확장) 선택 (없으면 -1 그대로 → 기존 저장 데이터 100% 호환)
+    // 사례 씨앗 선택 (없으면 -1 그대로 → 기존 저장 데이터 100% 호환)
     var si0 = parseInt(s.seedIdx, 10);
     if (si0 >= 0 && si0 <= 2) d.seedIdx = si0;
     // 재시험·보완 상태 (없으면 빈 값 그대로 → 기존 저장 데이터 100% 호환)
@@ -816,7 +816,7 @@
       +   '<a class="home" href="home.html">← 주말 미션</a>'
       +   '<h1>📝 지역 축제 내실화</h1>'
       +   '<span class="tag">2019 평가원 중3 국어 · [22~23] 지역 축제 내실화 · 총 100점</span>'
-      +   '<span class="testnote">※ 새 유형 테스트 페이지 (기존 국어·대시보드는 변경 없음)</span>'
+      +   '<span class="hbadge">95점 통과 · 100점+3</span>'
       + '</div>'
       + '<div class="msw" id="msw" role="tablist" aria-label="보기 전환">'
       +   '<button type="button" class="mswb on" id="mswPass" data-view="passage" role="tab" aria-selected="true">📖 지문 보기</button>'
@@ -1107,7 +1107,7 @@
       h += '</div>';
     });
     h += '<div class="rbq" id="rbq_bonus">'
-      + '<div class="rbqh"><b>★ 선택 보너스 · 학교·집에서 본 장면</b><span class="qpts">최대 +3점</span><span class="rbsum" id="rbsum_bonus">+' + bonusScore() + ' / 3점</span></div>'
+      + '<div class="rbqh"><b>★ 보너스 · 학교나 집에서 본 장면</b><span class="qpts">최대 +3점</span><span class="rbsum" id="rbsum_bonus">+' + bonusScore() + ' / 3점</span></div>'
       + '<div class="rblegend">안 써도 감점 없어요. 잘 썼다고 생각되면 <b>0 / +1 / +2 / +3</b> 중 하나를 고르세요. (같은 칩을 다시 누르면 대기로 돌아가요)</div>'
       + '<div class="rbctl"><span class="rbchips bonuschips">'
       + [0, 1, 2, 3].map(function (n) {
@@ -1125,7 +1125,7 @@
   function bonusHtml() {
     var n = strokesOf('bonus').length;
     var h = '<div class="card scard bncard" id="card_bonus">';
-    h += '<div class="qhead"><span class="qno bn">★</span><span class="qtag bn">선택 보너스 · 학교·집에서 본 장면</span><span class="qpts">최대 +3점</span>'
+    h += '<div class="qhead"><span class="qno bn">★</span><span class="qtag bn">보너스 · 학교나 집에서 본 장면</span><span class="qpts">최대 +3점</span>'
       + '<span class="qms"><span class="qm ' + (n ? 'o' : 'none') + '" id="badge_bonus">' + (n ? '✍️ 작성 완료' : '아직 안 씀 · 비워도 OK') + '</span></span></div>';
     h += '<div class="bnnote">선택 · 안 써도 감점 없음 (잘 쓰면 최대 +3점)</div>';
     h += '<div class="qstem sp">' + BONUS_PROMPT + '</div>';
@@ -1205,7 +1205,7 @@
     h += resultHtml();
     h += '<button type="button" class="go gray" id="btnPng">🖼️ 내 답안 이미지(PNG) 합쳐서 저장 / 확인</button>';
     h += '<div id="expArea"></div>';
-    h += '<div class="fnote">※ 새 유형 테스트 페이지 (기존 국어·대시보드는 변경 없음) · 이 페이지의 답안은 이 기기(브라우저)에만 저장되는 시험용이에요.</div>';
+    h += '<div class="fnote">※ 이 페이지의 답안은 이 기기(브라우저)에만 저장돼요.</div>';
     h += '</div>';
     return h;
   }
@@ -1219,16 +1219,16 @@
     h += '<div class="rprog" id="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨 · 기본 100점 + 보너스 3점</b><span id="progTxt">' + done + ' / ' + TOTALQ + ' 완료</span></div>'
       + '<div class="pbar"><i id="pfill" style="width:' + Math.round(done / TOTALQ * 100) + '%"></i></div></div>';
 
-    h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 ' + MCQ.length + '문항 (' + mcqMax() + '점)</b><small>원문 그대로 — 논증 방식 · 요약 평가 (각 5점)</small></div>';
+    h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 ' + MCQ.length + '문항 (' + mcqMax() + '점)</b><small>원문 그대로 — 설명하는 방법 · 요약한 내용 점검 (각 5점)</small></div>';
     MCQ.forEach(function (q) { h += mcqHtml(q); });
 
     h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 2문항 (' + shortMax() + '점)</b><small>12점 + 12점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
     SHORT.forEach(function (s) { h += shortHtml(s); });
 
-    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 4문항 (' + subjMax() + '점)</b><small>20 + 20 + 20 + 연결·확장 6 · 논리 + 비판 · 창의적 대안 · 공감 · 성찰</small></div>';
+    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 4문항 (' + subjMax() + '점)</b><small>20 + 20 + 20 + 사례 6 · 내 주장과 이유 · 해결 방법 제안 · 반대 입장 생각하고 보완하기 · 비슷한 사례 고르기</small></div>';
     SUBJ.forEach(function (s) { h += subjHtml(s); });
 
-    h += '<div class="sect"><span class="sectn">선택 보너스</span><b>학교·집에서 본 장면 (+3점 · 선택)</b><small>안 써도 감점 없음 · 잘 쓰면 최대 +3점 보너스</small></div>';
+    h += '<div class="sect"><span class="sectn">선택 보너스</span><b>학교나 집에서 본 장면 (+3점 · 선택)</b><small>안 써도 감점 없음 · 잘 쓰면 최대 +3점 보너스</small></div>';
     h += bonusHtml();
 
     h += submitHtml();
@@ -1755,7 +1755,7 @@
     }
     function addBonusPad() {
       var scLbl = '+' + bonusScore() + ' / 3점';
-      items.push({ t: 'head', text: '★ 선택 보너스 · 학교·집에서 본 장면  [' + scLbl + ' · 선택]', y: y });
+      items.push({ t: 'head', text: '★ 보너스 · 학교나 집에서 본 장면  [' + scLbl + ' · 선택]', y: y });
       y += 42;
       var lines = wrapLines(scratch, BONUS_PROMPT, W - PX * 2, '23px ' + F);
       items.push({ t: 'text', lines: lines, font: '23px ' + F, color: '#33405a', lh: 33, y: y });
@@ -1769,7 +1769,7 @@
     }
 
     addText('2019 평가원 중3 국어 [22~23] 지역 축제 내실화', 'bold 32px ' + F, '#1d2430', 44, 6);
-    addText('내 손글씨 답안 (서술형 3~4번 · 논술형 5~8번(연결·확장 포함) · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
+    addText('내 손글씨 답안 (서술형 3~4번 · 논술형 5~8번 · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
     var subAny = anySubjScored(), shAny = anyShortScored(), scoredAny = (subAny || shAny);
     addText('객관식 점수: ' + mcqScore() + ' / ' + mcqMax() + '점   ·   서술형 점수: ' + (shAny ? (shortTotal() + ' / ' + shortMax() + '점') : '채점 대기 / ' + shortMax() + '점'), 'bold 24px ' + F, '#2d5bb8', 36, 0);
     addText('논술형 점수: ' + (subAny ? (subjTotal() + ' / ' + subjMax() + '점') : '채점 대기 / ' + subjMax() + '점')
@@ -1793,7 +1793,7 @@
     SHORT.forEach(function (s) { addPad(s, true); });
     SUBJ.forEach(function (s) { addPad(s, false); });
     addBonusPad();
-    addText('출처: 한국교육과정평가원 2019년 국가수준 학업성취도 평가 중3 국어 [22~23] · study-pad 테스트 페이지', '18px ' + F, '#7a8499', 26, 0);
+    addText('출처: 한국교육과정평가원 2019년 국가수준 학업성취도 평가 중3 국어 [22~23] · study-pad', '18px ' + F, '#7a8499', 26, 0);
     y += 28;
 
     var c = document.createElement('canvas');
@@ -1873,7 +1873,7 @@
     '.home{font-size:14px;color:#2d5bb8;text-decoration:none;font-weight:700;white-space:nowrap}',
     '.tag{font-size:13px;font-weight:800;padding:3px 9px;border-radius:12px;background:#eaf0fc;color:#2d5bb8;white-space:nowrap}',
     '.tag.big{font-size:13.5px;display:inline-block}',
-    '.testnote{margin-left:auto;background:#fff3d6;color:#7a4b00;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:10px;line-height:1.3}',
+    '.hbadge{margin-left:auto;background:#e8f7ed;color:#145c2e;font-size:12.5px;font-weight:900;padding:5px 10px;border-radius:10px;line-height:1.3;border:1.5px solid #9ad4ae}',
     '.main{flex:1;display:flex;min-height:0}',
     '.left{flex:0 0 48%;display:flex;flex-direction:column;min-width:0;border-right:2px solid #d6dce6;background:#f4f6fa}',
     '.ltool{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-bottom:1px solid #dde3ec;flex-wrap:wrap}',
@@ -2148,7 +2148,7 @@
 '  .home{font-size:13px;padding:4px 2px;flex:0 0 auto}',
 '  .tag{font-size:11.5px;padding:2px 8px;white-space:normal;line-height:1.35}',
 '  .tag.big{font-size:12px}',
-'  .testnote{display:none}',
+'  .hbadge{margin-left:0;padding:3px 8px;font-size:11px;line-height:1.25}',
 '  .main{flex-direction:column;min-height:0}',
 '  .left{flex:1 1 auto;min-height:0;border-right:0;border-bottom:0}',
 '  .right{flex:1 1 auto;min-height:0;padding:10px 10px 48px}',

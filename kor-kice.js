@@ -1,7 +1,7 @@
 // 2019 평가원(한국교육과정평가원) 중3 국어 [24~26] 극지방 개발(가) vs 보존(나)
-// 왼쪽: 지문 + <자료> (따로 스크롤) · 오른쪽: 객관식 3문항(15점) + 서술형 2문항(24점: 12+12) + 논술형 3문항+연결·확장(61점: 20+15+20+사례 고르기 6) + 선택 보너스(+3점)
+// 왼쪽: 지문 + <자료> (따로 스크롤) · 오른쪽: 객관식 3문항(15점) + 서술형 2문항(24점: 12+12) + 논술형 4문항(61점: 20+15+20+사례 고르기 6) + 선택 보너스(+3점)
 //   채점표(요소별 부분점수 · 자가 체크 · ○/△/× 채점 · 선택 보너스 0/+1/+2/+3 · 피드백) + PNG 합본 저장
-// 새 유형 테스트 페이지: 기존 kor.html / kor-pen.js / 대시보드 / 구글 시트는 건드리지 않음.
+// 기존 kor.html / kor-pen.js / 대시보드 / 구글 시트는 건드리지 않음.
 (function () {
   if (!document.getElementById('korapp')) return;
 
@@ -46,7 +46,7 @@
   // ===== Section A · 객관식 3문항 (총 15점: 5 + 5 + 5) — 원문 24~26번, 정답 24④ 25⑤ 26④ =====
   var MCQ = [
     {
-      id: 'q1', no: 1, orig: '원문 24번', tag: '관점 비교', pts: 5,
+      id: 'q1', no: 1, orig: '원문 24번', tag: '두 입장 비교', pts: 5,
       stem: '(가)와 (나)를 비교한 내용으로 가장 적절한 것은?',
       opts: [
         '(가)는 감성적 측면에서, (나)는 이성적 측면에서 바라보고 있다.',
@@ -59,7 +59,7 @@
       why: '(가)는 석유·천연가스, 수산 자원, 뱃길이 열려 줄어드는 운송 시간과 비용 같은 ‘경제적 혜택’을 앞세워요. (나)는 석유 채굴 중 온실가스 배출, 빙하 감소, 생태계 파괴 같은 ‘환경 문제’를 앞세우죠. 그래서 (가)는 경제적 관점, (나)는 환경적 관점에서 바라보고 있어요.'
     },
     {
-      id: 'q2', no: 2, orig: '원문 25번', tag: '논증 근거', pts: 5,
+      id: 'q2', no: 2, orig: '원문 25번', tag: '근거 찾기', pts: 5,
       stem: '㉠을 뒷받침할 수 있는 근거로 가장 적절한 것은?',
       opts: [
         '현재 남극의 빙하는 1990년대 중반에 비해 4배나 빠른 속도로 녹고 있다.',
@@ -72,7 +72,7 @@
       why: '㉠은 “예기치 못한 사고로 환경이 오염될 수도 있다”는 말이에요. ⑤는 송유관에서 석유가 새어 나와 토양을 오염시키는 ‘사고’라서 ㉠을 바로 뒷받침해요. ①~④는 빙하 속도, 영유권 분쟁, 경제적 가치, 광물 자원에 대한 내용이라 ㉠과 직접 이어지지 않아요.'
     },
     {
-      id: 'q3', no: 3, orig: '원문 26번', tag: '쓰기 윤리', pts: 5,
+      id: 'q3', no: 3, orig: '원문 26번', tag: '올바른 글쓰기', pts: 5,
       stem: '<자료>는 인터넷 게시판에 학생이 작성한 글과 댓글이다. ‘쓰기 윤리’의 관점에서 ⓐ~ⓔ를 평가한 내용으로 적절하지 않은 것은?',
       opts: [
         'ⓐ: 자신의 주장을 강조하기 위해서 사실을 과장하고 있다.',
@@ -108,20 +108,20 @@
     }
   ];
 
-  // ===== Section C · 논술형 4문항 (총 61점: 논리·비판 20 + 창의적 대안 15 + 공감·성찰 20 + 연결·확장 6 · 요소별 부분점수) =====
+  // ===== Section C · 논술형 4문항 (총 61점: 내 주장과 이유 20 + 해결 방법 제안 15 + 반대 입장 생각하고 보완하기 20 + 비슷한 사례 고르기 6 · 요소별 부분점수) =====
   var SUBJ = [
     {
-      id: 's4', no: 6, tag: '논리 + 비판', sub: '', pts: 20,
+      id: 's4', no: 6, tag: '논술 1 · 내 주장과 이유', sub: '', pts: 20,
       prompt: '(가)는 극지방을 적극적으로 개발해야 한다고 하고, (나)는 환경 파괴를 이유로 보존해야 한다고 합니다. 두 입장 중 따져 볼 부분을 골라, 어느 쪽이 더 타당하다고 보는지 자신의 생각과 근거를 논리적으로 쓰시오.',
       rubric: [
         { w: 7, html: '따져 볼 부분 짚기 — (가)와 (나)에서 따져 볼 부분(예: 뱃길 이익의 이면에 있는 빙하 감소, 개발과 환경 파괴의 관계 등)을 정확히 짚었는가?', plain: '따져 볼 부분 짚기 — (가)와 (나)에서 따져 볼 부분을 정확히 짚었는가?' },
         { w: 7, html: '근거·이유 연결 — 지문의 근거·사실을 바탕으로 주장과 이유가 논리적으로 이어지는가?', plain: '근거·이유 연결 — 지문의 근거를 바탕으로 주장과 이유가 이어지는가?' },
-        { w: 6, html: '분명한 내 생각 정리 — 내 입장이 분명하게 드러나고 설득력 있게 정리했는가?', plain: '분명한 내 생각 정리 — 내 입장이 분명하고 설득력 있게 정리했는가?' }
+        { w: 6, html: '분명한 주장과 이유 — 내 입장이 분명하게 드러나고 설득력 있게 정리했는가?', plain: '분명한 주장과 이유 — 내 입장이 분명하고 설득력 있게 정리했는가?' }
       ],
       guide: '예를 들어 “(가)는 뱃길로 운송 시간과 비용이 줄어드는 경제적 이익을 말하지만, (나)에서 보듯 그 뱃길이 열리는 것 자체가 빙하가 녹고 있다는 증거이므로 경제 이익의 바탕인 극지 환경을 무너뜨리는 모순이 있다”처럼 따져 볼 부분을 짚고, 지문의 근거를 붙여 자기 입장을 분명히 쓰면 좋아요.'
     },
     {
-      id: 's5', no: 7, tag: '창의적 대안', sub: '', pts: 15,
+      id: 's5', no: 7, tag: '논술 2 · 해결 방법 제안', sub: '', pts: 15,
       prompt: '‘무조건 개발’도 ‘무조건 보존’도 아닌, 극지방 문제를 해결할 새로운 방법이나 규칙을 하나 제안하시오. 왜 그것이 좋은지도 함께 쓰시오.',
       rubric: [
         { w: 5, html: '지문 속 문제와 맞닿은 대안 — 한쪽만 고집하지 않고 극지방의 개발·보존 문제를 해결하려는 방법인가?', plain: '지문 속 문제와 맞닿은 대안' },
@@ -131,21 +131,21 @@
       guide: '개발 허가 전 환경 보증금을 내고 뱃길 통행료의 일부를 복원 기금으로 적립하는 규칙, 개발할 수 있는 구역과 보호할 구역을 나누는 기준처럼 지문에 없는 장치를 제안하고, 그 규칙이 (가)의 경제적 이익과 (나)의 환경 걱정을 각각 어떻게 줄여 주는지 설명하면 좋아요.'
     },
     {
-      id: 's6', no: 8, tag: '공감 · 성찰', sub: '', pts: 20,
-      prompt: '<div class="partlab">공감·관점 전환 · 10점</div>'
+      id: 's6', no: 8, tag: '논술 3 · 반대 입장 생각하고 보완하기', sub: '', pts: 20,
+      prompt: '<div class="partlab">반대 입장 생각해 보기 · 10점</div>'
         + '<div>내 생각과 반대 입장에 서 있는 사람(내가 개발을 지지하면 환경 보존을 주장하는 쪽, 그 반대면 개발을 주장하는 쪽)의 입장에서 생각해 보시오. ① 그 사람이 가장 억울하거나 걱정되는 점 한 가지는 무엇인가? ② 그 마음을 달래며 내 생각을 받아들이게 하려면 어떤 말부터 꺼내면 좋을까?</div>'
-        + '<div class="partlab">성찰·메타인지 · 10점</div>'
+        + '<div class="partlab">내 주장 보완하기 · 10점</div>'
         + '<div>이제 스스로 반대 입장이 되어 보시오. ① 앞에서 쓴 내 주장·대안의 문제점은 무엇인가? ② 그것을 보완할 방법을 쓰시오.</div>',
       rubric: [
-        { w: 5, g: '공감·관점 전환 · 10점', html: '억울·걱정 — 반대 입장의 사람이 가장 억울하거나 걱정되는 점 1가지를 알맞게 짚었는가?', plain: '공감① 억울·걱정' },
-        { w: 5, g: '공감·관점 전환 · 10점', html: '달래는 첫마디 — 상대를 나무라지 않고 마음을 달래며 내 생각을 꺼내는 첫말을 썼는가?', plain: '공감② 달래는 첫마디' },
-        { w: 5, g: '성찰·메타인지 · 10점', html: '내 주장의 문제점 — 스스로 반대 입장이 되어 앞에서 쓴 내 주장·대안의 문제점을 찾았는가?', plain: '성찰① 내 주장의 문제점' },
-        { w: 5, g: '성찰·메타인지 · 10점', html: '보완 방법 — 그 문제점을 줄이거나 고칠 현실적인 방법을 썼는가?', plain: '성찰② 보완 방법' }
+        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '억울·걱정 — 반대 입장의 사람이 가장 억울하거나 걱정되는 점 1가지를 알맞게 짚었는가?', plain: '반대 입장 ① 억울·걱정' },
+        { w: 5, g: '반대 입장 생각해 보기 · 10점', html: '달래는 첫마디 — 상대를 나무라지 않고 마음을 달래며 내 생각을 꺼내는 첫말을 썼는가?', plain: '반대 입장 ② 달래는 첫마디' },
+        { w: 5, g: '내 주장 보완하기 · 10점', html: '내 주장의 문제점 — 스스로 반대 입장이 되어 앞에서 쓴 내 주장·대안의 문제점을 찾았는가?', plain: '주장 보완 ① 내 주장의 문제점' },
+        { w: 5, g: '내 주장 보완하기 · 10점', html: '보완 방법 — 그 문제점을 줄이거나 고칠 현실적인 방법을 썼는가?', plain: '주장 보완 ② 보완 방법' }
       ],
       guide: '(예: 내가 (가)의 개발을 지지한다면) (나) 쪽 사람은 “북극곰과 크릴새우가 이미 생존의 위협을 받고 있는데, 경제 이익 때문에 생태계를 더 망가뜨릴 수 있다”고 걱정할 수 있어요. “환경이 걷잡을 수 없이 나빠질 수 있다는 걱정 충분히 이해합니다”처럼 먼저 달래고, 스스로 반대 입장이 되어 “개발하더라도 사고가 나면 환경 오염을 막기 어렵다”는 문제점을 찾아 “환경 보증금과 통행료 적립으로 복원 기금을 마련한다” 같은 보완책을 쓰면 좋아요.'
     },
     {
-      id: 's9', no: 9, tag: '연결 · 확장', sub: '사례 고르기 · 6점', pts: 6,
+      id: 's9', no: 9, tag: '논술 4 · 비슷한 사례 고르기', sub: '6점', pts: 6,
       seeds: [
         '국립공원 케이블카 설치 찬반',
         '바다 갯벌 간척·매립 개발 vs 생태 보존',
@@ -156,12 +156,12 @@
         'https://www.yna.co.kr/view/AKR20250328112700065',
         'https://www.sisajournal.com/news/articleView.html?idxno=385823'
       ],
-      prompt: '위 3가지 사례 중 이 글과 가장 닮은 하나를 고르고, ① 어떤 점이 닮았는지(3점)와 ② 내 생각(3점)을 써 보세요.',
+      prompt: '위 3가지 사례 중 이 글과 가장 닮은 하나를 고르고, ① 어떤 점이 닮았는지(3점)와 ② 그 사례에 대한 나의 주장과 이유 1가지(3점)를 쓰시오.',
       rubric: [
         { w: 3, html: '닮은 점 연결 (3점) — 고른 사례가 이 글 (가)·(나)의 내용(경제적 개발 vs 환경 보존)과 어떤 점이 닮았는지 썼는가?', plain: '닮은 점 연결' },
-        { w: 3, html: '내 생각 정리 (3점) — 그 사례에 대한 내 생각을 분명하게 정리했는가?', plain: '내 생각 정리' }
+        { w: 3, html: '주장과 이유 1가지 (3점) — 그 사례에 대한 나의 주장과 그 이유를 분명하게 썼는가?', plain: '주장과 이유 1가지' }
       ],
-      guide: '(예: 바다 갯벌 간척·매립 개발 vs 생태 보존을 골랐다면) “갯벌을 매립하면 항만·농지·산업 용지를 얻을 수 있지만, 그 과정에서 갯벌 생태계가 파괴되고 수산 자원이 줄어든다는 점이 (가)와 (나)의 대립과 닮았습니다. 경제적 이익도 중요하지만, 한 번 훼손하면 되돌리기 어려운 생태계를 먼저 지켜야 한다고 생각합니다.”처럼 고른 사례와 두 관점의 대립을 연결하고 내 생각을 정리하면 좋아요.'
+      guide: '(예: 바다 갯벌 간척·매립 개발 vs 생태 보존을 골랐다면) “갯벌을 매립하면 항만·농지·산업 용지를 얻을 수 있지만, 그 과정에서 갯벌 생태계가 파괴되고 수산 자원이 줄어든다는 점이 (가)와 (나)의 대립과 닮았습니다. 경제적 이익도 중요하지만, 한 번 훼손하면 되돌리기 어려운 생태계를 먼저 지켜야 한다고 생각합니다.”처럼 고른 사례와 두 관점의 대립을 연결하고, 그 사례에 대한 나의 주장과 이유를 분명하게 쓰면 좋아요.'
     }
   ];
 
@@ -234,7 +234,7 @@
     });
     if (s.bonus === '0' || s.bonus === '1' || s.bonus === '2' || s.bonus === '3') d.bonus = s.bonus;
     if (s.feedback && typeof s.feedback.bonus === 'string') d.feedback.bonus = s.feedback.bonus.slice(0, 500);
-    // 사례 씨앗(연결·확장) 선택 (없으면 -1 그대로 → 기존 저장 데이터 100% 호환)
+    // 사례 씨앗 선택 (없으면 -1 그대로 → 기존 저장 데이터 100% 호환)
     var si0 = parseInt(s.seedIdx, 10);
     if (si0 >= 0 && si0 <= 2) d.seedIdx = si0;
     // 재시험·보완 상태 (없으면 빈 값 그대로 → 기존 저장 데이터 100% 호환)
@@ -847,7 +847,7 @@
       +   '<a class="home" href="home.html">← 주말 미션</a>'
       +   '<h1>📝 극지방 개발 vs 보존</h1>'
       +   '<span class="tag">2019 평가원 중3 국어 · [24~26] 대립형 비문학 · 총 100점</span>'
-      +   '<span class="testnote">※ 새 유형 테스트 페이지 (기존 국어·대시보드는 변경 없음)</span>'
+      +   '<span class="hbadge">95점 통과 · 100점+3</span>'
       + '</div>'
       + '<div class="msw" id="msw" role="tablist" aria-label="보기 전환">'
       +   '<button type="button" class="mswb on" id="mswPass" data-view="passage" role="tab" aria-selected="true">📖 지문 보기</button>'
@@ -1139,7 +1139,7 @@
       h += '</div>';
     });
     h += '<div class="rbq" id="rbq_bonus">'
-      + '<div class="rbqh"><b>★ 선택 보너스 · 학교·집에서 본 장면</b><span class="qpts">최대 +3점</span><span class="rbsum" id="rbsum_bonus">+' + bonusScore() + ' / 3점</span></div>'
+      + '<div class="rbqh"><b>★ 보너스 · 학교나 집에서 본 장면</b><span class="qpts">최대 +3점</span><span class="rbsum" id="rbsum_bonus">+' + bonusScore() + ' / 3점</span></div>'
       + '<div class="rblegend">안 써도 감점 없어요. 잘 썼다고 생각되면 <b>0 / +1 / +2 / +3</b> 중 하나를 고르세요. (같은 칩을 다시 누르면 대기로 돌아가요)</div>'
       + '<div class="rbctl"><span class="rbchips bonuschips">'
       + [0, 1, 2, 3].map(function (n) {
@@ -1157,7 +1157,7 @@
   function bonusHtml() {
     var n = strokesOf('bonus').length;
     var h = '<div class="card scard bncard" id="card_bonus">';
-    h += '<div class="qhead"><span class="qno bn">★</span><span class="qtag bn">선택 보너스 · 학교·집에서 본 장면</span><span class="qpts">최대 +3점</span>'
+    h += '<div class="qhead"><span class="qno bn">★</span><span class="qtag bn">보너스 · 학교나 집에서 본 장면</span><span class="qpts">최대 +3점</span>'
       + '<span class="qms"><span class="qm ' + (n ? 'o' : 'none') + '" id="badge_bonus">' + (n ? '✍️ 작성 완료' : '아직 안 씀 · 비워도 OK') + '</span></span></div>';
     h += '<div class="bnnote">선택 · 안 써도 감점 없음 (잘 쓰면 최대 +3점)</div>';
     h += '<div class="qstem sp">' + BONUS_PROMPT + '</div>';
@@ -1237,7 +1237,7 @@
     h += resultHtml();
     h += '<button type="button" class="go gray" id="btnPng">🖼️ 내 답안 이미지(PNG) 합쳐서 저장 / 확인</button>';
     h += '<div id="expArea"></div>';
-    h += '<div class="fnote">※ 새 유형 테스트 페이지 (기존 국어·대시보드는 변경 없음) · 이 페이지의 답안은 이 기기(브라우저)에만 저장되는 시험용이에요.</div>';
+    h += '<div class="fnote">※ 이 페이지의 답안은 이 기기(브라우저)에만 저장돼요.</div>';
     h += '</div>';
     return h;
   }
@@ -1251,16 +1251,16 @@
     h += '<div class="rprog" id="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨 · 기본 100점 + 보너스 3점</b><span id="progTxt">' + done + ' / ' + TOTALQ + ' 완료</span></div>'
       + '<div class="pbar"><i id="pfill" style="width:' + Math.round(done / TOTALQ * 100) + '%"></i></div></div>';
 
-    h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 ' + MCQ.length + '문항 (' + mcqMax() + '점)</b><small>원문 그대로 — 관점 비교 · 논증 근거 · 쓰기 윤리 (각 5점)</small></div>';
+    h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 ' + MCQ.length + '문항 (' + mcqMax() + '점)</b><small>원문 그대로 — 두 입장 비교 · 근거 찾기 · 올바른 글쓰기 (각 5점)</small></div>';
     MCQ.forEach(function (q) { h += mcqHtml(q); });
 
     h += '<div class="sect"><span class="sectn">Section B</span><b>서술형 2문항 (' + shortMax() + '점)</b><small>12점 + 12점 · 문제 안의 점수 부분을 넣어 펜으로 답 쓰기</small></div>';
     SHORT.forEach(function (s) { h += shortHtml(s); });
 
-    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 4문항 (' + subjMax() + '점)</b><small>20 + 15 + 20 + 연결·확장 6 · 논리 + 비판 · 창의적 대안 · 공감 · 성찰</small></div>';
+    h += '<div class="sect"><span class="sectn">Section C</span><b>논술형 4문항 (' + subjMax() + '점)</b><small>20 + 15 + 20 + 사례 6 · 내 주장과 이유 · 해결 방법 제안 · 반대 입장 생각하고 보완하기 · 비슷한 사례 고르기</small></div>';
     SUBJ.forEach(function (s) { h += subjHtml(s); });
 
-    h += '<div class="sect"><span class="sectn">선택 보너스</span><b>학교·집에서 본 장면 (+3점 · 선택)</b><small>안 써도 감점 없음 · 잘 쓰면 최대 +3점 보너스</small></div>';
+    h += '<div class="sect"><span class="sectn">선택 보너스</span><b>학교나 집에서 본 장면 (+3점 · 선택)</b><small>안 써도 감점 없음 · 잘 쓰면 최대 +3점 보너스</small></div>';
     h += bonusHtml();
 
     h += submitHtml();
@@ -1787,7 +1787,7 @@
     }
     function addBonusPad() {
       var scLbl = '+' + bonusScore() + ' / 3점';
-      items.push({ t: 'head', text: '★ 선택 보너스 · 학교·집에서 본 장면  [' + scLbl + ' · 선택]', y: y });
+      items.push({ t: 'head', text: '★ 보너스 · 학교나 집에서 본 장면  [' + scLbl + ' · 선택]', y: y });
       y += 42;
       var lines = wrapLines(scratch, BONUS_PROMPT, W - PX * 2, '23px ' + F);
       items.push({ t: 'text', lines: lines, font: '23px ' + F, color: '#33405a', lh: 33, y: y });
@@ -1801,7 +1801,7 @@
     }
 
     addText('2019 평가원 중3 국어 [24~26] 극지방 개발 vs 보존', 'bold 32px ' + F, '#1d2430', 44, 6);
-    addText('내 손글씨 답안 (서술형 4~5번 · 논술형 6~9번(연결·확장 포함) · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
+    addText('내 손글씨 답안 (서술형 4~5번 · 논술형 6~9번 · 선택 보너스) · 기본 100점 + 보너스 3점 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
     var subAny = anySubjScored(), shAny = anyShortScored(), scoredAny = (subAny || shAny);
     addText('객관식 점수: ' + mcqScore() + ' / ' + mcqMax() + '점   ·   서술형 점수: ' + (shAny ? (shortTotal() + ' / ' + shortMax() + '점') : '채점 대기 / ' + shortMax() + '점'), 'bold 24px ' + F, '#2d5bb8', 36, 0);
     addText('논술형 점수: ' + (subAny ? (subjTotal() + ' / ' + subjMax() + '점') : '채점 대기 / ' + subjMax() + '점')
@@ -1825,7 +1825,7 @@
     SHORT.forEach(function (s) { addPad(s, true); });
     SUBJ.forEach(function (s) { addPad(s, false); });
     addBonusPad();
-    addText('출처: 한국교육과정평가원 2019년 국가수준 학업성취도 평가 중3 국어 [24~26] · study-pad 테스트 페이지', '18px ' + F, '#7a8499', 26, 0);
+    addText('출처: 한국교육과정평가원 2019년 국가수준 학업성취도 평가 중3 국어 [24~26] · study-pad', '18px ' + F, '#7a8499', 26, 0);
     y += 28;
 
     var c = document.createElement('canvas');
@@ -1905,7 +1905,7 @@
     '.home{font-size:14px;color:#2d5bb8;text-decoration:none;font-weight:700;white-space:nowrap}',
     '.tag{font-size:13px;font-weight:800;padding:3px 9px;border-radius:12px;background:#eaf0fc;color:#2d5bb8;white-space:nowrap}',
     '.tag.big{font-size:13.5px;display:inline-block}',
-    '.testnote{margin-left:auto;background:#fff3d6;color:#7a4b00;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:10px;line-height:1.3}',
+    '.hbadge{margin-left:auto;background:#e8f7ed;color:#145c2e;font-size:12.5px;font-weight:900;padding:5px 10px;border-radius:10px;line-height:1.3;border:1.5px solid #9ad4ae}',
     '.main{flex:1;display:flex;min-height:0}',
     '.left{flex:0 0 48%;display:flex;flex-direction:column;min-width:0;border-right:2px solid #d6dce6;background:#f4f6fa}',
     '.ltool{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-bottom:1px solid #dde3ec;flex-wrap:wrap}',
@@ -2180,7 +2180,7 @@
 '  .home{font-size:13px;padding:4px 2px;flex:0 0 auto}',
 '  .tag{font-size:11.5px;padding:2px 8px;white-space:normal;line-height:1.35}',
 '  .tag.big{font-size:12px}',
-'  .testnote{display:none}',
+'  .hbadge{margin-left:0;padding:3px 8px;font-size:11px;line-height:1.25}',
 '  .main{flex-direction:column;min-height:0}',
 '  .left{flex:1 1 auto;min-height:0;border-right:0;border-bottom:0}',
 '  .right{flex:1 1 auto;min-height:0;padding:10px 10px 48px}',
