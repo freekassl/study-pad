@@ -16,6 +16,71 @@
     '.badge.ok{background:#e8f5e9;color:#2e7d32;}',
     '.badge.no{background:#fdecea;color:#c62828;}',
     '.hintbox{background:#fffbe6;border-left:5px solid #f0b400;border-radius:10px;padding:12px 14px;margin:10px 0 4px;font-size:16px;line-height:1.7;white-space:pre-line;}',
+    /* 해설형(접기·펼치기) 힌트: H열에 JSON({"v":1,"kind":"walkthrough",...})이 있으면 이 모양으로 그린다 */
+    '.hintbox.sp-hint{background:#fffbe6;border-left:5px solid #f0b400;border-radius:12px;padding:10px 10px 8px;margin:12px 0 4px;font-size:15px;line-height:1.68;white-space:normal;color:#1d2430;}',
+    '.sp-h-head{font-size:16px;font-weight:800;margin:0 2px 2px;}',
+    '.sp-h-sub{font-size:12.5px;color:#8a6a1f;font-weight:600;margin:0 2px 4px;line-height:1.5;word-break:keep-all;}',
+    '.sp-h-k{background:#fff;border:1.5px solid #f3d58c;border-radius:12px;padding:10px 11px 9px;margin-top:8px;box-shadow:0 1px 4px rgba(160,120,20,.06);}',
+    '.sp-h-k.open{border-color:#e5b53a;}',
+    '.sp-h-krow{display:flex;gap:8px;align-items:flex-start;}',
+    '.sp-h-knum{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#f5b731;color:#3a2a00;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;}',
+    '.sp-h-ktext{flex:1 1 auto;min-width:0;font-size:15.5px;line-height:1.68;word-break:keep-all;overflow-wrap:break-word;}',
+    '.sp-h-togrow{display:flex;justify-content:flex-end;margin-top:6px;}',
+    '.sp-h-tog{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;min-height:36px;border:1.5px solid #d9a520;border-radius:999px;background:#fff8dd;color:#5a3d00;font-size:13.5px;font-weight:800;line-height:1;}',
+    '.sp-h-tog:active{background:#ffefc2;}',
+    '.sp-car{display:inline-block;font-size:11px;transition:transform .2s ease;}',
+    '.sp-h-k.open .sp-car,.sp-sec.open .sp-car{transform:rotate(180deg);}',
+    '.sp-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease;}',
+    '.sp-fold.open{grid-template-rows:1fr;}',
+    '.sp-fold>.sp-fold-in{overflow:hidden;min-height:0;}',
+    '.sp-steps{padding-top:10px;}',
+    '.sp-step{background:#f7f9ff;border:1px solid #d9e2f5;border-radius:12px;padding:10px 11px 11px;margin-top:8px;}',
+    '.sp-step:first-child{margin-top:0;}',
+    '.sp-step-h{display:flex;gap:8px;align-items:flex-start;margin-bottom:7px;}',
+    '.sp-step-n{flex:0 0 auto;width:24px;height:24px;border-radius:7px;background:linear-gradient(145deg,#3a4cc0,#2b3a9c);color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;}',
+    '.sp-step-t{flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:800;line-height:1.5;color:#16204a;word-break:keep-all;overflow-wrap:break-word;}',
+    '.sp-lab{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;margin-bottom:4px;letter-spacing:.01em;}',
+    '.sp-why{background:#eef3ff;border-left:4px solid #4a62d8;border-radius:6px 10px 10px 6px;padding:8px 10px 9px;}',
+    '.sp-why-lab{background:#dbe6ff;color:#2746b8;}',
+    '.sp-why-t{font-size:15px;line-height:1.72;color:#222c52;word-break:keep-all;overflow-wrap:break-word;}',
+    '.sp-eqb{margin-top:8px;background:#fffaf0;border:1.5px solid #f2d48e;border-radius:10px;padding:8px 10px 10px;}',
+    '.sp-eq-lab{background:#ffe8b0;color:#8a5a00;}',
+    '.sp-eqline{text-align:center;font-size:16.5px;line-height:1.5;overflow-x:auto;overflow-y:hidden;padding:2px 0;}',
+    '.sp-eqline .katex-display{margin:0;}',
+    '.sp-eqnote{text-align:center;font-size:13.5px;line-height:1.62;color:#6d5a2a;font-weight:600;margin-top:3px;word-break:keep-all;overflow-wrap:break-word;}',
+    '.sp-cand{display:flex;gap:8px;align-items:flex-start;margin-top:8px;border-radius:10px;padding:8px 10px;}',
+    '.sp-cand.bad{background:#fff1f1;border:1.5px solid #f3b3b3;}',
+    '.sp-cand.good{background:#ecf9f1;border:1.5px solid #a8e0bf;}',
+    '.sp-cand-m{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;}',
+    '.sp-cand.bad .sp-cand-m{background:#e04848;}',
+    '.sp-cand.good .sp-cand-m{background:#1f9d55;}',
+    '.sp-cand-t{flex:1 1 auto;min-width:0;}',
+    '.sp-cand-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:15.5px;line-height:1.5;color:#1a2142;}',
+    '.sp-cand-line .katex{font-size:1.06em;}',
+    '.sp-cand-tag{font-size:12px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.06);white-space:nowrap;}',
+    '.sp-cand.bad .sp-cand-tag{color:#b42c2c;}',
+    '.sp-cand.good .sp-cand-tag{color:#166b3e;}',
+    '.sp-cand-d{margin-top:3px;font-size:14px;line-height:1.62;color:#333c5e;word-break:keep-all;overflow-wrap:break-word;}',
+    '.sp-res{margin-top:8px;background:#eefaf2;border:1.5px solid #9fd9b4;border-radius:10px;padding:8px 10px 10px;}',
+    '.sp-res-lab{background:#c9efd8;color:#17693c;}',
+    '.sp-res-eq{color:#123c25;}',
+    '.sp-res-note{color:#1d6a40;}',
+    '.sp-sec{margin-top:8px;}',
+    '.sp-sec-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:9px 12px;border:1.5px solid #e5c26a;border-radius:10px;background:#fff;color:#4a3900;font-size:15px;font-weight:800;text-align:left;}',
+    '.sp-sec-t{flex:1 1 auto;}',
+    '.sp-sec-car{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#7a6420;margin-left:8px;}',
+    '.sp-sec-body{padding-top:8px;}',
+    '.sp-fig-cap{font-size:13.5px;line-height:1.6;color:#4a5475;margin-bottom:6px;word-break:keep-all;}',
+    '.sp-fig-ok{color:#2b3a9c;}',
+    '.sp-fig-no{color:#d04545;}',
+    '.sp-fig-svg svg{display:block;width:100%;height:auto;}',
+    '.sp-ans{background:linear-gradient(135deg,#123f6d,#1d5c9e);color:#fff;border-radius:12px;padding:11px 14px 12px;}',
+    '.sp-ans-lab{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#b9d8ff;margin-bottom:2px;}',
+    '.sp-ans-main{font-size:19px;font-weight:800;line-height:1.5;}',
+    '.sp-ans-main .katex{font-size:1.12em;}',
+    '.sp-ans-ko{font-size:15px;font-weight:700;margin-right:6px;}',
+    '.sp-ans-sub{margin-top:4px;font-size:13.5px;line-height:1.6;color:#d3e5ff;word-break:keep-all;}',
+    '.sp-ans-sub .katex{color:#fff;}',
     '.score{font-size:16px;font-weight:600;margin:4px 0 10px;}',
     '.chips{display:flex;gap:6px;margin-top:8px;}',
     '.chips button{flex:1;font-size:18px;padding:8px 0;border:2px solid #d9dfea;background:#fff;border-radius:10px;}',
@@ -259,6 +324,178 @@
     }
   }
   window.SPFrac = { apply: fracWalk };
+  // ===== 해설형(접기·펼치기) 힌트 =====
+  // 문제 탭 H열에 JSON 문자열({"v":1,"kind":"walkthrough","key":[...],"steps":[...],...})이 있으면
+  // '한눈에 보는 핵심' 3줄 + 줄마다 [자세히 보기] 버튼(그 핵심에 속한 상세 단계 펼침) + 그림·정답 접기로 그리고,
+  // 예전 3단 글(막힌 곳/첫 걸음…)은 그대로 .hintbox 글씨로 보여 준다(뒤 호환).
+  var spHintSeq = 0;
+  function spHintParse(text) {
+    if (!text) return null;
+    var t = String(text).replace(/^\s+/, '');
+    if (t.charAt(0) !== '{') return null;
+    try {
+      var j = JSON.parse(t);
+      return (j && j.v === 1 && j.kind === 'walkthrough' && Array.isArray(j.key) && Array.isArray(j.steps)) ? j : null;
+    } catch (e) { return null; }
+  }
+  function spHTML(node, html) {
+    node.innerHTML = String(html == null ? '' : html).replace(/\n/g, '<br>');
+    renderMath(node);
+    return node;
+  }
+  function spTex(node, tex, display) {
+    node.textContent = '';
+    if (window.katex && window.katex.render) {
+      try { window.katex.render(String(tex), node, { displayMode: !!display, throwOnError: false }); return node; } catch (e) {}
+    }
+    node.textContent = (display ? '$$' : '$') + String(tex) + (display ? '$$' : '$');
+    renderMath(node);
+    return node;
+  }
+  function spSection(title, buildBody) {
+    var sec = el('div', 'sp-sec');
+    var btn = el('button', 'sp-sec-btn');
+    btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
+    btn.appendChild(el('span', 'sp-sec-t', title));
+    var car = el('span', 'sp-sec-car');
+    var sub = el('span', '', '펼치기');
+    car.appendChild(sub);
+    car.appendChild(el('span', 'sp-car', '▾'));
+    btn.appendChild(car);
+    sec.appendChild(btn);
+    var fold = el('div', 'sp-fold');
+    var fin = el('div', 'sp-fold-in sp-sec-body');
+    fin.appendChild(buildBody());
+    fold.appendChild(fin);
+    sec.appendChild(fold);
+    btn.onclick = function () {
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      fold.classList.toggle('open', !open);
+      sec.classList.toggle('open', !open);
+      sub.textContent = open ? '펼치기' : '접기';
+    };
+    return sec;
+  }
+  function spStepsBuild(steps) {
+    var box = el('div', 'sp-steps');
+    steps.forEach(function (s) {
+      var st = el('div', 'sp-step');
+      var hd = el('div', 'sp-step-h');
+      hd.appendChild(el('span', 'sp-step-n', String(s.n == null ? '' : s.n)));
+      var tt = el('div', 'sp-step-t');
+      spHTML(tt, s.title || '');
+      hd.appendChild(tt);
+      st.appendChild(hd);
+      if (s.why) {
+        var wh = el('div', 'sp-why');
+        wh.appendChild(el('span', 'sp-lab sp-why-lab', s.whyLabel || '왜 이렇게 하냐면'));
+        var wp = el('div', 'sp-why-t');
+        spHTML(wp, s.why);
+        wh.appendChild(wp);
+        st.appendChild(wh);
+      }
+      if (s.eq && s.eq.length) {
+        var eqb = el('div', 'sp-eqb');
+        eqb.appendChild(el('span', 'sp-lab sp-eq-lab', s.eqLabel || '그래서 쓰는 식'));
+        var eq = el('div', 'sp-eq');
+        s.eq.forEach(function (line) {
+          var ln = el('div', 'sp-eqline');
+          spTex(ln, line, true);
+          eq.appendChild(ln);
+        });
+        eqb.appendChild(eq);
+        if (s.note) { var nn = el('div', 'sp-eqnote'); spHTML(nn, s.note); eqb.appendChild(nn); }
+        st.appendChild(eqb);
+      }
+      (s.cands || []).forEach(function (c) {
+        var cd = el('div', 'sp-cand ' + (c.ok ? 'good' : 'bad'));
+        cd.appendChild(el('span', 'sp-cand-m', c.ok ? '✓' : '✗'));
+        var ct = el('div', 'sp-cand-t');
+        var cl = el('div', 'sp-cand-line');
+        spTex(cl, c.line || '', false);
+        if (c.tag) cl.appendChild(el('span', 'sp-cand-tag', c.tag));
+        ct.appendChild(cl);
+        if (c.desc) { var cdsc = el('div', 'sp-cand-d'); spHTML(cdsc, c.desc); ct.appendChild(cdsc); }
+        cd.appendChild(ct);
+        st.appendChild(cd);
+      });
+      if (s.result) {
+        var rb = el('div', 'sp-res');
+        rb.appendChild(el('span', 'sp-lab sp-res-lab', s.result.label || '결과'));
+        if (s.result.eq) { var re = el('div', 'sp-eqline sp-res-eq'); spTex(re, s.result.eq, true); rb.appendChild(re); }
+        if (s.result.note) { var rn = el('div', 'sp-eqnote sp-res-note'); spHTML(rn, s.result.note); rb.appendChild(rn); }
+        st.appendChild(rb);
+      }
+      box.appendChild(st);
+    });
+    return box;
+  }
+  function spHintBuild(d) {
+    var seq = ++spHintSeq;
+    var root = el('div', 'hintbox sp-hint');
+    root.appendChild(el('div', 'sp-h-head', '💡 힌트'));
+    root.appendChild(el('div', 'sp-h-sub', '한눈에 보는 핵심 — 각 줄의 [자세히 보기]를 누르면 상세 해설이 펼쳐져.'));
+    d.key.forEach(function (k, i) {
+      var g = i + 1;
+      var item = el('div', 'sp-h-k');
+      var row = el('div', 'sp-h-krow');
+      row.appendChild(el('span', 'sp-h-knum', String(g)));
+      var kt = el('div', 'sp-h-ktext');
+      spHTML(kt, k);
+      row.appendChild(kt);
+      item.appendChild(row);
+      var steps = d.steps.filter(function (s) { return (+s.g || 1) === g; });
+      if (steps.length) {
+        var trow = el('div', 'sp-h-togrow');
+        var btn = el('button', 'sp-h-tog');
+        btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
+        var lab = el('span', '', '자세히 보기');
+        btn.appendChild(lab);
+        btn.appendChild(el('span', 'sp-car', '▾'));
+        trow.appendChild(btn);
+        item.appendChild(trow);
+        var fold = el('div', 'sp-fold');
+        var fin = el('div', 'sp-fold-in');
+        fin.appendChild(spStepsBuild(steps));
+        fold.appendChild(fin);
+        item.appendChild(fold);
+        btn.onclick = function () {
+          var open = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+          fold.classList.toggle('open', !open);
+          item.classList.toggle('open', !open);
+          lab.textContent = open ? '자세히 보기' : '접기';
+        };
+      }
+      root.appendChild(item);
+    });
+    if (d.figure && (d.figure.svg || d.figure.cap)) {
+      root.appendChild(spSection('📐 그림으로 확인', function () {
+        var b = el('div', 'sp-fig');
+        if (d.figure.cap) { var cp = el('div', 'sp-fig-cap'); spHTML(cp, d.figure.cap); b.appendChild(cp); }
+        if (d.figure.svg) {
+          var sw = el('div', 'sp-fig-svg');
+          sw.innerHTML = String(d.figure.svg).replace(/spax/g, 'spax' + seq);
+          b.appendChild(sw);
+        }
+        return b;
+      }));
+    }
+    if (d.answer) {
+      root.appendChild(spSection('✅ 정답 확인', function () {
+        var b = el('div', 'sp-ans');
+        b.appendChild(el('div', 'sp-ans-lab', '정답'));
+        var mn = el('div', 'sp-ans-main');
+        spHTML(mn, d.answer.main || '');
+        b.appendChild(mn);
+        if (d.answer.sub) { var sb = el('div', 'sp-ans-sub'); spHTML(sb, d.answer.sub); b.appendChild(sb); }
+        return b;
+      }));
+    }
+    return root;
+  }
+  window.SPHint = { parse: spHintParse, build: spHintBuild };
 
   window.showStages = function (g) {
     G = g;
@@ -341,12 +578,17 @@
       c.appendChild(head);
       c.appendChild(questionNode(it, label));
       if (res === 'X' && st.hints[it.no]) {
-        var hb = el('div', 'hintbox');
-        hb.appendChild(el('b', '', '💡 힌트\n'));
-        hb.appendChild(document.createTextNode(st.hints[it.no]));
-        c.appendChild(hb);
-        renderMath(hb);
-        if (window.SPFrac) window.SPFrac.apply(hb);
+        var hj = spHintParse(st.hints[it.no]);
+        if (hj) {
+          c.appendChild(spHintBuild(hj));
+        } else {
+          var hb = el('div', 'hintbox');
+          hb.appendChild(el('b', '', '💡 힌트\n'));
+          hb.appendChild(document.createTextNode(st.hints[it.no]));
+          c.appendChild(hb);
+          renderMath(hb);
+          if (window.SPFrac) window.SPFrac.apply(hb);
+        }
       }
       if (window.SPPhotoFeed) window.SPPhotoFeed.attach(c, it.no);
       if (res === 'O') { c.appendChild(el('div', 'solved', '이 문제는 끝! 👍')); box.appendChild(c); return; }
