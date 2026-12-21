@@ -1003,6 +1003,7 @@
       h += '<div class="what"><b>' + esc(sb1[2]) + '</b> · ' + esc(mdS(s.orig)) + ' 과제</div><div class="hw">';
       its1.forEach(function (o) { h += itemHtml(o.x, o.st, o.up, o.ready); });
       h += '</div>';
+      if (s.mk) h += '<div class="what">' + esc(s.mk.what) + '</div><div class="st">' + esc(s.mk.status || '') + '</div>' + linkListHtml(s.mk.links || []);
       if (!allPass(its1)) { registerPass(pin.cardId, date, k1, sb1[2], s); h += passRowHtml(pin.cardId, k1, date); }
       return h + '</div>';
     }
@@ -1032,7 +1033,8 @@
       var k1 = s.subj, sb1 = K1_SUBJ[k1]; if (!sb1) return '';
       var its1 = k1Its(s.orig, k1, s.labels || [sb1[2] + ' 다 했어요']);
       var extra1 = '';
-      if (!allPass(its1)) { registerPass(pin.cardId, date, k1, sb1[2], s); extra1 = passRowHtml(pin.cardId, k1, date); }
+      if (s.mk) extra1 += '<div class="makeupbox"><div class="what">' + esc(s.mk.what) + '</div><div class="st">' + esc(s.mk.status || '') + '</div>' + linkListHtml(s.mk.links || []) + '</div>';
+      if (!allPass(its1)) { registerPass(pin.cardId, date, k1, sb1[2], s); extra1 += passRowHtml(pin.cardId, k1, date); }
       var chip1 = wk ? '+' + hm(REWARD[k1]) : '할 일';
       var note1 = wk ? '한 것을 모두 찍어 올려. 확인되면 통과로 바뀌어.' : '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.';
       return subjCardHtml(sb1, its1, chip1, note1, extra1, badge);
@@ -1129,7 +1131,7 @@
         extra += '<div class="makeupbox"><div class="what">' + esc(mk.what) + '</div><div class="st">' + esc(mk.status) + '</div>' + linkListHtml(mk.links) + '</div>';
       }
       if (insBy[k]) { extra += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
-      if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1] }); extra += passRowHtml(cid, k, date); }
+      if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
       cards += subjCardHtml(sb, its, '할 일', '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra, badge);
       cn++; if (done) dn++;
     });
