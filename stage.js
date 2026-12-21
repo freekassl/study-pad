@@ -159,7 +159,7 @@
     PF.queue.push(r);
   }
   function pfPump() {
-    while (PF.active < 2 && PF.queue.length) {
+    while (PF.active < 6 && PF.queue.length) {
       (function (r) {
         PF.active++;
         getJSON(API2 + '?api=img&r=' + encodeURIComponent(r)).then(function (d) {
@@ -183,6 +183,10 @@
     PF.setKey = setKey || '';
     PF.idx = {}; PF.queue = [];
     if (PF.timer) { clearInterval(PF.timer); PF.timer = null; }
+    if (!PF.visHooked && document.addEventListener) {
+      PF.visHooked = true;
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && PF.setKey) pfLoad(); });
+    }
     if (!PF.setKey) return;
     pfLoad();
     PF.timer = setInterval(function () { if (!document.hidden) pfLoad(); }, 20000);
