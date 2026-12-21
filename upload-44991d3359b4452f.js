@@ -23,6 +23,16 @@
     '.sp-auto-status{display:block;font-size:13px;color:#5a6577;margin-top:6px;min-height:18px;}',
     '.sp-auto-status.ok{color:#2e7d32;font-weight:600;}',
     '.sp-auto-status.err{color:#b42318;}',
+    '.sp-srv-photo{margin-top:12px;}',
+    '.sp-srv-label{font-size:13px;color:#5a6577;margin-bottom:6px;font-weight:600;}',
+    '.sp-srv-img{display:block;max-width:100%;border-radius:10px;border:1px solid #d9dfea;cursor:zoom-in;}',
+    '.sp-srv-load{font-size:13px;color:#5a6577;margin-bottom:4px;}',
+    '.sp-photo-ov{position:fixed;inset:0;background:rgba(20,30,60,.72);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;}',
+    '.sp-photo-box{background:#fff;border-radius:16px;max-width:min(960px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3);}',
+    '.sp-photo-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e4e8f0;}',
+    '.sp-photo-cap{font-size:14px;color:#3a4456;font-weight:600;}',
+    '.sp-pclose{border:0;background:#e4e8f0;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;}',
+    '.sp-photo-box img{display:block;max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;background:#f3f5f9;}',
     '#party{position:fixed;inset:0;background:rgba(20,30,60,.55);display:flex;align-items:center;justify-content:center;z-index:50;}',
     '#party canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;}',
     '#party .pop{position:relative;background:#fff;border-radius:22px;padding:28px 24px;max-width:360px;width:88%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25);animation:popin .5s cubic-bezier(.2,1.6,.4,1);}',
@@ -50,9 +60,147 @@
       .then(function (res) { if (!res || !res.ok) throw new Error(res && res.error ? res.error : '불러오기 실패'); return res.data; });
   }
 
+  // ===== 도진이가 올린 풀이 사진 (API2 읽기 전용에서 문제 번호별 최신 1장) =====
+  // 도진이 기기에서 사진을 고르면 '-진행임시' 줄로, 채점하면 최종 줄로 시트에 저장된다.
+  // 어느 기기에서 열어도 문제 카드 안에 그 사진이 보이게, 20초마다 api=status 를 조용히 다시 본다.
+  var API2 = 'https://script.google.com/macros/s/AKfycbz8HaUPKFXRrZ0OZKoX0hB1u_I_VtUnN4cDZztOqoRAzgO-KvjzowN3KOcXoLFbk7NS/exec';
+  var PF = { setKey: '', idx: {}, cache: {}, loading: {}, fail: {}, busy: false, timer: null, queue: [], active: 0 };
+
+  function pfTimeText(t) {
+    var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(t || ''));
+    return m ? (+m[2]) + '/' + (+m[3]) + ' ' + m[4] + ':' + m[5] : String(t || '');
+  }
+  function pfCap(e) { return '올린 사진 · ' + pfTimeText(e.t) + (e.tmp ? ' 임시 저장' : ' 제출'); }
+
+  // 문제(기본 번호)마다 사진(img 행 번호)이 있는 최신 줄 하나를 고른다.
+  // '-진행임시' 줄도 같은 시각이거나 더 최신이면 함께 후보로 보고, 시각이 같으면 임시 줄을 먼저 본다.
+  function pfPickRows(rows, setKey) {
+    var g = {};
+    (rows || []).forEach(function (r) {
+      if (!r || !r.no || !r.t || !r.img) return;
+      var no = String(r.no), tmp = /-진행임시$/.test(no), base = no.replace(/-진행임시$/, '');
+      if (setKey && base.indexOf(setKey + '-') !== 0) return;
+      (g[base] || (g[base] = [])).push({ t: String(r.t), tmp: tmp, img: Number(r.img) });
+    });
+    var out = {};
+    Object.keys(g).forEach(function (base) {
+      g[base].sort(function (a, b) {
+        if (a.t !== b.t) return a.t < b.t ? 1 : -1;
+        return (b.tmp ? 1 : 0) - (a.tmp ? 1 : 0);
+      });
+      out[base] = g[base][0];
+    });
+    return out;
+  }
+
+  function pfZoom(src, cap) {
+    var ov = el('div', 'sp-photo-ov');
+    var bx = el('div', 'sp-photo-box');
+    var top = el('div', 'sp-photo-top');
+    top.appendChild(el('div', 'sp-photo-cap', cap || '올린 풀이 사진'));
+    var x = el('button', 'sp-pclose', '닫기 ✕');
+    top.appendChild(x);
+    var im = el('img'); im.src = src; im.alt = '올린 풀이 사진 크게 보기';
+    bx.appendChild(top); bx.appendChild(im);
+    ov.appendChild(bx);
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); };
+    x.onclick = close;
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+  }
+
+  function pfMake(no) {
+    var box = el('div', 'sp-srv-photo');
+    box.setAttribute('data-srv-no', no);
+    box.style.display = 'none';
+    var lab = el('div', 'sp-srv-label', '');
+    var st = el('div', 'sp-srv-load', '사진 불러오는 중…');
+    var im = el('img', 'sp-srv-img');
+    im.alt = '올린 풀이 사진';
+    im.style.display = 'none';
+    im.onclick = function () { if (im.src) pfZoom(im.src, box.__cap || '올린 풀이 사진'); };
+    box.appendChild(lab); box.appendChild(st); box.appendChild(im);
+    box.__lab = lab; box.__st = st; box.__im = im;
+    return box;
+  }
+
+  function pfPaintBox(box) {
+    var base = box.getAttribute('data-srv-no'), e = PF.idx[base];
+    if (!e) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var cap = pfCap(e);
+    box.__cap = cap;
+    if (box.__lab.textContent !== cap) box.__lab.textContent = cap;
+    var key = e.img + '|' + e.t + '|' + (e.tmp ? 1 : 0);
+    if (PF.cache[e.img]) {
+      if (box.__imgKey !== key) { box.__im.src = PF.cache[e.img]; box.__imgKey = key; }
+      box.__im.style.display = 'block';
+      box.__st.style.display = 'none';
+    } else {
+      box.__im.style.display = 'none';
+      box.__st.style.display = 'block';
+      box.__st.textContent = PF.fail[e.img] ? '사진을 못 불러왔어. 잠시 뒤 다시 확인할게.' : '사진 불러오는 중…';
+      pfFetch(e.img);
+    }
+  }
+  function pfPaint() {
+    var boxes = document.querySelectorAll('.sp-srv-photo[data-srv-no]');
+    for (var i = 0; i < boxes.length; i++) pfPaintBox(boxes[i]);
+    pfPump();
+  }
+  function pfFetch(r) {
+    r = Number(r);
+    if (!r || PF.cache[r] || PF.loading[r]) return;
+    if (PF.fail[r] && Date.now() - PF.fail[r] < 60000) return;
+    PF.loading[r] = 1;
+    PF.queue.push(r);
+  }
+  function pfPump() {
+    while (PF.active < 2 && PF.queue.length) {
+      (function (r) {
+        PF.active++;
+        getJSON(API2 + '?api=img&r=' + encodeURIComponent(r)).then(function (d) {
+          PF.cache[r] = 'data:' + d.mime + ';base64,' + d.b64;
+          delete PF.fail[r];
+        }, function () { PF.fail[r] = Date.now(); }).then(function () {
+          delete PF.loading[r]; PF.active--;
+          pfPaint();
+        });
+      })(PF.queue.shift());
+    }
+  }
+  function pfLoad() {
+    if (!PF.setKey || PF.busy) return;
+    PF.busy = true;
+    getJSON(API2 + '?api=status&t=' + Date.now()).then(function (d) {
+      PF.idx = pfPickRows(d && d.rows, PF.setKey);
+    }, function () {}).then(function () { PF.busy = false; pfPaint(); });
+  }
+  function pfStart(setKey) {
+    PF.setKey = setKey || '';
+    PF.idx = {}; PF.queue = [];
+    if (PF.timer) { clearInterval(PF.timer); PF.timer = null; }
+    if (!PF.setKey) return;
+    pfLoad();
+    PF.timer = setInterval(function () { if (!document.hidden) pfLoad(); }, 20000);
+  }
+
+  window.SPPhotoFeed = {
+    start: pfStart,
+    attach: function (card, no) {
+      if (!card || !no) return null;
+      var box = pfMake(String(no));
+      card.appendChild(box);
+      pfPaintBox(box);
+      return box;
+    },
+    refresh: pfPaint
+  };
+
   window.showStages = function (g) {
     G = g;
     MAX = g.items.some(function (it) { return /-응용$/.test(it.no); }) ? 3 : 2;
+    pfStart(g.key);
     $('title').textContent = g.title;
     $('subtitle').textContent = '단계를 통과할 때마다 용돈이 쌓여!';
     document.title = g.title.replace(/[【】]/g, ' ').trim();
@@ -136,6 +284,7 @@
         c.appendChild(hb);
         renderMath(hb);
       }
+      if (window.SPPhotoFeed) window.SPPhotoFeed.attach(c, it.no);
       if (res === 'O') { c.appendChild(el('div', 'solved', '이 문제는 끝! 👍')); box.appendChild(c); return; }
 
       var hasChoice = /\n\s*①/.test(it.text);
