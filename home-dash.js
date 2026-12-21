@@ -341,6 +341,9 @@
   // API2 = 읽기 전용 배포 (제출 목록 + 답안 사진). 드라이브 공유는 안 바꿈.
   var API2 = 'https://script.google.com/macros/s/AKfycbz8HaUPKFXRrZ0OZKoX0hB1u_I_VtUnN4cDZztOqoRAzgO-KvjzowN3KOcXoLFbk7NS/exec';
   var stRows = null, stErr = null, stLoading = false;
+  var allRows = null; // '-진행임시' 포함 전체 제출 줄 (실시간 풀이 사진 카드용)
+  var photoSig = '', photoAt = '';
+  var photoCache = {}, photoLoading = {}, photoFail = {}; // 행 번호(img) → data URL / 불러오는 중 / 실패
   var lesson = null, lesErr = null, lesLoading = false;
   var recP = null, recLoading = false;
   var openD = {};
@@ -352,14 +355,25 @@
       .then(function (r) { return r.json(); })
       .then(function (res) { if (!res || !res.ok) throw new Error(res && res.error ? res.error : '불러오기 실패'); return res.data; });
   }
-  function loadStatus(force) {
+  function clockNow() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  function loadStatus(force, quiet) {
     if (stLoading || (stRows && !force)) return; stLoading = true;
     getJ('api=status', API2).then(function (d) {
+      allRows = d.rows || [];
       // 사진 자동 임시 저장('-진행임시') 줄은 최종 제출이 아니므로 대시보드의 제출·사진 수에 넣지 않는다.
-      stRows = (d.rows || []).filter(function (r) { return !/-진행임시$/.test(String(r && r.no || '')); });
-      stErr = null;
+      stRows = allRows.filter(function (r) { return !/-진행임시$/.test(String(r && r.no || '')); });
+      stErr = null; photoAt = clockNow();
     }, function (e) { stErr = String(e && e.message || e); })
-      .then(function () { stLoading = false; render(); });
+      .then(function () {
+        stLoading = false;
+        var sig = photoSigOf();
+        var sync = document.getElementById('photoSync');
+        if (sync) sync.textContent = '20초마다 자동 확인 · ' + photoAt + ' 확인';
+        // 자동 새로고침(quiet): 사진 카드가 그대로면 전체를 다시 그리지 않는다 (깜빡임 방지)
+        if (quiet && sig === photoSig) return;
+        photoSig = sig;
+        render();
+      });
   }
   function loadLesson(force) {
     if (lesLoading || (lesson && !force)) return; lesLoading = true;
@@ -505,6 +519,99 @@
     return o;
   }
 
+  // ===== 📸 실시간 수학 풀이 사진 =====
+  // API2(읽기 전용)가 api=status 에서 img(제출 시트 행 번호)를 내준 줄만 api=img&r=행번호 로 그림을 받는다.
+  // '-진행임시' 자동 저장 줄도 여기서는 함께 본다(통과·장수 판정용 stRows 는 그대로 필터된 값).
+  function isMathPhotoNo(no) {
+    no = String(no || '');
+    var m;
+    if (/-채점(수정)?$/.test(no)) return false; // 채점 메모 줄은 사진이 아니다
+    if (m = /^숙제K(\d+)-/.exec(no)) return +m[1] === KID && /-math(-|$)/.test(no); // 아진 숙제는 수학만
+    if (/^(오답|다시|수학)/.test(no)) return true;
+    if (/^숙제\d/.test(no)) return KID === 1; // 도진 주말 수학 숙제 사진
+    return false;
+  }
+  function photoName(no) {
+    var m;
+    if (m = /^오답(\d+)-(.+)$/.exec(no)) return { sub: '오답' + m[1], name: m[2] };
+    if (m = /^다시(\d+)-(.+)$/.exec(no)) return { sub: '다시' + m[1], name: m[2] };
+    if (m = /^수학(\d+)-(.+)$/.exec(no)) return { sub: '수학' + m[1], name: m[2] };
+    if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-math-\d+$/.exec(no)) return { sub: '숙제', name: (+m[1]) + '/' + (+m[2]) + ' 수학' };
+    if (m = /^숙제(\d+)-(.+)$/.exec(no)) return { sub: '숙제' + m[1], name: m[2] };
+    return { sub: '', name: no };
+  }
+  // 문제(기본 번호, '-진행임시' 뗀 값)마다 그림이 있는 최신 줄 하나를 고르고, 최신순으로 돌려준다.
+  function mathPhotoList() {
+    var g = {}, keys = [];
+    (allRows || []).forEach(function (r) {
+      if (!r || !r.no || !r.t) return;
+      var no = String(r.no), tmp = /-진행임시$/.test(no), base = no.replace(/-진행임시$/, '');
+      if (!isMathPhotoNo(base)) return;
+      if (!g[base]) { g[base] = []; keys.push(base); }
+      g[base].push({ t: String(r.t), tmp: tmp, img: r.img || 0 });
+    });
+    var list = keys.map(function (base) {
+      var rows = g[base].sort(function (a, b) { return a.t > b.t ? -1 : a.t < b.t ? 1 : 0; });
+      var pick = null;
+      for (var i = 0; i < rows.length; i++) { if (rows[i].img) { pick = rows[i]; break; } }
+      if (!pick) pick = rows[0];
+      return { base: base, pick: pick, img: pick.img || 0 };
+    });
+    list.sort(function (a, b) { return a.pick.t > b.pick.t ? -1 : a.pick.t < b.pick.t ? 1 : 0; });
+    // 그림을 아직 못 받는 줄(img 없음)은 최근 24시간 것만 남긴다(오래된 못 읽는 줄까지 쫄쫄 채우지 않게).
+    var d = new Date(Date.now() - 24 * 3600 * 1000);
+    var cut = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    list = list.filter(function (e) { return e.img || e.pick.t >= cut; });
+    return list;
+  }
+  function photoSigOf() {
+    return mathPhotoList().slice(0, 8).map(function (e) { return e.base + '|' + e.pick.t + '|' + (e.pick.tmp ? 1 : 0) + '|' + e.img; }).join(';');
+  }
+  function photoCap(e) {
+    var nm = photoName(e.base);
+    return (nm.sub ? nm.sub + ' ' : '') + nm.name + ' · ' + tShort(e.pick.t) + (e.pick.tmp ? ' 임시 저장' : ' 제출');
+  }
+  function photoThumbHtml(e) {
+    if (e.img && photoCache[e.img]) return '<img src="' + photoCache[e.img] + '" alt="' + esc(photoName(e.base).name) + ' 풀이 사진">';
+    if (e.img && photoFail[e.img]) return '<span class="pnone">⚠️<br>사진을 못 불러왔어</span>';
+    if (e.img) return '<span class="pnone">사진 불러오는 중…</span>';
+    return '<span class="pnone">🔒<br>아직 못 불러옴</span>';
+  }
+  function photoStripHtml() {
+    if (!allRows) return '';
+    var list = mathPhotoList().slice(0, 8);
+    if (!list.length) return '';
+    var h = '<div class="rcard" id="photocard"><div class="rh">📸 실시간 수학 풀이 사진 <small class="rsync" id="photoSync">20초마다 자동 확인' + (photoAt ? ' · ' + esc(photoAt) + ' 확인' : '') + '</small></div><div class="pgrid">';
+    list.forEach(function (e) {
+      var nm = photoName(e.base), can = !!e.img;
+      h += '<' + (can ? 'button' : 'div') + ' class="pitem' + (can ? '' : ' off') + '"' + (can ? ' type="button" data-pimg="' + e.img + '" data-pcap="' + esc(photoCap(e)) + '"' : '') + '>';
+      h += '<span class="pthumb" data-pthumb="' + (e.img || '') + '">' + photoThumbHtml(e) + '</span>';
+      h += '<span class="pmeta"><b>' + esc(nm.name) + '</b>' + (nm.sub ? '<span class="psub">' + esc(nm.sub) + '</span>' : '');
+      h += '<span class="prow"><span class="pbadge ' + (e.pick.tmp ? 'tmp' : 'fin') + '">' + (e.pick.tmp ? '임시 저장' : '제출됨') + '</span><span class="ptime">' + esc(tShort(e.pick.t)) + '</span></span></span>';
+      h += '</' + (can ? 'button' : 'div') + '>';
+    });
+    h += '</div><div class="rmuted">새 사진이 올라오면 20초 안에 자동으로 바뀌어. 사진을 누르면 크게 볼 수 있어.</div></div>';
+    return h;
+  }
+  // 화면에 있는 썸네일 중 아직 안 받은 그림을 받아서 그 자리만 바꾼다(전체 다시 그리기 없이).
+  function startPhotoLoads() {
+    var list = mathPhotoList().slice(0, 8), keep = {};
+    list.forEach(function (e) {
+      if (!e.img) return;
+      keep[e.img] = 1;
+      if (photoCache[e.img] || photoLoading[e.img] || photoFail[e.img]) return;
+      photoLoading[e.img] = 1;
+      getJ('api=img&r=' + encodeURIComponent(e.img), API2).then(function (d) {
+        photoCache[e.img] = 'data:' + d.mime + ';base64,' + d.b64;
+      }, function () { photoFail[e.img] = 1; }).then(function () {
+        photoLoading[e.img] = 0;
+        var el = root.querySelector('.pitem[data-pimg="' + e.img + '"] .pthumb');
+        if (el) el.innerHTML = photoThumbHtml(e);
+      });
+    });
+    Object.keys(photoCache).forEach(function (k) { if (!keep[k]) delete photoCache[k]; });
+  }
+
   // ===== 기록 칸 (부모님 현황에 있던 것) =====
   function what(no) {
     var m, DK = { sat: '토요일', sun: '일요일' };
@@ -566,6 +673,7 @@
     var h = '<details class="recs" data-open="rec"' + (openD.rec ? ' open' : '') + '><summary>📋 기록 전체 보기 <small>최근 제출 · 채점 대기 · 수학 오답 · 용돈 · 국어</small></summary>';
     if (!stRows && !stErr) return h + '<div class="rmuted">불러오는 중…</div></details>';
     if (stErr && !stRows) return h + '<div class="rmuted">기록을 못 불러왔어. 새로고침해 줘.</div></details>';
+    h += photoStripHtml();
     var rows1 = stRows.filter(function (r) { return !/^숙제K2-/.test(r.no); });
     var lt = rows1.length ? rows1[rows1.length - 1].t : '', wt = waitingHtml(rows1);
     h += '<div class="rcard"><div class="rh">최근 제출</div>' + (lt ? '<div class="rmuted">마지막 제출: ' + esc(tShort(lt)) + '</div>' : '') + (wt ? '<div class="rset"><div class="rname">채점 기다리는 것</div>' + wt + '</div>' : '') + '<div class="rset">' + recentHtml(rows1) + '</div></div>';
@@ -639,7 +747,23 @@
     '.ptop{display:flex;justify-content:flex-end;position:sticky;top:0}',
     '.pclose{background:#1d2430;color:#fff;border:0;border-radius:12px;padding:9px 14px;font-size:16px;font-weight:700}',
     '.pcap{color:#b42318;font-size:15px;font-weight:700;margin:6px 2px}',
-    '.plist img{display:block;width:100%;height:auto;margin-top:10px;border:1px solid #ddd;border-radius:8px}'
+    '.plist img{display:block;width:100%;height:auto;margin-top:10px;border:1px solid #ddd;border-radius:8px}',
+    '.rsync{font-size:12px;font-weight:500;color:#5a6577;margin-left:6px}',
+    '.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}',
+    '.pitem{display:flex;flex-direction:column;text-align:left;background:#f7f8fb;border:2px solid #dfe4ee;border-radius:14px;padding:8px;font:inherit;color:inherit;cursor:pointer}',
+    '.pitem:active{background:#eef2f8}',
+    '.pitem.off{cursor:default;opacity:.9}',
+    '.pthumb{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;background:#eceff4;border-radius:10px;overflow:hidden}',
+    '.pthumb img{display:block;width:100%;height:100%;object-fit:cover}',
+    '.pnone{font-size:12px;color:#5a6577;text-align:center;line-height:1.35;padding:6px}',
+    '.pmeta{display:block;margin-top:6px;min-width:0}',
+    '.pmeta b{display:block;font-size:16px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.psub{display:block;font-size:12px;color:#5a6577;font-weight:600}',
+    '.prow{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}',
+    '.pbadge{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px}',
+    '.pbadge.tmp{background:#fff4d6;color:#8a5a00}',
+    '.pbadge.fin{background:#e3f4e6;color:#1b6e2a}',
+    '.ptime{font-size:12px;color:#5a6577}'
   ].join('\n');
   document.head.appendChild(css2);
 
@@ -1098,7 +1222,9 @@
     root.querySelectorAll('details[data-gr]').forEach(function (dt) { dt.addEventListener('toggle', function () { grOpen[dt.getAttribute('data-gr')] = dt.open; }); });
     root.querySelectorAll('details[data-open]').forEach(function (dt) { dt.addEventListener('toggle', function () { openD[dt.getAttribute('data-open')] = dt.open; try { localStorage.setItem('home-open', JSON.stringify(openD)); } catch (e) {} if (dt.open && dt.getAttribute('data-open') === 'rec') loadRec(); }); });
     root.querySelectorAll('button.pic').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); showPics(b.getAttribute('data-r'), b.getAttribute('data-cap')); }; });
+    root.querySelectorAll('[data-pimg]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); showPics(b.getAttribute('data-pimg'), b.getAttribute('data-pcap')); }; });
     root.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function () { try { sessionStorage.setItem(FLAG, '1'); } catch (e) {} }); });
+    startPhotoLoads();
     packGrids();
   }
 
@@ -1119,5 +1245,12 @@
   function refresh() { if (sending) return; mathP = null; mathErr = null; hwP = null; hwErr = null; korP = null; korErr = null; korFor = ''; loadStatus(true); loadLesson(true); if (recP) loadRec(true); render(); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(); });
+  // 실시간 동기화처럼: 화면이 보이고, 사진을 보내는 중이거나 사진 크게 보기 창이 열려 있지 않을 때만 20초마다 조용히 확인
+  function autoPhotoTick() {
+    if (document.visibilityState !== 'visible' || sending) return;
+    if (document.querySelector('.pov')) return;
+    loadStatus(true, true);
+  }
+  setInterval(autoPhotoTick, 20000);
   render();
 })();
