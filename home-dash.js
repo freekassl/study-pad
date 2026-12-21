@@ -208,26 +208,31 @@
   }
 
   var grOpen = {};
-  var monP = null, monErr = null, monLoading = false;
-  function loadMon(w) {
-    if (monLoading || monP || !w.math.monSet) return;
-    monLoading = true;
-    fetch(API + '?api=progress&set=' + encodeURIComponent(w.math.monSet), { credentials: 'omit', redirect: 'follow' })
+  // 오답 노트 세트 진행 상황은 set 별로 한 번만 받아 둔다 (월요일 카드와 패스해 온 카드가 함께 쓴다)
+  var monCache = {}, monTried = {};
+  function monLoad(set) {
+    if (!set || monCache[set] || monTried[set]) return;
+    monTried[set] = 1;
+    fetch(API + '?api=progress&set=' + encodeURIComponent(set), { credentials: 'omit', redirect: 'follow' })
       .then(function (r) { return r.json(); })
-      .then(function (res) { if (!res || !res.ok) throw new Error('불러오기 실패'); monP = res.data; })
-      .catch(function (e) { monErr = e && e.message ? e.message : String(e); })
-      .then(function () { monLoading = false; render(); });
+      .then(function (res) { if (!res || !res.ok) throw new Error('불러오기 실패'); monCache[set] = res.data; })
+      .catch(function () {})
+      .then(function () { render(); });
   }
-  // 월요일 오답 노트: 1단계(다시 풀기)·2단계(쌍둥이) 통과 여부 → 카드 항목
-  function monItems(w) {
-    var url = 'answer.html?set=' + encodeURIComponent(w.math.monSet);
+  function loadMon(w) { if (w.math.monSet) monLoad(w.math.monSet); }
+  // 오답 노트: 1단계(다시 풀기)·2단계(쌍둥이) 통과 여부 → 카드 항목
+  function monItemsFor(set, label) {
+    monLoad(set);
+    var url = 'answer.html?set=' + encodeURIComponent(set);
     var names = { 1: '1단계 · 오답 다시 풀기', 2: '2단계 · 쌍둥이 문제' };
+    var d = monCache[set] || null;
     return [1, 2].map(function (n) {
-      var st = monP && monP.stages && monP.stages[n] ? monP.stages[n] : null;
+      var st = d && d.stages && d.stages[n] ? d.stages[n] : null;
       var pass = !!(st && st.passed);
-      return { x: { no: w.math.monSet + '-' + n, label: w.math.monLabel + ' · ' + names[n], lk: { url: url, text: '✏️ 오답 노트 하러 가기 ›' } }, st: { s: pass ? 'pass' : 'todo' }, up: '', ready: true };
+      return { x: { no: set + '-' + n, label: label + ' · ' + names[n], lk: { url: url, text: '✏️ 오답 노트 하러 가기 ›' } }, st: { s: pass ? 'pass' : 'todo' }, up: '', ready: true };
     });
   }
+  function monItems(w) { return monItemsFor(w.math.monSet, w.math.monLabel); }
 
   // 국어 독해 채점 현황 (시트 단계 기록 + 문제 H열 코멘트)
   function loadKor(kc) {
@@ -928,6 +933,45 @@
   function registerPass(cid, fromDate, subj, title, snapshot) {
     PASS_REG[cid] = { kid: KID, cardId: cid, fromDate: fromDate, subj: subj, title: title || '', snapshot: snapshot };
   }
+  // 패스 스냅샷: 카드에 있던 항목(제목·번호·링크 버튼·단어 시험 링크)을 그대로 담아 둔다.
+  function passSnapItems(its) {
+    return (its || []).map(function (o) {
+      var it = { no: o.x.no, label: o.x.label };
+      if (o.x.lk) it.lk = { url: o.x.lk.url, text: o.x.lk.text };
+      if (o.x.vq) it.vq = { url: o.x.vq.url, p: o.x.vq.p, n: o.x.vq.n };
+      return it;
+    });
+  }
+  // 스냅샷 항목을 지금 상태(사진 확인·오답 노트 진행)로 되살린다. 스냅샷에 items 가 없으면 null.
+  function passItemsOf(s, kid) {
+    if (!s || !s.items || !s.items.length) return null;
+    var set = s.monSet || '';
+    if (set) monLoad(set);
+    var d = set ? (monCache[set] || null) : null;
+    var lesKey = '숙제K' + kid + '-' + compact(s.orig || '');
+    var its = s.items.map(function (it) {
+      var x = { no: it.no, label: it.label };
+      if (it.lk) x.lk = { url: it.lk.url, text: it.lk.text };
+      if (it.vq) x.vq = { url: it.vq.url, p: it.vq.p, n: it.vq.n };
+      var st;
+      if (set) {
+        var m = /-(\d+)$/.exec(String(x.no || '')), n = m ? +m[1] : 0;
+        var stg = d && d.stages && d.stages[n] ? d.stages[n] : null;
+        st = { s: stg && stg.passed ? 'pass' : 'todo' };
+      } else st = genItem(x.no);
+      return { x: x, st: st, up: x.lk ? '' : 'data-upg="' + esc(x.no) + '" data-lesson="' + esc(lesKey) + '"', ready: x.lk ? true : !!(lesson && stRows) };
+    });
+    if (kid === 2 && s.subj === 'eng') k2EngVq(its, s.orig);
+    return its;
+  }
+  // 예전 스냅샷(items 없음)은 원래 날짜 카드의 항목을 다시 계산한다 — 월요일 수학 오답 노트 링크도 여기서 살아난다.
+  function k1SnapIts(s) {
+    var k1 = s.subj, sb1 = K1_SUBJ[k1];
+    var labels = s.labels || [(sb1 ? sb1[2] : '') + ' 다 했어요'];
+    var f = wOf(s.orig), w = f && f.key === 'mon' ? f.w : null;
+    if (w && k1 === 'math' && w.math.monSet) return monItems(w);
+    return k1Its(s.orig, k1, labels);
+  }
   function dayHasSubj(kid, date, subj) {
     var dw = dParse(date).getDay(), p = (PLAN[kid] || {})[date] || {};
     if (p[subj] && p[subj].length) return true;
@@ -990,7 +1034,7 @@
     }
     if (s.kind === 'k2subj') {
       var k = s.subj, sb = K2_SUBJ[k]; if (!sb) return '';
-      var its = k2SubjIts(s.orig, k); if (k === 'eng') k2EngVq(its, s.orig);
+      var its = passItemsOf(s, 2) || k2SubjIts(s.orig, k); if (k === 'eng') k2EngVq(its, s.orig);
       h += '<div class="what"><b>' + esc(sb[2]) + '</b> · ' + esc(mdS(s.orig)) + ' 과제</div><div class="hw">';
       its.forEach(function (o) { h += itemHtml(o.x, o.st, o.up, o.ready); });
       h += '</div>';
@@ -999,7 +1043,7 @@
     }
     if (s.kind === 'k1subj') {
       var k1 = s.subj, sb1 = K1_SUBJ[k1]; if (!sb1) return '';
-      var its1 = k1Its(s.orig, k1, s.labels || [sb1[2] + ' 다 했어요']);
+      var its1 = passItemsOf(s, 1) || k1SnapIts(s);
       h += '<div class="what"><b>' + esc(sb1[2]) + '</b> · ' + esc(mdS(s.orig)) + ' 과제</div><div class="hw">';
       its1.forEach(function (o) { h += itemHtml(o.x, o.st, o.up, o.ready); });
       h += '</div>';
@@ -1024,19 +1068,20 @@
     }
     if (s.kind === 'k2subj') {
       var k = s.subj, sb = K2_SUBJ[k]; if (!sb) return '';
-      var its = k2SubjIts(s.orig, k); if (k === 'eng') k2EngVq(its, s.orig);
+      var its = passItemsOf(s, 2) || k2SubjIts(s.orig, k); if (k === 'eng') k2EngVq(its, s.orig);
       var extra = '';
       if (!allPass(its)) { registerPass(pin.cardId, date, k, sb[2], s); extra = passRowHtml(pin.cardId, k, date); }
       return subjCardHtml(sb, its, '+' + won(MONEY.k2) + (wk ? ' · 📱' + hm(MONEY.k2Phone) : ''), '한 것을 찍어 올려. 확인되면 통과로 바뀌어.', extra, badge);
     }
     if (s.kind === 'k1subj') {
       var k1 = s.subj, sb1 = K1_SUBJ[k1]; if (!sb1) return '';
-      var its1 = k1Its(s.orig, k1, s.labels || [sb1[2] + ' 다 했어요']);
+      var its1 = passItemsOf(s, 1) || k1SnapIts(s);
       var extra1 = '';
       if (s.mk) extra1 += '<div class="makeupbox"><div class="what">' + esc(s.mk.what) + '</div><div class="st">' + esc(s.mk.status || '') + '</div>' + linkListHtml(s.mk.links || []) + '</div>';
       if (!allPass(its1)) { registerPass(pin.cardId, date, k1, sb1[2], s); extra1 += passRowHtml(pin.cardId, k1, date); }
       var chip1 = wk ? '+' + hm(REWARD[k1]) : '할 일';
-      var note1 = wk ? '한 것을 모두 찍어 올려. 확인되면 통과로 바뀌어.' : '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.';
+      var linkOnly = its1.length > 0 && its1.every(function (o) { return o.x.lk || o.x.vq; });
+      var note1 = linkOnly ? '링크를 눌러 들어가서 통과하면 돼.' : (wk ? '한 것을 모두 찍어 올려. 확인되면 통과로 바뀌어.' : '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.');
       return subjCardHtml(sb1, its1, chip1, note1, extra1, badge);
     }
     return '';
@@ -1131,7 +1176,7 @@
         extra += '<div class="makeupbox"><div class="what">' + esc(mk.what) + '</div><div class="st">' + esc(mk.status) + '</div>' + linkListHtml(mk.links) + '</div>';
       }
       if (insBy[k]) { extra += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
-      if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
+      if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its), monSet: (w && k === 'math' && w.math.monSet) ? w.math.monSet : null, mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
       cards += subjCardHtml(sb, its, '할 일', '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra, badge);
       cn++; if (done) dn++;
     });
@@ -1152,7 +1197,7 @@
       ok[k] = pass;
       var extra = '';
       if (insBy[k]) { extra += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
-      if (!pass) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1] }); extra += passRowHtml(cid, k, date); }
+      if (!pass) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its) }); extra += passRowHtml(cid, k, date); }
       cards += subjCardHtml(sb, its, '+' + hm(REWARD[k]), '한 것을 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra);
       maxT += REWARD[k]; if (pass) { got += REWARD[k]; dn++; }
     });
@@ -1217,7 +1262,7 @@
       if (k === 'eng') k2EngVq(its, date);
       var done = allPass(its), extra = '';
       if (insBy[k]) { extra += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
-      if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k2subj', orig: date, subj: k }); extra += passRowHtml(cid, k, date); }
+      if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k2subj', orig: date, subj: k, items: passSnapItems(its) }); extra += passRowHtml(cid, k, date); }
       cards += subjCardHtml(sb, its, '+' + won(MONEY.k2) + (wk ? ' · 📱' + hm(MONEY.k2Phone) : ''), '한 것을 찍어 올려. 확인되면 통과로 바뀌어.', extra);
       cn++; max += MONEY.k2;
       if (done) { dn++; earned += MONEY.k2; if (wk) ph += MONEY.k2Phone; }
