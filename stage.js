@@ -17,23 +17,22 @@
     '.badge.no{background:#fdecea;color:#c62828;}',
     '.hintbox{background:#fffbe6;border-left:5px solid #f0b400;border-radius:10px;padding:12px 14px;margin:10px 0 4px;font-size:16px;line-height:1.7;white-space:pre-line;}',
     /* 해설형(접기·펼치기) 힌트: H열에 JSON({"v":1,"kind":"walkthrough",...})이 있으면 이 모양으로 그린다 */
-    '.hintbox.sp-hint{background:#fffbe6;border-left:5px solid #f0b400;border-radius:12px;padding:10px 10px 8px;margin:12px 0 4px;font-size:15px;line-height:1.68;white-space:normal;color:#1d2430;}',
-    '.sp-h-head{font-size:16px;font-weight:800;margin:0 2px 2px;}',
-    '.sp-h-sub{font-size:12.5px;color:#8a6a1f;font-weight:600;margin:0 2px 4px;line-height:1.5;word-break:keep-all;}',
-    '.sp-h-k{background:#fff;border:1.5px solid #f3d58c;border-radius:12px;padding:10px 11px 9px;margin-top:8px;box-shadow:0 1px 4px rgba(160,120,20,.06);}',
-    '.sp-h-k.open{border-color:#e5b53a;}',
-    '.sp-h-krow{display:flex;gap:8px;align-items:flex-start;}',
-    '.sp-h-knum{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#f5b731;color:#3a2a00;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;}',
-    '.sp-h-ktext{flex:1 1 auto;min-width:0;font-size:15.5px;line-height:1.68;word-break:keep-all;overflow-wrap:break-word;}',
-    '.sp-h-togrow{display:flex;justify-content:flex-end;margin-top:6px;}',
-    '.sp-h-tog{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;min-height:36px;border:1.5px solid #d9a520;border-radius:999px;background:#fff8dd;color:#5a3d00;font-size:13.5px;font-weight:800;line-height:1;}',
-    '.sp-h-tog:active{background:#ffefc2;}',
-    '.sp-car{display:inline-block;font-size:11px;transition:transform .2s ease;}',
-    '.sp-h-k.open .sp-car,.sp-sec.open .sp-car{transform:rotate(180deg);}',
+    '.hintbox.sp-hint{background:#fffbe6;border-left:5px solid #f0b400;border-radius:10px;padding:8px 9px 7px;margin:10px 0 4px;font-size:14px;line-height:1.5;white-space:normal;color:#1d2430;}',
+    '.sp-h-head{font-size:14.5px;font-weight:800;margin:0 1px 3px;line-height:1.3;}',
+    '.sp-h-keys{background:#fff;border:1px solid #f3d58c;border-radius:9px;padding:2px 8px;box-shadow:0 1px 3px rgba(160,120,20,.05);}',
+    '.sp-h-k{background:none;border:0;border-radius:0;padding:4px 0;margin-top:0;box-shadow:none;}',
+    '.sp-h-k+.sp-h-k{border-top:1px solid #f6e3b0;}',
+    '.sp-h-krow{display:flex;gap:6px;align-items:flex-start;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.sp-h-knum{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:#f5b731;color:#3a2a00;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1.5px;}',
+    '.sp-h-ktext{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;}',
+    '.sp-h-ktext .katex{font-size:1em;}',
+    '.sp-h-ktext .katex-display{margin:0;}',
+    '.sp-h-tog{display:inline-block;border:0;background:none;padding:1px 2px 1px 4px;margin:0 0 0 2px;color:#9a7420;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;vertical-align:baseline;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.sp-h-tog:active{color:#5a3d00;}',
     '.sp-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease;}',
     '.sp-fold.open{grid-template-rows:1fr;}',
     '.sp-fold>.sp-fold-in{overflow:hidden;min-height:0;}',
-    '.sp-steps{padding-top:10px;}',
+    '.sp-steps{padding-top:8px;}',
     '.sp-step{background:#f7f9ff;border:1px solid #d9e2f5;border-radius:12px;padding:10px 11px 11px;margin-top:8px;}',
     '.sp-step:first-child{margin-top:0;}',
     '.sp-step-h{display:flex;gap:8px;align-items:flex-start;margin-bottom:7px;}',
@@ -65,11 +64,11 @@
     '.sp-res-lab{background:#c9efd8;color:#17693c;}',
     '.sp-res-eq{color:#123c25;}',
     '.sp-res-note{color:#1d6a40;}',
-    '.sp-sec{margin-top:8px;}',
-    '.sp-sec-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:9px 12px;border:1.5px solid #e5c26a;border-radius:10px;background:#fff;color:#4a3900;font-size:15px;font-weight:800;text-align:left;}',
+    '.sp-sec{margin-top:5px;}',
+    '.sp-sec-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:0;padding:5px 9px;border:1px solid #e5c26a;border-radius:8px;background:#fff;color:#4a3900;font-size:13.5px;font-weight:800;line-height:1.35;text-align:left;}',
     '.sp-sec-t{flex:1 1 auto;}',
-    '.sp-sec-car{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#7a6420;margin-left:8px;}',
-    '.sp-sec-body{padding-top:8px;}',
+    '.sp-sec-car{flex:0 0 auto;display:inline-flex;align-items:center;font-size:12px;font-weight:700;color:#8a6a1f;margin-left:8px;white-space:nowrap;}',
+    '.sp-sec-body{padding-top:6px;}',
     '.sp-fig-cap{font-size:13.5px;line-height:1.6;color:#4a5475;margin-bottom:6px;word-break:keep-all;}',
     '.sp-fig-ok{color:#2b3a9c;}',
     '.sp-fig-no{color:#d04545;}',
@@ -326,7 +325,7 @@
   window.SPFrac = { apply: fracWalk };
   // ===== 해설형(접기·펼치기) 힌트 =====
   // 문제 탭 H열에 JSON 문자열({"v":1,"kind":"walkthrough","key":[...],"steps":[...],...})이 있으면
-  // '한눈에 보는 핵심' 3줄 + 줄마다 [자세히 보기] 버튼(그 핵심에 속한 상세 단계 펼침) + 그림·정답 접기로 그리고,
+  // '한눈에 보는 핵심' 3줄을 한 카드에 촘촘히 보여 주고, 줄 끝의 작은 '▾ 펼쳐'(줄 전체를 눌러도 됨)로 그 핵심에 속한 상세 단계를 펼친다. 그림·정답은 별도 접기.
   // 예전 3단 글(막힌 곳/첫 걸음…)은 그대로 .hintbox 글씨로 보여 준다(뒤 호환).
   var spHintSeq = 0;
   function spHintParse(text) {
@@ -357,10 +356,7 @@
     var btn = el('button', 'sp-sec-btn');
     btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
     btn.appendChild(el('span', 'sp-sec-t', title));
-    var car = el('span', 'sp-sec-car');
-    var sub = el('span', '', '펼치기');
-    car.appendChild(sub);
-    car.appendChild(el('span', 'sp-car', '▾'));
+    var car = el('span', 'sp-sec-car', '▾ 펼쳐');
     btn.appendChild(car);
     sec.appendChild(btn);
     var fold = el('div', 'sp-fold');
@@ -373,7 +369,7 @@
       btn.setAttribute('aria-expanded', open ? 'false' : 'true');
       fold.classList.toggle('open', !open);
       sec.classList.toggle('open', !open);
-      sub.textContent = open ? '펼치기' : '접기';
+      car.textContent = open ? '▾ 펼쳐' : '▲ 접기';
     };
     return sec;
   }
@@ -435,41 +431,37 @@
     var seq = ++spHintSeq;
     var root = el('div', 'hintbox sp-hint');
     root.appendChild(el('div', 'sp-h-head', '💡 힌트'));
-    root.appendChild(el('div', 'sp-h-sub', '한눈에 보는 핵심 — 각 줄의 [자세히 보기]를 누르면 상세 해설이 펼쳐져.'));
+    var keysBox = el('div', 'sp-h-keys');
     d.key.forEach(function (k, i) {
       var g = i + 1;
       var item = el('div', 'sp-h-k');
       var row = el('div', 'sp-h-krow');
       row.appendChild(el('span', 'sp-h-knum', String(g)));
       var kt = el('div', 'sp-h-ktext');
-      spHTML(kt, k);
+      spHTML(kt, String(k == null ? '' : k).replace(/[\r\n]+/g, ' '));
       row.appendChild(kt);
       item.appendChild(row);
       var steps = d.steps.filter(function (s) { return (+s.g || 1) === g; });
       if (steps.length) {
-        var trow = el('div', 'sp-h-togrow');
-        var btn = el('button', 'sp-h-tog');
+        var btn = el('button', 'sp-h-tog', '▾ 펼쳐');
         btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
-        var lab = el('span', '', '자세히 보기');
-        btn.appendChild(lab);
-        btn.appendChild(el('span', 'sp-car', '▾'));
-        trow.appendChild(btn);
-        item.appendChild(trow);
+        kt.appendChild(btn);
         var fold = el('div', 'sp-fold');
         var fin = el('div', 'sp-fold-in');
         fin.appendChild(spStepsBuild(steps));
         fold.appendChild(fin);
         item.appendChild(fold);
-        btn.onclick = function () {
+        row.onclick = function () {
           var open = btn.getAttribute('aria-expanded') === 'true';
           btn.setAttribute('aria-expanded', open ? 'false' : 'true');
           fold.classList.toggle('open', !open);
           item.classList.toggle('open', !open);
-          lab.textContent = open ? '자세히 보기' : '접기';
+          btn.textContent = open ? '▾ 펼쳐' : '▲ 접기';
         };
       }
-      root.appendChild(item);
+      keysBox.appendChild(item);
     });
+    root.appendChild(keysBox);
     if (d.figure && (d.figure.svg || d.figure.cap)) {
       root.appendChild(spSection('📐 그림으로 확인', function () {
         var b = el('div', 'sp-fig');
