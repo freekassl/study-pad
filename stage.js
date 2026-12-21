@@ -199,6 +199,7 @@
       var box = pfMake(String(no));
       card.appendChild(box);
       pfPaintBox(box);
+      pfPump();
       return box;
     },
     refresh: pfPaint
