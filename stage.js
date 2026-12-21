@@ -17,19 +17,25 @@
     '.badge.no{background:#fdecea;color:#c62828;}',
     '.hintbox{background:#fffbe6;border-left:5px solid #f0b400;border-radius:10px;padding:12px 14px;margin:10px 0 4px;font-size:16px;line-height:1.7;white-space:pre-line;}',
     /* 해설형(접기·펼치기) 힌트: H열에 JSON({"v":1,"kind":"walkthrough",...})이 있으면 이 모양으로 그린다 */
-    /* 한눈에 보는 핵심: 흰 박스·구분선 없이 연한 노란 카드 하나에 ① ② ③을 바로 (카드 좌우로 넓게) */
-    '.hintbox.sp-hint{background:linear-gradient(180deg,#fffaf0,#fff6e4);border:1px solid #ecd9a6;border-radius:14px;padding:10px 11px 10px;margin:10px -12px 4px;font-size:13.5px;line-height:1.6;white-space:normal;color:#1d2430;box-shadow:0 2px 8px rgba(160,120,20,.08);}',
-    '.sp-h-head{display:inline-block;background:#f9ebc4;color:#6b5210;font-size:12px;font-weight:800;letter-spacing:.02em;line-height:1.3;padding:3px 9px 4px;border-radius:7px;margin:0 0 7px 0;}',
+    /* 한눈에 보는 핵심(IMG_2290): 연한 노란 카드 하나에 '한눈에 보는 핵심' 알약 + ①②③ 2줄. 카드 폭에 비례해 글씨·여백이 커진다(390폰≈10px, 640태블릿≈16.8px) */
+    '.hintbox.sp-hint{--hf:calc((min(100vw, 640px) - 36px) * 0.0278);background:linear-gradient(180deg,#fffaf0,#fff6e4);border:1px solid #f3e0ae;border-radius:14px;padding:1.1em 1.72em 1.0em;margin:10px -18px 0;font-size:var(--hf);line-height:1.62;white-space:normal;color:#1d2430;box-shadow:0 2px 8px rgba(160,120,20,.08);}',
+    '@media (max-width:520px){.hintbox.sp-hint{padding-left:1.35em;padding-right:1.35em;}}',
+    '.sp-h-head{display:inline-block;background:#fcefcc;color:#6b5210;font-size:max(9px,.62em);font-weight:800;letter-spacing:.02em;line-height:1.3;padding:.28em .62em .34em;border-radius:5px;margin:0 0 .62em 0;}',
     '.sp-h-keys{background:none;border:0;border-radius:0;padding:0;box-shadow:none;}',
-    '.sp-h-k{background:none;border:0;border-radius:0;padding:0;margin-top:8px;box-shadow:none;}',
+    '.sp-h-k{background:none;border:0;border-radius:0;padding:0;margin-top:.32em;box-shadow:none;}',
     '.sp-h-k:first-child{margin-top:0;}',
-    '.sp-h-krow{display:flex;gap:6px;align-items:flex-start;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
-    '.sp-h-knum{flex:0 0 auto;width:19px;height:19px;border-radius:50%;background:#f5b731;color:#3a2a00;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;}',
-    '.sp-h-ktext{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.015em;}',
+    '.sp-h-krow{display:flex;gap:max(4px,calc(var(--hf) * .5));align-items:flex-start;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.sp-h-knum{flex:0 0 auto;width:max(16px,calc(var(--hf) * 1.16));height:max(16px,calc(var(--hf) * 1.16));border-radius:50%;background:#f5b731;color:#3a2a00;font-size:max(10px,calc(var(--hf) * .66));font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;margin-top:.1em;}',
+    '.sp-h-ktext{flex:1 1 auto;min-width:0;font-size:inherit;line-height:1.62;word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.02em;word-spacing:-.03em;}',
     '.sp-h-ktext .katex{font-size:1em;}',
     '.sp-h-ktext .katex-display{margin:0;}',
-    '.sp-h-tog{display:inline-block;border:0;background:none;padding:1px 2px 0 3px;margin:0 0 0 2px;color:#a07d26;font-size:11.5px;font-weight:700;line-height:1.2;white-space:nowrap;vertical-align:baseline;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.sp-h-tog{display:inline-block;border:0;background:none;padding:0;margin:0 -.8em 0 .05em;color:#a07d26;font-size:.7em;font-weight:700;line-height:1.2;white-space:nowrap;vertical-align:baseline;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
     '.sp-h-tog:active{color:#5a3d00;}',
+    '.sp-h-wrap{display:block;}',
+    '.sp-h-links{display:flex;justify-content:flex-start;align-items:center;gap:18px;flex-wrap:wrap;margin:5px 0 0;}',
+    '.sp-h-link{display:inline-flex;align-items:center;border:0;background:none;padding:3px 1px;margin:0;color:#8a6d2a;font-size:11.5px;font-weight:700;line-height:1.3;letter-spacing:-.01em;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.sp-h-link:active{color:#5a3d00;}',
+    '.sp-h-link-c{font-size:9.5px;color:#a07d26;margin-left:4px;}',
     '.sp-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease;}',
     '.sp-fold.open{grid-template-rows:1fr;}',
     '.sp-fold>.sp-fold-in{overflow:hidden;min-height:0;}',
@@ -65,11 +71,7 @@
     '.sp-res-lab{background:#c9efd8;color:#17693c;}',
     '.sp-res-eq{color:#123c25;}',
     '.sp-res-note{color:#1d6a40;}',
-    '.sp-sec{margin-top:2px;}',
-    '.sp-sec-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:0;padding:7px 2px 3px;border:0;border-radius:0;background:none;color:#5a4700;font-size:13px;font-weight:800;line-height:1.35;text-align:left;}',
-    '.sp-sec-t{flex:1 1 auto;}',
-    '.sp-sec-car{flex:0 0 auto;display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;color:#a07d26;margin-left:8px;white-space:nowrap;}',
-    '.sp-sec-body{padding-top:4px;}',
+    '.sp-sec-body{padding-top:5px;}',
     '.sp-fig-cap{font-size:13.5px;line-height:1.6;color:#4a5475;margin-bottom:6px;word-break:keep-all;}',
     '.sp-fig-ok{color:#2b3a9c;}',
     '.sp-fig-no{color:#d04545;}',
@@ -352,28 +354,6 @@
     renderMath(node);
     return node;
   }
-  function spSection(title, buildBody) {
-    var sec = el('div', 'sp-sec');
-    var btn = el('button', 'sp-sec-btn');
-    btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
-    btn.appendChild(el('span', 'sp-sec-t', title));
-    var car = el('span', 'sp-sec-car', '▾ 펼쳐');
-    btn.appendChild(car);
-    sec.appendChild(btn);
-    var fold = el('div', 'sp-fold');
-    var fin = el('div', 'sp-fold-in sp-sec-body');
-    fin.appendChild(buildBody());
-    fold.appendChild(fin);
-    sec.appendChild(fold);
-    btn.onclick = function () {
-      var open = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
-      fold.classList.toggle('open', !open);
-      sec.classList.toggle('open', !open);
-      car.textContent = open ? '▾ 펼쳐' : '▲ 접기';
-    };
-    return sec;
-  }
   function spStepsBuild(steps) {
     var box = el('div', 'sp-steps');
     steps.forEach(function (s) {
@@ -430,6 +410,7 @@
   }
   function spHintBuild(d) {
     var seq = ++spHintSeq;
+    var wrap = el('div', 'sp-h-wrap');
     var root = el('div', 'hintbox sp-hint');
     root.appendChild(el('div', 'sp-h-head', '한눈에 보는 핵심'));
     var keysBox = el('div', 'sp-h-keys');
@@ -439,7 +420,7 @@
       var row = el('div', 'sp-h-krow');
       row.appendChild(el('span', 'sp-h-knum', String(g)));
       var kt = el('div', 'sp-h-ktext');
-      spHTML(kt, String(k == null ? '' : k).replace(/[\r\n]+/g, ' '));
+      spHTML(kt, k == null ? '' : k); // key 안의 \n은 <br>로 — IMG_2290의 2줄 끊김 그대로
       row.appendChild(kt);
       item.appendChild(row);
       var steps = d.steps.filter(function (s) { return (+s.g || 1) === g; });
@@ -463,8 +444,33 @@
       keysBox.appendChild(item);
     });
     root.appendChild(keysBox);
+    wrap.appendChild(root);
+    // 그림으로 확인 · 정답 확인: 노란 카드를 100% '한눈에 보는 핵심'만으로 두려고 카드 밖, 바로 아래에 작은 링크 두 개로 나란히 둔다. 누르면 그 아래에 펼쳐진다.
+    var links = el('div', 'sp-h-links');
+    wrap.appendChild(links);
+    var nSec = 0;
+    function addLink(label, buildBody) {
+      var btn = el('button', 'sp-h-link');
+      btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
+      btn.appendChild(el('span', 'sp-h-link-t', label));
+      var car = el('span', 'sp-h-link-c', '▾');
+      btn.appendChild(car);
+      links.appendChild(btn);
+      var fold = el('div', 'sp-fold');
+      var fin = el('div', 'sp-fold-in sp-sec-body');
+      fin.appendChild(buildBody());
+      fold.appendChild(fin);
+      wrap.appendChild(fold);
+      btn.onclick = function () {
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        fold.classList.toggle('open', !open);
+        car.textContent = open ? '▾' : '▲';
+      };
+      nSec++;
+    }
     if (d.figure && (d.figure.svg || d.figure.cap)) {
-      root.appendChild(spSection('📐 그림으로 확인', function () {
+      addLink('📐 그림으로 확인', function () {
         var b = el('div', 'sp-fig');
         if (d.figure.cap) { var cp = el('div', 'sp-fig-cap'); spHTML(cp, d.figure.cap); b.appendChild(cp); }
         if (d.figure.svg) {
@@ -473,10 +479,10 @@
           b.appendChild(sw);
         }
         return b;
-      }));
+      });
     }
     if (d.answer) {
-      root.appendChild(spSection('✅ 정답 확인', function () {
+      addLink('✓ 정답 확인', function () {
         var b = el('div', 'sp-ans');
         b.appendChild(el('div', 'sp-ans-lab', '정답'));
         var mn = el('div', 'sp-ans-main');
@@ -484,9 +490,10 @@
         b.appendChild(mn);
         if (d.answer.sub) { var sb = el('div', 'sp-ans-sub'); spHTML(sb, d.answer.sub); b.appendChild(sb); }
         return b;
-      }));
+      });
     }
-    return root;
+    if (!nSec) wrap.removeChild(links);
+    return wrap;
   }
   window.SPHint = { parse: spHintParse, build: spHintBuild };
 
