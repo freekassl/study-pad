@@ -972,6 +972,15 @@
     if (w && k1 === 'math' && w.math.monSet) return monItems(w);
     return k1Its(s.orig, k1, labels);
   }
+  // 12/20 미완료 국어처럼 그 날짜 카드에 원래 붙어 있던 지문 링크 블록(스냅샷에 mk 가 없던 예전 기록도 되살림)
+  function k1MkOf(s) {
+    if (s.mk) return s.mk;
+    if (s.subj === 'kor' && K1_KOR_MAKEUP[s.orig]) {
+      var m = K1_KOR_MAKEUP[s.orig];
+      return { what: m.what, status: m.status, links: m.links };
+    }
+    return null;
+  }
   function dayHasSubj(kid, date, subj) {
     var dw = dParse(date).getDay(), p = (PLAN[kid] || {})[date] || {};
     if (p[subj] && p[subj].length) return true;
@@ -1044,10 +1053,11 @@
     if (s.kind === 'k1subj') {
       var k1 = s.subj, sb1 = K1_SUBJ[k1]; if (!sb1) return '';
       var its1 = passItemsOf(s, 1) || k1SnapIts(s);
+      var mkS = k1MkOf(s);
       h += '<div class="what"><b>' + esc(sb1[2]) + '</b> · ' + esc(mdS(s.orig)) + ' 과제</div><div class="hw">';
       its1.forEach(function (o) { h += itemHtml(o.x, o.st, o.up, o.ready); });
       h += '</div>';
-      if (s.mk) h += '<div class="what">' + esc(s.mk.what) + '</div><div class="st">' + esc(s.mk.status || '') + '</div>' + linkListHtml(s.mk.links || []);
+      if (mkS) h += '<div class="what">' + esc(mkS.what) + '</div><div class="st">' + esc(mkS.status || '') + '</div>' + linkListHtml(mkS.links || []);
       if (!allPass(its1)) { registerPass(pin.cardId, date, k1, sb1[2], s); h += passRowHtml(pin.cardId, k1, date); }
       return h + '</div>';
     }
@@ -1076,8 +1086,8 @@
     if (s.kind === 'k1subj') {
       var k1 = s.subj, sb1 = K1_SUBJ[k1]; if (!sb1) return '';
       var its1 = passItemsOf(s, 1) || k1SnapIts(s);
-      var extra1 = '';
-      if (s.mk) extra1 += '<div class="makeupbox"><div class="what">' + esc(s.mk.what) + '</div><div class="st">' + esc(s.mk.status || '') + '</div>' + linkListHtml(s.mk.links || []) + '</div>';
+      var extra1 = '', mkC = k1MkOf(s);
+      if (mkC) extra1 += '<div class="makeupbox"><div class="what">' + esc(mkC.what) + '</div><div class="st">' + esc(mkC.status || '') + '</div>' + linkListHtml(mkC.links || []) + '</div>';
       if (!allPass(its1)) { registerPass(pin.cardId, date, k1, sb1[2], s); extra1 += passRowHtml(pin.cardId, k1, date); }
       var chip1 = wk ? '+' + hm(REWARD[k1]) : '할 일';
       var linkOnly = its1.length > 0 && its1.every(function (o) { return o.x.lk || o.x.vq; });
