@@ -1,4 +1,4 @@
-// 단계별 오답 풀기 (1단계 다시 풀기 → 2단계 쌍둥이 → 3단계 응용)
+// 단계별 오답 풀기 (1단계 다시 풀기 → 2단계 쌍둥이 → 3단계 응용). 응용 문제가 없는 세트는 2단계까지만 (12/19)
 // 정답은 이 파일에 없어. 채점은 서버(구글 시트)에서 하고, 힌트도 틀린 문제만 서버가 보내 줘.
 (function () {
   var css = document.createElement('style');
@@ -20,6 +20,9 @@
     '.chips{display:flex;gap:6px;margin-top:8px;}',
     '.chips button{flex:1;font-size:18px;padding:8px 0;border:2px solid #d9dfea;background:#fff;border-radius:10px;}',
     '.solved{color:#2e7d32;font-weight:600;font-size:15px;margin-top:8px;}',
+    '.sp-auto-status{display:block;font-size:13px;color:#5a6577;margin-top:6px;min-height:18px;}',
+    '.sp-auto-status.ok{color:#2e7d32;font-weight:600;}',
+    '.sp-auto-status.err{color:#b42318;}',
     '#party{position:fixed;inset:0;background:rgba(20,30,60,.55);display:flex;align-items:center;justify-content:center;z-index:50;}',
     '#party canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;}',
     '#party .pop{position:relative;background:#fff;border-radius:22px;padding:28px 24px;max-width:360px;width:88%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25);animation:popin .5s cubic-bezier(.2,1.6,.4,1);}',
@@ -32,13 +35,14 @@
 
   var MONEY = { 1: 1000, 2: 1000, 3: 3000 };
   var NAMES = { 1: '1단계 다시 풀기', 2: '2단계 쌍둥이', 3: '3단계 응용' };
-  var G = null, P = null, cur = 1, stSlots = [];
+  var G = null, P = null, cur = 1, stSlots = [], MAX = 3;
+  function stList() { var a = []; for (var i = 1; i <= MAX; i++) a.push(i); return a; }
 
   function won(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
   function stageOf(no) { no = String(no); return /쌍둥이/.test(no) ? 2 : (/응용/.test(no) ? 3 : 1); }
 
   window.isStageSet = function (g) {
-    return g.items.some(function (it) { return /-쌍둥이$/.test(it.no); }) && g.items.some(function (it) { return /-응용$/.test(it.no); });
+    return g.items.some(function (it) { return /-쌍둥이$/.test(it.no); });
   };
 
   function getJSON(url) {
@@ -48,6 +52,7 @@
 
   window.showStages = function (g) {
     G = g;
+    MAX = g.items.some(function (it) { return /-응용$/.test(it.no); }) ? 3 : 2;
     $('title').textContent = g.title;
     $('subtitle').textContent = '단계를 통과할 때마다 용돈이 쌓여!';
     document.title = g.title.replace(/[【】]/g, ' ').trim();
@@ -65,21 +70,22 @@
   };
 
   function firstOpenUnpassed(p) {
-    for (var s = 1; s <= 3; s++) { if (p.stages[s].open && !p.stages[s].passed) return s; }
-    return 3;
+    for (var s = 1; s <= MAX; s++) { if (p.stages[s].open && !p.stages[s].passed) return s; }
+    return MAX;
   }
 
   function moneyCard() {
     var c = el('div', 'money');
     c.appendChild(el('div', 'big', '💰 이 세트 용돈 ' + won(P.setTotal) + ' · 지금까지 모은 용돈 ' + won(P.allTotal)));
-    c.appendChild(el('div', 'hint', '1단계 ' + won(MONEY[1]) + ' · 2단계 ' + won(MONEY[2]) + ' · 3단계 ' + won(MONEY[3]) + ' (90% 넘게 맞히면 통과)'));
+    c.appendChild(el('div', 'hint', stList().map(function (s) { return s + '단계 ' + won(MONEY[s]); }).join(' · ') + ' (90% 넘게 맞히면 통과)'));
     c.appendChild(el('div', 'redline', '※ 통과하면 용돈은 바로 확정! 단, 서술형 채점 감점 시 취소될 수 있음'));
     return c;
   }
 
   function tabs() {
     var t = el('div', 'tabs');
-    [1, 2, 3].forEach(function (s) {
+    t.style.gridTemplateColumns = 'repeat(' + MAX + ',1fr)';
+    stList().forEach(function (s) {
       var st = P.stages[s];
       var b = el('button', 'tab' + (s === cur ? ' on' : '') + (st.open ? '' : ' lock') + (st.passed ? ' pass' : ''));
       var b1 = el('b', '', (st.passed ? '✅ ' : (st.open ? '' : '🔒 ')) + NAMES[s]);
@@ -104,7 +110,7 @@
     intro.appendChild(el('div', 'score', NAMES[cur] + ' · 맞힌 문제 ' + st.right + ' / ' + st.total + ' (통과하려면 ' + st.need + '문제)'));
     intro.appendChild(el('div', 'story', st.passed
       ? '이 단계는 통과했어! 🎉 틀린 문제가 남아 있으면 힌트를 보고 다시 풀어 봐도 돼. (용돈은 한 번만)'
-      : '공책에 풀이 과정과 최종 답을 쓰고, 풀이 사진을 올린 뒤 최종 답 칸에 답을 써.\n다 했으면 맨 아래 채점하기를 눌러. 바로 채점돼.\n틀린 문제는 답 대신 힌트가 나와. 그 문제만 다시 풀면 돼.'));
+      : '공책에 풀이 과정과 최종 답을 쓰고, 풀이 사진을 올린 뒤 최종 답 칸에 답을 써.\n다 했으면 맨 아래 채점하기를 눌러. 바로 채점돼.\n못 한 문제는 비워 둔 채로 지금 쓴 문제만 내도 돼.\n틀린 문제는 답 대신 힌트가 나와. 그 문제만 다시 풀면 돼.'));
     box.appendChild(intro);
 
     G.items.forEach(function (it) {
@@ -140,17 +146,20 @@
       var lab = el('label', 'small', '최종 답 (꼭 써 줘)');
       var fin = el('input', 'final'); fin.autocomplete = 'off';
       fin.placeholder = hasChoice ? '보기 번호를 눌러 줘 (예: ③)' : '예: (3, −2) 또는 2/3 또는 y = 2x − 1';
-      var slot = { it: it, img: null, fin: fin, math: true, choice: hasChoice };
+      var autoSt = el('span', 'sp-auto-status', '');
+      var slot = { it: it, img: null, fin: fin, math: true, choice: hasChoice, autoSt: autoSt };
       pb.onclick = function () { file.value = ''; file.click(); };
       file.onchange = function () {
         var f = file.files && file.files[0]; if (!f) return;
+        var restoring = !!file.__draftRestoring; // 기기에 저장해 둔 사진을 되살리는 중이면 자동 저장하지 않음
         pb.disabled = true; pb.textContent = '사진 읽는 중…';
         loadPhoto(f).then(function (im) {
           slot.img = im; img.src = im.src; img.style.display = 'block'; pb.textContent = '📷 사진 바꾸기';
+          if (!restoring) autoUploadSlot(slot, f);
         }).catch(function (err) { alert(err.message); pb.textContent = pbText; })
           .then(function () { pb.disabled = false; });
       };
-      c.appendChild(pb); c.appendChild(file); c.appendChild(img); c.appendChild(lab); c.appendChild(fin);
+      c.appendChild(pb); c.appendChild(autoSt); c.appendChild(file); c.appendChild(img); c.appendChild(lab); c.appendChild(fin);
       if (hasChoice) {
         var chips = el('div', 'chips');
         '①②③④⑤'.split('').forEach(function (ch) {
@@ -169,12 +178,12 @@
       var btn = el('button', 'btn', st.passed ? '다시 푼 문제 채점하기' : '채점하기');
       var msg = el('div', 'msg');
       sc.appendChild(btn); sc.appendChild(msg);
-      sc.appendChild(el('p', 'hint', '풀이 사진과 최종 답을 둘 다 올린 문제만 채점해. 풀이 사진은 오늘 밤 서술형 채점에 쓰여.'));
+      sc.appendChild(el('p', 'hint', '지금 쓴 문제만 내도 돼. 풀이 사진은 오늘 밤 서술형 채점에 쓰여.'));
       btn.onclick = function () { check(btn, msg); };
       box.appendChild(sc);
     } else if (!st.passed) {
       box.appendChild(el('div', 'card', '이 단계에 풀 문제가 없어.'));
-    } else if (cur < 3) {
+    } else if (cur < MAX) {
       var nx = el('div', 'card');
       var nb = el('button', 'btn', NAMES[cur + 1] + '로 가기 →');
       nb.onclick = function () { cur = cur + 1; draw(); window.scrollTo(0, 0); };
@@ -182,17 +191,61 @@
     }
   }
 
+  function slotDataSig(data) { return data.length + '|' + data.slice(0, 120) + '|' + data.slice(-120); }
+  function setAutoStatus(slot, text, cls) {
+    if (!slot || !slot.autoSt) return;
+    slot.autoSt.textContent = text || '';
+    slot.autoSt.className = 'sp-auto-status' + (cls ? ' ' + cls : '');
+  }
+  // 사진을 고르면 바로 배경으로 구글 드라이브(제출 시트)에 임시 저장한다. no 끝에 '-진행임시'를 붙여 최종 제출과 섞이지 않게 함.
+  function autoUploadSlot(slot, f) {
+    if (!G || !slot || !slot.it || !slot.it.no || !f) return;
+    var data;
+    try { data = slotData(slot); }
+    catch (err) { setAutoStatus(slot, '임시 저장 실패 (제출 버튼으로 보내기)', 'err'); return; }
+    var sig = slotDataSig(data);
+    if (slot.autoBusy && slot.autoSig === sig) return;
+    if (slot.autoOkSig === sig) return;
+    var seq = (slot.autoSeq = (slot.autoSeq || 0) + 1);
+    slot.autoSig = sig; slot.autoBusy = true;
+    setAutoStatus(slot, '자동 저장 중…', '');
+    var lessonKey = G.key;
+    fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ lesson: lessonKey, answers: [{ no: slot.it.no + '-진행임시', data: data }] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error(res && res.error ? res.error : '오류');
+        if (seq !== slot.autoSeq) return;
+        slot.autoBusy = false; slot.autoOkSig = sig;
+        setAutoStatus(slot, '✓ 선생님께 임시 저장됨', 'ok');
+      })
+      .catch(function () {
+        if (seq !== slot.autoSeq) return;
+        slot.autoBusy = false;
+        setAutoStatus(slot, '임시 저장 실패 (제출 버튼으로 보내기)', 'err');
+      });
+  }
+
+  function normAns(s) {
+    var v = String(s.fin.value || '').trim();
+    if (s.choice && /^[1-5]$/.test(v)) v = '①②③④⑤'.charAt(+v - 1);
+    return v;
+  }
+
   function check(btn, msg) {
-    var ready = stSlots.filter(function (s) { return s.img || s.fin.value.trim(); });
-    if (!ready.length) { alert('아직 푼 문제가 없어. 풀이 사진과 최종 답을 올려 줘.'); return; }
-    var noAns = ready.filter(function (s) { return !s.fin.value.trim(); });
-    if (noAns.length) { alert('최종 답 칸이 비어 있어: ' + noAns.map(lab).join(', ')); noAns[0].fin.focus(); return; }
-    var noImg = ready.filter(function (s) { return !s.img; });
-    if (noImg.length) { alert('풀이 사진이 없어: ' + noImg.map(lab).join(', ') + '\n풀이 사진도 꼭 올려 줘.'); return; }
-    var bare = ready.filter(function (s) { return s.choice && /^\s*[1-5]\s*$/.test(s.fin.value); });
-    if (bare.length) { alert('보기 문제는 ③처럼 동그라미 번호로 써 줘 (아래 번호 버튼을 눌러도 돼): ' + bare.map(lab).join(', ')); return; }
+    var filled = stSlots.filter(function (s) { return s.img || s.fin.value.trim(); });
+    if (!filled.length) { alert('아직 푼 문제가 없어. 풀이 사진이나 최종 답을 하나라도 올려 줘.'); return; }
+    var photoOnly = filled.filter(function (s) { return s.img && !s.fin.value.trim(); });
+    var ansOnly = filled.filter(function (s) { return !s.img && s.fin.value.trim(); });
+    var blankN = stSlots.length - filled.length;
+    var parts = [];
+    if (photoOnly.length) parts.push('사진만 있고 최종 답을 안 쓴 문제 ' + photoOnly.length + '개');
+    if (ansOnly.length) parts.push('풀이 사진이 없는 문제 ' + ansOnly.length + '개');
+    if (blankN) parts.push('안 푼 문제 ' + blankN + '개');
+    if (parts.length && !confirm('아직 다 안 쓴 문제가 있어 (' + parts.join(', ') + ').\n지금 채운 ' + filled.length + '문제만 낼까?')) return;
     var answers;
-    try { answers = ready.map(function (s) { return { no: s.it.no, ans: s.fin.value.trim(), data: slotData(s) }; }); }
+    try { answers = filled.map(function (s) { return { no: s.it.no, ans: normAns(s), data: slotData(s) }; }); }
     catch (err) { alert('보낼 것을 만들지 못했어. (' + (err && err.message ? err.message : err) + ')'); return; }
     var wasPassed = P.stages[cur].passed;
     btn.disabled = true; msg.textContent = '채점하는 중… (사진이 많으면 조금 걸려)';
@@ -235,9 +288,9 @@
     pop.appendChild(el('div', 't3', NAMES[s] + ' ' + d.stages[s].right + ' / ' + d.stages[s].total + ' 맞힘\n이 세트 용돈 ' + won(d.setTotal) + '\n지금까지 모은 용돈 ' + won(d.allTotal)));
     pop.lastChild.style.whiteSpace = 'pre-line';
     pop.appendChild(el('div', 'redline', '바로 확정! 단, 서술형 채점 감점 시 취소될 수 있음'));
-    var b = el('button', 'btn', s < 3 ? NAMES[s + 1] + ' 하러 가기 →' : '모든 단계 끝! 정말 잘했어');
+    var b = el('button', 'btn', s < MAX ? NAMES[s + 1] + ' 하러 가기 →' : '모든 단계 끝! 정말 잘했어');
     b.style.marginTop = '16px';
-    b.onclick = function () { o.remove(); if (s < 3) { cur = s + 1; draw(); window.scrollTo(0, 0); } };
+    b.onclick = function () { o.remove(); if (s < MAX) { cur = s + 1; draw(); window.scrollTo(0, 0); } };
     pop.appendChild(b);
     o.appendChild(pop);
     document.body.appendChild(o);

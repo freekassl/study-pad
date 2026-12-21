@@ -262,7 +262,11 @@
       try {
         if (opt && /post/i.test(opt.method || '') && /script\.google\.com/.test(String(url)) && typeof opt.body === 'string') {
           var b = JSON.parse(opt.body);
-          if (b && b.answers && b.answers.length) nos = b.answers.map(function (x) { return x.no; });
+          // 사진 자동 임시 저장('-진행임시')은 최종 제출이 아니므로 이 기기의 저장본을 지우지 않는다.
+          if (b && b.answers && b.answers.length) {
+            var real = b.answers.filter(function (x) { return !x || !/-진행임시$/.test(String(x.no || '')); });
+            if (real.length) nos = real.map(function (x) { return x.no; });
+          }
           if (nos && b.mode === 'check') { sent = b.answers; stg = b.stage; }
         }
       } catch (e) { nos = null; }

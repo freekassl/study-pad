@@ -354,7 +354,11 @@
   }
   function loadStatus(force) {
     if (stLoading || (stRows && !force)) return; stLoading = true;
-    getJ('api=status', API2).then(function (d) { stRows = d.rows || []; stErr = null; }, function (e) { stErr = String(e && e.message || e); })
+    getJ('api=status', API2).then(function (d) {
+      // 사진 자동 임시 저장('-진행임시') 줄은 최종 제출이 아니므로 대시보드의 제출·사진 수에 넣지 않는다.
+      stRows = (d.rows || []).filter(function (r) { return !/-진행임시$/.test(String(r && r.no || '')); });
+      stErr = null;
+    }, function (e) { stErr = String(e && e.message || e); })
       .then(function () { stLoading = false; render(); });
   }
   function loadLesson(force) {

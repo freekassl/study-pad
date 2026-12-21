@@ -37,6 +37,9 @@
   .hidden { display: none; }
   a.set { display: block; padding: 14px 16px; border: 2px solid #d9dfea; border-radius: 12px; margin-top: 10px; color: inherit; text-decoration: none; font-size: 17px; }
   .done { color: #2e7d32; font-weight: 600; font-size: 15px; margin-top: 8px; }
+  .sp-auto-status { display: block; font-size: 13px; color: #5a6577; margin-top: 6px; min-height: 18px; }
+  .sp-auto-status.ok { color: #2e7d32; font-weight: 600; }
+  .sp-auto-status.err { color: #b42318; }
 </style>
 </head>
 <body>
@@ -53,7 +56,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
-<script src="upload-44991d3359b4452f.js?v=1"></script><script src="upload-7cc05ff217409bc2.js?v=1"></script><script src="draft.js?v=2"></script><script src="upload-7c2c1eb2ae5ffae4.js?v=1"></script><script src="wb1221.js?v=2"></script><script src="hintsave.js?v=1"></script><script src="upload-7f798907bcaa8ac5.js?v=1"></script><script src="upload-3c6416c1f28029e6.js?v=1"></script><script src="upload-f47cfdd7ea8cff39.js?v=1"></script>
+<script src="upload-44991d3359b4452f.js?v=2"></script><script src="upload-7cc05ff217409bc2.js?v=1"></script><script src="draft.js?v=3"></script><script src="upload-7c2c1eb2ae5ffae4.js?v=1"></script><script src="wb1221.js?v=2"></script><script src="hintsave.js?v=1"></script><script src="upload-7f798907bcaa8ac5.js?v=1"></script><script src="upload-3c6416c1f28029e6.js?v=1"></script><script src="upload-f47cfdd7ea8cff39.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
 var group = null, slots = [];
@@ -158,7 +161,7 @@ function showGroup(g) {
   document.title = g.title.replace(/[【】]/g, ' ').trim();
   var box = $('list'); box.innerHTML = '';
   var intro = el('div', 'card');
-  intro.appendChild(el('div', 'story', '수학 문제는 공책에 풀이 과정과 최종 답을 쓰고, 풀이가 다 보이게 사진을 찍어 올려 줘.\n글로 쓰는 문제는 칸에 답을 써도 돼.\n다 했으면 맨 아래 결과 보내기를 눌러.'));
+  intro.appendChild(el('div', 'story', '수학 문제는 공책에 풀이 과정과 최종 답을 쓰고, 풀이가 다 보이게 사진을 찍어 올려 줘.\n글로 쓰는 문제는 칸에 답을 써도 돼.\n다 했으면 맨 아래 결과 보내기를 눌러.\n못 한 문제는 비워 둔 채 지금 한 것만 보내도 돼.'));
   box.appendChild(intro);
   g.items.forEach(function (it) {
     var c = el('div', 'card');
@@ -178,17 +181,20 @@ function showGroup(g) {
     var img = el('img', 'photo'); img.alt = '올린 풀이 사진';
     var lab = el('label', 'small', math ? '최종 답 (꼭 써 줘)' : '답을 여기에 써 줘');
     var fin = el('input', 'final'); fin.placeholder = math ? '예: ③ 또는 (3, −2)' : '답을 써 줘'; fin.autocomplete = 'off';
-    var slot = { it: it, img: null, fin: fin, math: math };
+    var autoSt = el('span', 'sp-auto-status', '');
+    var slot = { it: it, img: null, fin: fin, math: math, autoSt: autoSt };
     pb.onclick = function () { file.value = ''; file.click(); };
     file.onchange = function () {
       var f = file.files && file.files[0]; if (!f) return;
+      var restoring = !!file.__draftRestoring; // 기기에 저장해 둔 사진을 되살리는 중이면 자동 저장하지 않음
       pb.disabled = true; pb.textContent = '사진 읽는 중…';
       loadPhoto(f).then(function (im) {
         slot.img = im; img.src = im.src; img.style.display = 'block'; pb.textContent = '📷 사진 바꾸기';
+        if (!restoring) autoUploadSlot(slot, f);
       }).catch(function (err) { alert(err.message); pb.textContent = pbText; })
         .then(function () { pb.disabled = false; });
     };
-    c.appendChild(pb); c.appendChild(file); c.appendChild(img); c.appendChild(lab); c.appendChild(fin);
+    c.appendChild(pb); c.appendChild(autoSt); c.appendChild(file); c.appendChild(img); c.appendChild(lab); c.appendChild(fin);
     box.appendChild(c);
     slots.push(slot);
   });
@@ -203,6 +209,42 @@ function loadPhoto(file) {
     im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('사진을 읽지 못했어')); };
     im.src = url;
   });
+}
+
+function slotDataSig(data) { return data.length + '|' + data.slice(0, 120) + '|' + data.slice(-120); }
+function setSlotAutoStatus(slot, text, cls) {
+  if (!slot || !slot.autoSt) return;
+  slot.autoSt.textContent = text || '';
+  slot.autoSt.className = 'sp-auto-status' + (cls ? ' ' + cls : '');
+}
+// 사진을 고르면 바로 배경으로 구글 드라이브(제출 시트)에 임시 저장한다. no 끝에 '-진행임시'를 붙여 최종 제출과 섞이지 않게 함.
+function autoUploadSlot(slot, f) {
+  if (!slot || !slot.it || !slot.it.no || !group || !f) return;
+  var data;
+  try { data = slotData(slot); }
+  catch (err) { setSlotAutoStatus(slot, '임시 저장 실패 (제출 버튼으로 보내기)', 'err'); return; }
+  var sig = slotDataSig(data);
+  if (slot.autoBusy && slot.autoSig === sig) return;
+  if (slot.autoOkSig === sig) return;
+  var seq = (slot.autoSeq = (slot.autoSeq || 0) + 1);
+  slot.autoSig = sig; slot.autoBusy = true;
+  setSlotAutoStatus(slot, '자동 저장 중…', '');
+  var lessonKey = group.key;
+  fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ lesson: lessonKey, answers: [{ no: slot.it.no + '-진행임시', data: data }] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (!res || !res.ok) throw new Error(res && res.error ? res.error : '오류');
+      if (seq !== slot.autoSeq) return;
+      slot.autoBusy = false; slot.autoOkSig = sig;
+      setSlotAutoStatus(slot, '✓ 선생님께 임시 저장됨', 'ok');
+    })
+    .catch(function () {
+      if (seq !== slot.autoSeq) return;
+      slot.autoBusy = false;
+      setSlotAutoStatus(slot, '임시 저장 실패 (제출 버튼으로 보내기)', 'err');
+    });
 }
 
 function wrapLines(ctx, text, maxW) {
@@ -260,14 +302,18 @@ function slotData(slot) {
 }
 
 function send() {
-  var ready = slots.filter(function (s) { return s.img || s.fin.value.trim(); });
-  if (!ready.length) { alert('아직 올린 풀이가 없어.'); return; }
-  var noFinal = ready.filter(function (s) { return s.math && !s.fin.value.trim(); });
-  if (noFinal.length) { alert('최종 답 칸이 비어 있어: ' + noFinal.map(function (s) { return String(s.it.no).replace(/^.*?-/, ''); }).join(', ') + '\n최종 답을 꼭 써 줘.'); noFinal[0].fin.focus(); return; }
-  var noPhoto = ready.filter(function (s) { return !s.img && s.math; });
-  if (noPhoto.length && !confirm('사진 없이 답만 쓴 문제가 있어. 풀이 과정이 안 보이면 틀림이 될 수 있어. 그래도 보낼까?')) return;
+  var filled = slots.filter(function (s) { return s.img || s.fin.value.trim(); });
+  if (!filled.length) { alert('아직 올린 풀이가 없어. 사진이나 답을 하나라도 올려 줘.'); return; }
+  var noFinal = filled.filter(function (s) { return s.math && !s.fin.value.trim(); });
+  var noPhoto = filled.filter(function (s) { return !s.img && s.math; });
+  var blankN = slots.length - filled.length;
+  var parts = [];
+  if (noFinal.length) parts.push('사진만 있고 최종 답을 안 쓴 문제 ' + noFinal.length + '개');
+  if (noPhoto.length) parts.push('풀이 사진이 없는 문제 ' + noPhoto.length + '개');
+  if (blankN) parts.push('안 푼 문제 ' + blankN + '개');
+  if (parts.length && !confirm('아직 다 안 쓴 문제가 있어 (' + parts.join(', ') + ').\n지금 채운 ' + filled.length + '문제만 보낼까?')) return;
   var answers;
-  try { answers = ready.map(function (s) { return { no: s.it.no, data: slotData(s) }; }); }
+  try { answers = filled.map(function (s) { return { no: s.it.no, data: slotData(s) }; }); }
   catch (err) { alert('보낼 것을 만들지 못했어. (' + (err && err.message ? err.message : err) + ')'); return; }
   var btn = $('sendBtn'), msg = $('sendMsg');
   btn.disabled = true; msg.textContent = '보내는 중…';

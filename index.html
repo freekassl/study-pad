@@ -23,8 +23,11 @@
   .pad { position: relative; border: 2px solid #c9ced6; border-radius: 10px; overflow: hidden; background: #fff; }
   canvas { display: block; width: 100%; touch-action: none; -webkit-user-select: none; user-select: none;
            -webkit-touch-callout: none; }
-  .padbar { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+  .padbar { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; margin-top: 6px; }
   .padbar button { border: 1px solid #ccc; background: #fafafa; border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+  .padbar .autoStatus { font-size: 12px; color: #5a6577; }
+  .padbar .autoStatus.ok { color: #2e7d32; font-weight: 600; }
+  .padbar .autoStatus.err { color: #b42318; }
   .submitBtn { display: block; width: 100%; margin: 24px 0; padding: 16px; font-size: 19px; font-weight: 700;
             border: none; border-radius: 12px; background: #2f6fde; color: #fff; }
   .submitBtn:disabled { background: #9db5e0; }
@@ -232,18 +235,25 @@ function makePad(container, height) {
   photoBtn.className = 'photoBtn';
   photoBtn.textContent = '📷 사진 올리기';
   photoBtn.onclick = function () { file.value = ''; file.click(); };
+  var autoStatus = document.createElement('span');
+  autoStatus.className = 'autoStatus';
+  pad.autoStatus = autoStatus;
   file.onchange = function () {
     var f = file.files && file.files[0];
     if (!f) return;
+    var seq = (pad.photoSeq = (pad.photoSeq || 0) + 1);
     photoBtn.disabled = true;
     photoBtn.textContent = '사진 넣는 중…';
     photoToPng(f).then(function (data) {
+      if (seq !== pad.photoSeq) return;
       pad.photo = data;
       img.src = data;
       container.classList.add('hasPhoto');
       photoBtn.textContent = '📷 다른 사진으로';
       removeBtn.style.display = 'inline-block';
+      autoUploadPad(pad, data, f);
     }).catch(function (err) {
+      if (seq !== pad.photoSeq) return;
       alert('사진을 넣지 못했어. 다른 사진으로 해 줘. (' + (err && err.message ? err.message : err) + ')');
       photoBtn.textContent = pad.photo ? '📷 다른 사진으로' : '📷 사진 올리기';
     }).then(function () { photoBtn.disabled = false; });
@@ -254,6 +264,10 @@ function makePad(container, height) {
   removeBtn.onclick = function () {
     pad.photo = null; img.removeAttribute('src');
     container.classList.remove('hasPhoto');
+    pad.photoSeq = (pad.photoSeq || 0) + 1;
+    pad.autoSeq = (pad.autoSeq || 0) + 1;
+    pad.autoBusy = false; pad.autoSig = ''; pad.autoOkSig = '';
+    setPadAutoStatus(pad, '', '');
     photoBtn.textContent = '📷 사진 올리기';
     removeBtn.style.display = 'none';
     resize();
@@ -269,7 +283,7 @@ function makePad(container, height) {
     if (!pad.strokes.length) return;
     if (confirm('이 칸을 전부 지울까?')) { pad.history.push(pad.strokes.slice()); pad.strokes = []; redraw(pad); }
   };
-  bar.appendChild(photoBtn); bar.appendChild(file); bar.appendChild(removeBtn);
+  bar.appendChild(photoBtn); bar.appendChild(autoStatus); bar.appendChild(file); bar.appendChild(removeBtn);
   bar.appendChild(undo); bar.appendChild(clear);
   container.appendChild(bar);
   pads.push(pad);
@@ -354,6 +368,38 @@ function photoToPng(file) {
     im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('사진을 읽지 못했어')); };
     im.src = url;
   });
+}
+
+function padFileSig(data) { return data.length + '|' + data.slice(0, 120) + '|' + data.slice(-120); }
+function setPadAutoStatus(pad, text, cls) {
+  if (!pad || !pad.autoStatus) return;
+  pad.autoStatus.textContent = text || '';
+  pad.autoStatus.className = 'autoStatus' + (cls ? ' ' + cls : '');
+}
+// 사진을 고르면 바로 배경으로 구글 드라이브(제출 시트)에 임시 저장한다. no 끝에 '-진행임시'를 붙여 최종 제출과 섞이지 않게 함.
+function autoUploadPad(pad, data, f) {
+  if (!pad || !pad.no || !data || !f) return;
+  var sig = padFileSig(data);
+  if (pad.autoBusy && pad.autoSig === sig) return;
+  if (pad.autoOkSig === sig) return;
+  var seq = (pad.autoSeq = (pad.autoSeq || 0) + 1);
+  pad.autoSig = sig; pad.autoBusy = true;
+  setPadAutoStatus(pad, '자동 저장 중…', '');
+  fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+               body: JSON.stringify({ lesson: lessonName, answers: [{ no: pad.no + '-진행임시', data: data }] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (!res || !res.ok) throw new Error(res && res.error ? res.error : '오류');
+      if (seq !== pad.autoSeq) return;
+      pad.autoBusy = false; pad.autoOkSig = sig;
+      setPadAutoStatus(pad, '✓ 선생님께 임시 저장됨', 'ok');
+    })
+    .catch(function () {
+      if (seq !== pad.autoSeq) return;
+      pad.autoBusy = false;
+      setPadAutoStatus(pad, '임시 저장 실패 (제출 버튼으로 보내기)', 'err');
+    });
 }
 
 function hasInk(pad) {

@@ -43,7 +43,7 @@ function draftRequest_(event) {
       return { ok: true, items };
     }
     const id = request.id;
-    if (typeof id !== 'string' || !/^[12]-(history|korean)-[a-zA-Z0-9_가-힣.-]{1,70}$/.test(id)) {
+    if (typeof id !== 'string' || !/^[12]-(history|korean|math)-[a-zA-Z0-9_가-힣.-]{1,70}$/.test(id)) {
       return { ok: false, error: 'lesson' };
     }
     const folderId = properties.getProperty('DRAFT_FOLDER');
