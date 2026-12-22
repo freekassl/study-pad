@@ -412,6 +412,7 @@
   function save() {
     try { localStorage.setItem(T.lsk, JSON.stringify(ST)); } catch (e) {}
     if (draftTabs[T.lsk]) draftTabs[T.lsk].changed();
+    autoTouch();
   }
   function watchTab() {
     var key = T.lsk;
@@ -426,7 +427,7 @@
       read: function () { return ST; },
       apply: function (draft) {
         localStorage.setItem(key, JSON.stringify(draft));
-        if (T.lsk === key) { ST = loadState(key); renderRight(); }
+        if (T.lsk === key) { ST = loadState(key); renderRight(); autoTouch(); }
       },
       progress: function () { return { done: answeredCount(), total: TOTALQ, submitted: !!subAt(T.submitNo) }; }
     });
@@ -1103,9 +1104,11 @@
     if (lastPngUrl) { try { URL.revokeObjectURL(lastPngUrl); } catch (e) {} }
     lastPngUrl = null; expImgShown = false; subBusy = false; subErr = ''; subErrKey = '';
     if (draftTabs[T.lsk]) draftTabs[T.lsk].flush();
+    autoFlushSwitch();
     loadTab(i);
     ST.fs = fs;
     watchTab();
+    autoBootTab();
     try { localStorage.setItem(TABKEY, String(i)); } catch (e) {}
     document.getElementById('lscroll').innerHTML = leftHtml();
     setFontSize(ST.fs);
@@ -1519,7 +1522,7 @@
     var done = answeredCount();
     var h = '';
     h += '<div class="rprog" id="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨 · 기본 100점 + 보너스 3점</b><span id="progTxt">' + done + ' / ' + TOTALQ + ' 완료</span></div>'
-      + '<div class="pbar"><i id="pfill" style="width:' + Math.round(done / TOTALQ * 100) + '%"></i></div></div>';
+      + '<div class="pbar"><i id="pfill" style="width:' + Math.round(done / TOTALQ * 100) + '%"></i></div>' + autoStatHtml() + '</div>';
 
     h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 ' + MCQ.length + '문항 (' + mcqMax() + '점)</b><small>수능형 5지선다 — 각 5점</small></div>';
     MCQ.forEach(function (q) { h += mcqHtml(q); });
@@ -1891,8 +1894,8 @@
   window.addEventListener('pointerup', function (e) { if (e.pointerType === 'pen') finishPens(e.pointerId); });
   window.addEventListener('pointercancel', function (e) { if (e.pointerType === 'pen') finishPens(e.pointerId); });
   window.addEventListener('blur', function () { finishPens(); });
-  window.addEventListener('pagehide', function () { finishPens(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) finishPens(); });
+  window.addEventListener('pagehide', function () { finishPens(); autoFlushHidden(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { finishPens(); autoFlushHidden(); } });
 
   var RPT = null;
   function padResizeAll() {
@@ -2268,7 +2271,7 @@
       .then(function (res) {
         if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
         var sentTime = setSubAt(no);
-        if (T.submitNo === no) { ST.sentTime = sentTime; save(); }
+        if (T.submitNo === no) { ST.sentTime = sentTime; save(); autoNoteSubmitted(no); }
         subBusy = false; subErr = ''; subErrKey = '';
         renderExpArea();
         var wrap = document.getElementById('expArea');
@@ -2280,6 +2283,133 @@
         subErrKey = no;
         renderExpArea();
       });
+  }
+
+  // ===== ☁️ 실시간 자동 업로드 (-진행임시) =====
+  // 답 선택·자가체크·필기 획이 바뀌면 6초 뒤 합본 PNG를 선생님 드라이브·시트에 '-진행임시'로 자동 전송한다.
+  // 대시보드(home-dash.js)가 20초마다 이 줄을 읽어 진행 사진 카드로 보여 준다. 📤 제출하기(최종 제출)는 그대로.
+  var AUTO_DELAY = 6000;           // 입력이 멈춘 뒤 올리기까지 기다리는 시간(연속 입력 중 과다 업로드 방지)
+  var AUTO_RETRY = 12000;          // 전송 실패 뒤 다시 시도하는 간격
+  var AUTO_STORE = 'sp-korauto-';  // 제출 번호(지문)마다 마지막으로 올린 상태 해시·시각
+  var autoTimer = null, autoBusy = false, autoAgain = false;
+  var autoLast = {}, autoView = { state: 'idle', at: '' };
+
+  function autoStatusText() {
+    if (autoView.state === 'wait') return '☁️ 바뀐 내용 저장 준비 중… (6초 뒤 전송)';
+    if (autoView.state === 'busy') return '☁️ 자동 저장 전송 중…';
+    if (autoView.state === 'ok') return '☁️ 자동 저장됨 ' + (autoView.at || '');
+    if (autoView.state === 'err') return '⚠️ 자동 저장 실패 · 잠시 뒤 재시도 예정';
+    return '☁️ 바뀌면 6초 뒤 자동 저장돼요';
+  }
+  function autoStatHtml() {
+    var cls = 'autostat' + (autoView.state === 'err' ? ' err' : (autoView.state === 'ok' ? ' ok' : ''));
+    return '<div class="autoline"><span class="' + cls + '" id="autoStat">' + esc(autoStatusText()) + '</span></div>';
+  }
+  function autoRenderStat() {
+    var el = document.getElementById('autoStat');
+    if (!el) return;
+    el.textContent = autoStatusText();
+    el.className = 'autostat' + (autoView.state === 'err' ? ' err' : (autoView.state === 'ok' ? ' ok' : ''));
+  }
+  function autoSetView(state, at) { autoView = { state: state, at: at || '' }; autoRenderStat(); }
+  function autoReadLast(no) {
+    if (autoLast[no]) return autoLast[no];
+    try { var v = JSON.parse(localStorage.getItem(AUTO_STORE + no) || 'null'); if (v && typeof v.sig === 'string') autoLast[no] = v; } catch (e) {}
+    return autoLast[no] || null;
+  }
+  function autoWriteLast(no, sig, at) {
+    autoLast[no] = { sig: sig, at: at };
+    try { localStorage.setItem(AUTO_STORE + no, JSON.stringify(autoLast[no])); } catch (e) {}
+  }
+  function autoStable(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(autoStable).join(',') + ']';
+    return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + autoStable(v[k]); }).join(',') + '}';
+  }
+  function autoSigNow() {
+    // 글자 크기(fs)·최종 제출 표시(sentTime·submitted)처럼 답안 내용이 아닌 값은 빼고 비교한다.
+    var o = {};
+    Object.keys(ST).forEach(function (k) { if (k !== 'fs' && k !== 'sentTime' && k !== 'submitted') o[k] = ST[k]; });
+    var s = autoStable(o), h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+    return h.toString(16) + ':' + s.length;
+  }
+  function autoHasContent() {
+    for (var k in ST.pick) if (ST.pick[k]) return true;
+    for (var id in ST.strokes) if (strokesOf(id).length) return true;
+    for (var sid in ST.selfchk) { var a = ST.selfchk[sid] || []; for (var i = 0; i < a.length; i++) if (a[i]) return true; }
+    for (var sid2 in ST.rubric) { var b = ST.rubric[sid2] || []; for (var j = 0; j < b.length; j++) if (b[j]) return true; }
+    for (var sid3 in ST.feedback) if (ST.feedback[sid3]) return true;
+    if (ST.retestUsed) return true;
+    for (var k2 in ST.retest.mcq) if (ST.retest.mcq[k2]) return true;
+    return false;
+  }
+  // save() 가 불릴 때마다 호출: 지난번에 올린 상태와 다를 때만 6초 디바운스 예약(연속 입력 중 과다 업로드 방지)
+  function autoTouch() {
+    if (!T || !ST) return;
+    if (!autoHasContent()) { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } return; }
+    var last = autoReadLast(T.submitNo), sig = autoSigNow();
+    if (last && last.sig === sig) return; // 같은 내용(sameHash)은 다시 안 보냄
+    if (autoTimer) clearTimeout(autoTimer);
+    autoSetView('wait');
+    autoTimer = setTimeout(function () { autoTimer = null; autoUpload(); }, AUTO_DELAY);
+  }
+  function autoScheduleRetry(no) {
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = setTimeout(function () { autoTimer = null; if (T && T.submitNo === no) autoUpload(); }, AUTO_RETRY);
+  }
+  function autoUpload() {
+    if (!T || !ST || !autoHasContent()) return;
+    var no = T.submitNo, lesson = SUBMIT_LESSON, note = T.submitNote + ' · 자동 임시 저장';
+    var sig = autoSigNow(), last = autoReadLast(no);
+    if (last && last.sig === sig) { autoSetView('ok', last.at || ''); return; }
+    if (autoBusy) { autoAgain = true; return; }
+    var dataUrl = '';
+    try { dataUrl = canvasDataUrlForSubmit(buildCombinedPng()); } catch (e) { dataUrl = ''; }
+    if (!dataUrl || dataUrl.indexOf('data:image/') !== 0) { autoSetView('err'); autoScheduleRetry(no); return; }
+    autoBusy = true; autoAgain = false;
+    autoSetView('busy');
+    var at = hhmmNow();
+    fetch(SUBMIT_API, {
+      method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ lesson: lesson, note: note, answers: [{ no: no + '-진행임시', data: dataUrl }] })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
+        autoBusy = false;
+        autoWriteLast(no, sig, at);
+        if (T && T.submitNo === no && autoSigNow() === sig) autoSetView('ok', at);
+        if (autoAgain) { autoAgain = false; autoTouch(); }
+      })
+      .catch(function () {
+        autoBusy = false;
+        autoSetView('err');
+        autoScheduleRetry(no);
+      });
+  }
+  // 지문(탭) 전환 직전: 아직 못 올린 변경이 있으면 기다리지 않고 지금 올린다(다른 지문 상태가 섞이지 않게).
+  function autoFlushSwitch() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; autoUpload(); }
+  }
+  // 화면을 숨기거나 닫을 때: 디바운스를 기다리지 않고 바로 올린다.
+  function autoFlushHidden() {
+    if (autoTimer && !autoBusy) { clearTimeout(autoTimer); autoTimer = null; autoUpload(); }
+  }
+  function autoBootTab() {
+    if (!T || !ST) return;
+    var last = autoReadLast(T.submitNo);
+    if (last && last.sig === autoSigNow()) autoSetView('ok', last.at || '');
+    else if (autoHasContent()) autoSetView(autoTimer ? 'wait' : 'idle');
+    else autoSetView('idle');
+  }
+  // 최종 제출 성공: 같은 내용을 '-진행임시'로 또 올리지 않게 예약을 지우고 방금 올린 상태로 기록
+  function autoNoteSubmitted(no) {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    var at = hhmmNow();
+    autoWriteLast(no, autoSigNow(), at);
+    if (T && T.submitNo === no) autoSetView('ok', at);
   }
 
   // ===== 스타일 (kor-kice.js v2와 동일 + 탭·보기 상자) =====
@@ -2338,6 +2468,10 @@
     '.rprogtop span{color:#2d5bb8}',
     '.pbar{height:10px;border-radius:6px;background:#dde3ec;overflow:hidden}',
     '.pbar i{display:block;height:100%;background:#3b6fd8;border-radius:6px;transition:width .2s}',
+    '.autoline{margin-top:2px;text-align:right;line-height:1.2}',
+    '.autostat{font-size:11.5px;font-weight:700;color:#5a6577}',
+    '.autostat.ok{color:#1b6e2a}',
+    '.autostat.err{color:#b42318}',
     '.sect{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 2px 8px}',
     '.sect .sectn{font-size:12.5px;font-weight:900;color:#fff;background:#1d2430;padding:2px 8px;border-radius:10px;letter-spacing:.02em}',
     '.sect b{font-size:17px}',
@@ -2716,4 +2850,5 @@
   syncTabUI();
   renderRight();
   watchTab();
+  autoBootTab();
 })();

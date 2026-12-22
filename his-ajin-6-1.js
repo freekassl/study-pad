@@ -314,7 +314,7 @@
     return d;
   }
   var ST = loadState();
-  function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} }
+  function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} autoTouch(); }
   function qrec(id) { return ST.q[id]; }
   function strokesOf(id) { return ST.strokes[id] || []; }
   function rubricVal(sid, i) { return (ST.rubric[sid] && ST.rubric[sid][i]) || ''; }
@@ -800,8 +800,8 @@
   window.addEventListener('pointerup', function (e) { if (e.pointerType === 'pen') finishPens(e.pointerId); });
   window.addEventListener('pointercancel', function (e) { if (e.pointerType === 'pen') finishPens(e.pointerId); });
   window.addEventListener('blur', function () { finishPens(); });
-  window.addEventListener('pagehide', function () { finishPens(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) finishPens(); });
+  window.addEventListener('pagehide', function () { finishPens(); autoFlushHidden(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { finishPens(); autoFlushHidden(); } });
 
   function clamp01(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
   function segDist(px, py, ax, ay, bx, by) {
@@ -1208,7 +1208,7 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
-        ST.sentTime = setSubAt(SUBMIT_NO); ST.submitted = true; save();
+        ST.sentTime = setSubAt(SUBMIT_NO); ST.submitted = true; save(); autoNoteSubmitted();
         subBusy = false; subErr = '';
         renderExpArea();
         var wrap = document.getElementById('expArea');
@@ -1227,7 +1227,7 @@
     if (!rt) return;
     var y = rt.scrollTop;
     var nObj = objAnswered(), nEss = essWritten();
-    var h = '<div class="rprog"><div class="rprogtop"><span>🕊️ 흐름 5 · 상황 2 · 논술 2</span><span id="progTxt">푼 문제 ' + nObj + '/7 · 논술 ' + nEss + '/2</span></div><div class="pbar"><i id="progFill" style="width:' + Math.round((nObj + nEss) / 9 * 100) + '%"></i></div></div>';
+    var h = '<div class="rprog"><div class="rprogtop"><span>🕊️ 흐름 5 · 상황 2 · 논술 2</span><span id="progTxt">푼 문제 ' + nObj + '/7 · 논술 ' + nEss + '/2</span></div><div class="pbar"><i id="progFill" style="width:' + Math.round((nObj + nEss) / 9 * 100) + '%"></i></div>' + autoStatHtml() + '</div>';
     h += '<div class="sect"><span class="sectn">1층</span><b>흐름 잡기</b><small>왜 → 어떤 선택 → 무엇이 바뀌었나 · 5문항 × 10점</small></div>';
     FLOW.forEach(function (q) { h += objectiveCard(q); });
     h += '<div class="sect"><span class="sectn">2층</span><b>그 시대 눈으로 보기</b><small>오늘 눈이 아니라 그때 처지로 생각해요 · 2문항 × 10점</small></div>';
@@ -1350,6 +1350,130 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideVocab(); });
 
+  // ===== ☁️ 실시간 자동 업로드 (-진행임시) =====
+  // 답 선택·자가체크·필기 획이 바뀌면 6초 뒤 합본 PNG를 선생님 드라이브·시트에 '-진행임시'로 자동 전송한다.
+  // 대시보드(home-dash.js)가 20초마다 이 줄을 읽어 진행 사진 카드로 보여 준다. 📤 제출하기(최종 제출)는 그대로.
+  var AUTO_DELAY = 6000;           // 입력이 멈춘 뒤 올리기까지 기다리는 시간(연속 입력 중 과다 업로드 방지)
+  var AUTO_RETRY = 12000;          // 전송 실패 뒤 다시 시도하는 간격
+  var AUTO_STORE = 'sp-hisauto-';  // 제출 번호마다 마지막으로 올린 상태 해시·시각
+  var autoTimer = null, autoBusy = false, autoAgain = false;
+  var autoLast = {}, autoView = { state: 'idle', at: '' };
+
+  function autoStatusText() {
+    if (autoView.state === 'wait') return '☁️ 바뀐 내용 저장 준비 중… (6초 뒤 전송)';
+    if (autoView.state === 'busy') return '☁️ 자동 저장 전송 중…';
+    if (autoView.state === 'ok') return '☁️ 자동 저장됨 ' + (autoView.at || '');
+    if (autoView.state === 'err') return '⚠️ 자동 저장 실패 · 잠시 뒤 재시도 예정';
+    return '☁️ 바뀌면 6초 뒤 자동 저장돼요';
+  }
+  function autoStatHtml() {
+    var cls = 'autostat' + (autoView.state === 'err' ? ' err' : (autoView.state === 'ok' ? ' ok' : ''));
+    return '<div class="autoline"><span class="' + cls + '" id="autoStat">' + esc(autoStatusText()) + '</span></div>';
+  }
+  function autoRenderStat() {
+    var el = document.getElementById('autoStat');
+    if (!el) return;
+    el.textContent = autoStatusText();
+    el.className = 'autostat' + (autoView.state === 'err' ? ' err' : (autoView.state === 'ok' ? ' ok' : ''));
+  }
+  function autoSetView(state, at) { autoView = { state: state, at: at || '' }; autoRenderStat(); }
+  function autoReadLast(no) {
+    if (autoLast[no]) return autoLast[no];
+    try { var v = JSON.parse(localStorage.getItem(AUTO_STORE + no) || 'null'); if (v && typeof v.sig === 'string') autoLast[no] = v; } catch (e) {}
+    return autoLast[no] || null;
+  }
+  function autoWriteLast(no, sig, at) {
+    autoLast[no] = { sig: sig, at: at };
+    try { localStorage.setItem(AUTO_STORE + no, JSON.stringify(autoLast[no])); } catch (e) {}
+  }
+  function autoStable(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(autoStable).join(',') + ']';
+    return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + autoStable(v[k]); }).join(',') + '}';
+  }
+  function autoSigNow() {
+    // 글자 크기(fs)·펜 굵기(penSize)·최종 제출 표시(sentTime·submitted)처럼 답안 내용이 아닌 값은 빼고 비교한다.
+    var o = {};
+    Object.keys(ST).forEach(function (k) { if (k !== 'fs' && k !== 'penSize' && k !== 'sentTime' && k !== 'submitted') o[k] = ST[k]; });
+    var s = autoStable(o), h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+    return h.toString(16) + ':' + s.length;
+  }
+  function autoHasContent() {
+    for (var i = 0; i < ALLQ.length; i++) {
+      var r = qrec(ALLQ[i].id);
+      if (!r) continue;
+      if (r.firstOk !== null || r.tries || (Array.isArray(r.ans) ? r.ans.length > 0 : (r.ans !== '' && r.ans !== undefined && r.ans !== null))) return true;
+    }
+    for (var id in ST.strokes) if (strokesOf(id).length) return true;
+    for (var sid in ST.selfchk) { var a = ST.selfchk[sid] || []; for (var j = 0; j < a.length; j++) if (a[j]) return true; }
+    for (var sid2 in ST.rubric) { var b = ST.rubric[sid2] || []; for (var k = 0; k < b.length; k++) if (b[k]) return true; }
+    return false;
+  }
+  // save() 가 불릴 때마다 호출: 지난번에 올린 상태와 다를 때만 6초 디바운스 예약(연속 입력 중 과다 업로드 방지)
+  function autoTouch() {
+    if (!ST) return;
+    if (!autoHasContent()) { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } return; }
+    var last = autoReadLast(SUBMIT_NO), sig = autoSigNow();
+    if (last && last.sig === sig) return; // 같은 내용(sameHash)은 다시 안 보냄
+    if (autoTimer) clearTimeout(autoTimer);
+    autoSetView('wait');
+    autoTimer = setTimeout(function () { autoTimer = null; autoUpload(); }, AUTO_DELAY);
+  }
+  function autoScheduleRetry() {
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = setTimeout(function () { autoTimer = null; autoUpload(); }, AUTO_RETRY);
+  }
+  function autoUpload() {
+    if (!ST || !autoHasContent()) return;
+    var sig = autoSigNow(), last = autoReadLast(SUBMIT_NO);
+    if (last && last.sig === sig) { autoSetView('ok', last.at || ''); return; }
+    if (autoBusy) { autoAgain = true; return; }
+    var dataUrl = '';
+    try { dataUrl = canvasDataUrlForSubmit(buildCombinedPng()); } catch (e) { dataUrl = ''; }
+    if (!dataUrl || dataUrl.indexOf('data:image/') !== 0) { autoSetView('err'); autoScheduleRetry(); return; }
+    autoBusy = true; autoAgain = false;
+    autoSetView('busy');
+    var at = hhmmNow();
+    var note = '아진 사회 6-1 1단원 (2) 민주화 1차시 · 자동 임시 저장 · 객관식 ' + objectiveScore() + '/70 · 논술 자가 ' + essayTotalScore() + '/30';
+    fetch(SUBMIT_API, {
+      method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ lesson: SUBMIT_LESSON, note: note, answers: [{ no: SUBMIT_NO + '-진행임시', data: dataUrl }] })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
+        autoBusy = false;
+        autoWriteLast(SUBMIT_NO, sig, at);
+        if (autoSigNow() === sig) autoSetView('ok', at);
+        if (autoAgain) { autoAgain = false; autoTouch(); }
+      })
+      .catch(function () {
+        autoBusy = false;
+        autoSetView('err');
+        autoScheduleRetry();
+      });
+  }
+  // 화면을 숨기거나 닫을 때: 디바운스를 기다리지 않고 바로 올린다.
+  function autoFlushHidden() {
+    if (autoTimer && !autoBusy) { clearTimeout(autoTimer); autoTimer = null; autoUpload(); }
+  }
+  function autoBoot() {
+    if (!ST) return;
+    var last = autoReadLast(SUBMIT_NO);
+    if (last && last.sig === autoSigNow()) autoSetView('ok', last.at || '');
+    else if (autoHasContent()) autoSetView(autoTimer ? 'wait' : 'idle');
+    else autoSetView('idle');
+  }
+  // 최종 제출 성공: 같은 내용을 '-진행임시'로 또 올리지 않게 예약을 지우고 방금 올린 상태로 기록
+  function autoNoteSubmitted() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    var at = hhmmNow();
+    autoWriteLast(SUBMIT_NO, autoSigNow(), at);
+    autoSetView('ok', at);
+  }
+
   // ===== 스타일 =====
   var CSS = [
     '*{box-sizing:border-box}',
@@ -1420,6 +1544,10 @@
     '.rprogtop span:last-child{color:#1f6b55}',
     '.pbar{height:10px;border-radius:6px;background:#dde3ec;overflow:hidden}',
     '.pbar i{display:block;height:100%;background:#2e9d6b;border-radius:6px;transition:width .2s}',
+    '.autoline{margin-top:2px;text-align:right;line-height:1.2}',
+    '.autostat{font-size:11.5px;font-weight:700;color:#5a6577}',
+    '.autostat.ok{color:#1b6e2a}',
+    '.autostat.err{color:#b42318}',
     '.sect{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 2px 8px}',
     '.sect .sectn{font-size:12.5px;font-weight:900;color:#fff;background:#14503e;padding:2px 8px;border-radius:10px;letter-spacing:.02em}',
     '.sect b{font-size:17px}',
@@ -1670,6 +1798,7 @@
   var rightEl = document.getElementById('right');
   if (rightEl) rightEl.addEventListener('scroll', function () { hideVocab(); }, { passive: true });
   renderRight();
+  autoBoot();
   if (window.StudyDrafts) {
     try {
       StudyDrafts.observe({

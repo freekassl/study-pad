@@ -546,11 +546,14 @@
     return false;
   }
   function photoName(no) {
-    var m;
+    var m, SJ = { math: '수학', eng: '영어', his: '역사', kor: '국어', read: '독서', sci: '과학' };
     if (m = /^오답(\d+)-(.+)$/.exec(no)) return { sub: '오답' + m[1], name: m[2] };
     if (m = /^다시(\d+)-(.+)$/.exec(no)) return { sub: '다시' + m[1], name: m[2] };
     if (m = /^수학(\d+)-(.+)$/.exec(no)) return { sub: '수학' + m[1], name: m[2] };
-    if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-math-\d+$/.exec(no)) return { sub: '숙제', name: (+m[1]) + '/' + (+m[2]) + ' 수학' };
+    if (m = /^국어(?:아진|아똥이)1220-p(\d+)$/.exec(no)) return { sub: '국어', name: (+m[1] === 1 ? '지문 1 · 기본권 충돌' : '지문 2 · 픽토그램') };
+    if (/^국어(?:아진|아똥이)/.test(no)) return { sub: '국어', name: no.replace(/^국어(?:아진|아똥이)\d*-?/, '') || no };
+    if (/^사회아진/.test(no)) return { sub: '사회', name: '6-1 · 민주화 (1차시)' };
+    if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-([a-z]+)-\d+$/.exec(no)) return { sub: '숙제', name: (+m[1]) + '/' + (+m[2]) + ' ' + (SJ[m[3]] || m[3]) };
     if (m = /^숙제(\d+)-(.+)$/.exec(no)) return { sub: '숙제' + m[1], name: m[2] };
     return { sub: '', name: no };
   }
@@ -579,7 +582,8 @@
     return list;
   }
   function photoSigOf() {
-    return mathPhotoList().slice(0, 8).map(function (e) { return e.base + '|' + e.pick.t + '|' + (e.pick.tmp ? 1 : 0) + '|' + e.img; }).join(';');
+    var list = (KID === 2 ? k2PhotoList() : mathPhotoList()).slice(0, 8);
+    return list.map(function (e) { return e.base + '|' + e.pick.t + '|' + (e.pick.tmp ? 1 : 0) + '|' + e.img; }).join(';');
   }
   function photoCap(e) {
     var nm = photoName(e.base);
@@ -607,9 +611,58 @@
     h += '</div><div class="rmuted">새 사진이 올라오면 20초 안에 자동으로 바뀌어. 사진을 누르면 크게 볼 수 있어.</div></div>';
     return h;
   }
+  // ===== 📸 아진 실시간 풀이 · 진행 사진 (국어아진/국어아똥이·사회아진·숙제K2) =====
+  // 아진 대시보드(home.html?kid=2)는 항상 보이는 카드로 보여 준다. 20초 자동 확인·탭 확대는 도진 사진 카드와 같은 방식.
+  function isK2PhotoNo(no) {
+    no = String(no || '');
+    if (/-채점(수정)?$/.test(no)) return false;
+    if (/^(국어아진|국어아똥이|사회아진)/.test(no)) return true;
+    if (/^숙제K2-/.test(no)) return true;
+    return false;
+  }
+  function k2PhotoList() {
+    var g = {}, keys = [];
+    (allRows || []).forEach(function (r) {
+      if (!r || !r.no || !r.t) return;
+      var no = String(r.no), tmp = /-진행임시$/.test(no), base = no.replace(/-진행임시$/, '');
+      if (!isK2PhotoNo(base)) return;
+      if (!g[base]) { g[base] = []; keys.push(base); }
+      g[base].push({ t: String(r.t), tmp: tmp, img: r.img || 0 });
+    });
+    var list = keys.map(function (base) {
+      var rows = g[base].sort(function (a, b) { return a.t > b.t ? -1 : a.t < b.t ? 1 : 0; });
+      var pick = null;
+      for (var i = 0; i < rows.length; i++) { if (rows[i].img) { pick = rows[i]; break; } }
+      if (!pick) pick = rows[0];
+      return { base: base, pick: pick, img: pick.img || 0 };
+    });
+    list.sort(function (a, b) { return a.pick.t > b.pick.t ? -1 : a.pick.t < b.pick.t ? 1 : 0; });
+    // 그림을 아직 못 받는 줄(img 없음)은 최근 48시간 것만 남긴다.
+    var d = new Date(Date.now() - 48 * 3600 * 1000);
+    var cut = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    list = list.filter(function (e) { return e.img || e.pick.t >= cut; });
+    return list;
+  }
+  function k2PhotoCardHtml() {
+    if (!allRows) return '';
+    var list = k2PhotoList().slice(0, 8);
+    var h = '<div class="recs pcard" id="k2photocard"><div class="rh">📸 아진 실시간 풀이 · 진행 사진 <small class="rsync" id="photoSync">20초마다 자동 확인' + (photoAt ? ' · ' + esc(photoAt) + ' 확인' : '') + '</small></div>';
+    if (!list.length) return h + '<div class="rmuted">아직 올라온 풀이 사진이 없어. 국어·사회를 풀면 6초 안에 여기 자동으로 떠.</div></div>';
+    h += '<div class="pgrid">';
+    list.forEach(function (e) {
+      var nm = photoName(e.base), can = !!e.img;
+      h += '<' + (can ? 'button' : 'div') + ' class="pitem' + (can ? '' : ' off') + '"' + (can ? ' type="button" data-pimg="' + e.img + '" data-pcap="' + esc(photoCap(e)) + '"' : '') + '>';
+      h += '<span class="pthumb" data-pthumb="' + (e.img || '') + '">' + photoThumbHtml(e) + '</span>';
+      h += '<span class="pmeta"><b>' + esc(nm.name) + '</b>' + (nm.sub ? '<span class="psub">' + esc(nm.sub) + '</span>' : '');
+      h += '<span class="prow"><span class="pbadge ' + (e.pick.tmp ? 'tmp' : 'fin') + '">' + (e.pick.tmp ? '임시 저장' : '제출됨') + '</span><span class="ptime">' + esc(tShort(e.pick.t)) + '</span></span></span>';
+      h += '</' + (can ? 'button' : 'div') + '>';
+    });
+    h += '</div><div class="rmuted">새 사진이 올라오면 20초 안에 자동으로 바뀌어. 사진을 누르면 크게 볼 수 있어.</div></div>';
+    return h;
+  }
   // 화면에 있는 썸네일 중 아직 안 받은 그림을 받아서 그 자리만 바꾼다(전체 다시 그리기 없이).
   function startPhotoLoads() {
-    var list = mathPhotoList().slice(0, 8), keep = {};
+    var list = (KID === 2 ? k2PhotoList() : mathPhotoList()).slice(0, 8), keep = {};
     list.forEach(function (e) {
       if (!e.img) return;
       keep[e.img] = 1;
@@ -763,6 +816,7 @@
     '.pcap{color:#b42318;font-size:15px;font-weight:700;margin:6px 2px}',
     '.plist img{display:block;width:100%;height:auto;margin-top:10px;border:1px solid #ddd;border-radius:8px}',
     '.rsync{font-size:12px;font-weight:500;color:#5a6577;margin-left:6px}',
+    '.pcard{margin-top:18px;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 2px 10px rgba(20,30,60,.07)}',
     '.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}',
     '.pitem{display:flex;flex-direction:column;text-align:left;background:#f7f8fb;border:2px solid #dfe4ee;border-radius:14px;padding:8px;font:inherit;color:inherit;cursor:pointer}',
     '.pitem:active{background:#eef2f8}',
@@ -863,21 +917,21 @@
   var K2_TRIAL = {
     '2026-12-22': [{
       id: 'kor-ajin-1220', from: '2026-12-20',
-      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-k2.html?v=18',
+      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-k2.html?v=19',
       what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 + 보너스 3)',
       status: '95점 통과 · 객관식 10 + 서술형 30 + 논술형 60',
       links: [
-        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=1&v=18', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
-        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=2&v=18', fb: { label: '📋 채점 결과 · 피드백 (29/100)', url: 'kor-feedback.html?id=국어아똥이1220-p2&v=2' } }
+        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=1&v=19', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
+        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=2&v=19', fb: { label: '📋 채점 결과 · 피드백 (29/100)', url: 'kor-feedback.html?id=국어아똥이1220-p2&v=2' } }
       ]
     }, {
       // 2026-12-22 저녁: 아진 사회 6-1 1단원 (2) 민주화 1차시 (역사의식 3층 · 어휘 주석 · 펜 필기) — 체험 카드(패스 없음)
       id: 'his-ajin-6-1', nopass: true, subj: 'his',
-      ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=1',
+      ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=2',
       what: '아이스크림미디어 사회 6-1 · 1단원 (2) 민주화와 산업화로 달라진 생활 모습',
       status: '100점 + 보너스 3 · 95점 통과 · 흐름 5 · 상황 2 · 논술 2',
       links: [
-        { t: '1차시 · 민주화 (어휘 뜻 보며 풀기)', s: '어휘 주석 50 · 흐름 5 · 상황 2 · 논술 2 · 펜 필기', url: 'his-ajin-6-1.html?v=1' }
+        { t: '1차시 · 민주화 (어휘 뜻 보며 풀기)', s: '어휘 주석 50 · 흐름 5 · 상황 2 · 논술 2 · 펜 필기', url: 'his-ajin-6-1.html?v=2' }
       ]
     }]
   };
@@ -1732,7 +1786,7 @@
     var title = KID === 2 ? '🌱 ' + learner + ' 공부 미션' : (wkend ? '🎮 ' + learner + ' 주말 미션' : '📚 ' + learner + ' 평일 미션');
     var lead = date < today ? '지난 기록' : (date > today ? '미리 보기' : (wkend && KID === 1 ? '학원 숙제 끝나고 하나씩 깨 보자' : '오늘 할 일 하나씩 끝내 보자'));
     var h = headHtml(date, today, title, lead);
-    if (KID === 2) h += k2Day(date, today) + k2RecHtml();
+    if (KID === 2) h += k2Day(date, today) + k2PhotoCardHtml() + k2RecHtml();
     else {
       if (wkend) h += (f && f.key !== 'mon') ? k1Weekend(f.w, f.key, date, today) : (date >= K1_FLOW_FROM ? k1WeekendFlow(date, today) : k1WeekendEmpty(date));
       else h += k1Weekday(date, today);
