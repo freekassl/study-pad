@@ -1223,7 +1223,7 @@
       var hcz = { what: s.what, url: s.url, key: s.key, set: s.set };
       var stH = hisStatus(hcz), passH = '';
       if (!stH.done) { registerPass(pin.cardId, date, 'his', '역사', hisSnapOf(hcz, s.orig || pin.orig || date)); passH = passRowHtml(pin.cardId, 'his', date); }
-      return hisCardHtml(hcz, { chip: '+' + hm(REWARD.his), badge: badge, passHtml: passH });
+      return hisCardHtml(hcz, { chip: wk ? '+' + hm(REWARD.his) : '할 일', badge: badge, passHtml: passH });
     }
     if (s.kind === 'k1wkmath') {
       var itsW2 = wkMathIts(s), wp = 0; itsW2.forEach(function (o) { if (o.st.s === 'pass') wp++; });
@@ -1260,7 +1260,7 @@
         if (hczC) {
           var stC = hisStatus(hczC), passC = '';
           if (!stC.done) { registerPass(pin.cardId, date, 'his', '역사', hisSnapOf(hczC, s.orig || date)); passC = passRowHtml(pin.cardId, 'his', date); }
-          return hisCardHtml(hczC, { chip: '+' + hm(REWARD.his), badge: badge, passHtml: passC });
+          return hisCardHtml(hczC, { chip: wk ? '+' + hm(REWARD.his) : '할 일', badge: badge, passHtml: passC });
         }
       }
       var its1 = passItemsOf(s, 1) || k1SnapIts(s);
