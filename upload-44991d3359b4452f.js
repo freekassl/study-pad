@@ -94,9 +94,10 @@
     '.sp-srv-label{font-size:13px;color:#5a6577;margin-bottom:6px;font-weight:600;}',
     '.sp-srv-img{display:block;max-width:100%;border-radius:10px;border:1px solid #d9dfea;cursor:zoom-in;}',
     '.sp-srv-load{font-size:13px;color:#5a6577;margin-bottom:4px;}',
-    '.frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;line-height:1.05;font-size:.88em;margin:0 .12em;position:relative;top:-.06em;}',
+    '.frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;line-height:1.05;font-size:.86em;margin:0 .1em;position:relative;top:-.09em;}',
     '.frac>.num{display:block;padding:0 .16em .05em;border-bottom:1.5px solid currentColor;white-space:nowrap;}',
     '.frac>.den{display:block;padding:.05em .16em 0;white-space:nowrap;}',
+    '.fneg{display:inline-block;vertical-align:middle;position:relative;top:-.11em;margin-right:-.02em;}',
     '.sp-photo-ov{position:fixed;inset:0;background:rgba(20,30,60,.72);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;}',
     '.sp-photo-box{background:#fff;border-radius:16px;max-width:min(960px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3);}',
     '.sp-photo-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e4e8f0;}',
@@ -274,9 +275,10 @@
 
   // ===== 평문 분수(a/b)를 위·아래 세로 분수로 바꿔 표시 =====
   // 날짜(12/21)·URL·진행률 표기(“1/18 맞음”)는 건드리지 않는다. KaTeX가 그린 수식(.katex)은 그대로 둔다.
+  // −x/2 같은 빼기 기호는 분수 왼쪽(math axis)으로, 3x/4 같은 계수 문자는 분수 오른쪽으로 뺀다(→ −½x, ¾x).
   var VULGAR = { '½': ['1', '2'], '⅓': ['1', '3'], '⅔': ['2', '3'], '¼': ['1', '4'], '¾': ['3', '4'], '⅕': ['1', '5'], '⅖': ['2', '5'], '⅗': ['3', '5'], '⅘': ['4', '5'], '⅙': ['1', '6'], '⅚': ['5', '6'], '⅛': ['1', '8'], '⅜': ['3', '8'], '⅝': ['5', '8'], '⅞': ['7', '8'] };
-  var FRAC_ANY = /(\([^()\n]{1,24}\)|[−\-]?[0-9]*[A-Za-z]|[−\-]?[0-9]+(?:\.[0-9]+)?)\/([0-9]+(?:\.[0-9]+)?)|([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/g;
-  var FRAC_SKIP_AFTER = /^\s*(?:월|일|요일|맞|통과|불통과|틀|개|명|점|쪽|%|년|제출|오답|노트)/;
+  var FRAC_ANY = /(\([^()\n]{1,24}\)|[−\-]?[0-9]*√[0-9]+|[−\-]?[0-9]*[A-Za-z]|[−\-]?[0-9]+(?:\.[0-9]+)?)\/([0-9]+(?:\.[0-9]+)?)|([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/g;
+  var FRAC_SKIP_AFTER = /^\s*(?:월|일|요일|맞|통과|불통과|틀|개|명|점|쪽|%|년|제출|오답|노트|\d{1,2}:\d{2})/;
 
   function fracEl(num, den) {
     var s = document.createElement('span'); s.className = 'frac';
@@ -284,6 +286,22 @@
     var b = document.createElement('span'); b.className = 'den'; b.textContent = den;
     s.appendChild(a); s.appendChild(b);
     return s;
+  }
+
+  function fracSign(sign) {
+    var g = document.createElement('span'); g.className = 'fneg'; g.textContent = sign;
+    return g;
+  }
+
+  // 분자를 [빼기 기호, 분자, 분수 오른쪽으로 뺄 계수 문자]로 나눈다.
+  //  −x → − / 1 / x,  3x → 3 / x,  −3 → − / 3,  (x+1) → x+1,  √5 → √5
+  function fracSplit(raw) {
+    var s = String(raw), sign = '';
+    if (/^[−\-]/.test(s)) { sign = '−'; s = s.slice(1); }
+    if (/^\(.*\)$/.test(s)) return [sign, s.slice(1, -1), ''];
+    var mv = s.match(/^([0-9]*)([A-Za-z])$/);
+    if (mv) return [sign, (mv[1] || '1'), mv[2]];
+    return [sign, s, ''];
   }
 
   function fracTextNode(node) {
@@ -294,18 +312,25 @@
     FRAC_ANY.lastIndex = 0;
     var m, last = 0, frag = null;
     while ((m = FRAC_ANY.exec(txt))) {
-      var start = m.index, end = start + m[0].length, num, den;
+      var start = m.index, end = start + m[0].length, num, den, sign = '', suffix = '';
       if (m[3]) { num = VULGAR[m[3]][0]; den = VULGAR[m[3]][1]; }
       else {
         var prev = start > 0 ? txt.charAt(start - 1) : '', next = txt.charAt(end);
         if (prev && /[0-9A-Za-z_.:\/]/.test(prev)) { FRAC_ANY.lastIndex = start + 1; continue; }
         if (next && /[0-9A-Za-z_.:\/]/.test(next)) { FRAC_ANY.lastIndex = start + 1; continue; }
         if (FRAC_SKIP_AFTER.test(txt.slice(end))) continue;
-        num = String(m[1]).replace(/^\(([^()]*)\)$/, '$1'); den = m[2];
+        var parts = fracSplit(m[1]);
+        sign = parts[0]; num = parts[1]; den = m[2]; suffix = parts[2];
       }
       if (!frag) frag = document.createDocumentFragment();
-      if (start > last) frag.appendChild(document.createTextNode(txt.slice(last, start)));
+      if (start > last) {
+        var before = txt.slice(last, start);
+        if (!sign && /[−\-]$/.test(before)) { sign = '−'; before = before.slice(0, -1); }
+        if (before) frag.appendChild(document.createTextNode(before));
+      }
+      if (sign) frag.appendChild(fracSign(sign));
       frag.appendChild(fracEl(num, den));
+      if (suffix) frag.appendChild(document.createTextNode(suffix));
       last = end;
     }
     if (!frag) return;
@@ -343,6 +368,7 @@
   function spHTML(node, html) {
     node.innerHTML = String(html == null ? '' : html).replace(/\n/g, '<br>');
     renderMath(node);
+    if (window.SPFrac) window.SPFrac.apply(node);
     return node;
   }
   function spTex(node, tex, display) {
