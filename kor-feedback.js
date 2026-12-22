@@ -5,6 +5,7 @@
     '국어아진1220-p1': {
       title: '아진 국어 · [지문 1] 기본권 충돌(노키즈존)',
       subtitle: '2026-12-20 22:25 제출본 채점 결과',
+      imgRow: 145,
       score: 40,
       max: 100,
       passScore: 95,
@@ -17,6 +18,7 @@
       items: [
         {
           tag: '객관식', title: '객관식 1·2번', score: 10, max: 10, tone: 'good',
+          myAnswer: '1번 ②\n2번 ④',
           rows: [
             { mark: '○', label: '1번 ②', pts: '+5점' },
             { mark: '○', label: '2번 ④', pts: '+5점' }
@@ -25,6 +27,7 @@
         },
         {
           tag: '서술형', title: '서술 1 · 3번', score: 4, max: 12, tone: 'low',
+          myAnswer: '자유권, 평등권, 참정권\n어린이가 자유롭게 놀아야하는데 부모가\n함부로 못 데려가니까 자유를 느끼지 못하고,\n아이가 있는 사람은 상관안하니까 내\n알바 아닌 이런식으로 그러기 때문입니다.',
           rows: [
             { mark: '△', label: '두 사람 권리', pts: '2/3', text: '자유권·평등권·참정권을 적었는데, **가게 주인의 자유 vs 어린이·부모의 자유·평등**으로 짝지어 쓰면 좋아요.' },
             { mark: '△', label: '갈등 이유', pts: '2/3', text: '아이·부모가 불편한 점은 잘 짚었는데 **두 권리가 서로 부딪혀서** 갈등이 난다는 말을 넣어 주세요.' },
@@ -33,6 +36,7 @@
         },
         {
           tag: '서술형', title: '서술 2 · 4번', score: 10, max: 12, tone: 'good',
+          myAnswer: '아이들의 자유권을 막고, 또한 가게 주인\n입장은 아이들이 안와 돈도 덜 벌집니다.\n이유는 노키즈존으로 아이가 입장 불가이기\n때문입니다.',
           rows: [
             { mark: '○', label: '글의 내용', pts: '4/4' },
             { mark: '○', label: '생길 문제', pts: '4/4', text: '아이 자유권 침해 + **가게 매출 감소**까지 현실적으로 아주 잘 썼어요!' },
@@ -42,6 +46,7 @@
         {
           tag: '서술형', title: '서술 3 · 5번', score: 2, max: 6, tone: 'low',
           caseLine: '고른 사례: 도서관 열람실 조용히 하기 규칙',
+          myAnswer: '1. 도서관 열람실 조용히 하기 규칙\n노키즈존 가지고 갈등이 일어나는것\n이유는 가게들은 어려서 충분히 자신을 케어\n하지 못한다고 기본 상식이 그렇게 돼있\n있기 때문입니다',
           rows: [
             { mark: '×', label: '닮은 점', pts: '0/3', text: '**도서관 규칙**과 노키즈존이 **어떤 점이 닮았는지**(예: *조용히 이용하려는 사람 vs 자유롭게 쓰려는 사람의 권리 충돌*)가 빠졌어요.' },
             { mark: '△', label: '주장과 이유', pts: '2/3', text: '아이들에 대한 고정관념 지적은 정말 좋아요! 맨 앞에 **내 주장(찬성 / 반대 / 조율)** 한 마디만 붙여 주세요.' }
@@ -49,6 +54,7 @@
         },
         {
           tag: '논술형', title: '논술 1 · 6번', score: 14, max: 20, tone: 'good',
+          myAnswer: '가게 2층이면 됩니다. 그러야 모두가 평등권을 가질수\n있기 때문입니다. 그걸 해결하기 위해 1층부터 달라\n져야 합니다. 모든 엄마들은 노키즈존에 대해 기분이\n좋지는 않을것입니다. 그것을 그래도 조금 이해를 해줘\n야 합니다. 1층과 2층 무조건 똑같이 만들어야 합니다\n물론 크기가 다르거나 똑같진 않더라도 공평하게\n일주일은 이0',
           rows: [
             { mark: '○', label: '따져 볼 부분', pts: '7/7' },
             { mark: '△', label: '근거·이유 연결', pts: '4/7' },
@@ -74,6 +80,7 @@
     '국어아똥이1220-p2': {
       title: '아진 국어 · [지문 2] 픽토그램(성 고정 관념)',
       subtitle: '2026-12-22 23:08 제출본 채점 결과',
+      imgRow: 198,
       score: 29,
       max: 100,
       passScore: 95,
@@ -86,6 +93,7 @@
       items: [
         {
           tag: '객관식', title: '객관식 1·2번', score: 0, max: 10, tone: 'low',
+          myAnswer: '1번 ⑤\n2번 ⑤',
           rows: [
             { mark: '×', label: '1번 ⑤ (정답 ④)', pts: '0/5', text: '**㉡ 동전의 양면**은 픽토그램에 *편리함*과 *고정 관념이 세지는 것*이 함께 들어 있다는 뜻이에요. ⑤는 글과 정반대예요 — 새 모양으로 바꿀수록 한눈에 알아보기 **더 어려워지고 불편해진다**고 했어요.' },
             { mark: '×', label: '2번 ⑤ (정답 ④)', pts: '0/5', text: '<보기>는 **남자아이 그림을 없애 고정 관념이 세지 않게** 했고, **다 같이 정한 단순한 모양**이라 누구나 한눈에 알아봤어요. 두 가지를 모두 지킨 ④가 정답!' }
@@ -94,6 +102,7 @@
         },
         {
           tag: '서술형', title: '서술 1 · 3번', score: 5, max: 12, tone: 'low',
+          myAnswer: '픽토그램은 어떤 사람이든 이해할수있다. 하지만 단점은 예를 들면 여자 남자 차별 픽토그램이라고 오해해서 문제를 일으킬수 있다.',
           rows: [
             { mark: '○', label: '장점', pts: '3/3', text: '**"어떤 사람이든 이해할 수 있다"** — 누구나 쉽게 알아본다는 장점을 잘 짚었어요!' },
             { mark: '△', label: '단점', pts: '2/3', text: '**성 고정 관념·편견**이라는 말을 넣어 *"여자·남자 차별 픽토그램이라고 오해받아 고정 관념이 세질 수 있다"*처럼 쓰면 더 정확해요.' },
@@ -104,6 +113,7 @@
         },
         {
           tag: '서술형', title: '서술 2 · 4번', score: 4, max: 12, tone: 'low',
+          myAnswer: '동네마다 픽토그램이 더 못생기거나 예쁘거나 하면 사람들이 “이 동네는 왜 이래?” 이렇게 생각해서 문제를 일으킬수있습니다.',
           rows: [
             { mark: '△', label: '글의 내용', pts: '2/4', text: '*"동네마다 모양이 전부 다르면"*이라는 조건은 맞게 가져왔어요. 그런데 *"못생기거나 예쁘거나"*처럼 **생김새** 문제로 넘어가 버렸어요 — 글의 내용은 **한눈에 남녀 화장실을 구별하기 어렵다**는 것이에요.' },
             { mark: '△', label: '생길 수 있는 문제', pts: '2/4', text: '**"사용자가 매우 불편하다"** · **"화장실을 잘못 찾을 수 있다"**처럼 구체적으로 적어 주세요.' },
@@ -115,6 +125,7 @@
         {
           tag: '서술형', title: '서술 3 · 5번', score: 2, max: 6, tone: 'low',
           caseLine: '고른 사례: 3. 장애인 주차 구역 그림',
+          myAnswer: '3. 장애인 주차 구역 그림\n모두를 위해 잘될려고 만들었지만, 결국에는 누군가에게는 문제가 될수있었습니다.',
           rows: [
             { mark: '△', label: '닮은 점', pts: '2/3', text: '*"모두를 위해 만들었지만 누군가에게는 문제가 될 수 있다"* — **동전의 양면**과 닮았다는 점은 잡았어요! **장애인 주차 구역 그림**을 직접 언급하며 *"하나의 그림 모습이 장애인에 대한 고정 관념을 만들 수 있다"*처럼 이어 주세요.' },
             { mark: '×', label: '주장과 이유', pts: '0/3', text: '*"장애인을 한 가지 모습으로만 그리지 말고 여러 모습의 그림을 함께 쓰자"*처럼 **나의 주장**과 **이유**를 한 가지씩 써 보세요.' }
@@ -122,6 +133,7 @@
         },
         {
           tag: '논술형', title: '논술 1 · 6번', score: 8, max: 20, tone: 'low',
+          myAnswer: '꼭 여자만 치마를 입는것이 아니니 치마를 입는 남자들에게 문제를 일으킬수 있습니다',
           rows: [
             { mark: '△', label: '따져 볼 부분', pts: '4/7', text: '*"꼭 여자만 치마를 입는 것은 아니다"* — **치마=여자**라는 고정 관념을 정확히 짚었어요! 여기에 *"그대로 쓸지 바꿀지"*(편리함 vs 고정 관념)를 분명히 적어 주세요.' },
             { mark: '△', label: '근거·이유 연결', pts: '4/7', text: '치마를 입는 남자에게 문제가 생긴다는 이유는 좋아요. **"익숙해서 한눈에 알아보기 편하다"**는 입장도 언급하고, *"그래도 고정 관념을 세게 만든다"*는 글의 내용을 근거로 이어 주세요.' },
@@ -131,6 +143,7 @@
         },
         {
           tag: '논술형', title: '논술 2 · 7번', score: 10, max: 20, tone: 'mid',
+          myAnswer: '치마를 입는 남자들이 오해하지 않게 화장실 픽토그램은 여자는 빨강 남자는 파랑으로 구분한다',
           rows: [
             { mark: '△', label: '지문 속 문제와 맞닿은 대안', pts: '3/6', text: '*"치마를 입는 남자들이 오해하지 않게"* — 옷차림으로 성별을 가르던 문제를 건드렸어요! 다만 **여자=빨강, 남자=파랑**도 지문에서 말한 고정 관념의 재료라는 점을 기억해요.' },
             { mark: '△', label: '새롭고 구체적인 아이디어', pts: '4/8', text: '**어떤 모양**인지가 빠졌어요. 예: *"남자·여자 구분 없이 두 사람이 나란히 선 단순한 그림 하나를 초록색 한 가지로 칠하고 점자 표시를 함께 붙인다"*처럼 **모양·색깔·방법**을 구체적으로!' },
@@ -141,6 +154,7 @@
         },
         {
           tag: '논술형', title: '논술 3 · 8번', score: 0, max: 20, tone: 'todo',
+          myAnswer: '“쓸까”',
           pending: '거의 쓰지 않음 ("쓸까"만)', pendingNote: '반대 입장 생각해 보기 10점 + 내 주장 보완하기 10점 — 다 쓰고 다시 제출하면 채점해 줄게요!'
         },
         {
@@ -150,6 +164,9 @@
       ]
     }
   };
+
+  // 제출 원본 손글씨 사진 (읽기 전용 배포 — home-dash.js / stage.js 와 같은 API2)
+  var API2 = 'https://script.google.com/macros/s/AKfycbz8HaUPKFXRrZ0OZKoX0hB1u_I_VtUnN4cDZztOqoRAzgO-KvjzowN3KOcXoLFbk7NS/exec';
 
   var CSS = [
     '*{box-sizing:border-box}',
@@ -190,6 +207,11 @@
     '.cscore{font-size:16px;font-weight:900;color:#1d2430;white-space:nowrap;margin-left:auto}',
     '.card.todo .cscore{color:#7b8494}',
     '.case-line{font-size:14.5px;font-weight:700;color:#2d5bb8;background:#f1f6ff;border-radius:10px;padding:7px 10px;margin-top:8px;line-height:1.4}',
+    '.ansbox{margin-top:9px;background:#f3f7ff;border:1.5px solid #d7e3f7;border-radius:12px;padding:8px 12px 10px}',
+    '.anslab{font-size:12.5px;font-weight:800;color:#2d5bb8;letter-spacing:.1px;margin-bottom:2px}',
+    '.anstext{font-size:15.5px;line-height:1.55;color:#1d2430;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}',
+    '.card.todo .ansbox{background:#f5f7fb;border-color:#dde4ef}',
+    '.card.todo .anslab{color:#5a6577}',
     '.rows{margin-top:6px}',
     '.row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px dashed #e8edf5}',
     '.row:first-child{border-top:0}',
@@ -215,10 +237,24 @@
     '.footnav{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}',
     '.footnav a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;font-weight:800;padding:13px 18px;font-size:16.5px}',
     '.footnav a.retry{padding:14px 22px}',
+    '.orig{margin-top:14px;background:#fff;border:2px solid #d7e3f7;border-radius:18px;box-shadow:0 2px 10px rgba(20,30,60,.06);overflow:hidden}',
+    '.orig-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:#f7faff;color:#1d2430;font-family:inherit;font-size:17px;font-weight:900;padding:14px 18px;cursor:pointer;text-align:left}',
+    '.orig-h small{font-size:14px;font-weight:800;color:#2d5bb8;white-space:nowrap}',
+    '.orig-body{display:none;padding:0 14px 14px}',
+    '.orig.open .orig-body{display:block}',
+    '.orig-msg{font-size:15px;font-weight:600;color:#5a6577;padding:14px 4px;text-align:center;line-height:1.5}',
+    '.orig-retry{margin-left:6px;border:1.5px solid #b9cdf3;border-radius:10px;background:#fff;color:#2d5bb8;font-family:inherit;font-size:14px;font-weight:800;padding:6px 10px;cursor:pointer}',
+    '.orig-img{display:block;width:100%;max-width:820px;height:auto;margin:0 auto;border:1.5px solid #dfe6f2;border-radius:12px;background:#fff;cursor:zoom-in}',
+    '.orig-note{font-size:13.5px;font-weight:600;color:#5a6577;text-align:center;margin-top:8px}',
+    '.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(15,20,30,.92);overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}',
+    '.lightbox img{display:block;width:auto;max-width:none;height:auto;margin:0 auto;background:#fff;border-radius:8px}',
+    '.lb-close{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:1001;border:0;border-radius:999px;background:#fff;color:#1d2430;font-family:inherit;font-size:15px;font-weight:900;padding:10px 16px;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}',
     '.missing{background:#fff;border:2px solid #f6d3cd;border-radius:18px;padding:20px;text-align:center;font-size:17px;font-weight:700;color:#b42318}',
     '.missing a{color:#2d5bb8}',
     '@media(max-width:720px){',
     '  .cards{grid-template-columns:1fr}',
+    '  .orig-h{font-size:15.5px;padding:12px 14px}',
+    '  .orig-body{padding:0 10px 10px}',
     '  .htitle{font-size:21px}',
     '  .score-num{font-size:50px}',
     '  .hero{padding:16px 16px;border-radius:20px}',
@@ -274,6 +310,9 @@
     h += '<span class="cscore">' + esc(sc) + '</span>';
     h += '</div>';
     if (item.caseLine) h += '<div class="case-line">' + esc(item.caseLine) + '</div>';
+    if (item.myAnswer) {
+      h += '<div class="ansbox"><div class="anslab">✍️ 내가 쓴 답</div><div class="anstext">' + esc(item.myAnswer) + '</div></div>';
+    }
     h += rowsHtml(item);
     if (item.praise) h += '<div class="praise">' + rich(item.praise) + '</div>';
     if (item.tip) h += '<div class="tip">' + rich(item.tip) + '</div>';
@@ -307,6 +346,17 @@
     h += '<span class="pill' + passCls + '">' + esc(d.status) + '</span>';
     h += barHtml(d);
     h += '</div></section>';
+    if (d.imgRow) {
+      h += '<section class="orig" id="origCard">' +
+        '<button type="button" class="orig-h" id="origToggle" aria-expanded="false">' +
+          '<span>📸 내가 낸 원본 답안지 보기</span><small id="origChev">펼치기 ▾</small>' +
+        '</button>' +
+        '<div class="orig-body" id="origBody">' +
+          '<div class="orig-msg" id="origMsg">원본 사진을 불러오는 중…</div>' +
+          '<div id="origWrap"></div>' +
+        '</div>' +
+      '</section>';
+    }
     h += '<div class="sec-title">📝 문항별 피드백 <small>' + d.items.length + '개 항목</small></div>';
     h += '<div class="cards">';
     d.items.forEach(function (it, i) { h += cardHtml(it, i); });
@@ -315,6 +365,80 @@
       '<a class="retry" href="' + esc(d.retryUrl) + '">' + esc(d.retryLabel) + '</a></div>';
     h += '</div>';
     root.innerHTML = h;
+    bindOrig(d);
+  }
+  function openLightbox(url) {
+    closeLightbox();
+    var lb = document.createElement('div');
+    lb.className = 'lightbox';
+    lb.id = 'lightbox';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-label', '내가 낸 원본 답안지 크게 보기');
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'lb-close'; btn.textContent = '✕ 닫기';
+    var img = document.createElement('img');
+    img.src = url; img.alt = '제출한 원본 답안지 손글씨';
+    lb.appendChild(btn); lb.appendChild(img);
+    lb.addEventListener('click', function (e) { if (e.target === lb || e.target === btn) closeLightbox(); });
+    function onKey(e) { if (e.key === 'Escape') closeLightbox(); }
+    lb._onKey = onKey;
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(lb);
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    var lb = document.getElementById('lightbox');
+    if (!lb) return;
+    if (lb._onKey) document.removeEventListener('keydown', lb._onKey);
+    lb.parentNode.removeChild(lb);
+    document.body.style.overflow = '';
+  }
+  function bindOrig(d) {
+    var card = document.getElementById('origCard');
+    if (!card) return;
+    var toggle = document.getElementById('origToggle');
+    var chev = document.getElementById('origChev');
+    var msg = document.getElementById('origMsg');
+    var wrap = document.getElementById('origWrap');
+    var loaded = false, loading = false;
+    function load() {
+      if (loaded || loading) return;
+      loading = true;
+      msg.style.display = '';
+      msg.textContent = '원본 사진을 불러오는 중…';
+      fetch(API2 + '?api=img&r=' + encodeURIComponent(d.imgRow) + '&t=' + Date.now(), { credentials: 'omit', redirect: 'follow' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.ok || !res.data || !res.data.b64) throw new Error('empty');
+          var url = 'data:' + (res.data.mime || 'image/png') + ';base64,' + res.data.b64;
+          loading = false; loaded = true;
+          var img = document.createElement('img');
+          img.className = 'orig-img';
+          img.alt = '제출한 원본 답안지 손글씨';
+          img.title = '누르면 크게 볼 수 있어요';
+          img.src = url;
+          img.addEventListener('click', function () { openLightbox(url); });
+          wrap.innerHTML = '';
+          wrap.appendChild(img);
+          var note = document.createElement('div');
+          note.className = 'orig-note';
+          note.textContent = '제출한 원본 그대로예요. 사진을 누르면 크게 볼 수 있어요.';
+          wrap.appendChild(note);
+          msg.style.display = 'none';
+        }, function () {
+          loading = false;
+          msg.innerHTML = '원본 사진을 불러오지 못했어요. <button type="button" class="orig-retry" id="origRetry">다시 불러오기</button>';
+          msg.style.display = '';
+          var rb = document.getElementById('origRetry');
+          if (rb) rb.addEventListener('click', load);
+        });
+    }
+    toggle.addEventListener('click', function () {
+      var open = card.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      chev.textContent = open ? '접기 ▴' : '펼치기 ▾';
+      if (open) load();
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
   else render();
