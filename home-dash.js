@@ -455,7 +455,16 @@
   }
 
   // 국어: 시트의 제출 기록 (지문별 통과)
-  function hisSheet(hc) { return !!(hc && stRows && stRows.some(function (r) { return r.no === hc.set + '-결과-통과'; })); }
+  // 역사 결과: 시트 '제출'의 '<set>-결과-통과/불통과' 줄 (마지막 줄 기준)
+  function hisSheetRes(hc) {
+    if (!hc || !hc.set || !stRows) return null;
+    for (var i = stRows.length - 1; i >= 0; i--) {
+      if (stRows[i].no === hc.set + '-결과-통과') return 'O';
+      if (stRows[i].no === hc.set + '-결과-불통과') return 'X';
+    }
+    return null;
+  }
+  function hisSheet(hc) { return hisSheetRes(hc) === 'O'; }
   function korSheet(kc) {
     if (!kc || !stRows) return null;
     var types = [], pass = {};
@@ -894,7 +903,56 @@
   // fromDate 에는 '↪ MM/DD(요일)로 패스함 · 되돌리기' 칩만 남기고, toDate 에는 같은 과목의 기존 카드와 합쳐(없으면 새 카드로) 보여 준다.
   var PASS_LS = 'sp-pass-moves-v1';
   var PASS_REG = {};
-  function passLoad() { try { var a = JSON.parse(localStorage.getItem(PASS_LS)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function passLoad() {
+    var a; try { a = JSON.parse(localStorage.getItem(PASS_LS)); } catch (e) { a = null; }
+    return passNorm(Array.isArray(a) ? a : []);
+  }
+  // 예전(v26 이전) 평일 역사 카드 패스 스냅샷(kind k1subj·subj his)은 실제 교재 카드(k1his)로 되살리고,
+  // 앞 역사 체인이 어떤 날짜로 끝나는데 그 날짜에서 다른 역사 체인이 이어지면 앞 체인 하나로 합친다.
+  function passNorm(list) {
+    var i, m, s;
+    list = list.filter(function (x) { return x && typeof x === 'object' && typeof x.fromDate === 'string' && typeof x.toDate === 'string'; });
+    for (i = 0; i < list.length; i++) {
+      m = list[i];
+      if (m.kid !== 1 || m.subj !== 'his') continue;
+      s = m.cardSnapshot;
+      if (!s || s.kind !== 'k1his' || !s.url || !s.what) {
+        var hc = k1HisCfg(m.fromDate);
+        if (hc) list[i] = Object.assign({}, m, { cardSnapshot: hisSnapOf(hc, (s && s.orig) || m.fromDate) });
+      }
+    }
+    for (var round = 0; round < 20; round++) {
+      var his = list.filter(function (x) { return x.kid === 1 && x.subj === 'his'; });
+      var by = {}, ids = [];
+      his.forEach(function (x) { if (!by[x.cardId]) { by[x.cardId] = []; ids.push(x.cardId); } by[x.cardId].push(x); });
+      var merged = false;
+      for (var a = 0; a < ids.length && !merged; a++) {
+        var arr = by[ids[a]], froms = {}, tos = {};
+        arr.forEach(function (x) { froms[x.fromDate] = 1; tos[x.toDate] = 1; });
+        var ends = Object.keys(tos).filter(function (t) { return !froms[t]; });
+        if (ends.length !== 1) continue;
+        var end = ends[0];
+        for (var b = 0; b < ids.length; b++) {
+          if (b === a) continue;
+          if (!by[ids[b]].some(function (x) { return x.fromDate === end; })) continue;
+          var first = arr.slice().sort(function (x, y) { return x.fromDate < y.fromDate ? -1 : 1; })[0];
+          var snap = first.cardSnapshot;
+          list = list.map(function (x) {
+            if (x.kid === 1 && x.cardId === ids[b]) return Object.assign({}, x, { cardId: ids[a], cardSnapshot: snap });
+            return x;
+          });
+          merged = true; break;
+        }
+      }
+      if (!merged) break;
+    }
+    var seen = {}, out = [];
+    for (i = list.length - 1; i >= 0; i--) {
+      m = list[i]; var k = m.kid + '|' + m.cardId + '|' + m.fromDate;
+      if (seen[k]) continue; seen[k] = 1; out.unshift(m);
+    }
+    return out;
+  }
   function passSave(a) { try { localStorage.setItem(PASS_LS, JSON.stringify(a)); } catch (e) {} }
   function passChains(kid) {
     var ms = passLoad().filter(function (m) { return m && m.kid === kid; }), by = {}, ids = [];
@@ -1031,15 +1089,66 @@
     return h;
   }
   // 역사(주말 미션 전용 카드)는 교재 페이지 링크 하나라, 패스해도 같은 카드 모양(교재 링크·상태)으로 옮긴다.
-  function hisSnapDone(s) {
-    var hv = readLS(s.key) || {};
-    return !!(hv.done || hisSheet(s));
+  // 도진 평일·주말 흐름의 역사 날(월·토·일)도 같은 교재 페이지를 실제 카드 내용으로 보여 준다.
+  function k1HisCfg(date) {
+    var f = date ? wOf(date) : null;
+    if (f && f.w.his) { var h0 = f.w.his[f.key] || f.w.his.sun || f.w.his.sat || f.w.his.mon; if (h0) return h0; }
+    for (var i = WEEKENDS.length - 1; i >= 0; i--) {
+      var hs = WEEKENDS[i].his; if (!hs) continue;
+      return hs.sun || hs.sat || hs.mon || null;
+    }
+    return null;
   }
+  function hisStatus(hc) {
+    var hv = (hc && hc.key && readLS(hc.key)) || {}, res = hisSheetRes(hc);
+    if (hv.done || res === 'O') return { done: true, text: '✓ 완료!' };
+    if (hv.pass) return { done: false, text: '1차 통과 · 결과 보내기 남음' };
+    if (res === 'X' || hv.sent) return { done: false, text: '보냄 · 1차 통과 못 함' };
+    return { done: false, text: '시작 전' };
+  }
+  function hisSnapOf(hc, orig) {
+    return { kind: 'k1his', orig: orig, subj: 'his', set: hc.set, url: hc.url, key: hc.key, what: hc.what };
+  }
+  function hisSnapDone(s) { return hisStatus(s).done; }
   function hisSnapBodyHtml(s) {
-    var hv = readLS(s.key) || {}, done = hisSnapDone(s);
+    var st = hisStatus(s), done = st.done;
     return '<div class="what">' + esc(s.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>'
-      + '<div class="st">' + (done ? '✓ 완료!' : (hv.pass ? '1차 통과 · 결과 보내기 남음' : (hv.sent ? '보냄 · 1차 통과 못 함' : '시작 전'))) + '</div>'
+      + '<div class="st">' + esc(st.text) + '</div>'
       + '<a class="btn-go" href="' + esc(s.url) + '" data-go="1">' + (done ? '다시 보기 ›' : '하러 가기 ›') + '</a>';
+  }
+  // 역사 교재 카드 하나(교재 링크·설명·상태). 패스가 들어오면 뱃지로만 합치고, 패스 버튼은 한 줄만 둔다.
+  function hisCardHtml(hc, opt) {
+    opt = opt || {};
+    var st = hisStatus(hc), done = st.done;
+    var h = '<div class="m' + (done ? ' done' : '') + (opt.badge ? ' passin' : '') + '"><div class="top"><span class="ic">🏛️</span><span class="name">역사</span><span class="chip">' + (done ? '✓ ' : '') + esc(opt.chip || '할 일') + '</span></div>';
+    if (opt.badge) h += opt.badge;
+    h += '<div class="what">' + esc(hc.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>';
+    h += '<div class="st">' + esc(st.text) + '</div>';
+    h += '<a class="btn-go" href="' + esc(hc.url) + '" data-go="1">' + (done ? '다시 보기 ›' : '하러 가기 ›') + '</a>';
+    if (opt.passHtml) h += opt.passHtml;
+    return h + '</div>';
+  }
+  // 도진 흐름(평일·주말)의 역사 날 카드: 들어온 역사 패스는 이 카드 하나에 뱃지로 합치고, 패스 버튼도 한 줄만.
+  // 패스하면 들어온 체인(예: 12/20→12/21)을 이어 가고, 없으면 이 날짜 카드부터 새 체인을 시작한다.
+  function k1HisFlowHtml(hc, date, pst, insBy, usedIns, outShown, chip) {
+    var outs = [], ins = insBy.his || [];
+    Object.keys(pst.out).forEach(function (cid) {
+      if (pst.out[cid].subj !== 'his') return;
+      outShown[cid] = 1; outs.push(pst.out[cid]);
+    });
+    usedIns.his = 1;
+    if (outs.length) {
+      var oh = ''; outs.forEach(function (o) { oh += passOutHtml(o); }); return oh;
+    }
+    var pin = ins.length ? ins[ins.length - 1] : null, badge = '';
+    ins.forEach(function (p) { badge += passFromBadge(p.from); });
+    var st = hisStatus(hc), passHtml = '';
+    if (!st.done) {
+      var passCid = pin ? pin.cardId : ('k1:subj:' + date + ':his');
+      registerPass(passCid, date, 'his', '역사', hisSnapOf(hc, pin ? (pin.orig || date) : date));
+      passHtml = passRowHtml(passCid, 'his', date);
+    }
+    return hisCardHtml(hc, { chip: chip, badge: badge, passHtml: passHtml });
   }
   // 주말 수학 숙제(숙제1217 등) 스냅샷 항목: 상태는 시트(hwP)를 그대로 보고, 사진 인증도 원래 세트로 보낸다.
   function wkMathIts(s) {
@@ -1054,7 +1163,7 @@
     var s = pin.snapshot || {}, h = '<div class="passin">' + passFromBadge(pin.from);
     if (s.kind === 'k1his') {
       h += '<div class="what"><b>역사</b> · ' + esc(mdS(s.orig)) + ' 과제</div>' + hisSnapBodyHtml(s);
-      if (!hisSnapDone(s)) { registerPass(pin.cardId, date, 'his', '역사', s); h += passRowHtml(pin.cardId, 'his', date); }
+      if (!hisSnapDone(s)) { registerPass(pin.cardId, date, 'his', '역사', hisSnapOf(s, s.orig || pin.orig || date)); h += passRowHtml(pin.cardId, 'his', date); }
       return h + '</div>';
     }
     if (s.kind === 'k1wkmath') {
@@ -1086,6 +1195,16 @@
     }
     if (s.kind === 'k1subj') {
       var k1 = s.subj, sb1 = K1_SUBJ[k1]; if (!sb1) return '';
+      if (k1 === 'his' && KID === 1) { // 예전 평일 역사 패스(사진 인증 카드)도 실제 교재 카드로 되살린다
+        var hcz0 = k1HisCfg(s.orig);
+        if (hcz0) {
+          var st0 = hisStatus(hcz0);
+          h += '<div class="what"><b>역사</b> · ' + esc(mdS(s.orig)) + ' 과제</div><div class="what">' + esc(hcz0.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div><div class="st">' + esc(st0.text) + '</div>';
+          h += '<a class="btn-go" href="' + esc(hcz0.url) + '" data-go="1">' + (st0.done ? '다시 보기 ›' : '하러 가기 ›') + '</a>';
+          if (!st0.done) { registerPass(pin.cardId, date, 'his', '역사', hisSnapOf(hcz0, s.orig || date)); h += passRowHtml(pin.cardId, 'his', date); }
+          return h + '</div>';
+        }
+      }
       var its1 = passItemsOf(s, 1) || k1SnapIts(s);
       var mkS = k1MkOf(s);
       h += '<div class="what"><b>' + esc(sb1[2]) + '</b> · ' + esc(mdS(s.orig)) + ' 과제</div><div class="hw">';
@@ -1101,10 +1220,10 @@
   function passInCardHtml(pin, date, today) {
     var s = pin.snapshot || {}, badge = passFromBadge(pin.from), dow = dParse(date).getDay(), wk = dow === 0 || dow === 6;
     if (s.kind === 'k1his') {
-      var hd = hisSnapDone(s);
-      var hh = '<div class="m passin' + (hd ? ' done' : '') + '"><div class="top"><span class="ic">🏛️</span><span class="name">역사</span><span class="chip">' + (hd ? '✓ +' : '+') + hm(REWARD.his) + '</span></div>' + badge + hisSnapBodyHtml(s);
-      if (!hd) { registerPass(pin.cardId, date, 'his', '역사', s); hh += passRowHtml(pin.cardId, 'his', date); }
-      return hh + '</div>';
+      var hcz = { what: s.what, url: s.url, key: s.key, set: s.set };
+      var stH = hisStatus(hcz), passH = '';
+      if (!stH.done) { registerPass(pin.cardId, date, 'his', '역사', hisSnapOf(hcz, s.orig || pin.orig || date)); passH = passRowHtml(pin.cardId, 'his', date); }
+      return hisCardHtml(hcz, { chip: '+' + hm(REWARD.his), badge: badge, passHtml: passH });
     }
     if (s.kind === 'k1wkmath') {
       var itsW2 = wkMathIts(s), wp = 0; itsW2.forEach(function (o) { if (o.st.s === 'pass') wp++; });
@@ -1136,6 +1255,14 @@
     }
     if (s.kind === 'k1subj') {
       var k1 = s.subj, sb1 = K1_SUBJ[k1]; if (!sb1) return '';
+      if (k1 === 'his' && KID === 1) { // 예전 평일 역사 패스(사진 인증 카드)도 실제 교재 카드로 되살린다
+        var hczC = k1HisCfg(s.orig);
+        if (hczC) {
+          var stC = hisStatus(hczC), passC = '';
+          if (!stC.done) { registerPass(pin.cardId, date, 'his', '역사', hisSnapOf(hczC, s.orig || date)); passC = passRowHtml(pin.cardId, 'his', date); }
+          return hisCardHtml(hczC, { chip: '+' + hm(REWARD.his), badge: badge, passHtml: passC });
+        }
+      }
       var its1 = passItemsOf(s, 1) || k1SnapIts(s);
       var extra1 = '', mkC = k1MkOf(s);
       if (mkC) extra1 += '<div class="makeupbox"><div class="what">' + esc(mkC.what) + '</div><div class="st">' + esc(mkC.status || '') + '</div>' + linkListHtml(mkC.links || []) + '</div>';
@@ -1224,21 +1351,28 @@
     var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     flow.forEach(function (fl) {
       var k = fl[0], sb = K1_SUBJ[k], its = [], cid = 'k1:subj:' + date + ':' + k;
+      if (k === 'his' && k1HisCfg(date)) {
+        var hcF = k1HisCfg(date), hadOut = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
+        cards += k1HisFlowHtml(hcF, date, pst, insBy, usedIns, outShown, '할 일');
+        if (!hadOut) { cn++; if (hisStatus(hcF).done) dn++; }
+        return;
+      }
       if (pst.out[cid]) { outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
       if (w && k === 'math' && w.math.monSet) its = monItems(w);
       else if (w && k === 'math') ((w.math.tasks && w.math.tasks.mon) || []).forEach(function (t) {
         its.push({ x: { no: t[0], label: t[1] }, st: hwItem(w, t[0]), up: 'data-up="' + esc(t[0]) + '"', ready: !!(hwP || hwErr) });
       });
       if (!its.length) its = k1Its(date, k, fl[1]);
-      var done = allPass(its), extra = '', badge = '';
+      var done = allPass(its), extra = '', badge = '', extraIns = '';
       var mk = (k === 'kor' && K1_KOR_MAKEUP[date]) ? K1_KOR_MAKEUP[date] : null;
       if (mk) {
         badge = passFromBadge(mk.from, ' 미완료분');
         extra += '<div class="makeupbox"><div class="what">' + esc(mk.what) + '</div><div class="st">' + esc(mk.status) + '</div>' + linkListHtml(mk.links) + '</div>';
       }
-      if (insBy[k]) { extra += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
       if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its), monSet: (w && k === 'math' && w.math.monSet) ? w.math.monSet : null, mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
-      cards += subjCardHtml(sb, its, '할 일', '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra, badge);
+      // 이 카드의 패스 버튼(내용 바로 아래)과, 패스해 들어온 상자는 따로 구역을 나눠 놓는다
+      if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
+      cards += subjCardHtml(sb, its, '할 일', '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns, badge);
       cn++; if (done) dn++;
     });
     Object.keys(pst.out).forEach(function (cid) { if (!outShown[cid]) cards += passOutHtml(pst.out[cid]); });
@@ -1253,13 +1387,21 @@
     var flow = K1_FLOW[dParse(date).getDay()] || [], cards = '', got = 0, maxT = 0, dn = 0, ok = {};
     var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     flow.forEach(function (fl) {
-      var k = fl[0], sb = K1_SUBJ[k], its = k1Its(date, k, fl[1]), pass = allPass(its), cid = 'k1:subj:' + date + ':' + k;
+      var k = fl[0], sb = K1_SUBJ[k], cid = 'k1:subj:' + date + ':' + k;
+      if (k === 'his' && k1HisCfg(date)) {
+        var hcW = k1HisCfg(date), hadOutW = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
+        cards += k1HisFlowHtml(hcW, date, pst, insBy, usedIns, outShown, '+' + hm(REWARD.his));
+        ok.his = !hadOutW && hisStatus(hcW).done;
+        if (!hadOutW) { maxT += REWARD.his; if (ok.his) { got += REWARD.his; dn++; } }
+        return;
+      }
+      var its = k1Its(date, k, fl[1]), pass = allPass(its);
       if (pst.out[cid]) { ok[k] = false; outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
       ok[k] = pass;
-      var extra = '';
-      if (insBy[k]) { extra += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
+      var extra = '', extraIns = '';
       if (!pass) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its) }); extra += passRowHtml(cid, k, date); }
-      cards += subjCardHtml(sb, its, '+' + hm(REWARD[k]), '한 것을 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra);
+      if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
+      cards += subjCardHtml(sb, its, '+' + hm(REWARD[k]), '한 것을 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns);
       maxT += REWARD[k]; if (pass) { got += REWARD[k]; dn++; }
     });
     Object.keys(pst.out).forEach(function (cid) { if (!outShown[cid]) cards += passOutHtml(pst.out[cid]); });
@@ -1321,10 +1463,10 @@
       if (pst.out[cid]) { outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
       var its = k2SubjIts(date, k);
       if (k === 'eng') k2EngVq(its, date);
-      var done = allPass(its), extra = '';
-      if (insBy[k]) { extra += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
+      var done = allPass(its), extra = '', extraIns = '';
       if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k2subj', orig: date, subj: k, items: passSnapItems(its) }); extra += passRowHtml(cid, k, date); }
-      cards += subjCardHtml(sb, its, '+' + won(MONEY.k2) + (wk ? ' · 📱' + hm(MONEY.k2Phone) : ''), '한 것을 찍어 올려. 확인되면 통과로 바뀌어.', extra);
+      if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
+      cards += subjCardHtml(sb, its, '+' + won(MONEY.k2) + (wk ? ' · 📱' + hm(MONEY.k2Phone) : ''), '한 것을 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns);
       cn++; max += MONEY.k2;
       if (done) { dn++; earned += MONEY.k2; if (wk) ph += MONEY.k2Phone; }
     });
@@ -1461,12 +1603,13 @@
     if (mathOut) {
       h += passOutHtml(pst.out[mathCid]);
     } else {
-      var mathExtra = '';
-      if (insBy.math) { mathExtra += passInsExtraHtml(insBy.math, date, today); usedIns.math = 1; }
+      var mathExtra = '', mathIns = '';
       if (!hwAll && tasks.length) {
         registerPass(mathCid, date, 'math', '수학', { kind: 'k1wkmath', orig: date, subj: 'math', hwSet: w.math.hwSet, hwKey: w.math.hwKey, set: w.math.set, label: w.math.label, hwTitle: w.math.hwTitle, items: tasks.map(function (t) { return { no: t[0], label: t[1] }; }) });
         mathExtra += passRowHtml(mathCid, 'math', date);
       }
+      if (insBy.math) { mathIns += passInsExtraHtml(insBy.math, date, today); usedIns.math = 1; }
+      mathExtra += mathIns;
       h += '<div class="m' + (hwAll ? ' done' : '') + '">';
       h += '<div class="top"><span class="ic">📐</span><span class="name">수학</span><span class="chip">' + (mathDone ? '✓ +' : '+') + hm(REWARD.math) + '</span></div>';
       h += '<div class="what">' + esc(w.math.hwTitle) + '</div>';
@@ -1538,16 +1681,10 @@
       if (hisOut) {
         h += passOutHtml(pst.out[hisCid]);
       } else {
-        var hisSnap = { kind: 'k1his', orig: date, subj: 'his', set: hc.set, url: hc.url, key: hc.key, what: hc.what };
-        var hisExtra = '';
-        if (insBy.his) { hisExtra += passInsExtraHtml(insBy.his, date, today); usedIns.his = 1; }
-        if (!hisDone) { registerPass(hisCid, date, 'his', '역사', hisSnap); hisExtra += passRowHtml(hisCid, 'his', date); }
-        h += '<div class="m' + (hisDone ? ' done' : '') + '">';
-        h += '<div class="top"><span class="ic">🏛️</span><span class="name">역사</span><span class="chip">' + (hisDone ? '✓ +' : '+') + hm(REWARD.his) + '</span></div>';
-        h += '<div class="what">' + esc(hc.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>';
-        h += '<div class="st">' + (hisDone ? '✓ 완료!' : (hv.pass ? '1차 통과 · 결과 보내기 남음' : (hv.sent ? '보냄 · 1차 통과 못 함' : '시작 전'))) + '</div>';
-        h += '<a class="btn-go" href="' + esc(hc.url) + '" data-go="1">' + (hisDone ? '다시 보기 ›' : '하러 가기 ›') + '</a>';
-        h += hisExtra + '</div>';
+        var hisExtra = '', hisBadge = '';
+        if (!hisDone) { registerPass(hisCid, date, 'his', '역사', hisSnapOf(hc, date)); hisExtra += passRowHtml(hisCid, 'his', date); }
+        if (insBy.his) { insBy.his.forEach(function (p) { hisBadge += passFromBadge(p.from); }); hisExtra += passInsExtraHtml(insBy.his, date, today); usedIns.his = 1; }
+        h += hisCardHtml(hc, { chip: '+' + hm(REWARD.his), badge: hisBadge, passHtml: hisExtra });
       }
     }
     [['🔬', '과학'], ['🏛️', '역사']].filter(function (x) { return !(hc && x[1] === '역사'); }).forEach(function (x) {
