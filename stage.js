@@ -15,6 +15,7 @@
     '.badge{display:inline-block;font-size:14px;font-weight:700;padding:3px 10px;border-radius:20px;margin-left:6px;}',
     '.badge.ok{background:#e8f5e9;color:#2e7d32;}',
     '.badge.no{background:#fdecea;color:#c62828;}',
+    '.sp-failnote{color:#d32f2f;font-weight:800;font-size:15.5px;line-height:1.5;margin:4px 0 2px;word-break:keep-all;overflow-wrap:break-word;}',
     '.hintbox{background:#fffbe6;border-left:5px solid #f0b400;border-radius:10px;padding:12px 14px;margin:10px 0 4px;font-size:16px;line-height:1.7;white-space:pre-line;}',
     /* 해설형(접기·펼치기) 힌트: H열에 JSON({"v":1,"kind":"walkthrough",...})이 있으면 이 모양으로 그린다 */
     /* 한눈에 보는 핵심(IMG_2290): 연한 노란 카드 하나에 '한눈에 보는 핵심' 알약 + ①②③ 2줄. 카드 폭에 비례해 글씨·여백이 커진다(390폰≈10px, 640태블릿≈16.8px) */
@@ -115,6 +116,8 @@
   document.head.appendChild(css);
 
   var MONEY = { 1: 1000, 2: 1000, 3: 3000 };
+  // 풀이 없이 답만 내 통과가 취소된 문제: 카드에 빨간 글씨로 이유를 보여 준다(결과가 X일 때만)
+  var FAIL_NOTES = { '오답1221-개135': '풀이가 없어서 불통과' };
   var NAMES = { 1: '1단계 다시 풀기', 2: '2단계 쌍둥이', 3: '3단계 응용' };
   var G = null, P = null, cur = 1, stSlots = [], MAX = 3;
   function stList() { var a = []; for (var i = 1; i <= MAX; i++) a.push(i); return a; }
@@ -602,15 +605,23 @@
       if (res === 'O') head.appendChild(el('span', 'badge ok', '맞았어 ✓'));
       if (res === 'X') head.appendChild(el('span', 'badge no', '다시 풀기'));
       c.appendChild(head);
+      if (res === 'X' && FAIL_NOTES[it.no]) c.appendChild(el('div', 'sp-failnote', FAIL_NOTES[it.no]));
       c.appendChild(questionNode(it, label));
-      if (res === 'X' && st.hints[it.no]) {
-        var hj = spHintParse(st.hints[it.no]);
+      // 오답1221 1단계는 이미 틀린 문제만 모아 둔 단계라, 서버가 아직 안 보내는 힌트(미제출 포함)도 정적 사본(hints-s1-1221.js)으로 처음부터 보여 준다.
+      // 서버 hints(틀린 X 문제)가 있으면 그게 우선이고, 이미 맞힌 문제(O)는 숨긴다. 2단계 쌍둥이는 기존대로 X일 때만.
+      var htxt = (st.hints && st.hints[it.no]) || '';
+      if (!htxt && cur === 1 && res !== 'O') {
+        var fb = (window.STAGE1_HINTS || {})[G.key];
+        if (fb) htxt = fb[it.no] || '';
+      }
+      if (res !== 'O' && htxt) {
+        var hj = spHintParse(htxt);
         if (hj) {
           c.appendChild(spHintBuild(hj));
         } else {
           var hb = el('div', 'hintbox');
           hb.appendChild(el('b', '', '💡 힌트\n'));
-          hb.appendChild(document.createTextNode(st.hints[it.no]));
+          hb.appendChild(document.createTextNode(htxt));
           c.appendChild(hb);
           renderMath(hb);
           if (window.SPFrac) window.SPFrac.apply(hb);
