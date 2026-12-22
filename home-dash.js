@@ -861,6 +861,15 @@
         { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=1&v=18', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
         { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=2&v=18' }
       ]
+    }, {
+      // 2026-12-22 저녁: 아진 사회 6-1 1단원 (2) 민주화 1차시 (역사의식 3층 · 어휘 주석 · 펜 필기) — 체험 카드(패스 없음)
+      id: 'his-ajin-6-1', nopass: true, subj: 'his',
+      ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=1',
+      what: '아이스크림미디어 사회 6-1 · 1단원 (2) 민주화와 산업화로 달라진 생활 모습',
+      status: '100점 + 보너스 3 · 95점 통과 · 흐름 5 · 상황 2 · 논술 2',
+      links: [
+        { t: '1차시 · 민주화 (어휘 뜻 보며 풀기)', s: '어휘 주석 50 · 흐름 5 · 상황 2 · 논술 2 · 펜 필기', url: 'his-ajin-6-1.html?v=1' }
+      ]
     }]
   };
   // 12/22 새벽 부모님: "메시도 마찬가지" → 12/20(일) 미완료 국어 2지문을 다음 국어 날(12/25 금)의 국어 카드 안에 함께 표시
@@ -1473,8 +1482,10 @@
     trials.forEach(function (t, ti) {
       var cid = 'k2:trial:' + date + ':' + (t.id || ti);
       if (pst.out[cid]) { outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
-      registerPass(cid, date, 'kor', t.name || '국어', { kind: 'k2trial', orig: date, trial: t });
-      var pbtn = t.links && t.links.length ? passRowHtml(cid, 'kor', date) : '';
+      var tsubj = t.subj || 'kor';
+      var canPass = !t.nopass && t.links && t.links.length;
+      if (canPass) registerPass(cid, date, tsubj, t.name || '국어', { kind: 'k2trial', orig: date, trial: t });
+      var pbtn = canPass ? passRowHtml(cid, tsubj, date) : '';
       cards += trialCardHtml(t, date, today, (t.from ? passFromBadge(t.from, ' 미완료분') : ''), pbtn);
     });
     // 다른 날로 옮긴 체험 카드 안내 (예: 12/20 → 12/22)
