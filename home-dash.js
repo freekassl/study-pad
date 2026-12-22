@@ -1029,9 +1029,42 @@
     Object.keys(insBy).forEach(function (k) { if (used[k]) return; insBy[k].forEach(function (pin) { h += passInCardHtml(pin, date, today); }); });
     return h;
   }
+  // 역사(주말 미션 전용 카드)는 교재 페이지 링크 하나라, 패스해도 같은 카드 모양(교재 링크·상태)으로 옮긴다.
+  function hisSnapDone(s) {
+    var hv = readLS(s.key) || {};
+    return !!(hv.done || hisSheet(s));
+  }
+  function hisSnapBodyHtml(s) {
+    var hv = readLS(s.key) || {}, done = hisSnapDone(s);
+    return '<div class="what">' + esc(s.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>'
+      + '<div class="st">' + (done ? '✓ 완료!' : (hv.pass ? '1차 통과 · 결과 보내기 남음' : (hv.sent ? '보냄 · 1차 통과 못 함' : '시작 전'))) + '</div>'
+      + '<a class="btn-go" href="' + esc(s.url) + '" data-go="1">' + (done ? '다시 보기 ›' : '하러 가기 ›') + '</a>';
+  }
+  // 주말 수학 숙제(숙제1217 등) 스냅샷 항목: 상태는 시트(hwP)를 그대로 보고, 사진 인증도 원래 세트로 보낸다.
+  function wkMathIts(s) {
+    var wm = { math: { hwSet: s.hwSet, hwKey: s.hwKey } };
+    if (s.hwSet && !hwP && !hwErr) loadHw(wm);
+    return (s.items || []).map(function (it) {
+      return { x: { no: it.no, label: it.label }, st: hwItem(wm, it.no), up: 'data-up="' + esc(it.no) + '" data-hwset="' + esc(s.hwSet || '') + '" data-hwkey="' + esc(s.hwKey || '') + '"', ready: !!(hwP || hwErr) };
+    });
+  }
   // 그날 같은 과목 카드가 이미 있으면 그 카드 안에 합쳐 보여 줄 조각 (패스된 항목에는 '↪ MM/DD에서 패스됨' 뱃지)
   function passInBoxHtml(pin, date, today) {
     var s = pin.snapshot || {}, h = '<div class="passin">' + passFromBadge(pin.from);
+    if (s.kind === 'k1his') {
+      h += '<div class="what"><b>역사</b> · ' + esc(mdS(s.orig)) + ' 과제</div>' + hisSnapBodyHtml(s);
+      if (!hisSnapDone(s)) { registerPass(pin.cardId, date, 'his', '역사', s); h += passRowHtml(pin.cardId, 'his', date); }
+      return h + '</div>';
+    }
+    if (s.kind === 'k1wkmath') {
+      var itsW = wkMathIts(s);
+      h += '<div class="what"><b>수학</b> · ' + esc(mdS(s.orig)) + ' 과제 · ' + esc(s.hwTitle || '') + '</div><div class="hw">';
+      itsW.forEach(function (o) { h += itemHtml(o.x, o.st, o.up, o.ready); });
+      h += '</div>';
+      if (s.set) h += '<a class="clinic" href="answer.html?set=' + encodeURIComponent(s.set) + '" data-go="1">' + esc(s.label || s.set) + ' ›</a>';
+      if (!allPass(itsW)) { registerPass(pin.cardId, date, 'math', '수학', s); h += passRowHtml(pin.cardId, 'math', date); }
+      return h + '</div>';
+    }
     if (s.kind === 'k2trial' && s.trial) {
       var t = s.trial;
       h += '<div class="what"><b>' + esc(t.name) + '</b>' + (t.what ? ' · ' + esc(t.what) : '') + '</div>';
@@ -1066,6 +1099,23 @@
   // 그날 같은 과목 카드가 없으면 패스된 과제만으로 새 카드를 만든다
   function passInCardHtml(pin, date, today) {
     var s = pin.snapshot || {}, badge = passFromBadge(pin.from), dow = dParse(date).getDay(), wk = dow === 0 || dow === 6;
+    if (s.kind === 'k1his') {
+      var hd = hisSnapDone(s);
+      var hh = '<div class="m passin' + (hd ? ' done' : '') + '"><div class="top"><span class="ic">🏛️</span><span class="name">역사</span><span class="chip">' + (hd ? '✓ +' : '+') + hm(REWARD.his) + '</span></div>' + badge + hisSnapBodyHtml(s);
+      if (!hd) { registerPass(pin.cardId, date, 'his', '역사', s); hh += passRowHtml(pin.cardId, 'his', date); }
+      return hh + '</div>';
+    }
+    if (s.kind === 'k1wkmath') {
+      var itsW2 = wkMathIts(s), wp = 0; itsW2.forEach(function (o) { if (o.st.s === 'pass') wp++; });
+      var wd2 = allPass(itsW2);
+      var hw2 = '<div class="m passin' + (wd2 ? ' done' : '') + '"><div class="top"><span class="ic">📐</span><span class="name">수학</span><span class="chip">' + (wd2 ? '✓ +' : '+') + hm(REWARD.math) + '</span></div>' + badge;
+      hw2 += '<div class="what">' + esc(s.hwTitle || '') + '</div><div class="st">' + (wd2 ? '✓ 완료!' : '통과 ' + wp + '/' + itsW2.length) + '</div><div class="hw">';
+      itsW2.forEach(function (o) { hw2 += itemHtml(o.x, o.st, o.up, o.ready); });
+      hw2 += '</div>';
+      if (s.set) hw2 += '<a class="clinic" href="answer.html?set=' + encodeURIComponent(s.set) + '" data-go="1">' + esc(s.label || s.set) + ' ›</a>';
+      if (!wd2) { registerPass(pin.cardId, date, 'math', '수학', s); hw2 += passRowHtml(pin.cardId, 'math', date); }
+      return hw2 + '</div>';
+    }
     if (s.kind === 'k2trial' && s.trial) {
       var t = s.trial;
       var h = '<div class="m trial passin">';
@@ -1331,15 +1381,19 @@
   // 첫째 주말 미션 (전과 같음 + 4개 다 하면 용돈 5천원)
   function k1Weekend(w, day, date, today) {
     var DK = DOWL[dParse(date).getDay()];
+    var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     var tasks = (w.math.tasks && w.math.tasks[day]) || [];
+    var mathCid = 'k1:subj:' + date + ':math';
+    var mathOut = !!(tasks.length && pst.out[mathCid]);
+    if (mathOut) outShown[mathCid] = 1;
     loadHw(w); loadMath(w);
     var items = tasks.map(function (t) { return { no: t[0], label: t[1], st: hwItem(w, t[0]) }; });
     var hwDone = 0; items.forEach(function (x) { if (x.st.s === 'pass') hwDone++; });
-    var hwAll = tasks.length > 0 && hwDone === tasks.length;
+    var hwAll = tasks.length > 0 && hwDone === tasks.length && !mathOut;
     var isToday = date === today;
     var v = engMerged(w, day), vt = 3, engDone = !!v.done;
     var ms = mathState();
-    var mathCounted = w.math.rule !== null && tasks.length > 0;
+    var mathCounted = w.math.rule !== null && tasks.length > 0 && !mathOut;
     var mathDone = mathCounted && hwAll; // 그날 숙제 항목 모두 통과 = 수학 완료
     var kc = (w.kor && w.kor[day]) || null;
     var kice = !!(kc && (String(kc.url || '').indexOf('kor-kice') === 0 || (kc.links && kc.links.length))); // 새 시험형: 시트 채점 기록 없음
@@ -1365,9 +1419,12 @@
     var earned = 0, max = 0, doneN = 0;
     counted.forEach(function (c) { max += REWARD[c.id]; if (c.done) { earned += REWARD[c.id]; doneN++; } });
     var hc = (w.his && w.his[day]) || null, hv = hc ? (readLS(hc.key) || {}) : null;
-    var hisDone = !!(hc && (hv.done || hisSheet(hc)));
-    if (hc) counted.push({ id: 'his', done: hisDone });
-    if (hc) { max += REWARD.his; if (hisDone) { earned += REWARD.his; doneN++; } }
+    var hisCid = hc ? ('k1:subj:' + date + ':his') : null;
+    var hisOut = !!(hc && pst.out[hisCid]);
+    if (hisOut) outShown[hisCid] = 1;
+    var hisDone = !!(hc && (hv.done || hisSheet(hc))) && !hisOut;
+    if (hc && !hisOut) counted.push({ id: 'his', done: hisDone });
+    if (hc && !hisOut) { max += REWARD.his; if (hisDone) { earned += REWARD.his; doneN++; } }
     var kssDone = (korDone ? 1 : 0) + (hisDone ? 1 : 0); // 과학 미션은 아직 준비 중
     var freeN = (engDone ? 1 : 0) + (hwAll ? 1 : 0) + Math.min(2, kssDone);
     var freeOk = freeN >= 4;
@@ -1400,20 +1457,30 @@
     h += '<a class="go" href="' + w.vocabUrl[day] + '" data-go="1">' + (engDone ? '복습하기 ›' : '하러 가기 ›') + '</a></div>';
 
     // 수학 카드
-    h += '<div class="m' + (hwAll ? ' done' : '') + '">';
-    h += '<div class="top"><span class="ic">📐</span><span class="name">수학</span><span class="chip">' + (mathDone ? '✓ +' : '+') + hm(REWARD.math) + '</span></div>';
-    h += '<div class="what">' + esc(w.math.hwTitle) + '</div>';
-    if (tasks.length) {
-      h += '<div class="st">' + (hwAll ? '✓ ' + (isToday ? '오늘' : DK) + ' 수학 숙제 통과!' : (isToday ? '오늘' : DK) + ' 숙제 통과 ' + hwDone + '/' + tasks.length) + '</div>';
-      h += '<div class="hw">';
-      items.forEach(function (x) { h += itemHtml(x, x.st, 'data-up="' + esc(x.no) + '"', !!(hwP || hwErr)); });
-      h += '</div>';
-      h += '<div class="note">푼 쪽을 모두 찍어 올려. 문제를 다 풀고 채점 표시(동그라미·별표)가 보여야 통과야. 틀린 문제나 별표는 있어도 괜찮아. 그날 숙제가 모두 통과되면 게임 1시간.</div>';
-      if (hwErr) h += '<div class="note">확인 결과를 못 불러왔어. 새로고침해 줘.</div>';
+    if (mathOut) {
+      h += passOutHtml(pst.out[mathCid]);
+    } else {
+      var mathExtra = '';
+      if (insBy.math) { mathExtra += passInsExtraHtml(insBy.math, date, today); usedIns.math = 1; }
+      if (!hwAll && tasks.length) {
+        registerPass(mathCid, date, 'math', '수학', { kind: 'k1wkmath', orig: date, subj: 'math', hwSet: w.math.hwSet, hwKey: w.math.hwKey, set: w.math.set, label: w.math.label, hwTitle: w.math.hwTitle, items: tasks.map(function (t) { return { no: t[0], label: t[1] }; }) });
+        mathExtra += passRowHtml(mathCid, 'math', date);
+      }
+      h += '<div class="m' + (hwAll ? ' done' : '') + '">';
+      h += '<div class="top"><span class="ic">📐</span><span class="name">수학</span><span class="chip">' + (mathDone ? '✓ +' : '+') + hm(REWARD.math) + '</span></div>';
+      h += '<div class="what">' + esc(w.math.hwTitle) + '</div>';
+      if (tasks.length) {
+        h += '<div class="st">' + (hwAll ? '✓ ' + (isToday ? '오늘' : DK) + ' 수학 숙제 통과!' : (isToday ? '오늘' : DK) + ' 숙제 통과 ' + hwDone + '/' + tasks.length) + '</div>';
+        h += '<div class="hw">';
+        items.forEach(function (x) { h += itemHtml(x, x.st, 'data-up="' + esc(x.no) + '"', !!(hwP || hwErr)); });
+        h += '</div>';
+        h += '<div class="note">푼 쪽을 모두 찍어 올려. 문제를 다 풀고 채점 표시(동그라미·별표)가 보여야 통과야. 틀린 문제나 별표는 있어도 괜찮아. 그날 숙제가 모두 통과되면 게임 1시간.</div>';
+        if (hwErr) h += '<div class="note">확인 결과를 못 불러왔어. 새로고침해 줘.</div>';
+      }
+      h += '<a class="clinic" href="answer.html?set=' + encodeURIComponent(w.math.set) + '" data-go="1">' + esc(w.math.label) + ' · ' + esc(ms.text) + ' ›</a>';
+      if (w.math.monSet) h += '<a class="clinic" href="answer.html?set=' + encodeURIComponent(w.math.monSet) + '" data-go="1">✏️ ' + esc(w.math.monLabel) + ' · 월요일 과제 · 다시 풀기 + 쌍둥이 ›</a>';
+      h += mathExtra + '</div>';
     }
-    h += '<a class="clinic" href="answer.html?set=' + encodeURIComponent(w.math.set) + '" data-go="1">' + esc(w.math.label) + ' · ' + esc(ms.text) + ' ›</a>';
-    if (w.math.monSet) h += '<a class="clinic" href="answer.html?set=' + encodeURIComponent(w.math.monSet) + '" data-go="1">✏️ ' + esc(w.math.monLabel) + ' · 월요일 과제 · 다시 풀기 + 쌍둥이 ›</a>';
-    h += '</div>';
 
     // 국어 카드 (새 시험형 kor-kice.html): 시트 채점 기록 없음 — 기기에 저장·PNG 내보내기
     if (kc && kice) {
@@ -1467,16 +1534,27 @@
       h += '<div class="what">기출 지문 읽고 문제 풀기 + 요지 쓰기</div><div class="st">' + (day === 'sat' ? '일요일부터 열려' : '곧 열려') + '</div></div>';
     }
     if (hc) {
-      h += '<a class="m' + (hisDone ? ' done' : '') + '" href="' + hc.url + '" data-go="1">';
-      h += '<div class="top"><span class="ic">🏛️</span><span class="name">역사</span><span class="chip">' + (hisDone ? '✓ +' : '+') + hm(REWARD.his) + '</span></div>';
-      h += '<div class="what">' + esc(hc.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>';
-      h += '<div class="st">' + (hisDone ? '✓ 완료!' : (hv.pass ? '1차 통과 · 결과 보내기 남음' : (hv.sent ? '보냄 · 1차 통과 못 함' : '시작 전'))) + '</div>';
-      h += '<span class="go">' + (hisDone ? '다시 보기 ›' : '하러 가기 ›') + '</span></a>';
+      if (hisOut) {
+        h += passOutHtml(pst.out[hisCid]);
+      } else {
+        var hisSnap = { kind: 'k1his', orig: date, subj: 'his', set: hc.set, url: hc.url, key: hc.key, what: hc.what };
+        var hisExtra = '';
+        if (insBy.his) { hisExtra += passInsExtraHtml(insBy.his, date, today); usedIns.his = 1; }
+        if (!hisDone) { registerPass(hisCid, date, 'his', '역사', hisSnap); hisExtra += passRowHtml(hisCid, 'his', date); }
+        h += '<div class="m' + (hisDone ? ' done' : '') + '">';
+        h += '<div class="top"><span class="ic">🏛️</span><span class="name">역사</span><span class="chip">' + (hisDone ? '✓ +' : '+') + hm(REWARD.his) + '</span></div>';
+        h += '<div class="what">' + esc(hc.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>';
+        h += '<div class="st">' + (hisDone ? '✓ 완료!' : (hv.pass ? '1차 통과 · 결과 보내기 남음' : (hv.sent ? '보냄 · 1차 통과 못 함' : '시작 전'))) + '</div>';
+        h += '<a class="btn-go" href="' + esc(hc.url) + '" data-go="1">' + (hisDone ? '다시 보기 ›' : '하러 가기 ›') + '</a>';
+        h += hisExtra + '</div>';
+      }
     }
     [['🔬', '과학'], ['🏛️', '역사']].filter(function (x) { return !(hc && x[1] === '역사'); }).forEach(function (x) {
       h += '<div class="m wait"><div class="top"><span class="ic">' + x[0] + '</span><span class="name">' + x[1] + '</span><span class="chip">+' + hm(30) + '</span></div>';
       h += '<div class="what">미션 준비 중</div><div class="st">곧 열려</div></div>';
     });
+    Object.keys(pst.out).forEach(function (cid) { if (!outShown[cid]) h += passOutHtml(pst.out[cid]); });
+    h += passInsRestHtml(insBy, usedIns, date, today);
     h += '</div>';
     return h;
   }
@@ -1507,7 +1585,13 @@
     root.querySelectorAll('[data-date]').forEach(function (b) { b.onclick = function () { pickedDate = b.getAttribute('data-date'); render(); window.scrollTo(0, 0); }; });
     root.querySelectorAll('[data-wk]').forEach(function (b) { b.onclick = function () { pickedDate = addDays(date, +b.getAttribute('data-wk')); render(); }; });
     root.querySelectorAll('[data-up]').forEach(function (b) {
-      b.onclick = function () { if (sending || !curW) return; var no = b.getAttribute('data-up'), w = curW; pickFiles(function (fs) { sendPhotos(w, no, fs); }); };
+      b.onclick = function () {
+        if (sending) return;
+        var no = b.getAttribute('data-up'), hwset = b.getAttribute('data-hwset');
+        var w = curW || (hwset ? { math: { hwSet: hwset, hwKey: b.getAttribute('data-hwkey') || '' } } : null);
+        if (!w) return;
+        pickFiles(function (fs) { sendPhotos(w, no, fs); });
+      };
     });
     root.querySelectorAll('[data-upg]').forEach(function (b) {
       b.onclick = function () { if (sending) return; var no = b.getAttribute('data-upg'), ls = b.getAttribute('data-lesson'); pickFiles(function (fs) { sendGen(no, ls, fs); }); };
