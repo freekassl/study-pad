@@ -800,7 +800,12 @@
   // 확인 결과: '문제' 탭 끝에 [학습자 구분, 항목 번호, 사진확인, 'O 2026-12-21 20:30' 또는 'X 2026-12-21 20:30', 이유] 행 추가.
   // 항목 번호 = 숙제K<아이>-<YYYYMMDD>-<과목>-<순번> (예: 숙제K2-20261221-math-1)
   var PLAN = {
-    1: {},  // 예: '2026-12-22': { math: ['개념원리 65~70쪽'], eng: ['학원 숙제 Unit 3'] }
+    1: {
+      // 2026-12-22 화 학원 숙제(12/24 목 마감)를 수 8 : 목 2로 나눠 수·목 수학 카드에 넣음
+      // 12/22 학원 안내: 개념원리 181번까지! + RPM 189–200번 & 209–234번 (RPM 38문제 → 수 30 : 목 8)
+      '2026-12-23': { math: ['개념원리 181번까지', 'RPM 189–200번 & 209–226번 (30문제)'] },
+      '2026-12-24': { math: ['RPM 227–234번 (8문제)', '빠진 것 마무리'] }
+    },
     2: {    // 예: '2026-12-22': { math: ['...'], eng: ['...'], his: ['...'] } (그 과목만 바뀌고, 요일 기본 과목은 그대로)
       // 12/20 부모님: "수학숙제는 쏀수학6-1 (화요일까지 숙제는 58-75쪽까지야)" (목 숙제 → 화까지, 일·월 나눠서)
       // 12/20 저녁 부모님: 일(12/20) 67~71쪽 / 월(12/21) 58~66쪽, 72~75쪽으로 나눠서
@@ -831,6 +836,10 @@
     5: [['math', ['수학 오답 다 했어요']], ['kor', ['국어 다 했어요']]],
     6: [['math', [K1_HW + ' · 토요일 몫']], ['eng', ['영어 단어 암기 (그날 한 것)']], ['kor', ['국어 다 했어요']], ['his', ['역사 다 했어요']]],
     0: [['math', [K1_HW + ' · 일요일 몫']], ['eng', ['영어 단어 암기 (그날 한 것)', '영어 숙제 (수요일 학원 숙제, 월요일까지)']], ['kor', ['국어 다 했어요']], ['sci', ['과학 다 했어요']], ['his', ['역사 다 했어요']]]
+  };
+  // 날짜에만 더하는 과목 카드 (그날 PLAN[1] 내용과 함께 씀). 예: 12/22 화 학원 숙제를 수 8 : 목 2로 나눠 12/24 목에도 수학 카드
+  var K1_FLOW_EXTRA = {
+    '2026-12-24': [['math', [K1_WEEK[4].math]]]
   };
   var K1_SUBJ = { math: ['math', '📐', '수학'], eng: ['eng', '🔤', '영어'], kor: ['kor', '📖', '국어'], sci: ['sci', '🔬', '과학'], his: ['his', '🏛️', '역사'] };
   function k1Its(date, k, labels) {
@@ -1057,7 +1066,7 @@
       if (subj === 'kor' && (K2_TRIAL[date] || []).length) return true;
       return false;
     }
-    var fl = date >= K1_FLOW_FROM ? (K1_FLOW[dw] || []) : [];
+    var fl = date >= K1_FLOW_FROM ? (K1_FLOW[dw] || []).concat(K1_FLOW_EXTRA[date] || []) : [];
     for (var i = 0; i < fl.length; i++) if (fl[i][0] === subj) return true;
     if (subj === 'kor' && K1_KOR_MAKEUP[date]) return true;
     return false;
@@ -1356,7 +1365,7 @@
   function k1Weekday(date, today) {
     var f = wOf(date), w = f && f.key === 'mon' ? f.w : null;
     if (w) { loadHw(w); loadMon(w); }
-    var flow = K1_FLOW[dParse(date).getDay()] || [], cards = '', dn = 0, cn = 0;
+    var flow = (K1_FLOW[dParse(date).getDay()] || []).concat(K1_FLOW_EXTRA[date] || []), cards = '', dn = 0, cn = 0;
     var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     flow.forEach(function (fl) {
       var k = fl[0], sb = K1_SUBJ[k], its = [], cid = 'k1:subj:' + date + ':' + k;
