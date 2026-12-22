@@ -917,21 +917,22 @@
   var K2_TRIAL = {
     '2026-12-22': [{
       id: 'kor-ajin-1220', from: '2026-12-20',
-      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-k2.html?v=19',
+      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-k2.html?v=21',
       what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 + 보너스 3)',
       status: '95점 통과 · 객관식 10 + 서술형 30 + 논술형 60',
       links: [
-        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=1&v=19', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
-        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=2&v=19', fb: { label: '📋 채점 결과 · 피드백 (29/100)', url: 'kor-feedback.html?id=국어아똥이1220-p2&v=2' } }
+        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=1&v=21', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
+        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=2&v=21', fb: { label: '📋 채점 결과 · 피드백 (29/100)', url: 'kor-feedback.html?id=국어아똥이1220-p2&v=2' } }
       ]
     }, {
-      // 2026-12-22 저녁: 아진 사회 6-1 1단원 (2) 민주화 1차시 (역사의식 3층 · 어휘 주석 · 펜 필기) — 체험 카드(패스 없음)
-      id: 'his-ajin-6-1', nopass: true, subj: 'his',
-      ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=2',
+      // 2026-12-22 저녁: 아진 사회 6-1 1단원 (2) 민주화 1차시 (역사의식 3층 · 어휘 주석 · 펜 필기) — 체험 카드
+      // 12/22 요청: 패스 버튼 추가(패스할 때 카드 내용·링크까지 그대로 옮긴다) · 버튼에는 과목 이름을 '사회'로 보여 준다
+      id: 'his-ajin-6-1', subj: 'his', passKo: '사회',
+      ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=3',
       what: '아이스크림미디어 사회 6-1 · 1단원 (2) 민주화와 산업화로 달라진 생활 모습',
       status: '100점 + 보너스 3 · 95점 통과 · 흐름 5 · 상황 2 · 논술 2',
       links: [
-        { t: '1차시 · 민주화 (어휘 뜻 보며 풀기)', s: '어휘 주석 50 · 흐름 5 · 상황 2 · 논술 2 · 펜 필기', url: 'his-ajin-6-1.html?v=2' }
+        { t: '1차시 · 민주화 (어휘 뜻 보며 풀기)', s: '어휘 주석 50 · 흐름 5 · 상황 2 · 논술 2 · 펜 필기', url: 'his-ajin-6-1.html?v=3' }
       ]
     }]
   };
@@ -1130,8 +1131,8 @@
     return addDays(fromDate, 1);
   }
   function subjRo(ko) { var c = ko.charCodeAt(ko.length - 1); return (c - 0xAC00) % 28 ? '으로' : '로'; }
-  function passRowHtml(cid, subj, fromDate) {
-    var nxt = nextSubjDate(KID, fromDate, subj), tom = addDays(fromDate, 1), ko = SUBJ_KO[subj] || subj, ro = subjRo(ko);
+  function passRowHtml(cid, subj, fromDate, koName) {
+    var nxt = nextSubjDate(KID, fromDate, subj), tom = addDays(fromDate, 1), ko = koName || SUBJ_KO[subj] || subj, ro = subjRo(ko);
     var h = '<div class="passrow">';
     if (nxt === tom) h += '<button type="button" class="passbtn" data-pass="' + esc(cid) + '" data-pass-to="' + tom + '">↪ 내일·다음 ' + esc(ko + ro) + ' 패스</button>';
     else {
@@ -1249,11 +1250,12 @@
     }
     if (s.kind === 'k2trial' && s.trial) {
       var t = s.trial;
+      var tsubjI = t.subj || 'kor';
       h += '<div class="what"><b>' + esc(t.name) + '</b>' + (t.what ? ' · ' + esc(t.what) : '') + '</div>';
       h += '<div class="st">' + esc(t.status || '') + '</div>';
       if (t.links && t.links.length) h += linkListHtml(t.links);
-      registerPass(pin.cardId, date, 'kor', t.name || '국어', s);
-      h += passRowHtml(pin.cardId, 'kor', date);
+      registerPass(pin.cardId, date, tsubjI, t.name || '국어', s);
+      h += passRowHtml(pin.cardId, tsubjI, date, t.passKo || null);
       return h + '</div>';
     }
     if (s.kind === 'k2subj') {
@@ -1309,13 +1311,13 @@
       return hw2 + '</div>';
     }
     if (s.kind === 'k2trial' && s.trial) {
-      var t = s.trial;
+      var t = s.trial, tsubjC = t.subj || 'kor';
       var h = '<div class="m trial passin">';
       h += '<div class="top"><span class="ic">' + t.ic + '</span><span class="name">' + esc(t.name) + '</span><span class="chip">' + esc(t.chip === '오늘' ? mdS(date) : t.chip) + '</span></div>';
       h += badge + '<div class="what">' + esc(t.what) + '</div><div class="st">' + esc(t.status) + '</div>';
       if (t.links && t.links.length) h += linkListHtml(t.links); else h += '<a class="btn-go" href="' + esc(t.url) + '" data-go="1">하러 가기 ›</a>';
-      registerPass(pin.cardId, date, 'kor', t.name || '국어', s);
-      h += passRowHtml(pin.cardId, 'kor', date);
+      registerPass(pin.cardId, date, tsubjC, t.name || '국어', s);
+      h += passRowHtml(pin.cardId, tsubjC, date, t.passKo || null);
       return h + '</div>';
     }
     if (s.kind === 'k2subj') {
@@ -1548,7 +1550,7 @@
       var tsubj = t.subj || 'kor';
       var canPass = !t.nopass && t.links && t.links.length;
       if (canPass) registerPass(cid, date, tsubj, t.name || '국어', { kind: 'k2trial', orig: date, trial: t });
-      var pbtn = canPass ? passRowHtml(cid, tsubj, date) : '';
+      var pbtn = canPass ? passRowHtml(cid, tsubj, date, t.passKo || null) : '';
       cards += trialCardHtml(t, date, today, (t.from ? passFromBadge(t.from, ' 미완료분') : ''), pbtn);
     });
     // 다른 날로 옮긴 체험 카드 안내 (예: 12/20 → 12/22)

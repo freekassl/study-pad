@@ -1514,8 +1514,173 @@
     return h;
   }
 
+  // ===== 📸 서버에 저장된 아진 손글씨 (API2 읽기 전용) =====
+  // 이 기기의 localStorage 답안과 별개로, 시트에 올라가 있는 가장 최신 손글씨 사진을 읽어서 보여 준다.
+  // 다른 기기(재일 님 아이패드)에서 열어도 20초마다 새 행을 조용히 확인하고, 행 번호(img)가 바뀐 때만 다시 받는다.
+  // ※ 읽기(api=status·api=img)만 한다 — 자동 업로드(-진행임시)를 부르지 않는다.
+  var API2 = 'https://script.google.com/macros/s/AKfycbz8HaUPKFXRrZ0OZKoX0hB1u_I_VtUnN4cDZztOqoRAzgO-KvjzowN3KOcXoLFbk7NS/exec';
+  var SV = { slot: '', keys: [], idx: null, cache: {}, dim: {}, probe: {}, loading: {}, fail: {}, busy: false, timer: null, visHooked: false, min: false, status: 'idle', gridFor: '' };
+  function svAliases(no) {
+    var a = [no];
+    if (/^국어아똥이/.test(no)) a.push(no.replace(/^국어아똥이/, '국어아진'));
+    else if (/^국어아진/.test(no)) a.push(no.replace(/^국어아진/, '국어아똥이'));
+    return a;
+  }
+  function svTimeText(t) {
+    var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(t || ''));
+    return m ? (+m[2]) + '/' + (+m[3]) + ' ' + m[4] + ':' + m[5] : String(t || '');
+  }
+  function svCap(e) { return '아진 손글씨 · ' + svTimeText(e.t) + (e.tmp ? ' · 임시 저장' : ' · 제출본'); }
+  // 이 지문(submitNo와 옛 별명)으로 올라온 줄 중 사진(img 행 번호)이 있는 가장 최신 한 줄을 고른다.
+  function svPickRows(rows) {
+    var best = null;
+    (rows || []).forEach(function (r) {
+      if (!r || !r.no || !r.t || !r.img) return;
+      var no = String(r.no), tmp = /-진행임시$/.test(no), base = no.replace(/-진행임시$/, '');
+      if (SV.keys.indexOf(base) < 0) return;
+      var e = { t: String(r.t), tmp: tmp, img: Number(r.img) };
+      if (!best || e.t > best.t || (e.t === best.t && e.tmp && !best.tmp)) best = e;
+    });
+    return best;
+  }
+  function svGet(url) {
+    return fetch(url, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); })
+      .then(function (res) { if (!res || !res.ok) throw new Error(res && res.error ? res.error : '불러오기 실패'); return res.data; });
+  }
+  function svLoad() {
+    if (!SV.keys.length || SV.busy) return;
+    SV.busy = true;
+    svGet(API2 + '?api=status&t=' + Date.now()).then(function (d) {
+      SV.idx = svPickRows(d && d.rows);
+      SV.status = SV.idx ? 'ok' : 'empty';
+    }, function () {
+      if (!SV.idx) SV.status = 'err';
+    }).then(function () { SV.busy = false; svPaint(); });
+  }
+  function svFetch(r) {
+    r = Number(r);
+    if (!r || SV.cache[r] || SV.loading[r]) return;
+    if (SV.fail[r] && Date.now() - SV.fail[r] < 60000) return;
+    SV.loading[r] = 1;
+    svGet(API2 + '?api=img&r=' + encodeURIComponent(r)).then(function (d) {
+      SV.cache[r] = 'data:' + d.mime + ';base64,' + d.b64;
+      delete SV.fail[r];
+    }, function () { SV.fail[r] = Date.now(); }).then(function () {
+      delete SV.loading[r];
+      svPaint();
+    });
+  }
+  function svStartTab(no) {
+    if (!no || SV.slot === no) return;
+    SV.slot = no; SV.keys = svAliases(no); SV.idx = null; SV.status = 'idle'; SV.gridFor = '';
+    if (!SV.visHooked && document.addEventListener) {
+      SV.visHooked = true;
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && SV.slot) svLoad(); });
+      window.addEventListener('resize', function () { if (SV.idx) svPaint(); });
+    }
+    if (!SV.timer) SV.timer = setInterval(function () { if (!document.hidden && SV.slot) svLoad(); }, 20000);
+    svLoad();
+  }
+  function svHtml() {
+    return '<div class="svcard" id="svCard">'
+      + '<div class="svhead"><span class="svt">📸 서버에 저장된 아진 손글씨 보기</span>'
+      + '<span class="svcap" id="svCap"></span>'
+      + '<button type="button" class="svtog" id="svTog" aria-expanded="true">접기 ▴</button></div>'
+      + '<div class="svbody" id="svBody">'
+      + '<div class="svst" id="svSt">서버에 올라온 손글씨를 확인하는 중…</div>'
+      + '<div class="svgrid" id="svGrid" role="group" aria-label="아진이가 서버에 올린 손글씨 답안 미리보기"></div>'
+      + '<div class="svhint" id="svHint" style="display:none">🔍 누르면 크게 보기</div>'
+      + '</div></div>';
+  }
+  // 세로로 긴 합본 답안지를 3~4칸으로 나눠 나란히 놓아(접은 쪽지처럼) 전체를 한눈에 보여 준다.
+  function svDrawGrid() {
+    var g = document.getElementById('svGrid'); if (!g) return;
+    var e = SV.idx; if (!e) return;
+    var src = SV.cache[e.img]; if (!src) return;
+    var dim = SV.dim[e.img];
+    if (!dim) {
+      if (!SV.probe[e.img]) {
+        SV.probe[e.img] = 1;
+        var pr = new Image();
+        pr.onload = function () { SV.dim[e.img] = { w: pr.naturalWidth || 1000, h: pr.naturalHeight || 3000 }; svPaint(); };
+        pr.onerror = function () { SV.dim[e.img] = { w: 1000, h: 3000 }; svPaint(); };
+        pr.src = src;
+      }
+      return;
+    }
+    var gw = g.clientWidth;
+    if (!gw) return; // 접혀 있으면 펼칠 때 다시 그린다
+    var ratio = dim.h / dim.w;
+    var n = Math.max(1, Math.min(5, Math.ceil(ratio / 1.35)));
+    var gf = e.img + '|' + n + '|' + gw;
+    if (SV.gridFor === gf && g.children.length) return;
+    SV.gridFor = gf;
+    var tileW = (gw - (n - 1) * 4) / n, tileH = Math.round(tileW * ratio / n);
+    var h = '';
+    for (var i = 0; i < n; i++) {
+      h += '<button type="button" class="svtile" aria-label="아진 손글씨 사진 크게 보기">'
+        + '<img src="' + src + '" alt="아진 손글씨 답안 미리보기" style="width:' + (n * 100) + '%;left:' + (-i * 100) + '%">'
+        + '</button>';
+    }
+    g.innerHTML = h;
+    g.style.height = tileH + 'px';
+  }
+  function svPaint() {
+    var box = document.getElementById('svCard'); if (!box) return;
+    var cap = document.getElementById('svCap'), st = document.getElementById('svSt'), g = document.getElementById('svGrid'), hint = document.getElementById('svHint');
+    var body = document.getElementById('svBody'), tog = document.getElementById('svTog');
+    if (tog) { tog.textContent = SV.min ? '펼치기 ▾' : '접기 ▴'; tog.setAttribute('aria-expanded', SV.min ? 'false' : 'true'); }
+    if (body) body.style.display = SV.min ? 'none' : 'block';
+    if (!SV.idx) {
+      box.className = 'svcard svempty';
+      if (cap) cap.textContent = '';
+      if (g) { g.innerHTML = ''; g.style.height = '0px'; }
+      if (hint) hint.style.display = 'none';
+      if (st) {
+        st.style.display = 'block';
+        st.textContent = SV.status === 'err' ? '서버 확인에 실패했어 · 20초 뒤 다시 확인할게'
+          : (SV.status === 'empty' ? '아직 서버에 올라온 손글씨 없음' : '서버에 올라온 손글씨를 확인하는 중…');
+      }
+      return;
+    }
+    box.className = 'svcard';
+    var c = svCap(SV.idx);
+    if (cap) cap.textContent = c;
+    if (SV.cache[SV.idx.img]) {
+      if (st) st.style.display = 'none';
+      if (g) g.style.display = 'flex';
+      if (hint) hint.style.display = SV.min ? 'none' : 'block';
+      svDrawGrid();
+    } else {
+      if (g) { g.innerHTML = ''; g.style.height = '0px'; }
+      if (hint) hint.style.display = 'none';
+      if (st) { st.style.display = 'block'; st.textContent = SV.fail[SV.idx.img] ? '사진을 못 불러왔어 · 잠시 뒤 다시 확인할게' : '서버 사진 불러오는 중…'; }
+      svFetch(SV.idx.img);
+    }
+  }
+  function svZoom() {
+    var e = SV.idx; if (!e || !SV.cache[e.img]) return;
+    var ov = document.createElement('div'); ov.className = 'svov';
+    ov.innerHTML = '<div class="svbox"><div class="svtop"><span class="svcap2">' + esc(svCap(e)) + '</span>'
+      + '<button type="button" class="svclose">닫기 ✕</button></div>'
+      + '<div class="svscr"><img alt="아진이가 서버에 올린 손글씨 답안 크게 보기" src="' + SV.cache[e.img] + '"></div></div>';
+    document.body.appendChild(ov);
+    function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(ev) { if (ev.key === 'Escape') close(); }
+    ov.querySelector('.svclose').onclick = close;
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) close(); });
+    document.addEventListener('keydown', onKey);
+  }
+  function svBind() {
+    var g = document.getElementById('svGrid'), tog = document.getElementById('svTog');
+    if (g) g.onclick = function (ev) { if (ev.target && ev.target.closest && ev.target.closest('.svtile')) svZoom(); };
+    if (tog) tog.onclick = function () { SV.min = !SV.min; svPaint(); };
+    svPaint();
+  }
+
   function renderRight() {
     finishPens();
+    svStartTab(T.submitNo);
     var rt = document.getElementById('right');
     if (!rt) return;
     var y = rt.scrollTop;
@@ -1523,6 +1688,7 @@
     var h = '';
     h += '<div class="rprog" id="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨 · 기본 100점 + 보너스 3점</b><span id="progTxt">' + done + ' / ' + TOTALQ + ' 완료</span></div>'
       + '<div class="pbar"><i id="pfill" style="width:' + Math.round(done / TOTALQ * 100) + '%"></i></div>' + autoStatHtml() + '</div>';
+    h += svHtml();
 
     h += '<div class="sect"><span class="sectn">Section A</span><b>객관식 ' + MCQ.length + '문항 (' + mcqMax() + '점)</b><small>수능형 5지선다 — 각 5점</small></div>';
     MCQ.forEach(function (q) { h += mcqHtml(q); });
@@ -1674,6 +1840,7 @@
     refreshScores();
     updateProgress();
     bindRetryArea();
+    svBind();
     rt.scrollTop = y;
   }
 
@@ -2821,7 +2988,29 @@
     '@media (min-width:820px) and (max-width:949px){.pentools{flex-wrap:wrap}}',
   ].join('\n');
 
-  var st0 = document.createElement('style'); st0.textContent = CSS + '\n' + EXTRA_CSS; document.head.appendChild(st0);
+  // 📸 서버 손글씨 보기 카드 (접기/펼치기 · 접은 쪽지 미리보기 · 크게 보기)
+  var SV_CSS = [
+    '.svcard{background:#fff;border:1.5px solid #cfd6e3;border-radius:14px;padding:6px 10px 8px;margin:0 0 10px;box-shadow:0 2px 8px rgba(20,30,60,.06)}',
+    '.svcard.svempty{border-style:dashed;background:#fbfcff;padding:4px 10px}',
+    '.svhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+    '.svt{font-size:13.5px;font-weight:900;color:#1d2430}',
+    '.svcap{font-size:12px;font-weight:800;color:#2d5bb8;margin-left:auto;white-space:nowrap}',
+    '.svtog{font:inherit;font-size:12px;font-weight:800;padding:2px 8px;border-radius:9px;border:1.5px solid #d2d9e5;background:#fff;color:#33405a;white-space:nowrap}',
+    '.svbody{margin-top:2px}',
+    '.svst{font-size:12.5px;font-weight:700;color:#7a8499;padding:1px 0 2px}',
+    '.svgrid{display:flex;gap:4px;margin-top:5px;width:100%}',
+    '.svtile{position:relative;flex:1 1 0;min-width:0;height:100%;overflow:hidden;border:1px solid #dde3ec;border-radius:8px;background:#fff;padding:0;margin:0;cursor:zoom-in;font:inherit}',
+    '.svtile img{position:absolute;top:0;display:block;max-width:none;height:auto;pointer-events:none}',
+    '.svhint{font-size:11.5px;font-weight:700;color:#7a8499;margin-top:3px;text-align:right}',
+    '.svov{position:fixed;inset:0;background:rgba(20,30,60,.78);z-index:90;display:flex;align-items:center;justify-content:center;padding:10px}',
+    '.svbox{background:#fff;border-radius:14px;width:min(940px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}',
+    '.svtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e4e8f0;flex:0 0 auto}',
+    '.svcap2{font-size:14px;font-weight:800;color:#33405a}',
+    '.svclose{border:0;background:#e4e8f0;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:800;font-family:inherit}',
+    '.svscr{overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f3f5f9;flex:1 1 auto;min-height:0}',
+    '.svscr img{display:block;width:100%;height:auto}'
+  ].join('\n');
+  var st0 = document.createElement('style'); st0.textContent = CSS + '\n' + EXTRA_CSS + '\n' + SV_CSS; document.head.appendChild(st0);
 
   // URL의 ?p=1 / ?p=2 (또는 ?tab=0 / ?tab=1)을 우선 적용하고, 없으면 마지막으로 보던 지문(탭) 복원
   function tabFromQuery() {
