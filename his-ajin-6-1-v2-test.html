@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<title>(테스트 v2) 아진 사회 6-1 · 민주화 (1차시)</title>
+<meta name="claude:search" content="아진(예비 초6)용 사회 6-1(아이스크림미디어, 2022 개정) 1단원 (2) 민주화 1차시 중간 버전 테스트 페이지. single column으로 장면 1 이야기 → 바로 아래 문제 → 장면 2 → 문제 → 장면 3 → 장면 4 → 마지막 3점 연결 논술. 점선 어휘 주석 팝오버, 고르기·빈칸 7문항, 왜? 생각 쓰기 2문항(펜 전용), 3단계 색깔 카드 논술. 결과는 어디로도 보내지 않고 localStorage 'his-ajin-6-1-v2-test'에만 저장.">
+<style>
+  :root{
+    --bg:#f3f5f9; --ink:#1d2430; --sub:#5a6577; --line:#e4e8f0; --card:#fff;
+    --green:#1f6b55; --green-l:#e3f4ec; --blue:#2d5bb8; --blue-l:#eaf0fc; --purple:#6d3fc0; --purple-l:#f1ecfd;
+    --gold:#b45309; --gold-l:#fff8e6;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:740px;margin:0 auto;padding:0 14px 70px}
+
+  /* sticky header */
+  .top{position:sticky;top:0;z-index:40;margin:0 -14px 12px;padding:calc(9px + env(safe-area-inset-top)) 14px 9px;background:rgba(243,245,249,.97);border-bottom:1px solid #dbe1eb;backdrop-filter:blur(6px)}
+  .topline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ttl{display:flex;align-items:center;gap:7px;min-width:0}
+  .testchip{flex:0 0 auto;font-size:12px;font-weight:900;color:#fff;background:#6d3fc0;border-radius:8px;padding:3px 8px;white-space:nowrap}
+  .top h1{font-size:19px;margin:0;line-height:1.3;letter-spacing:-.01em}
+  .subtitle{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.4}
+  .stat{margin-left:auto;font-size:13px;font-weight:800;color:var(--green);white-space:nowrap;background:#e8f5ee;border:1px solid #b9dcc6;border-radius:10px;padding:4px 9px}
+  .bar{height:8px;background:#e4e8f0;border-radius:5px;overflow:hidden;margin-top:7px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b6fd8,#2e9d6b);border-radius:5px;transition:width .25s}
+
+  /* cards */
+  .card{background:var(--card);border-radius:18px;padding:18px 18px 20px;box-shadow:0 2px 10px rgba(20,30,60,.07);margin-bottom:16px}
+  .intro{font-size:15.5px;line-height:1.7;color:#33405a;word-break:keep-all}
+  .intro b{color:#1d2430}
+  .intro .il{display:block;margin-top:4px}
+
+  /* glossary */
+  .gloss{background:#fff;border:1.5px solid #c9d6e8;border-radius:16px;padding:0 14px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,30,60,.05)}
+  .gloss summary{cursor:pointer;list-style:none;padding:13px 2px;font-size:15.5px;font-weight:900;color:#1f4f9e;user-select:none;-webkit-user-select:none}
+  .gloss summary::-webkit-details-marker{display:none}
+  .gloss summary small{font-size:12px;font-weight:700;color:var(--sub);margin-left:6px}
+  .gloss summary::after{content:" ▾";color:#7a8499}
+  .gloss[open] summary::after{content:" ▴"}
+  .glist{padding:2px 0 10px;border-top:1px dashed #d8e0ee;max-height:320px;overflow-y:auto}
+  .grow{display:flex;gap:7px;align-items:baseline;padding:5px 0;border-bottom:1px dashed #e7ecf3}
+  .grow:last-child{border-bottom:0}
+  .gterm{flex:0 0 auto;font-size:13.5px;font-weight:900;white-space:nowrap;background:#eef4ff}
+  .gdef{flex:1;min-width:0;font-size:12.5px;line-height:1.45;color:var(--sub);word-break:keep-all}
+
+  /* vocabulary dotted underline + popover */
+  .vw{display:inline;font:inherit;color:#1d3f8f;background:#f1f6ff;border:0;border-bottom:2px dotted #5b7fd0;border-radius:4px;padding:0 2px;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;vertical-align:baseline}
+  .vw.on{background:#ffe9a8;border-bottom-color:#b45309;color:#5c3a00}
+  .vpop{position:fixed;z-index:200;display:none;max-width:min(330px,calc(100vw - 16px));background:#1d2430;color:#fff;border-radius:14px;padding:12px 14px 13px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14.5px;line-height:1.55;word-break:keep-all}
+  .vpop.open{display:block}
+  .vpop .vx{position:absolute;top:5px;right:7px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:17px;font-weight:900;line-height:1;padding:0}
+  .vpop .vterm{font-size:16.5px;font-weight:900;color:#ffd98a;padding-right:30px;margin-bottom:4px}
+  .vpop .vmean{font-size:14.5px;font-weight:700}
+  .vpop .vex{margin-top:8px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.1);font-size:13.5px;color:#dbe5f5}
+  .vpop .vex b{color:#ffd98a;margin-right:3px}
+
+  /* scene / story */
+  .sclab{display:inline-block;font-size:13px;font-weight:900;color:#1f6b55;background:#e3f4ec;border-radius:8px;padding:2px 10px;margin-bottom:4px}
+  .scttl{font-size:21px;font-weight:900;color:#14503e;margin:2px 0 10px;line-height:1.4;letter-spacing:-.01em}
+  .story p{font-size:18px;line-height:1.9;margin:0 0 14px;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:.002em}
+  .story p:last-child{margin-bottom:2px}
+  .qs{margin-top:8px;border-top:2px dashed #dbe3f0;padding-top:14px}
+  .qs-title{font-size:15px;font-weight:900;color:var(--blue);margin-bottom:10px}
+
+  /* question item */
+  .qitem{background:#f7f9fc;border:1.5px solid #e0e6f0;border-radius:14px;padding:14px 14px 15px;margin-bottom:12px;scroll-margin-top:110px}
+  .qitem:last-child{margin-bottom:0}
+  .qhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+  .qno{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;background:#1d2430;color:#fff;font-weight:900;font-size:15px;padding:0 6px}
+  .qno.why{background:#6d3fc0}
+  .qtag{font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:12px;background:#e6f6f0;color:#1f7a55}
+  .qtag.fill{background:#eaf0fc;color:#2d5bb8}
+  .qtag.why{background:#f1ecfd;color:#6d3fc0}
+  .qm{margin-left:auto;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:12px;white-space:nowrap}
+  .qm.none{background:#eef1f6;color:#6a7488}
+  .qm.o{background:#e8f7ed;color:#1e6b3a}
+  .qm.x{background:#fdecec;color:#9c1f1f}
+  .q{font-size:17px;font-weight:700;line-height:1.65;margin:0 0 10px;word-break:keep-all;overflow-wrap:anywhere}
+  .opts{display:flex;flex-direction:column;gap:7px}
+  .opt{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;font:inherit;font-size:16px;line-height:1.55;padding:11px 12px;border-radius:12px;border:2px solid #d9dfea;background:#fff;color:var(--ink);word-break:keep-all;cursor:pointer}
+  .opt .oc{font-weight:900;font-size:17px;flex:0 0 auto;line-height:1.35}
+  .opt .ot{flex:1;min-width:0}
+  .opt.sel{border-color:#2d5bb8;background:#eaf0fc}
+  .opt.ans{border-color:#2e9e5b;background:#e9f7ef}
+  .opt.bad{border-color:#d64545;background:#fdecec}
+  .opt:disabled{opacity:1;cursor:default}
+  .obadge{flex:0 0 auto;font-size:11.5px;font-weight:900;padding:2px 7px;border-radius:10px;margin-top:2px;white-space:nowrap}
+  .okb{background:#2e9e5b;color:#fff}
+  .nob{background:#d64545;color:#fff}
+  .typed{display:flex;gap:8px}
+  input.fill{flex:1;min-width:0;font:inherit;font-size:17px;font-weight:700;padding:11px 13px;border:2px solid #d9dfea;border-radius:12px;background:#fff;color:var(--ink)}
+  input.fill:focus{outline:none;border-color:#2d5bb8}
+  input.fill[readonly]{background:#eef2f8;color:#33405a}
+  input.fill.ok{border-color:#2e9e5b;background:#e9f7ef}
+  input.fill.bad{border-color:#d64545;background:#fdecec}
+  .btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px 16px;font-size:16px;background:#2d5bb8;color:#fff;white-space:nowrap}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.gray{background:#e4e8f0;color:#1d2430}
+  .bank{margin-top:8px;font-size:14px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .bankb{font:inherit;font-size:14.5px;font-weight:900;padding:5px 11px;border-radius:9px;border:1.5px solid #b9cfc4;background:#e6f6ee;color:#1f6b55}
+  .bankb:disabled{opacity:.55}
+  .fb{margin-top:11px;padding:11px 13px;border-radius:12px;font-size:15.5px;line-height:1.65;word-break:keep-all}
+  .fb .fh{display:block;margin-bottom:3px;font-size:16px;font-weight:900}
+  .fb.right{background:#e9f7ef;border:1.5px solid #bfe3cc;color:#1e5b35}
+  .fb.wrong{background:#fdecec;border:1.5px solid #f3c4c4;color:#8a1c1c}
+  .fb.note{background:#fff7e6;border:1.5px solid #ecd28a;color:#7a4b00}
+  .retryrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .rnote{font-size:12px;color:var(--sub);line-height:1.4}
+
+  /* short why + pen pads */
+  .whyitem{background:#faf7ff;border-color:#e2d8f3;scroll-margin-top:110px}
+  .whysub{font-size:13px;font-weight:700;color:#6a5a8a;margin:-4px 0 8px}
+  .hintbox{margin:0 0 10px;background:#f3eeff;border:1.5px solid #d7c8f5;border-radius:11px}
+  .hintbox summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14.5px;font-weight:900;color:#5b2ea8;user-select:none;-webkit-user-select:none}
+  .hintbox summary::-webkit-details-marker{display:none}
+  .hintbox summary::after{content:" ▾";color:#7a5fb5}
+  .hintbox[open] summary::after{content:" ▴"}
+  .hintbox .hintbody{padding:8px 12px 11px;font-size:14.5px;line-height:1.6;color:#3b2a63;border-top:1px dashed #d7c8f5;word-break:keep-all}
+  .penwrap{position:relative;border:2px solid #cfd6e3;border-radius:12px;background:#fff;overflow:hidden;margin-top:6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .penwrap canvas{display:block;width:100%;height:240px;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  .penwrap.tall canvas{height:460px}
+  .pentools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px}
+  .pentools button{font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:var(--ink);line-height:1.2}
+  .pentools button.on{border-color:#1d2430;background:#1d2430;color:#fff}
+  .pstat{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--green);white-space:nowrap}
+  .psize{display:inline-flex;align-items:center;gap:3px;padding:2px 3px;border:1.5px solid #d2d9e5;border-radius:999px;background:#f7f9fc;flex:0 0 auto;max-width:100%}
+  .psize .psb{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:0;border-radius:999px;background:transparent;font-size:12px;font-weight:800;line-height:1;color:#4a5568;white-space:nowrap}
+  .psize .psb.on{background:#1d2430;color:#fff}
+  .psize .psdot{display:inline-block;flex:0 0 auto;border-radius:50%;background:currentColor}
+  .psize .psb[data-psize="thin"] .psdot{width:3px;height:3px}
+  .psize .psb[data-psize="normal"] .psdot{width:5px;height:5px}
+  .psize .psb[data-psize="thick"] .psdot{width:8px;height:8px}
+  .penhint{font-size:12.5px;color:#7a8499;margin-top:6px;line-height:1.45}
+
+  /* timeline & today */
+  .tlbox{background:#fffdf4;border:1.5px solid #ecd28a;border-radius:16px;padding:13px 15px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,30,60,.05)}
+  .tlh{font-size:15px;font-weight:900;color:#7a4b00;margin-bottom:6px}
+  .tlrow{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-top:1px dashed #ecd9a8}
+  .tlrow:first-of-type{border-top:0}
+  .tly{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#fff;background:#b45309;border-radius:8px;padding:2px 7px;white-space:nowrap;margin-top:1px}
+  .tlc{flex:1;min-width:0;line-height:1.45;word-break:keep-all}
+  .tlc b{display:block;font-size:15px;color:#5c3a00}
+  .tlc span{font-size:14px;color:#4a5568}
+
+  /* essay — 3-step cards & pass chip */
+  .essay-card{border:2.5px solid #f0c65c;background:linear-gradient(180deg,#fffaf0 0,#fff 140px);scroll-margin-top:110px}
+  .eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .star-chip{background:#b45309;color:#fff;font-weight:900;font-size:13.5px;padding:4px 11px;border-radius:20px;white-space:nowrap}
+  .essttl{font-size:21px;font-weight:900;color:#7a3d00;margin:0;line-height:1.3}
+  .passchip{margin-left:auto;background:#e8f7ed;border:2px solid #2e9e5b;color:#145c2e;font-weight:900;font-size:15.5px;padding:7px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .eprompt{font-size:16.5px;font-weight:700;line-height:1.7;background:#fff;border:1.5px solid #ecd9a8;border-radius:12px;padding:12px 14px;margin-bottom:12px;word-break:keep-all}
+  .eprompt .must{display:inline-block;font-size:13px;font-weight:900;color:#7a3d00;background:#fff3d6;border-radius:8px;padding:1px 8px;margin-right:4px}
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+  .step{border-radius:14px;padding:12px 13px 13px;border:2px solid;position:relative;min-width:0}
+  .step.s1{background:#eaf2ff;border-color:#7fa8ee}
+  .step.s2{background:#e7f8ee;border-color:#63c48c}
+  .step.s3{background:#f4e9ff;border-color:#b185e8}
+  .step .stop{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+  .step .sno{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:50%;color:#fff;font-weight:900;font-size:15px;flex:0 0 auto}
+  .s1 .sno{background:#2d5bb8}
+  .s2 .sno{background:#1e8a45}
+  .s3 .sno{background:#7b3fc0}
+  .step .sname{font-size:16.5px;font-weight:900;color:#1d2430;line-height:1.25}
+  .step .spts{margin-left:auto;font-size:13.5px;font-weight:900;color:#fff;border-radius:8px;padding:2px 8px;white-space:nowrap}
+  .s1 .spts{background:#2d5bb8}
+  .s2 .spts{background:#1e8a45}
+  .s3 .spts{background:#7b3fc0}
+  .step .sdesc{font-size:14.5px;line-height:1.55;color:#243044;word-break:keep-all}
+  .step .sdesc b{color:#111}
+  .exdetails{margin:0 0 12px;background:#eef4ff;border:1.5px solid #c7d8f5;border-radius:12px}
+  .exdetails summary{cursor:pointer;list-style:none;padding:10px 13px;font-size:14.5px;font-weight:900;color:#1f4f9e;user-select:none;-webkit-user-select:none}
+  .exdetails summary::-webkit-details-marker{display:none}
+  .exdetails summary::after{content:" ▾";color:#7a8499}
+  .exdetails[open] summary::after{content:" ▴"}
+  .exdetails .exwarn{font-size:12.5px;font-weight:800;color:#b0305a;margin-left:6px}
+  .exbody{padding:8px 13px 12px;border-top:1px dashed #c7d8f5;font-size:14.5px;line-height:1.65;color:#243044;word-break:keep-all}
+  .exline{display:flex;gap:7px;align-items:flex-start;padding:5px 0}
+  .exline .exnum{flex:0 0 auto;font-weight:900;font-size:15px;line-height:1.5}
+  .exline.ex1 .exnum{color:#2d5bb8}
+  .exline.ex2 .exnum{color:#1e8a45}
+  .exline.ex3 .exnum{color:#7b3fc0}
+  .exnote{font-size:12.5px;font-weight:800;color:#b0305a;margin-top:4px}
+  .selfhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 7px}
+  .selfhead b{font-size:15.5px;color:#1d2430}
+  .selfhead small{font-size:12.5px;color:var(--sub);font-weight:700}
+  .essstat{margin-left:auto;font-size:13.5px;font-weight:900;padding:4px 11px;border-radius:999px;background:#eef1f6;color:#5a6577;white-space:nowrap}
+  .essstat.mid{background:#fff3d6;color:#7a4b00;border:1px solid #f0d48a}
+  .essstat.ok{background:#e8f7ed;color:#145c2e;border:1px solid #9ad4ae}
+  .essstat.full{background:#145c2e;color:#fff}
+  .sck3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+  .sck{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;padding:10px 11px;border-radius:12px;border:2px solid #d2d9e5;background:#fff;color:#33405a;min-width:0}
+  .sck .lamp{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#dfe4ee;border:2px solid #b3bccb;color:transparent;font-size:12px;font-weight:900;line-height:1}
+  .sck .cktxt{min-width:0}
+  .sck .cklab{display:block;font-size:12px;font-weight:900;color:#5a6577;line-height:1.3}
+  .sck .ckt{display:block;font-size:14px;font-weight:800;line-height:1.35;word-break:keep-all}
+  .sck.on{border-color:#2e9e5b;background:#e8f7ed;color:#145c2e}
+  .sck.on .lamp{background:#2e9e5b;border-color:#1e6b3a;color:#fff;box-shadow:0 0 0 3px rgba(46,158,91,.22)}
+  .sck.on .cklab{color:#1e6b3a}
+  .formfoot{margin-top:14px;text-align:center;font-size:13px;color:var(--sub);line-height:1.5}
+  .endcard{text-align:center}
+  .endcard button{font:inherit;font-size:14.5px;font-weight:800;padding:9px 16px;border-radius:12px;border:1.5px solid #d2d9e5;background:#fff;color:#5a6577}
+  .endcard p{margin:8px 0 0;font-size:12.5px;color:#7a8499;line-height:1.5}
+
+  @media (max-width:680px){
+    .wrap{padding:0 10px 60px}
+    .top{margin:0 -10px 10px;padding:calc(7px + env(safe-area-inset-top)) 10px 8px}
+    .top h1{font-size:16.5px}
+    .subtitle{font-size:11.5px}
+    .stat{margin-left:0;font-size:11.5px;padding:3px 8px;white-space:normal}
+    .card{padding:14px 13px 16px;border-radius:16px}
+    .scttl{font-size:18.5px}
+    .story p{font-size:17px;line-height:1.85;margin-bottom:12px}
+    .q{font-size:16px}
+    .opt{font-size:15.5px;padding:11px 11px}
+    .steps{grid-template-columns:1fr}
+    .sck3{grid-template-columns:1fr}
+    .essttl{font-size:18.5px}
+    .passchip{margin-left:0;font-size:14px;padding:6px 12px}
+    .eprompt{font-size:15.5px;padding:11px 12px}
+    .penwrap.tall canvas{height:420px}
+    .penwrap canvas{height:220px}
+    .stat .statlong{display:none}
+    .pentools button{min-height:40px;padding:8px 12px;font-size:13.5px}
+    .pstat{flex-basis:100%;margin-left:0}
+  }
+  @media (min-width:681px) and (max-width:820px){
+    .steps{grid-template-columns:1fr}
+    .sck3{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="topline">
+      <div class="ttl">
+        <span class="testchip">🧪 테스트 v2</span>
+        <h1>🕊️ 사회 6-1 · 민주화 (1차시)</h1>
+      </div>
+      <div class="stat" id="stat">불러오는 중…</div>
+    </div>
+    <div class="subtitle">아이스크림미디어 『사회 6-1』 1단원 (2) · 4·19 혁명 → 5·18 민주화 운동 → 6월 민주 항쟁</div>
+    <div class="bar"><i id="barFill"></i></div>
+  </header>
+
+  <div class="card intro">
+    🧪 <b>중간 버전 테스트 페이지</b>야. 결과는 어디로도 <b>보내지지 않고</b>, 이 기기에만 저장돼.<br>
+    <span class="il">① 이야기를 읽고 → ② <b>바로 아래 문제</b>를 풀어 봐. 점선 밑줄 친 말을 <b>손가락으로 누르면</b> 쉬운 뜻과 예문이 떠.</span>
+    <span class="il">· <b>고르기·빈칸 7문항</b> — <b>✅ 확인</b>을 누르면 바로 맞음/해설이 나오고, <b>처음 푼 것</b>만 기록돼.</span>
+    <span class="il">· <b>왜? 생각 쓰기 2문항</b> — 펜(애플펜슬)으로만 써요. 막히면 힌트 한 줄!</span>
+    <span class="il">· <b>★ 마지막 3점 연결 논술 1문항</b> — 3단계 색깔 카드를 보고, <b>3점 중 2점 이상</b>이면 통과!</span>
+  </div>
+
+  <details class="gloss" id="gloss">
+    <summary>📖 어려운 말 모아 보기 <small id="gcnt"></small></summary>
+    <div class="glist" id="glist"></div>
+  </details>
+
+  <div id="content"></div>
+
+  <div class="card endcard">
+    <button type="button" id="resetBtn">🔄 처음부터 다시 하기</button>
+    <p>테스트용 페이지라 결과를 어디로도 보내지 않아요. 답과 필기는 이 기기(localStorage: his-ajin-6-1-v2-test)에만 저장돼요.<br>출처: 아이스크림미디어 『사회 6-1』(한춘희, 2022 개정) 1단원 (2) · 2022 개정 교육과정 성취기준 [6사07-02] · study-pad</p>
+  </div>
+</div>
+
+<div class="vpop" id="vpop" role="dialog" aria-label="쉬운 뜻">
+  <button type="button" class="vx" id="vpopX" aria-label="닫기">×</button>
+  <div class="vterm" id="vpopTerm"></div>
+  <div class="vmean" id="vpopMean"></div>
+  <div class="vex" id="vpopEx"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var LSK = 'his-ajin-6-1-v2-test';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function escAttr(s) { return esc(s).replace(/"/g, '&quot;'); }
+
+  // ===== 어휘 주석(초6 눈높이 · 쉽다 싶은 말까지 46개) =====
+  var VOCAB = {
+    '민주주의': { w: '국민이 나라의 주인이 되는 정치 방식. 국민이 뽑은 사람들이 나라 일을 정하고, 국민이 그 일을 지켜본다.', ex: '우리 반 일을 반장과 친구들이 함께 정하는 것도 민주주의의 작은 연습이야.' },
+    '국민': { w: '나라를 이루는 사람들 모두.', ex: '우리 가족도 국민이고, 옆집 할머니도 국민이야.' },
+    '주인': { w: '여기서는 나라의 가장 큰 힘을 가진 사람이라는 뜻. 민주주의에서는 국민이 나라의 주인이야.', ex: '내 방 주인이 나이듯, 나라의 주인은 국민이야.' },
+    '정치': { w: '나라의 중요한 일을 정하고 다스리는 일.', ex: '우리 반 규칙을 정하거나 회장을 뽑는 것도 작은 정치야.' },
+    '독재': { w: '한 사람이나 한 무리가 국민의 의견을 묻지 않고 마음대로 나라를 다스리는 것.', ex: '반장이 친구들 의견은 묻지 않고 자기 마음대로만 정하면 반 독재처럼 보여.' },
+    '검열': { w: '신문·책·노래·방송에 문제가 있나 미리 살펴보고 막는 것.', ex: '엄마가 내 일기를 미리 읽어 보고 지우는 건 검열이야.' },
+    '권리': { w: '어떤 일을 할 수 있거나 다른 사람에게 요구할 수 있는 힘.', ex: '내가 산 공책을 내 마음대로 쓸 수 있는 건 내 권리야.' },
+    '억압': { w: '자유와 권리를 힘으로 짓누르는 것.', ex: '동생이 하고 싶은 말을 계속 “하지 마!” 하고 막는 건 억압이야.' },
+    '자유': { w: '다른 사람을 해치지 않는 선에서, 하고 싶은 대로 할 수 있는 것.', ex: '휴일에 친구와 뭘 할지 내가 고를 수 있는 게 자유야.' },
+    '권위주의': { w: '윗사람 말은 무조건 맞다며 국민을 누르고 통제하는 정치 방식.', ex: '선생님 말은 무조건 옳다고만 하고 이유를 묻지 못하는 반은 권위주의적이야.' },
+    '민주화': { w: '국민이 주인이 되는 사회로 나아가는 일.', ex: '반에서 친구들 의견을 모아 나쁜 규칙을 고치는 것도 작은 민주화야.' },
+    '4·19 혁명': { w: '1960년 3·15 부정 선거에 분노한 학생과 시민이 일어나, 이승만 대통령이 물러나게 한 사건.', ex: '힘센 친구가 몰래 표를 가로채려 할 때 모두 함께 반대해 나쁜 규칙을 바꾼 것처럼, 국민이 힘을 모아 정권을 물러나게 한 일이야.' },
+    '5·18 민주화 운동': { w: '1980년 5월 광주에서 시민들이 계엄 철폐와 민주화를 외치며 일어난 민주화 운동.', ex: '어려운 상황에서도 옆사람을 돕고 함께 버틴 것처럼, 광주 시민들은 서로를 도우며 민주주의를 지키려 했어.' },
+    '6월 민주 항쟁': { w: '1987년 6월 전국의 학생과 시민이 대통령 직선제 개헌을 요구하며 일어난 항쟁.', ex: '학생도 어른도 함께 한 목소리를 냈더니 학교 규칙이 바뀐 것처럼, 온 국민이 함께 외쳐 제도를 바꾼 일이야.' },
+    '대통령': { w: '국민이 뽑아 나라를 대표해 일하게 하는 사람.', ex: '학생회장이 학교를 대표하듯, 대통령은 나라를 대표해.' },
+    '선거': { w: '여러 사람 가운데 대표를 한 표씩 뽑는 일.', ex: '반장 선거에서는 한 표 한 표가 아주 소중해.' },
+    '부정 선거': { w: '속임수와 거짓으로 치러 국민의 뜻을 왜곡한 선거.', ex: '운동회에서 친구 표를 몰래 바꿔치기하면 부정 선거야.' },
+    '시민': { w: '나라를 이루는 사람 하나하나.', ex: '어른이 되면 누구나 우리 동네의 시민이야.' },
+    '분노': { w: '참을 수 없을 만큼 화가 나는 마음.', ex: '친구가 내 소중한 물건을 말없이 버렸을 때 분노가 솟았어.' },
+    '시위': { w: '여러 사람이 모여 “이렇게 바꿔 주세요” 하고 자기 뜻을 밖으로 보여 주는 일.', ex: '놀이터를 고쳐 달라고 사람들이 손팻말을 들고 서 있는 것도 시위야.' },
+    '희생': { w: '다른 사람이나 더 큰 일을 위해 자기 것을 내어놓거나 잃는 것.', ex: '동생을 지키려다 팔을 다친 형의 희생 덕분에 동생이 무사했어.' },
+    '연대': { w: '같은 마음으로 뭉쳐 서로 돕는 것.', ex: '급식이 이상할 때 친구들이 함께 목소리를 낸 것도 작은 연대야.' },
+    '혁명': { w: '국민이 힘을 모아 나라의 정치를 완전히 바꾸는 큰 일.', ex: '나쁜 규칙을 바꾸려고 반 전체가 힘을 모은 것처럼, 아주 큰 변화를 만드는 일이야.' },
+    '정권': { w: '나라를 다스리는 권력, 또는 그 권력을 가진 정부.', ex: '반장이 바뀌면 반 분위기도 바뀌듯, 정권이 바뀌면 나라 분위기도 바뀌어.' },
+    '계엄': { w: '전쟁이나 큰 사고가 났을 때, 군대가 나서서 질서를 지키고 국민의 생활을 제한하는 비상 상태.', ex: '태풍으로 다리가 무너지면 길을 막고 통제하듯, 나라가 큰 위기일 때 계엄을 해.' },
+    '비상계엄': { w: '계엄보다 더 급한 비상 상황에서 군대가 도시를 관리하고 국민의 자유를 크게 제한하는 것.', ex: '군대가 거리를 지키고 시민이 나오지 못하게 막는 게 비상계엄이야.' },
+    '진압': { w: '시위나 반대를 힘으로 눌러 멈추게 하는 것.', ex: '떼쓰는 동생을 억지로 끌어가는 건 진압이지, 설득은 아니야.' },
+    '언론': { w: '신문·방송·인터넷처럼 소식을 널리 알리는 기관.', ex: '우리 동네 소식을 알려 주는 동네 신문도 언론이야.' },
+    '호헌 조치': { w: '헌법을 고치지 않겠다고 막아, 국민이 원한 대통령 직선제 개헌을 하지 못하게 한 일.', ex: '친구들이 “규칙 바꾸자”고 했는데 반장이 “규칙은 안 바꿔”라고 막은 것과 닮았어.' },
+    '직선제': { w: '국민이 직접 한 표를 던져 대통령을 뽑는 제도.', ex: '반장을 반 친구들이 직접 뽑는 건 직선제야.' },
+    '개헌': { w: '헌법을 고치는 것.', ex: '가족 회의에서 “집안 규칙을 바꾸자”고 고치는 것도 개헌과 비슷해.' },
+    '선언': { w: '어떤 뜻을 세상에 분명하게 알리는 것.', ex: '“이제 매일 아침 운동을 하겠다”고 가족 앞에서 선언했어.' },
+    '6·29 선언': { w: '1987년 6월 29일, 정부가 대통령 직선제·언론의 자유·지방 자치제 등을 약속한 선언.', ex: '친구들이 계속 “규칙 바꿔!”라고 외치자 반장이 “알았어, 바꿀게” 하고 약속한 것과 닮았어.' },
+    '인권': { w: '사람이라면 누구나 태어날 때부터 가지는 소중한 권리.', ex: '아무리 어린아이도 함부로 때리면 안 되는 건 인권 때문이야.' },
+    '지방 자치제': { w: '동네 일을 그 지역 주민이 직접 뽑은 사람들이 스스로 정하는 제도.', ex: '우리 동네 놀이터를 새로 만드는 일을 주민이 직접 정하는 게 지방 자치제야.' },
+    '헌법': { w: '나라의 가장 중요한 규칙.', ex: '우리 가족이 꼭 지키기로 한 약속을 모아 “우리 집 헌법”이라고 불렀어.' },
+    '간선제': { w: '국민이 뽑은 대표들이 대신 대통령을 뽑는 제도.', ex: '우리 반 대표가 다른 반 대표와 함께 학교 회장을 뽑는 건 간선제야.' },
+    '투표권': { w: '18세가 되면 선거에서 한 표를 던질 수 있는 권리.', ex: '형은 18세가 되던 해에 투표권이 생겨 처음으로 투표했대.' },
+    '집회': { w: '여러 사람이 한곳에 모여 같은 뜻을 보여 주는 일.', ex: '동네 도서관을 지키자고 사람들이 공원에 모이는 것도 집회야.' },
+    '표현의 자유': { w: '내 생각이나 마음을 말·글·그림·노래로 자유롭게 알릴 수 있는 권리.', ex: '반의 잘못을 지적하는 만화를 그려 게시판에 붙인 것도 표현의 자유야.' },
+    '책임': { w: '내가 한 일을 돌아보고 끝까지 해내야 하는 것.', ex: '강아지 밥을 내가 주기로 했다면 매일 챙기는 게 내 책임이야.' },
+    '대화': { w: '서로 말을 주고받으며 의견을 맞춰 가는 것.', ex: '누가 먼저 TV를 볼지 싸우지 않고 대화로 정했어.' },
+    '다수결': { w: '여러 사람의 의견 중에서 더 많은 사람이 고른 쪽으로 정하는 방법.', ex: '점심 메뉴를 정할 때 “피자 12명, 김밥 5명”이면 다수결로 피자를 고르는 거야.' },
+    '소수 의견': { w: '전체보다 적은 사람들이 가진 생각.', ex: '치킨을 고른 사람이 둘뿐이어도 그 둘의 생각도 소수 의견으로 소중히 들어야 해.' },
+    '주권': { w: '나라의 가장 큰 힘은 국민에게 있다는 것.', ex: '우리 반의 가장 큰 결정권은 반 친구들에게 있다는 것, 그게 주권이야.' },
+    '참정권': { w: '국민이 정치에 참여할 수 있는 권리.', ex: '투표, 서명 운동, 정당 가입은 모두 참정권을 쓰는 방법이야.' }
+  };
+  var VKEYS = Object.keys(VOCAB);
+  var VCOUNT = VKEYS.length;
+
+  function vhtml(s) {
+    return String(s == null ? '' : s).replace(/\{\{([^}|]+)(?:\|([^}]+))?\}\}/g, function (m, term, disp) {
+      var key = String(term).trim();
+      if (!VOCAB[key]) return m;
+      return '<button type="button" class="vw" data-w="' + escAttr(key) + '" aria-label="' + escAttr(key + ' 쉬운 뜻 보기') + '">' + esc(disp || key) + '</button>';
+    });
+  }
+
+  // ===== 이야기 장면(단일 칼럼 흐름) =====
+  var SCENES = [
+    {
+      n: 1, lab: '장면 1', title: '민주주의는 원래 있던 걸까?',
+      paras: [
+        '오늘 우리는 {{민주주의}} 사회에 살아요. 민주주의는 {{국민}}이 나라의 {{주인}}이 되는 {{정치}} 방식이에요. 나라의 중요한 일은 국민이 뽑은 사람들이 정하고, 국민은 그 결과를 지켜보며 잘못되면 바꿀 수 있지요.',
+        '그런데 민주주의는 처음부터 있던 게 아니에요. 얼마 전까지만 해도 나라의 힘을 한 사람이나 한 무리가 가진 {{독재}} 정부가 많았어요. 이런 정부는 국민의 말을 듣기보다 자기 뜻대로 나라를 움직였지요. {{검열}}을 해서 신문·방송·노래 가사에 나쁜 말이 있나 미리 살피고 막기도 했어요.',
+        '국민은 {{권리}}를 빼앗기고 {{억압}}을 받았어요. 마음에 들지 않아도 {{자유}}롭게 말하거나 모이지 못했지요. 이런 {{권위주의}} 정부에 맞서 사람들은 “우리도 사람답게 말하고, 우리가 뽑은 사람이 우리를 대신해 일하게 하자!” 하고 생각했어요. 이것이 {{민주화}}의 시작이에요.',
+        '민주화는 하루아침에 이뤄지지 않았어요. {{4·19 혁명}}, {{5·18 민주화 운동}}, {{6월 민주 항쟁}} — 세 번의 큰 물결을 차례로 만나 보아요.'
+      ]
+    },
+    {
+      n: 2, lab: '장면 2 · 1960', title: '학생과 시민이 일어나다 — 4·19 혁명',
+      paras: [
+        '1960년 3월 15일, 정부는 {{대통령}}과 부통령을 뽑는 {{선거}}를 열었어요. 그런데 이승만 정부는 온갖 {{부정 선거}} 방법을 동원해 이기려 했어요. 국민의 한 표를 제대로 세지 않았고, 선거를 반대하는 사람을 괴롭히기도 했지요.',
+        '선거가 거짓으로 치러졌다는 사실이 알려지자 학생과 {{시민}}들은 {{분노}}했어요. 마산에서 시작된 {{시위}}는 전국으로 번졌고, 4월 19일에는 대학생과 시민이 거리로 쏟아져 나왔어요. 이날은 경찰이 쏜 총에 많은 사람이 다치고 {{희생}}되기도 했지요.',
+        '결국 이승만 대통령은 물러났어요. 국민의 손에 든 것은 총이 아니라 {{연대}}와 외침이었어요. 많은 사람이 함께 일어서자 나라가 바뀐 거예요. 이 사건을 {{4·19 혁명}}이라고 불러요.',
+        '{{혁명}}은 국민이 힘을 모아 나라의 정치를 완전히 바꾸는 큰 일이라는 뜻이에요. 4·19 혁명은 우리나라 민주주의가 발전하는 밑거름이 되었지요.'
+      ]
+    },
+    {
+      n: 3, lab: '장면 3 · 1980', title: '광주의 5월 — 5·18 민주화 운동',
+      paras: [
+        '그 뒤에도 민주주의는 순탄하지 않았어요. 대통령이 갑자기 세상을 떠나자, 군대 일부가 힘을 빼앗아 새 {{정권}}을 세우려 했어요. 1980년 5월, 새 정부는 전국에 {{계엄}}을 내리고 시민이 거리로 나오는 것을 막았어요.',
+        '5월 18일, 전라남도 광주에서 학생과 시민이 거리로 나섰어요. “{{비상계엄}}을 풀어라!”, “전두환은 물러나라!” 그들은 계엄을 풀고 민주적인 정부를 세우라고 외쳤지요.',
+        '군인들은 시위를 {{진압}}했어요. 광주와 다른 지역을 오가는 길을 막고, 이 소식이 퍼지지 않게 {{언론}}도 통제했어요. 하지만 광주 시민들은 서로를 도왔어요. 음식을 나누고, 다친 사람을 돌보고, 끝까지 곁을 지켰지요. 그 과정에서 많은 사람이 {{희생}}되었어요.',
+        '{{5·18 민주화 운동}}은 그 자리에서 정부를 바꾸지는 못했어요. 그래도 “민주주의는 국민이 지킨다”는 뜻을 온 나라에 보여 주었고, 뒤에 이어진 민주화의 큰 힘이 되었지요.'
+      ]
+    },
+    {
+      n: 4, lab: '장면 4 · 1987', title: '6월의 외침 — 6월 민주 항쟁',
+      paras: [
+        '1987년, 대학생 박종철 씨가 경찰에 끌려가 조사를 받다가 목숨을 잃었어요. 국민은 크게 {{분노}}했지요. 그런데 정부는 “대통령을 국민이 직접 뽑지 못하게 하는 제도를 그대로 지키겠다”고 발표했어요. 이게 바로 {{호헌 조치}}예요.',
+        '“도저히 안 되겠다!” 6월 10일부터 전국 곳곳에서 학생과 시민이 거리로 나왔어요. “대통령 {{직선제}} {{개헌}}!”을 외치며, 회사원도, 버스 기사도, 아이 손을 잡은 부모도 함께했지요. 이 물결이 {{6월 민주 항쟁}}이에요.',
+        '시위가 점점 거세지자, 정부는 6월 29일 국민의 요구를 받아들이겠다고 {{선언}}했어요. {{6·29 선언}}으로 대통령 직선제, {{언론}}의 자유 보장, {{인권}} 보호, 그리고 동네 일을 주민이 직접 정하는 {{지방 자치제}}를 하겠다고 약속했지요.',
+        '그해 가을 {{헌법}}이 바뀌었어요. 헌법을 고치는 일을 {{개헌}}이라고 해요. 그해 12월, 국민은 {{직선제}}로 대통령을 처음 직접 뽑았어요. {{간선제}}는 국민이 뽑은 대표들이 대신 뽑는 제도인데, 이때부터 국민이 직접 한 표를 행사하게 된 거예요.'
+      ]
+    }
+  ];
+
+  var TIMELINE = [
+    { y: '1960', b: '4·19 혁명', t: '3·15 부정 선거 → 학생·시민 시위 → 이승만 대통령 퇴진' },
+    { y: '1980', b: '5·18 민주화 운동', t: '계엄 확대 → 광주 시민 시위 → “민주주의는 국민이 지킨다”를 알림' },
+    { y: '1987', b: '6월 민주 항쟁', t: '호헌 조치 → 전국에서 시위 → 6·29 선언' },
+    { y: '1987', b: '대통령 직선제 개헌', t: '국민이 대통령을 직접 한 표로 뽑는다 · 지방 자치제 · 언론의 자유 · 인권 보호' },
+    { y: '오늘', b: '우리의 생활', t: '투표권 · 표현의 자유 · 집회와 시위 · 정부를 비판하고 지켜보는 국민' }
+  ];
+
+  var TODAY = {
+    lab: '오늘', title: '그래서 지금은? — 민주화가 바꾼 생활',
+    paras: [
+      '그래서 지금은 어떨까요? 18세가 되면 {{투표권}}이라는 {{참정권}}을 가져 대통령을 직접 뽑을 수 있어요. {{언론}}이 정부를 비판할 수 있고, 마음에 들지 않으면 {{집회}}를 열고 {{시위}}를 할 수 있어요. 동네 일은 {{지방 자치제}}로 주민이 직접 정하고, 생각을 말이나 글로 자유롭게 알리는 {{표현의 자유}}도 있어요.',
+      '물론 {{자유}}에는 {{책임}}이 따라요. 남을 해치거나 거짓말로 속이는 말은 자유가 아니지요. 의견이 다를 때는 싸우지 않고 {{대화}}로 풀고, {{다수결}}로 정하되 {{소수 의견}}도 귀 기울여요. 이것이 민주 {{시민}}의 태도예요.',
+      '초등학생인 우리도 아직 투표는 못 해도, 나라의 {{주권}}은 국민에게 있어요. 학교 회장 {{선거}}, 반 규칙 정하기, 내 의견 말하기…. 작은 일부터 민주 시민의 습관을 길러 보아요.'
+    ]
+  };
+
+  // ===== 고르기·빈칸 7문항 (장면별 1~2개 · 왜→선택→변화) =====
+  var OPT = ['①', '②', '③', '④', '⑤'];
+  var QS = [
+    {
+      id: 'q1', no: '1', scene: 1, type: 'choice', tag: '민주주의',
+      stem: '{{민주주의}}에 대한 설명으로 알맞지 않은 것은 무엇일까요?',
+      opts: [
+        '국민이 나라의 주인이 되는 정치 방식이다.',
+        '국민이 뽑은 사람들이 나라의 중요한 일을 정한다.',
+        '국민은 그 결과를 지켜보고, 잘못되면 바꿀 수 있다.',
+        '독재 정부는 국민의 말을 잘 듣고, 검열을 하지 않는다.',
+        '민주주의는 처음부터 저절로 있던 것이 아니다.'
+      ],
+      ans: 3,
+      why: '{{독재}} 정부는 국민의 말을 듣기보다 자기 뜻대로 나라를 움직였어요. {{검열}}로 신문·방송·노래 가사를 미리 살펴 막기도 했지요. ⑤처럼 민주주의는 처음부터 있던 게 아니라, 많은 사람의 노력으로 지켜 온 것이에요.'
+    },
+    {
+      id: 'q2', no: '2', scene: 2, type: 'choice', tag: '까닭 찾기',
+      stem: '1960년, 학생과 {{시민}}들이 “더는 못 참겠다!” 하고 거리로 나선 가장 큰 까닭은 무엇일까요?',
+      opts: [
+        '정부가 대통령을 직접 뽑지 못하게 막았기 때문에',
+        '3·15 부정 선거로 국민의 한 표가 거짓으로 바뀌었기 때문에',
+        '나라 살림이 너무 어려워서',
+        '광주에서 군인들이 시민들을 막았기 때문에',
+        '헌법이 대통령 직선제로 바뀌었기 때문에'
+      ],
+      ans: 1,
+      why: '1960년 3월 15일, 이승만 정부는 부정한 방법으로 대통령과 부통령을 뽑는 {{선거}}를 이겼어요. 이 소식에 {{분노}}한 학생과 시민이 4·19 혁명으로 일어났고, 결국 이승만 대통령은 물러났지요. ④는 1980년 5·18, ⑤는 1987년 6월 민주 항쟁 뒤의 일이에요.'
+    },
+    {
+      id: 'q3', no: '3', scene: 2, type: 'fill', tag: '빈칸',
+      stem: '1960년 4월 19일, {{부정 선거}}에 항의하며 학생과 시민이 일어나 이승만 대통령이 물러나게 한 사건을 4·19 (　　)이라고 해요. 빈칸에 알맞은 말을 쓰세요.',
+      bank: ['혁명', '항쟁', '계엄'], accept: ['혁명', '4·19혁명'],
+      why: '{{혁명}}은 국민이 힘을 모아 나라의 정치를 크게 바꾸는 일이에요. 1980년 광주에서 일어난 일은 {{5·18 민주화 운동}}, 1987년에 온 국민이 외친 일은 {{6월 민주 항쟁}}이라고 불러요.'
+    },
+    {
+      id: 'q4', no: '4', scene: 3, type: 'choice', tag: '까닭 찾기',
+      stem: '1980년 5월, 광주에서 학생과 시민이 거리로 나선 까닭으로 가장 가까운 것은 무엇일까요?',
+      opts: [
+        '새 정부가 전국에 계엄을 내리고 군대 힘으로 나라를 움직이려 해서',
+        '3·15 부정 선거가 다시 일어났기 때문에',
+        '대통령 직선제 개헌이 이루어졌다는 소식을 듣고',
+        '광주에 새 학교를 지어 달라고 요청하려고',
+        '회사원들이 월급을 올려 달라고 요구하려고'
+      ],
+      ans: 0,
+      why: '1980년 새 정부는 전국에 {{계엄}}을 내리고, 군대 일부가 힘을 빼앗아 새 {{정권}}을 세우려 했어요. 광주 시민들은 “{{비상계엄}}을 풀어라!” 하고 외치며 민주적인 정부를 세우자고 나섰지요.'
+    },
+    {
+      id: 'q5', no: '5', scene: 3, type: 'choice', tag: '남긴 뜻',
+      stem: '{{5·18 민주화 운동}}에 대한 설명으로 알맞은 것은 무엇일까요?',
+      opts: [
+        '그 자리에서 정부를 바로 바꾸는 데 성공했다.',
+        '군인들이 광주 시민을 돕기 위해 거리로 나섰다.',
+        '그 자리에서 정부를 바꾸지는 못했지만, “민주주의는 국민이 지킨다”는 뜻을 온 나라에 보여 주었다.',
+        '광주에서만 일어났고, 뒤에 이어진 민주화에는 아무런 힘이 되지 못했다.',
+        '비상계엄이 모두 풀린 뒤에 일어났다.'
+      ],
+      ans: 2,
+      why: '5·18 민주화 운동은 그 자리에서 정부를 바꾸지는 못했어요. 하지만 광주 시민들은 서로 돕고 끝까지 곁을 지키며 “민주주의는 국민이 지킨다”는 뜻을 온 나라에 보여 주었어요. 군인들은 시위를 {{진압}}하고 {{언론}}도 통제했지요.'
+    },
+    {
+      id: 'q6', no: '6', scene: 4, type: 'choice', tag: '인과 연결',
+      stem: '‘까닭 → 사람들의 선택 → 바뀐 것’을 바르게 이은 것은 무엇일까요?',
+      opts: [
+        '호헌 조치(직선제 개헌 거부) → 6월 민주 항쟁 → 6·29 선언과 대통령 직선제 개헌',
+        '5·18 민주화 운동 → 3·15 부정 선거 → 이승만 대통령 퇴진',
+        '4·19 혁명 → 대통령 직선제 개헌 → 6월 민주 항쟁',
+        '3·15 부정 선거 → 대통령 직선제 개헌 → 이승만 대통령 퇴진',
+        '대통령 직선제 개헌 → 호헌 조치 → 6월 민주 항쟁'
+      ],
+      ans: 0,
+      why: '1987년 정부는 대통령 {{직선제}} {{개헌}}을 하지 않겠다고 막았어요({{호헌 조치}}). 이에 전국의 학생과 시민이 {{6월 민주 항쟁}}으로 “대통령 직선제 개헌!”을 외쳤고, 정부는 {{6·29 선언}}으로 받아들였어요. 그해 가을 {{헌법}}이 바뀌었지요.'
+    },
+    {
+      id: 'q7', no: '7', scene: 4, type: 'fill', tag: '빈칸',
+      stem: '1987년 {{6월 민주 항쟁}} 뒤, 국민이 대통령을 직접 한 표로 뽑는 (　　) 제도가 시작되었어요. 빈칸에 알맞은 말을 쓰세요.',
+      bank: ['직선제', '간선제', '계엄'], accept: ['직선제', '대통령직선제'],
+      why: '국민이 직접 한 표를 던져 대통령을 뽑는 제도를 {{직선제}}라고 해요. 대표가 대신 뽑으면 {{간선제}}예요. 1987년 {{6·29 선언}}과 {{개헌}}으로 직선제가 시작되어, 그해 12월부터 국민이 직접 대통령을 뽑았어요.'
+    }
+  ];
+
+  // ===== 짧은 '왜?' 생각 쓰기 2문항 (장면 2·3 아래 · 펜 전용) =====
+  var WHYS = [
+    {
+      id: 'w1', scene: 2,
+      q: '1960년 4월 19일, 경찰이 총을 쏠 수도 있었는데 학생과 시민들은 왜 그래도 거리로 나왔을까?',
+      hint: '3·15 {{부정 선거}}로 국민의 한 표가 거짓으로 바뀐 것을 보고, “지금 가만히 있으면 국민의 뜻이 영영 사라진다”고 생각했기 때문이에요.'
+    },
+    {
+      id: 'w2', scene: 3,
+      q: '1980년 5월, 광주 시민들은 계엄과 군인들의 막음 속에서도 왜 거리로 나섰을까?',
+      hint: '{{비상계엄}}으로 국민이 말할 자유와 나라를 뽑을 권리가 군대 힘에 눌리는 것을 보고, “민주주의는 국민이 지킨다”고 생각해서 나섰어요.'
+    }
+  ];
+
+  // ===== 상태 & 저장(localStorage 'his-ajin-6-1-v2-test' 완전 분리) =====
+  var PEN_KEYS = ['thin', 'normal', 'thick'];
+  var PEN_SIZES = { thin: 0.6, normal: 1, thick: 1.45 };
+  var PEN_SIZE_LABEL = { thin: '가늘게', normal: '보통', thick: '굵게' };
+  var PAD_IDS = ['w1', 'w2', 'essay'];
+
+  function defaultState() {
+    var d = { v: 2, penSize: 'normal', q: {}, strokes: { w1: [], w2: [], essay: [] }, selfchk: [false, false, false] };
+    QS.forEach(function (q) {
+      d.q[q.id] = { ans: q.type === 'choice' ? null : '', firstOk: null, firstAns: null, lastOk: null, lastAns: null, tries: 0, retry: false };
+    });
+    return d;
+  }
+  function loadState() {
+    var d = defaultState(), s = null;
+    try { s = JSON.parse(localStorage.getItem(LSK) || 'null'); } catch (e) {}
+    if (!s || typeof s !== 'object') return d;
+    if (PEN_KEYS.indexOf(s.penSize) >= 0) d.penSize = s.penSize;
+    QS.forEach(function (q) {
+      var src = s.q && s.q[q.id];
+      if (!src || typeof src !== 'object') return;
+      var rec = d.q[q.id];
+      if (q.type === 'choice') { if (typeof src.ans === 'number' && src.ans >= 0 && src.ans < q.opts.length) rec.ans = src.ans; }
+      else if (q.type === 'fill') { if (typeof src.ans === 'string') rec.ans = src.ans.slice(0, 40); }
+      rec.firstOk = (src.firstOk === true || src.firstOk === false) ? src.firstOk : null;
+      rec.firstAns = (rec.firstOk === null) ? null : src.firstAns;
+      rec.lastOk = (src.lastOk === true || src.lastOk === false) ? src.lastOk : null;
+      rec.lastAns = (rec.lastOk === null) ? null : src.lastAns;
+      rec.tries = (typeof src.tries === 'number' && src.tries >= 0) ? src.tries : 0;
+      rec.retry = !!src.retry;
+    });
+    PAD_IDS.forEach(function (id) {
+      if (s.strokes && Array.isArray(s.strokes[id])) {
+        d.strokes[id] = s.strokes[id].filter(function (st) { return st && st.kind === 'pen' && Array.isArray(st.pts) && st.pts.length; });
+      }
+    });
+    if (Array.isArray(s.selfchk)) for (var i = 0; i < 3; i++) d.selfchk[i] = !!s.selfchk[i];
+    return d;
+  }
+  var ST = loadState();
+  function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} }
+  function qrec(id) { return ST.q[id]; }
+  function strokesOf(id) { return ST.strokes[id] || []; }
+
+  // ===== 어휘 팝오버 =====
+  var vpop = document.getElementById('vpop'), vpopFor = null;
+  function hideVocab() {
+    if (vpop) vpop.classList.remove('open');
+    document.querySelectorAll('.vw.on').forEach(function (b) { b.classList.remove('on'); });
+    vpopFor = null;
+  }
+  function positionPop(btn) {
+    var r = btn.getBoundingClientRect(), pr = vpop.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var left = r.left + r.width / 2 - pr.width / 2;
+    left = Math.max(8, Math.min(vw - pr.width - 8, left));
+    var top = r.bottom + 10;
+    if (top + pr.height > vh - 8) {
+      top = r.top - pr.height - 10;
+      if (top < 8) top = Math.max(8, Math.min(vh - pr.height - 8, r.bottom + 10));
+    }
+    vpop.style.left = Math.round(left) + 'px';
+    vpop.style.top = Math.round(top) + 'px';
+  }
+  function showVocab(btn) {
+    var key = btn.getAttribute('data-w'), d = VOCAB[key];
+    if (!d) return;
+    if (vpopFor === btn && vpop.classList.contains('open')) { hideVocab(); return; }
+    hideVocab();
+    document.getElementById('vpopTerm').textContent = key;
+    document.getElementById('vpopMean').textContent = d.w;
+    document.getElementById('vpopEx').innerHTML = '<b>예)</b>' + esc(d.ex);
+    vpop.classList.add('open');
+    btn.classList.add('on');
+    vpopFor = btn;
+    positionPop(btn);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var vw = (t && t.closest) ? t.closest('.vw') : null;
+    if (vw) { e.preventDefault(); showVocab(vw); return; }
+    if (vpop.classList.contains('open') && !(t && t.closest && t.closest('.vpop'))) hideVocab();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideVocab(); });
+  document.getElementById('vpopX').addEventListener('click', function (e) { e.stopPropagation(); hideVocab(); });
+  vpop.addEventListener('click', function (e) { e.stopPropagation(); });
+  window.addEventListener('scroll', hideVocab, { passive: true });
+  window.addEventListener('resize', hideVocab);
+
+  // ===== 어휘장 =====
+  function renderGlossary() {
+    document.getElementById('gcnt').textContent = VCOUNT + '개 단어 · 누르면 쉬운 뜻이 떠요';
+    var h = '';
+    VKEYS.forEach(function (k) {
+      h += '<div class="grow"><button type="button" class="vw gterm" data-w="' + escAttr(k) + '">' + esc(k) + '</button><span class="gdef">' + esc(VOCAB[k].w) + '</span></div>';
+    });
+    document.getElementById('glist').innerHTML = h;
+  }
+
+  // ===== 고르기·빈칸 =====
+  function hasAns(q, ans) {
+    if (q.type === 'choice') return typeof ans === 'number';
+    if (q.type === 'fill') return String(ans || '').trim().length > 0;
+    return false;
+  }
+  function checkDisabled(q) {
+    var r = qrec(q.id);
+    if (r.firstOk !== null && !r.retry) return true;
+    return !hasAns(q, r.ans);
+  }
+  function ansStr(q) {
+    if (q.type === 'choice') return OPT[q.ans] + ' ' + q.opts[q.ans];
+    if (q.type === 'fill') return '“' + q.accept[0] + '”';
+    return '';
+  }
+  function badgeHtml(q) {
+    var r = qrec(q.id);
+    if (r.firstOk === null) return '<span class="qm none">아직 안 풂</span>';
+    if (r.firstOk === true) return '<span class="qm o">✓ 정답</span>';
+    if (r.retry) return '<span class="qm none">🔄 다시 푸는 중</span>';
+    if (r.lastOk === true) return '<span class="qm o">🎉 다시 풀기 성공</span>';
+    return '<span class="qm x">✗ 오답</span>';
+  }
+  function fbHtml(q) {
+    var r = qrec(q.id);
+    if (r.firstOk === null) return '';
+    if (r.firstOk === true) return '<div class="fb right"><span class="fh">⭕ 맞았어요!</span>' + vhtml(q.why) + '</div>';
+    if (r.retry) {
+      if (r.lastOk === null) return '<div class="fb note"><span class="fh">🔄 다시 풀어 보는 중</span>보기에서 답을 다시 고르고 <b>✅ 확인</b>을 눌러 보세요. 맞힘 기록은 처음 푼 것만 들어가요.</div>';
+      if (r.lastOk === false) return '<div class="fb wrong"><span class="fh">❌ 아직 아쉬워요! 정답은 ' + esc(ansStr(q)) + '</span>' + vhtml(q.why) + '</div>';
+      return '';
+    }
+    if (r.lastOk === true) return '<div class="fb right"><span class="fh">🎉 다시 풀기 성공! 이제 이해했어요.</span>처음 푼 기록은 오답이지만, 이제는 알겠지요?<br>' + vhtml(q.why) + '</div>';
+    return '<div class="fb wrong"><span class="fh">❌ 아쉬워요! 정답은 ' + esc(ansStr(q)) + '</span>' + vhtml(q.why)
+      + '<div class="retryrow"><button type="button" class="btn gray retry" data-q="' + q.id + '">🔄 다시 풀어 보기</button><span class="rnote">맞힘 기록은 처음 푼 것만 들어가요</span></div></div>';
+  }
+  function qCardInner(q) {
+    var r = qrec(q.id);
+    var locked = (r.firstOk !== null && !r.retry);
+    var h = '<div class="qhead"><span class="qno">' + q.no + '</span><span class="qtag' + (q.type === 'fill' ? ' fill' : '') + '">' + (q.type === 'fill' ? '빈칸' : '고르기') + '</span>' + badgeHtml(q) + '</div>';
+    h += '<div class="q">' + vhtml(q.stem) + '</div>';
+    if (q.type === 'choice') {
+      h += '<div class="opts">';
+      q.opts.forEach(function (t, i) {
+        var sel = r.ans === i;
+        var cls = 'opt' + (sel ? ' sel' : '');
+        var showMark = (r.firstOk !== null && !r.retry);
+        if (showMark) {
+          if (i === q.ans) cls += ' ans';
+          else if (i === r.firstAns) cls += ' bad';
+        }
+        h += '<button type="button" class="' + cls + '" data-opt="' + q.id + '" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>'
+          + '<span class="oc">' + OPT[i] + '</span><span class="ot">' + esc(t) + '</span>';
+        if (showMark && i === q.ans) h += '<span class="obadge okb">정답</span>';
+        else if (showMark && i === r.firstAns) h += '<span class="obadge nob">내 답</span>';
+        h += '</button>';
+      });
+      h += '</div>';
+    } else if (q.type === 'fill') {
+      var showM = (r.firstOk !== null && !r.retry);
+      var icls = 'fill' + (showM ? (r.firstOk === true ? ' ok' : ' bad') : '');
+      h += '<div class="typed"><input class="' + icls + '" id="fill_' + q.id + '" type="text" value="' + escAttr(r.ans || '') + '" placeholder="여기에 써요" autocomplete="off" autocapitalize="off" spellcheck="false"' + (locked ? ' readonly' : '') + '>'
+        + '<button type="button" class="btn chk" data-q="' + q.id + '"' + (checkDisabled(q) ? ' disabled' : '') + '>' + (r.retry ? '✅ 다시 확인' : '✅ 확인') + '</button></div>';
+      h += '<div class="bank"><span>보기:</span>';
+      q.bank.forEach(function (b) {
+        h += '<button type="button" class="bankb" data-word="' + escAttr(b) + '"' + (locked ? ' disabled' : '') + '>' + esc(b) + '</button>';
+      });
+      h += '<span class="rnote">보기 단어를 눌러도 채워져요</span></div>';
+    }
+    if (q.type === 'choice') {
+      var hint = '';
+      if (!hasAns(q, r.ans) && !locked) hint = '보기를 하나 고르세요.';
+      h += '<div class="retryrow"><button type="button" class="btn chk" data-q="' + q.id + '"' + (checkDisabled(q) ? ' disabled' : '') + '>' + (r.retry ? '✅ 다시 확인' : '✅ 확인') + '</button>'
+        + (hint ? '<span class="rnote">' + hint + '</span>' : '') + '</div>';
+    }
+    h += fbHtml(q);
+    return h;
+  }
+  function refreshQ(id) {
+    var el = document.getElementById('q_' + id);
+    var q = qById(id);
+    if (!el || !q) return;
+    el.innerHTML = qCardInner(q);
+    bindQ(q);
+  }
+  function qById(id) { for (var i = 0; i < QS.length; i++) if (QS[i].id === id) return QS[i]; return null; }
+  function selectOption(id, i) {
+    var q = qById(id), r = qrec(id);
+    if (!q || (r.firstOk !== null && !r.retry)) return;
+    r.ans = i;
+    if (r.retry) r.lastOk = null;
+    save(); refreshQ(id); updateTop();
+  }
+  function normFill(x) { return String(x || '').replace(/\s+/g, '').replace(/[."'“”‘’]/g, ''); }
+  function gradeQ(id) {
+    var q = qById(id), r = qrec(id);
+    if (!q || !hasAns(q, r.ans)) return;
+    if (r.firstOk !== null && !r.retry) return;
+    var ok = false;
+    if (q.type === 'choice') ok = r.ans === q.ans;
+    else if (q.type === 'fill') ok = q.accept.some(function (a) { return normFill(a) === normFill(r.ans); });
+    if (r.firstOk === null) {
+      r.firstOk = ok; r.firstAns = r.ans; r.lastOk = ok; r.lastAns = r.ans; r.tries = 1; r.retry = false;
+    } else if (r.retry) {
+      r.tries = (r.tries || 1) + 1; r.lastOk = ok; r.lastAns = r.ans;
+      if (ok) r.retry = false;
+    }
+    save(); refreshQ(id); updateTop();
+  }
+  function retryQ(id) {
+    var q = qById(id), r = qrec(id);
+    if (!q || r.firstOk === null) return;
+    r.retry = true; r.lastOk = null; r.lastAns = null;
+    r.ans = (q.type === 'choice') ? null : '';
+    save(); refreshQ(id); updateTop();
+  }
+  function onFillInput(id, inp) {
+    var q = qById(id), r = qrec(id);
+    if (!q || !r) return;
+    r.ans = inp.value;
+    if (r.retry) r.lastOk = null;
+    save();
+    var cb = document.querySelector('#q_' + id + ' .chk');
+    if (cb) cb.disabled = checkDisabled(q);
+  }
+  function bindQ(q) {
+    var el = document.getElementById('q_' + q.id);
+    if (!el) return;
+    el.querySelectorAll('.opt').forEach(function (b) {
+      b.onclick = function () { selectOption(q.id, parseInt(b.getAttribute('data-i'), 10)); };
+    });
+    el.querySelectorAll('.chk').forEach(function (b) {
+      b.onclick = function () { gradeQ(q.id); };
+    });
+    el.querySelectorAll('.retry').forEach(function (b) {
+      b.onclick = function () { retryQ(q.id); };
+    });
+    el.querySelectorAll('.bankb').forEach(function (b) {
+      b.onclick = function () {
+        var inp = document.getElementById('fill_' + q.id);
+        if (!inp || inp.readOnly) return;
+        inp.value = b.getAttribute('data-word');
+        onFillInput(q.id, inp);
+      };
+    });
+    var inp = document.getElementById('fill_' + q.id);
+    if (inp) {
+      inp.addEventListener('input', function () { onFillInput(q.id, inp); });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); if (!checkDisabled(q)) gradeQ(q.id); }
+      });
+    }
+  }
+
+  // ===== 펜 필기(study-pad 1e7b59b 패턴 · pointerType === 'pen' 전용) =====
+  var MODE = 'pen';
+  var RULE_STEP = 40;
+  var ERASE_R = 14;
+  var UNDO = {};
+  var PADS = {};
+  function inPenPad(t) { if (t && t.nodeType !== 1) t = t.parentNode; return !!(t && t.closest && t.closest('.penwrap')); }
+  document.addEventListener('touchstart', function (e) { if (inPenPad(e.target)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', function (e) { if (inPenPad(e.target)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('selectstart', function (e) { if (inPenPad(e.target)) e.preventDefault(); });
+  function penSizeMul() { return PEN_SIZES[ST.penSize] || 1; }
+  function padBaseW(canvas) { var v = canvas && canvas.dataset ? parseFloat(canvas.dataset.penw) : NaN; return isFinite(v) && v > 0 ? v : 0.0108; }
+  function penSizeChipsHtml() {
+    var h = '<span class="psize" role="group" aria-label="펜 굵기">';
+    PEN_KEYS.forEach(function (k) {
+      var on = ST.penSize === k;
+      h += '<button type="button" class="psb' + (on ? ' on' : '') + '" data-psize="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="펜 굵기 ' + PEN_SIZE_LABEL[k] + '"><i class="psdot"></i>' + PEN_SIZE_LABEL[k] + '</button>';
+    });
+    return h + '</span>';
+  }
+  function syncPenSizeUI() {
+    document.querySelectorAll('.psize [data-psize]').forEach(function (b) {
+      var on = b.getAttribute('data-psize') === ST.penSize;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function syncMode() {
+    document.querySelectorAll('.pentools [data-act="pen"]').forEach(function (b) { b.classList.toggle('on', MODE === 'pen'); });
+    document.querySelectorAll('.pentools [data-act="erase"]').forEach(function (b) { b.classList.toggle('on', MODE === 'erase'); });
+  }
+  function pentoolsHtml(id) {
+    return '<div class="pentools" data-tools="' + id + '">'
+      + '<button type="button" data-act="pen" data-pad="' + id + '">✏️ 펜</button>'
+      + '<button type="button" data-act="erase" data-pad="' + id + '">🧽 지우개</button>'
+      + '<button type="button" data-act="undo" data-pad="' + id + '">↶ 되돌리기</button>'
+      + '<button type="button" data-act="clear" data-pad="' + id + '">전체 지우기</button>'
+      + penSizeChipsHtml()
+      + '<span class="pstat" id="stat_' + id + '"></span></div>';
+  }
+  function hasActivePen() { return Object.keys(PADS).some(function (id) { return PADS[id] && PADS[id].pid !== null; }); }
+  function finishPens(pointerId) {
+    Object.keys(PADS).forEach(function (id) {
+      var p = PADS[id];
+      if (!p || !p.finishPen) return;
+      if (pointerId === undefined || p.pid === pointerId) p.finishPen();
+    });
+  }
+  window.addEventListener('pointerup', function (e) { if (e.pointerType === 'pen') finishPens(e.pointerId); });
+  window.addEventListener('pointercancel', function (e) { if (e.pointerType === 'pen') finishPens(e.pointerId); });
+  window.addEventListener('blur', function () { finishPens(); });
+  window.addEventListener('pagehide', function () { finishPens(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) finishPens(); });
+
+  function clamp01(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
+  function segDist(px, py, ax, ay, bx, by) {
+    var dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+    var t = len ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len)) : 0;
+    var cx = ax + t * dx, cy = ay + t * dy;
+    return Math.sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+  }
+  function padPos(e, r) {
+    var h = r.height || 1;
+    var u = clamp01((e.clientX - r.left) / h, 0, (r.width || h) / h);
+    var v = clamp01((e.clientY - r.top) / h, 0, 1);
+    var p = (e.pointerType === 'pen' && e.pressure > 0) ? Math.min(1, e.pressure) : 0.5;
+    return { u: Math.round(u * 10000) / 10000, v: Math.round(v * 10000) / 10000, p: Math.round(p * 100) / 100 };
+  }
+  function strokeK(s, W, H) { return Math.min(H, W / (s.ar || (W / H || 1))); }
+  function paintInk(ctx, strokes, W, H) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    strokes.forEach(function (s) {
+      var k = strokeK(s, W, H), col = s.color || '#111111';
+      ctx.strokeStyle = col; ctx.fillStyle = col;
+      var pts = s.pts, w0 = (s.w || 0.01) * (s.sw || 1);
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0].u * k, pts[0].v * k, Math.max(1.1, w0 * k * (0.6 + (pts[0].p || 0.5)) / 2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i];
+        ctx.lineWidth = Math.max(1.1, w0 * k * (0.6 + (b.p || 0.5)));
+        ctx.beginPath();
+        ctx.moveTo(a.u * k, a.v * k);
+        ctx.lineTo(b.u * k + 0.01, b.v * k);
+        ctx.stroke();
+      }
+    });
+  }
+  function initPad(id) {
+    var canvas = document.getElementById('cv_' + id);
+    if (!canvas) return;
+    if (!ST.strokes[id]) ST.strokes[id] = [];
+    if (canvas._penPad) { PADS[id] = canvas._penPad; return; }
+    var pad = { id: id, canvas: canvas, cw: 0, ch: 0, dpr: 1, pid: null, erasing: false, eraseChanged: false };
+    canvas._penPad = pad;
+    PADS[id] = pad;
+
+    pad.redraw = function () {
+      if (!canvas.width || !canvas.height) return;
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(pad.dpr, 0, 0, pad.dpr, 0, 0);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.cw, pad.ch);
+      ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 1;
+      var step = canvas.dataset.rulestep ? parseFloat(canvas.dataset.rulestep) : RULE_STEP;
+      for (var li = 1; ; li++) {
+        var y = Math.round(step * li);
+        if (y >= pad.ch - 8) break;
+        ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(pad.cw, y + 0.5); ctx.stroke();
+      }
+      var sts = strokesOf(id);
+      if (!sts.length) {
+        ctx.fillStyle = '#b9c2d0';
+        ctx.font = '700 15px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(canvas.dataset.ph || '여기에 펜으로 써 보세요', pad.cw / 2, Math.min(pad.ch / 2, 74));
+        ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+      }
+      paintInk(ctx, sts, pad.cw, pad.ch);
+    };
+    pad.resize = function () {
+      var r = canvas.getBoundingClientRect();
+      pad.cw = Math.max(1, Math.round(r.width)); pad.ch = Math.max(1, Math.round(r.height));
+      pad.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var pw = Math.round(pad.cw * pad.dpr), ph = Math.round(pad.ch * pad.dpr);
+      if (canvas.width !== pw) canvas.width = pw;
+      if (canvas.height !== ph) canvas.height = ph;
+      pad.redraw();
+    };
+    pad.resize();
+
+    function pos(e) { return padPos(e, canvas.getBoundingClientRect()); }
+    function snap() { var hh = UNDO[id] = UNDO[id] || []; hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift(); }
+    function eraseAt(p) {
+      var r = canvas.getBoundingClientRect(), W = r.width || 1, H = r.height || 1;
+      var keep = ST.strokes[id].filter(function (s) {
+        var k = strokeK(s, W, H), px = p.u * k, py = p.v * k, pts = s.pts || [];
+        for (var i = 0; i < pts.length; i++) {
+          var a = pts[Math.max(0, i - 1)], b = pts[i];
+          if (segDist(px, py, a.u * k, a.v * k, b.u * k, b.v * k) <= ERASE_R) return false;
+        }
+        return true;
+      });
+      if (keep.length !== ST.strokes[id].length) { ST.strokes[id] = keep; pad.eraseChanged = true; }
+    }
+
+    canvas.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'pen') return; // 펜만 글씨 — 손가락·마우스는 그리지도, 상태를 건드리지도 않는다
+      e.preventDefault();
+      if (pad.pid !== null) finishPen();
+      pad.pid = e.pointerId;
+      try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+      var p = pos(e), r = canvas.getBoundingClientRect();
+      if (MODE === 'erase') {
+        pad.erasing = true; pad.eraseChanged = false;
+        snap(); eraseAt(p); pad.redraw();
+      } else {
+        snap();
+        ST.strokes[id].push({ kind: 'pen', color: '#111111', w: padBaseW(canvas), sw: penSizeMul(), ar: (r.width || 1) / (r.height || 1), pts: [p] });
+        pad.redraw();
+      }
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'pen' || e.pointerId !== pad.pid) return;
+      e.preventDefault();
+      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      if (!evs || !evs.length) evs = [e];
+      if (pad.erasing) {
+        evs.forEach(function (ev) { eraseAt(pos(ev)); });
+        pad.redraw();
+      } else if (ST.strokes[id].length) {
+        var curS = ST.strokes[id][ST.strokes[id].length - 1];
+        evs.forEach(function (ev) { curS.pts.push(pos(ev)); });
+        pad.redraw();
+      }
+    });
+
+    function finishPen() {
+      if (pad.pid === null) return;
+      if (pad.erasing) {
+        if (!pad.eraseChanged) { var hh = UNDO[id]; if (hh && hh.length) hh.pop(); }
+        else save();
+      } else save();
+      pad.pid = null; pad.erasing = false; pad.eraseChanged = false;
+      updatePadUI(id); updateTop();
+    }
+    pad.finishPen = finishPen;
+    function end(e) {
+      if (e.pointerType !== 'pen' || e.pointerId !== pad.pid) return;
+      finishPen();
+    }
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('lostpointercapture', end);
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  var RPT = null;
+  function padResizeAll() {
+    Object.keys(PADS).forEach(function (id) { var p = PADS[id]; if (p && p.canvas && p.canvas.isConnected) p.resize(); });
+  }
+  window.addEventListener('resize', function () { clearTimeout(RPT); RPT = setTimeout(padResizeAll, 150); });
+  window.addEventListener('orientationchange', function () { setTimeout(padResizeAll, 250); });
+
+  function padBadgeHtml(id, n) {
+    if (id === 'essay') return n ? '✍️ 썼어요' : '아직 안 씀';
+    return n ? '✍️ 썼어요' : '아직 안 씀';
+  }
+  function updatePadUI(id) {
+    var n = strokesOf(id).length;
+    var st = document.getElementById('stat_' + id);
+    if (st) st.textContent = n ? ('✍️ ' + n + '획 썼어요') : '아직 안 씀';
+    var b = document.getElementById('wbadge_' + id);
+    if (b) {
+      b.className = 'qm ' + (n ? 'o' : 'none');
+      b.textContent = padBadgeHtml(id, n);
+    }
+    var eb = document.getElementById('essbadge');
+    if (id === 'essay' && eb) {
+      eb.className = 'qm ' + (n ? 'o' : 'none');
+      eb.textContent = n ? '✍️ 작성 완료' : '아직 안 씀';
+    }
+  }
+  function setPenSize(v) {
+    if (!PEN_SIZES[v]) return;
+    ST.penSize = v; save(); syncPenSizeUI();
+  }
+  function onTool(act, id) {
+    if (act === 'pen') { MODE = 'pen'; syncMode(); }
+    else if (act === 'erase') { MODE = 'erase'; syncMode(); }
+    else if (act === 'undo') {
+      var st = UNDO[id]; if (!st || !st.length) return;
+      ST.strokes[id] = st.pop().slice(); save();
+      var pd = PADS[id]; if (pd) pd.redraw();
+      updatePadUI(id); updateTop();
+    } else if (act === 'clear') {
+      if (!strokesOf(id).length) return;
+      if (!confirm('이 칸을 전부 지울까요?')) return;
+      var hh = UNDO[id] = UNDO[id] || []; hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift();
+      ST.strokes[id] = []; save();
+      var pd2 = PADS[id]; if (pd2) pd2.redraw();
+      updatePadUI(id); updateTop();
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    var tb = t.closest('.pentools [data-act]');
+    if (tb) { onTool(tb.getAttribute('data-act'), tb.getAttribute('data-pad')); return; }
+    var pb = t.closest('.psize [data-psize]');
+    if (pb) { e.preventDefault(); setPenSize(pb.getAttribute('data-psize')); }
+  });
+
+  // ===== 논술 3단계 카드 · 자가 체크 =====
+  function selfCount() { var n = 0; for (var i = 0; i < 3; i++) if (ST.selfchk[i]) n++; return n; }
+  function renderSelfChk() {
+    var labels = [
+      ['① 이야기 속 선택', '누가 어떤 선택을 했는지 썼어요'],
+      ['② 지금의 나', '그 덕분에 지금 내가 누리는 걸 썼어요'],
+      ['③ 우리 사회', '앞으로 지켜야 할 것(아쉬운 점)을 썼어요']
+    ];
+    var h = '';
+    for (var i = 0; i < 3; i++) {
+      var on = !!ST.selfchk[i];
+      h += '<button type="button" class="sck' + (on ? ' on' : '') + '" data-si="' + i + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">'
+        + '<span class="lamp">✓</span><span class="cktxt"><span class="cklab">' + labels[i][0] + '</span><span class="ckt">' + labels[i][1] + '</span></span></button>';
+    }
+    var box = document.getElementById('selfchk');
+    if (box) {
+      box.innerHTML = h;
+      box.querySelectorAll('.sck').forEach(function (b) {
+        b.onclick = function () {
+          var i = parseInt(b.getAttribute('data-si'), 10);
+          ST.selfchk[i] = !ST.selfchk[i];
+          save(); renderSelfChk(); updateTop();
+        };
+      });
+    }
+    var n = selfCount(), st = document.getElementById('essStat');
+    if (st) {
+      if (n === 0) { st.className = 'essstat'; st.textContent = '0/3 · 아직'; }
+      else if (n === 1) { st.className = 'essstat mid'; st.textContent = '1/3 · 한 칸 더!'; }
+      else if (n === 2) { st.className = 'essstat ok'; st.textContent = '2/3 · 🎉 통과 가능!'; }
+      else { st.className = 'essstat full'; st.textContent = '3/3 · 🌟 완벽해요!'; }
+    }
+  }
+
+  function whyCardHtml(w) {
+    return '<div class="qitem whyitem" id="q_' + w.id + '">'
+      + '<div class="qhead"><span class="qno why">왜</span><span class="qtag why">왜? 생각 쓰기</span><span class="qm none" id="wbadge_' + w.id + '">아직 안 씀</span></div>'
+      + '<div class="q">' + vhtml(w.q) + '</div>'
+      + '<div class="whysub">한두 문장이면 충분해요 · 내 말로 써 봐요</div>'
+      + '<details class="hintbox"><summary>💡 막히면 보기: 힌트 한 줄</summary><div class="hintbody">' + vhtml(w.hint) + '</div></details>'
+      + '<div class="penwrap mid"><canvas id="cv_' + w.id + '" data-rulestep="40" data-penw="0.0108" data-ph="여기에 펜으로 한두 문장 써 보세요" role="img" aria-label="왜? 생각 쓰기 필기칸"></canvas></div>'
+      + pentoolsHtml(w.id)
+      + '<div class="penhint">애플펜슬(펜)로만 써져요 · 손가락으로는 칸 바깥을 잡고 위아래로 스크롤해요</div>'
+      + '</div>';
+  }
+
+  function essayCardHtml() {
+    var prompt = '1960년 {{4·19 혁명}}, 1980년 {{5·18 민주화 운동}}, 1987년 {{6월 민주 항쟁}} — 이야기 속 사람들은 “가만히 있지 않고 나서는” 선택을 했어요. 이 중 <b>한 장면</b>을 골라, ① 누가 어떤 선택을 했는지 → ② 그 선택 덕분에 지금의 내가 누리는 것 → ③ 앞으로 우리가 지켜야 할 것(또는 아쉬운 점)을 <b>3문장 이상</b>으로 이어서 써 보세요.';
+    return '<section class="card essay-card" id="essayCard">'
+      + '<div class="eyebrow"><span class="star-chip">★ 가장 중요!</span><h2 class="essttl">마지막 3점 연결 논술</h2><span class="passchip" id="passChip">🏅 3점 중 2점 이상 통과</span></div>'
+      + '<div class="eprompt"><span class="must">3문장 이상</span>' + vhtml(prompt) + '</div>'
+      + '<div class="steps" id="essaySteps">'
+      +   '<div class="step s1"><div class="stop"><span class="sno">1</span><span class="sname">이야기 속 선택</span><span class="spts">+1점</span></div><div class="sdesc">4·19 / 5·18 / 6월 중 <b>누가, 어떤 선택을 했는지</b> 한 문장으로!</div></div>'
+      +   '<div class="step s2"><div class="stop"><span class="sno">2</span><span class="sname">지금의 나</span><span class="spts">+1점</span></div><div class="sdesc">그 선택 덕분에 <b>지금 내가 누리는 것</b> 하나를 내 말로!</div></div>'
+      +   '<div class="step s3"><div class="stop"><span class="sno">3</span><span class="sname">우리 사회</span><span class="spts">+1점</span></div><div class="sdesc">앞으로 <b>우리가 지켜야 할 것</b>(또는 아쉬운 점)을 한 문장으로!</div></div>'
+      + '</div>'
+      + '<details class="exdetails" id="exDetails"><summary>짧은 예시 보기 <span class="exwarn">따라 쓰기 X · 느낌만!</span></summary>'
+      +   '<div class="exbody">'
+      +     '<div class="exline ex1"><span class="exnum">①</span><span>1987년 6월, 회사원도 버스 기사도 아이 손을 잡은 부모도 “대통령 직선제 개헌!”을 외치며 거리로 나섰어.</span></div>'
+      +     '<div class="exline ex2"><span class="exnum">②</span><span>그 선택 덕분에 나는 18세가 되면 대통령을 내 한 표로 직접 뽑을 수 있어.</span></div>'
+      +     '<div class="exline ex3"><span class="exnum">③</span><span>나는 앞으로 선거 때마다 후보를 꼼꼼히 살펴 꼭 투표하고, 친구들에게도 투표의 소중함을 알려야 한다고 생각해.</span></div>'
+      +     '<div class="exnote">이건 느낌만 보는 예시야. 다른 장면을 골라도 되고, 꼭 내 말로 써!</div>'
+      +   '</div>'
+      + '</details>'
+      + '<div class="selfhead"><b>✅ 쓰기 전에 스스로 체크</b><small>다 썼으면 눌러서 초록 불 켜기</small><span class="essstat" id="essStat">0/3 · 아직</span></div>'
+      + '<div class="sck3" id="selfchk"></div>'
+      + '<div class="penwrap tall"><canvas id="cv_essay" data-rulestep="36.4" data-penw="0.0076" data-ph="여기에 펜으로 3문장 이상 써 보세요" role="img" aria-label="마지막 3점 연결 논술 답안 칸"></canvas></div>'
+      + pentoolsHtml('essay')
+      + '<div class="penhint">애플펜슬(펜)로만 써져요 · 손가락으로는 칸 바깥을 잡고 위아래로 스크롤해요</div>'
+      + '</section>';
+  }
+
+  function timelineHtml() {
+    var h = '<div class="tlbox" id="timeline"><div class="tlh">🕰️ 한눈에 보는 흐름 · 까닭 → 선택 → 바뀐 것</div>';
+    TIMELINE.forEach(function (r) {
+      h += '<div class="tlrow"><span class="tly">' + esc(r.y) + '</span><div class="tlc"><b>' + esc(r.b) + '</b><span>' + esc(r.t) + '</span></div></div>';
+    });
+    return h + '</div>';
+  }
+  function todayHtml() {
+    var h = '<section class="card" id="today"><div class="sclab">' + esc(TODAY.lab) + '</div><h2 class="scttl">' + esc(TODAY.title) + '</h2><div class="story">';
+    TODAY.paras.forEach(function (p) { h += '<p>' + vhtml(p) + '</p>'; });
+    return h + '</div></section>';
+  }
+
+  // ===== 전체 렌더 =====
+  function updateTop() {
+    var doneQ = 0, okQ = 0;
+    QS.forEach(function (q) { var r = qrec(q.id); if (r.firstOk !== null) doneQ++; if (r.firstOk === true) okQ++; });
+    var doneW = WHYS.filter(function (w) { return strokesOf(w.id).length > 0; }).length;
+    var doneE = strokesOf('essay').length > 0 ? 1 : 0;
+    var st = document.getElementById('stat');
+    if (st) st.textContent = '고르기·빈칸 ' + doneQ + '/' + QS.length + ' (처음에 맞힘 ' + okQ + ') · 왜 쓰기 ' + doneW + '/' + WHYS.length + ' · 논술 ' + doneE + '/1';
+    var fill = document.getElementById('barFill');
+    if (fill) fill.style.width = Math.round((doneQ + doneW + doneE) / (QS.length + WHYS.length + 1) * 100) + '%';
+    var eb = document.getElementById('essStat');
+    if (eb) renderSelfChk();
+  }
+
+  function renderAll() {
+    var root = document.getElementById('content');
+    var h = '';
+    SCENES.forEach(function (sc) {
+      h += '<section class="card scene-card" id="scene' + sc.n + '">';
+      h += '<div class="sclab">' + esc(sc.lab) + '</div><h2 class="scttl">' + esc(sc.title) + '</h2><div class="story">';
+      sc.paras.forEach(function (p) { h += '<p>' + vhtml(p) + '</p>'; });
+      h += '</div>';
+      var qs = QS.filter(function (q) { return q.scene === sc.n; });
+      var ws = WHYS.filter(function (w) { return w.scene === sc.n; });
+      if (qs.length || ws.length) {
+        h += '<div class="qs"><div class="qs-title">✏️ 이 장면 문제 — 바로 아래에서 확인해요</div>';
+        qs.forEach(function (q) { h += '<div class="qitem" id="q_' + q.id + '">' + qCardInner(q) + '</div>'; });
+        ws.forEach(function (w) { h += whyCardHtml(w); });
+        h += '</div>';
+      }
+      h += '</section>';
+    });
+    h += timelineHtml();
+    h += todayHtml();
+    h += essayCardHtml();
+    root.innerHTML = h;
+
+    QS.forEach(bindQ);
+    PAD_IDS.forEach(initPad);
+    renderSelfChk();
+    syncMode(); syncPenSizeUI();
+    PAD_IDS.forEach(updatePadUI);
+    updateTop();
+  }
+
+  // ===== 시작 =====
+  renderGlossary();
+  renderAll();
+
+  document.getElementById('resetBtn').onclick = function () {
+    if (!confirm('처음부터 다시 할까요? 지금까지 쓴 답과 필기가 모두 지워져요.')) return;
+    ST = defaultState();
+    UNDO = {}; PADS = {};
+    save();
+    hideVocab();
+    renderAll();
+    window.scrollTo(0, 0);
+  };
+})();
+</script>
+</body>
+</html>
