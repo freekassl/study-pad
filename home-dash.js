@@ -13,9 +13,9 @@
       vocabUrl: { sat: 'vocab.html?day=sat&v=2', sun: 'vocab.html?day=sun&v=2' },
       // 국어: 새 시험형 페이지 2지문 (100점 시험형, 이 기기 localStorage에 답안 저장, PNG 내보내기 · 시트 기록 없음)
       //   12/20: 오늘 2지문 — 지문 1 극지방 개발 vs 보존(kor-kice.html) + 지문 2 지역 축제 내실화(kor-kice-2.html)
-      kor: { sun: { set: '국어KICE', url: 'kor-kice.html?v=18', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 오늘 2지문 (100점 + 보너스 3)', status: '95점 통과 · 객관식 + 서술형 30 + 논술형', links: [
-        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 30 · 논술형 55', url: 'kor-kice.html?v=18' },
-        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-kice-2.html?v=17' }
+      kor: { sun: { set: '국어KICE', url: 'kor-kice.html?v=20', key: 'kor-kice-polar-v2', what: '2019 평가원 중3 · 오늘 2지문 (100점 + 보너스 3)', status: '95점 통과 · 객관식 + 서술형 30 + 논술형', links: [
+        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 30 · 논술형 55', url: 'kor-kice.html?v=20' },
+        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-kice-2.html?v=19' }
       ] } },
       // 역사: history3-1.html 이 이 기기 localStorage[key] = {pass,sent,done} 를 남기고, 결과를 보내면 시트 제출에 '<set>-결과-통과' 줄이 생김
       his: { sun: { set: '중3역사1', url: 'history3-1.html', key: 'his-w1-sun', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' } },
@@ -531,9 +531,9 @@
     no = String(no || '');
     var m;
     if (/-채점(수정)?$/.test(no)) return false; // 채점 메모 줄은 사진이 아니다
-    if (m = /^숙제K(\d+)-/.exec(no)) return +m[1] === KID && /-math(-|$)/.test(no); // 아진 숙제는 수학만
+    if (m = /^숙제K(\d+)-/.exec(no)) return +m[1] === KID && /-math(-|$)/.test(no); // 아똥이 숙제는 수학만
     if (/^(오답|다시|수학)/.test(no)) return true;
-    if (/^숙제\d/.test(no)) return KID === 1; // 도진 주말 수학 숙제 사진
+    if (/^숙제\d/.test(no)) return KID === 1; // 메시 주말 수학 숙제 사진
     return false;
   }
   function photoName(no) {
@@ -788,7 +788,7 @@
   // ===== 통합 대시보드 (12/19 부모님: 월~일 탭, 첫째·둘째) =====
   // 주소: home.html = 첫째, home.html?kid=2 = 둘째. 페이지에 이름은 안 씀.
   // 평일·둘째 할 일은 PLAN[아이][날짜][과목] = ['할 일', ...] 로 넣음. 항목마다 인증 사진.
-  // 확인 결과: '문제' 탭 끝에 [도진 문제, 항목 번호, 사진확인, 'O 2026-12-21 20:30' 또는 'X 2026-12-21 20:30', 이유] 행 추가.
+  // 확인 결과: '문제' 탭 끝에 [학습자 구분, 항목 번호, 사진확인, 'O 2026-12-21 20:30' 또는 'X 2026-12-21 20:30', 이유] 행 추가.
   // 항목 번호 = 숙제K<아이>-<YYYYMMDD>-<과목>-<순번> (예: 숙제K2-20261221-math-1)
   var PLAN = {
     1: {},  // 예: '2026-12-22': { math: ['개념원리 65~70쪽'], eng: ['학원 숙제 Unit 3'] }
@@ -809,7 +809,7 @@
     4: { math: '화요일 학원 숙제 (오늘 목요일까지)', eng: '수요일 학원 숙제 (월요일까지)' },
     5: { math: '목요일 학원 숙제 (화요일까지)', eng: '수요일 학원 숙제 (월요일까지)' }
   };
-  // 첫째 요일별 흐름 (12/19 부모님 "도진이 평일 흐름" + 답 "토일 공통 ... 수학숙제를 토일에 나눠서 하는거 월욜에 오답"): 0=일 … 6=토.
+  // 첫째 요일별 흐름 (12/19 부모님 "메시 평일 흐름" + 답 "토일 공통 ... 수학숙제를 토일에 나눠서 하는거 월욜에 오답"): 0=일 … 6=토.
   // [과목, [할 일, ...]]. 그날 PLAN[1]에 과목 내용이 있으면 그것을 씀.
   // 평일 보상: 그날 카드 모두 완료하면 5,000원 (부모님 "평일은 과목별로 말고 모두 완료시로 가자"). 주말: 지금 주말 규칙.
   var K1_FLOW_FROM = '2026-12-21';
@@ -839,30 +839,30 @@
   var NEVOCA_WEEKS = ['1221'];
   function nevocaWeek(date) { var d = dParse(date), back = (d.getDay() + 6) % 7; var m = addDays(date, back === 0 ? 0 : 7 - back); return m.slice(5, 7) + m.slice(8, 10); }
   var K2_SUBJ = { math: ['math', '📐', '수학 숙제'], eng: ['eng', '🔤', '영어 숙제'], his: ['his', '🏛️', '역사 공부'], read: ['read', '📚', '독서'], kor: ['kor', '📖', '국어 숙제'] };
-  // 둘째 날짜별 체험 카드 (12/20 부모님: "아진이는 평소에는 국어 하기로 한날에 넣어주면되고 오늘만든건 오늘거에 넣어줘 시험삼아 시켜보게")
+  // 둘째 날짜별 체험 카드 (12/20 부모님: "아똥이는 평소에는 국어 하기로 한날에 넣어주면되고 오늘만든건 오늘거에 넣어줘 시험삼아 시켜보게")
   // 과목 용돈 계산에는 넣지 않고, 그 날짜에만 카드로 보여 줌.
-  // 12/22 새벽 부모님: "어제 아진이 국어 다 못한거 있거든 ... 다음 국어가 설정된 날로 보내줘" → 12/20 두 지문을 다음 국어 날(12/22 화)로 옮김 (from: '2026-12-20')
+  // 12/22 새벽 부모님: "어제 아똥이 국어 다 못한거 있거든 ... 다음 국어가 설정된 날로 보내줘" → 12/20 두 지문을 다음 국어 날(12/22 화)로 옮김 (from: '2026-12-20')
   var K2_TRIAL = {
     '2026-12-22': [{
       id: 'kor-ajin-1220', from: '2026-12-20',
-      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-ajin.html?v=17',
+      ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-k2.html?v=18',
       what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 + 보너스 3)',
       status: '95점 통과 · 객관식 10 + 서술형 30 + 논술형 60',
       links: [
-        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=1&v=17', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
-        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-ajin.html?p=2&v=17' }
+        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=1&v=18', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
+        { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=2&v=18' }
       ]
     }]
   };
-  // 12/22 새벽 부모님: "도진이도 마찬가지" → 12/20(일) 미완료 국어 2지문을 다음 국어 날(12/25 금)의 국어 카드 안에 함께 표시
+  // 12/22 새벽 부모님: "메시도 마찬가지" → 12/20(일) 미완료 국어 2지문을 다음 국어 날(12/25 금)의 국어 카드 안에 함께 표시
   var K1_KOR_MAKEUP = {
     '2026-12-25': {
       from: '2026-12-20',
       what: '2019 평가원 중3 · 극지방 개발 vs 보존 / 지역 축제 내실화 (100점 + 보너스 3)',
       status: '95점 통과 · 객관식 + 서술형 30 + 논술형',
       links: [
-        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 30 · 논술형 55', url: 'kor-kice.html?v=18' },
-        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-kice-2.html?v=17' }
+        { t: '지문 1 · 극지방 개발 vs 보존', s: '객관식 15 · 서술형 30 · 논술형 55', url: 'kor-kice.html?v=20' },
+        { t: '지문 2 · 지역 축제 내실화', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-kice-2.html?v=19' }
       ]
     }
   };
@@ -872,7 +872,8 @@
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var DOWL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   var pickedDate = null, curW = null;
-  try { document.title = '공부 미션'; } catch (e) {}
+  var learner = KID === 2 ? '아똥이' : '메시';
+  try { document.title = learner + ' 공부 미션'; } catch (e) {}
 
   function dParse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function addDays(s, n) { var d = dParse(s); d.setDate(d.getDate() + n); return ymd(d); }
@@ -1571,7 +1572,7 @@
     loadStatus(); loadLesson();
     var f = wOf(date); curW = f ? f.w : null;
     PASS_REG = {};
-    var title = KID === 2 ? '🌱 공부 미션' : (wkend ? '🎮 주말 미션' : '📚 평일 미션');
+    var title = KID === 2 ? '🌱 ' + learner + ' 공부 미션' : (wkend ? '🎮 ' + learner + ' 주말 미션' : '📚 ' + learner + ' 평일 미션');
     var lead = date < today ? '지난 기록' : (date > today ? '미리 보기' : (wkend && KID === 1 ? '학원 숙제 끝나고 하나씩 깨 보자' : '오늘 할 일 하나씩 끝내 보자'));
     var h = headHtml(date, today, title, lead);
     if (KID === 2) h += k2Day(date, today) + k2RecHtml();

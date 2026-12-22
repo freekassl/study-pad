@@ -43,7 +43,9 @@
   function observe(options) {
     var cfg = config();
     if (!cfg) return null;
-    var metaKey = 'sp-family-revision|' + cfg.url + '|' + options.id;
+    var metaPrefix = 'sp-family-revision|' + cfg.url + '|';
+    var metaKey = metaPrefix + options.id;
+    var draftId = options.id, linkedLegacy = !options.legacyId;
     var meta = read(metaKey) || { rev: 0, pending: false };
     var loaded = false, stopped = false, blocked = false, busy = false, applying = false, timer = null;
     var pending = null, inFlight = null, conflict = null, retryAfter = 1700;
@@ -107,8 +109,23 @@
       if (stopped || blocked || conflict || busy || (document.hidden && force !== true) || (!active && !pending && !inFlight)) return;
       busy = true;
       try {
+        if (!linkedLegacy) {
+          var listed = await request(cfg, { op: 'list' });
+          if (!listed.ok) throw new Error(listed.error);
+          var available = listed.items || [];
+          var oldIds = available.filter(function (item) { return options.legacyId.test(item.id); });
+          if (oldIds.length === 1 && !available.some(function (item) { return item.id === draftId; })) {
+            draftId = oldIds[0].id;
+            var oldMeta = read(metaPrefix + draftId);
+            if (!meta.rev && oldMeta) {
+              setMeta(oldMeta.rev, meta.pending || oldMeta.pending);
+              if (oldMeta.pending && !pending && (!options.active || options.active())) pending = getSnapshot();
+            }
+          }
+          linkedLegacy = true;
+        }
         if (!loaded || (!pending && !inFlight)) {
-          var res = await request(cfg, { op: 'get', id: options.id, rev: loaded ? meta.rev : -1 });
+          var res = await request(cfg, { op: 'get', id: draftId, rev: loaded ? meta.rev : -1 });
           if (!res.ok) throw new Error(res.error);
           if (stopped) return;
           active = !options.active || options.active();
@@ -139,7 +156,7 @@
           pending = null;
           setMeta(meta.rev, true);
         }
-        var put = await request(cfg, Object.assign({ op: 'put', id: options.id }, inFlight));
+        var put = await request(cfg, Object.assign({ op: 'put', id: draftId }, inFlight));
         if (stopped) return;
         if (!put.ok && put.error === 'conflict' && put.draft) {
           showConflict(put.draft);
@@ -204,8 +221,8 @@
     if (id === '1-history-history3-1') return ['역사 · 고조선', 'history3-1.html'];
     if (id === '1-korean-kor-kice-polar-v2') return ['국어 · 극지방', 'kor-kice.html'];
     if (id === '1-korean-kor-kice-festival-v1') return ['국어 · 지역 축제', 'kor-kice-2.html'];
-    if (id === '2-korean-kor-ajin-gwonri-v1') return ['국어 · 지문 1', 'kor-ajin.html?p=1'];
-    if (id === '2-korean-kor-ajin-picto-v1') return ['국어 · 지문 2', 'kor-ajin.html?p=2'];
+    if (/^2-korean-kor-(?:k2|[a-z]{4})-gwonri-v1$/.test(id)) return ['국어 · 지문 1', 'kor-k2.html?p=1'];
+    if (/^2-korean-kor-(?:k2|[a-z]{4})-picto-v1$/.test(id)) return ['국어 · 지문 2', 'kor-k2.html?p=2'];
     if (id === '1-korean-kor-w1') return ['국어 · 주말 독해', 'kor.html'];
     return null;
   }

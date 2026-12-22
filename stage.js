@@ -134,8 +134,8 @@
       .then(function (res) { if (!res || !res.ok) throw new Error(res && res.error ? res.error : '불러오기 실패'); return res.data; });
   }
 
-  // ===== 도진이가 올린 풀이 사진 (API2 읽기 전용에서 문제 번호별 최신 1장) =====
-  // 도진이 기기에서 사진을 고르면 '-진행임시' 줄로, 채점하면 최종 줄로 시트에 저장된다.
+  // ===== 메시가 올린 풀이 사진 (API2 읽기 전용에서 문제 번호별 최신 1장) =====
+  // 메시 기기에서 사진을 고르면 '-진행임시' 줄로, 채점하면 최종 줄로 시트에 저장된다.
   // 어느 기기에서 열어도 문제 카드 안에 그 사진이 보이게, 20초마다 api=status 를 조용히 다시 본다.
   var API2 = 'https://script.google.com/macros/s/AKfycbz8HaUPKFXRrZ0OZKoX0hB1u_I_VtUnN4cDZztOqoRAzgO-KvjzowN3KOcXoLFbk7NS/exec';
   var PF = { setKey: '', idx: {}, cache: {}, loading: {}, fail: {}, busy: false, timer: null, queue: [], active: 0 };

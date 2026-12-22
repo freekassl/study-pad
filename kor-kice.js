@@ -12,9 +12,9 @@
   var BONUS_PROMPT = '오늘 학교나 집에서 이 글과 비슷한 장면이 있었다면 간단히 써 보세요! (안 써도 괜찮아요 · 잘 쓰면 +3점 보너스!)';
   // 제출(구글 드라이브 · 시트 '제출') — 기존 study-pad Apps Script POST 주소 그대로
   var SUBMIT_API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
-  var SUBMIT_LESSON = '국어도진1220';
-  var SUBMIT_NO = '국어도진1220-p1';
-  var SUBMIT_NOTE = '도진 국어 지문1(극지방) 제출';
+  var SUBMIT_LESSON = '국어메시1220';
+  var SUBMIT_NO = '국어메시1220-p1';
+  var SUBMIT_NOTE = '메시 국어 지문1(극지방) 제출';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
