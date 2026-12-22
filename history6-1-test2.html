@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>(두 번째 샘플) 6학년 사회 · 투표함 속 수상한 종이</title>
+<meta name="claude:search" content="초등 6학년 사회 6-1 근현대 첫 차시 두 번째 시험용 학습 페이지. 4·19 혁명 이야기에 낱말 풀이를 달고, 고르기를 줄이고 한 줄 쓰기와 세 문장 글쓰기로 바꾸었다.">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: #f3f5f9; color: #1d2430; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 60px; }
+  .head { position: sticky; top: 0; z-index: 5; background: #f3f5f9; padding: 14px 0 10px; }
+  h1 { font-size: 21px; margin: 0 0 2px; line-height: 1.4; }
+  .sub { color: #5a6577; font-size: 15px; margin: 0 0 8px; }
+  .bar { height: 8px; background: #e4e8f0; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #3b6fd8; width: 0; transition: width .3s; }
+  .stat { font-size: 14px; color: #5a6577; margin-top: 6px; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(20,30,60,.07); margin-bottom: 18px; }
+  .intro { font-size: 16px; line-height: 1.7; }
+  h2 { font-size: 20px; margin: 0 0 12px; color: #b45309; }
+  .story p { font-size: 18px; line-height: 1.85; margin: 0 0 14px; }
+  .story b { color: #1d3f8f; }
+  .star { color: #b45309; font-weight: 700; }
+  .src { color: #5a6577; font-size: 13px; margin: 4px 0 0; }
+  .starnote { color: #5a6577; font-size: 14px; margin: 0 0 4px; }
+  .qs { margin-top: 18px; border-top: 2px dashed #e4e8f0; padding-top: 16px; }
+  .qs-title { font-size: 15px; font-weight: 700; color: #2d5bb8; margin-bottom: 10px; }
+  .item { background: #f7f9fc; border: 1px solid #e4e8f0; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .tag { display: inline-block; font-size: 13px; padding: 3px 10px; border-radius: 20px; background: #eaf0fc; color: #2d5bb8; margin-bottom: 8px; }
+  .tag.write { background: #f1ecfd; color: #6d3fc0; }
+  .tag.choice { background: #e6f6f0; color: #1f7a55; }
+  .tag.again { background: #fff3e0; color: #b45309; margin-left: 6px; }
+  .q { font-size: 17px; line-height: 1.65; margin: 0 0 12px; font-weight: 600; white-space: pre-line; }
+  button { font: inherit; cursor: pointer; }
+  input.ans, textarea.ans { width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border: 2px solid #d9dfea; border-radius: 12px; background: #fff; }
+  textarea.ans { min-height: 100px; resize: vertical; line-height: 1.5; }
+  .right { border-color: #2e9e5b !important; background: #e9f7ef !important; }
+  .wrong { border-color: #d64545 !important; background: #fdecec !important; }
+  .typed { display: flex; gap: 8px; }
+  .typed input { flex: 1; min-width: 0; }
+  .btn { padding: 12px 18px; font-size: 17px; border: 0; border-radius: 12px; background: #3b6fd8; color: #fff; font-weight: 600; }
+  .btn.gray { background: #e4e8f0; color: #1d2430; }
+  .btn.small { padding: 8px 14px; font-size: 15px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .wide { width: 100%; margin-top: 10px; }
+  .opts { display: grid; gap: 8px; }
+  .opt { text-align: left; padding: 12px 14px; font-size: 16px; line-height: 1.5; border: 2px solid #d9dfea; border-radius: 12px; background: #fff; color: #1d2430; }
+  .opt.sel { border-color: #3b6fd8; background: #eaf0fc; font-weight: 700; }
+  .opt:disabled { cursor: default; opacity: 1; }
+  .fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 16px; line-height: 1.6; white-space: pre-line; }
+  .fb.right { background: #e9f7ef; border: 0; }
+  .fb.wrong { background: #fdecec; border: 0; }
+  .fb.note { background: #f1ecfd; }
+  .big { font-size: 44px; font-weight: 800; text-align: center; margin: 6px 0; }
+  .pass { text-align: center; font-size: 19px; font-weight: 700; line-height: 1.5; }
+  .pass.ok { color: #2e9e5b; } .pass.no { color: #c2410c; }
+  .hint { color: #5a6577; font-size: 14px; line-height: 1.5; }
+  .msg { margin-top: 12px; font-size: 16px; font-weight: 600; }
+  .hidden { display: none; }
+  .left { text-align: left; }
+  .rule { background: #fff8e6; border: 2px solid #f2d27a; }
+  .rule h3 { margin: 0 0 8px; font-size: 18px; }
+  .rule ol { margin: 0; padding-left: 22px; line-height: 1.75; font-size: 16px; }
+  .rule .pts { margin: 6px 0 0; padding-left: 18px; line-height: 1.7; }
+  .rule details summary { font-weight: 700; cursor: pointer; font-size: 16px; }
+  .pct { text-align: center; color: #5a6577; font-size: 16px; margin-bottom: 4px; }
+  .book { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 12px; background: #eef4ff; border-radius: 12px; }
+  .book a { flex: none; padding: 10px 14px; border-radius: 10px; background: #2d5bb8; color: #fff; font-weight: 700; text-decoration: none; font-size: 16px; }
+  .book span { font-size: 15px; color: #33415c; line-height: 1.4; }
+  .book b { font-size: 22px; color: #1d3f8f; }
+  /* 교과서 나란히 보기 */
+  .split { display: flex; }
+  .wrap { flex: 1; min-width: 0; }
+  .bookpane { display: none; flex-direction: column; background: #fff; }
+  body.withbook .bookpane { display: flex; }
+  @media (min-width: 760px) {
+    .bookpane { position: sticky; top: 0; height: 100vh; width: 58%; flex: none; border-right: 2px solid #d5dbe6; }
+  }
+  @media (max-width: 759px) {
+    .split { display: block; }
+    .bookpane { position: sticky; top: 0; z-index: 8; height: 48vh; border-bottom: 2px solid #d5dbe6; }
+    .head { position: static; }
+  }
+  .bookbar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: #eef4ff; font-size: 14px; color: #33415c; }
+  .bookbar .grow { flex: 1; }
+  .bookbar b { color: #1d3f8f; font-size: 16px; }
+  .bookbar a, .bookbar button { padding: 6px 10px; border-radius: 8px; border: 0; background: #e4e8f0; color: #33415c; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .framebox { flex: 1; position: relative; overflow: hidden; }
+  .framebox iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+  .book button { flex: none; padding: 10px 14px; border-radius: 10px; border: 0; background: #2d5bb8; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .book button.on { background: #1f7a55; }
+  .homelink { display: inline-block; font-size: 14px; font-weight: 700; color: #2d5bb8; text-decoration: none; margin-bottom: 6px; }
+  .booktoggle { position: fixed; right: 12px; bottom: 12px; z-index: 9; padding: 10px 14px; border-radius: 22px; border: 0; background: #2d5bb8; color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .item .pp-box canvas { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50% - 1px), #dfe5ef calc(50% - 1px), #dfe5ef 50%); }
+  [id='item-근현대1나-논술'] .pp-box canvas { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(16.6667% - 1px), #dfe5ef calc(16.6667% - 1px), #dfe5ef 16.6667%); }
+  .vw { font: inherit; color: #1d3f8f; font-weight: 600; background: #eef3ff; border: 0; border-bottom: 2px dotted #5b7fd6; border-radius: 4px 4px 0 0; padding: 0 2px; margin: 0; cursor: pointer; display: inline; -webkit-tap-highlight-color: transparent; }
+  .vw.demo { cursor: default; }
+  .vpop { position: absolute; z-index: 50; width: max-content; max-width: min(340px, calc(100vw - 20px)); box-sizing: border-box; background: #fff; border: 2px solid #5b7fd6; border-radius: 14px; box-shadow: 0 8px 24px rgba(20, 40, 90, .18); padding: 12px 16px; font-size: 16px; line-height: 1.6; word-break: keep-all; }
+  .vpop b { color: #1d3f8f; font-size: 17px; }
+  .vpop .vex { color: #5b6472; font-size: 15px; margin-top: 4px; }
+  .words summary { cursor: pointer; font-weight: 700; font-size: 17px; }
+  .words dl { margin: 12px 0 0; font-size: 16px; line-height: 1.6; }
+  .words dt { font-weight: 700; color: #1d3f8f; }
+  .words dd { margin: 0 0 10px; }
+  .starthelp { font-size: 15px; color: #5b6472; margin: 0 0 4px; }
+  .starts { margin: 0 0 12px; padding-left: 24px; font-size: 17px; line-height: 1.8; }
+  .story p, .q, .starts, .opt, .fb { word-break: keep-all; }
+</style>
+</head>
+<body>
+<div class="split">
+<div class="wrap">
+  <div class="head">
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="stat" id="stat"></div>
+  </div>
+
+  <div class="card intro">
+    🧪 <b>시험용 페이지</b>야. 결과는 어디로도 보내지지 않아.<br>
+    이야기를 한 장면씩 읽고, <b>바로 아래 문제</b>를 풀어 봐. 막히면 위의 이야기를 다시 읽으면 돼.<br>
+    <span class="vw demo">점선이 있는 낱말</span>을 누르면 쉬운 뜻이 나와.<br>
+    <b>쓰기 문제</b>는 펜으로 직접 써 줘. 다 풀고 제출하면 해설과 예시 답을 볼 수 있어.
+  </div>
+  <details class="card words" id="words"><summary>📖 어려운 낱말 모아 보기</summary><dl id="wordList"></dl></details>
+
+  <div class="card rule">
+    <h3>📋 채점 기준</h3>
+    <ol>
+      <li><b>고르기·빈칸 5문제:</b> 처음 푼 것으로 <b>4개 이상</b> 맞히면 1차 통과야.</li>
+      <li><b>한 줄 쓰기 3문제:</b> 이야기에서 까닭을 찾아 한 문장으로 쓰면 돼.</li>
+      <li><b>마지막 글쓰기:</b> 세 문장을 쓰면 돼. 한 문장에 1점씩이고, <b>2점 이상</b>이면 통과야.</li>
+    </ol>
+  </div>
+
+  <div id="parts"></div>
+
+  <div class="card" id="resultCard">
+    <div style="font-weight:700;font-size:17px">고르기·빈칸 결과 (처음 푼 것)</div>
+    <div class="big" id="finalScore"></div>
+    <div class="pct" id="pctText"></div>
+    <div class="pass" id="passText"></div>
+    <button class="btn wide" id="gradeBtn" disabled>제출하기</button>
+    <button class="btn gray wide hidden" id="retryBtn">틀린 문제 다시 풀기</button>
+  </div>
+
+  <div class="card">
+    <details class="rule card" style="margin:0 0 14px">
+      <summary>📋 채점 기준 다시 보기</summary>
+      <ol>
+      <li><b>고르기·빈칸 5문제:</b> 처음 푼 것으로 <b>4개 이상</b> 맞히면 1차 통과야.</li>
+      <li><b>한 줄 쓰기 3문제:</b> 이야기에서 까닭을 찾아 한 문장으로 쓰면 돼.</li>
+      <li><b>마지막 글쓰기:</b> 세 문장을 쓰면 돼. 한 문장에 1점씩이고, <b>2점 이상</b>이면 통과야.</li>
+    </ol>
+    </details>
+    <button class="btn" style="width:100%" id="sendBtn">결과 보내기</button>
+    <div class="msg" id="sendMsg"></div>
+    <p class="hint">시험용이라 답은 이 기기에만 저장돼.</p>
+    <button class="btn gray small" id="resetBtn">처음부터 다시 하기</button>
+  </div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
+var LESSON = {"key": "근현대1나", "title": "6학년 사회 · 투표함 속 수상한 종이", "sub": "4·19 혁명 · 아이스크림 사회 6-1 교과서 29~30쪽 (두 번째 샘플)"};
+var PARTS = [
+ {
+  "title": "장면 1. 투표함 속 수상한 종이",
+  "story": [
+   "1960년 3월 15일, 온 나라에서 대통령과 [[부통령]]을 함께 뽑는 [[정부통령 선거]]가 열렸어. 그때 대통령은 **이승만**이었어. 1948년 대한민국 정부가 세워질 때부터 대통령이었으니, 벌써 12년째였지. [[헌법]]까지 바꿔 가며 세 번이나 대통령에 [[당선]]된 거야. 6·25 전쟁 뒤라 먹고살기도 힘든데 한 사람이 너무 오래 [[권력]]을 잡고 있으니, 국민의 불만은 점점 커졌어. 그래도 정부는 이번 선거까지 이겨서 계속 [[집권]]하려고 했어. ★대통령에게 무슨 일이 생기면 그 자리를 이어받는 **부통령**까지 이승만 편인 [[자유당]]의 이기붕으로 뽑히게 하려고 했지.",
+   "문제는 이기는 방법이었어. 투표가 시작되기도 전에 자유당 [[후보]]를 찍은 표를 투표함에 **미리 잔뜩 넣어 두었어.** 돈이나 물건을 주면서 누구를 찍으라고 시키기도 했어. 사람들을 세 명이나 다섯 명씩 한 조로 묶고, [[조장]]이 누구를 찍는지 확인하기까지 했지. 비밀로 해야 할 투표를 남이 지켜보게 한 거야. ★[[야당]] 편 [[참관인]]은 투표장에서 쫓겨났고, 투표함이 몰래 바뀌기도 했어.",
+   "그날 밤 [[개표]] 결과, 대통령 이승만, 부통령 이기붕이 엄청난 표 차이로 뽑혔다고 나왔어. 하지만 많은 사람들은 알아챘어. 이건 국민이 진짜로 고른 결과가 아니라는 걸. 이 사건을 [[3·15 부정 선거]]라고 불러.",
+   "사실 [[분노]]는 선거 보름 전부터 쌓이고 있었어. 2월 28일, 대구에서는 고등학생들이 처음으로 정부에 맞섰어. ★그날은 일요일인데도 갑자기 학교마다 학생들을 불러냈어. 같은 날 야당 후보의 [[연설회]]가 열렸는데, 학생들이 가지 못하게 막으려는 거였지. 화가 난 학생들은 학교를 정치에 이용하지 말라며 거리로 나왔어."
+  ],
+  "items": [
+   {
+    "type": "choice",
+    "no": "근현대1나-1",
+    "label": "1",
+    "q": "3·15 부정 선거에서 벌어진 일이 아닌 것은?",
+    "options": [
+     "투표 전에 자유당 후보를 찍은 표를 미리 투표함에 넣었다.",
+     "조를 짜서 투표하게 하고, 누구를 찍는지 조장이 확인했다.",
+     "돈이나 물건을 주고 특정 후보에게 투표하라고 했다.",
+     "누구나 비밀이 지켜지는 가운데 자유롭게 투표했다."
+    ],
+    "answer": 3,
+    "exp": "민주주의 선거는 누가 보든 안 보든 자기 뜻대로 비밀로 투표해야 해. 3·15 선거에서는 이 약속이 깨졌어."
+   },
+   {
+    "type": "write",
+    "no": "근현대1나-줄1",
+    "label": "2",
+    "q": "투표할 때 조장이 옆에서 지켜보면 왜 안 될까? 한 문장으로 써 보자.",
+    "example": "누가 지켜보면 겁이 나서 내가 뽑고 싶은 사람을 뽑지 못하기 때문이야.",
+    "note": "이런 뜻을 내 말로 쓰면 돼.",
+    "kind": "한 줄 쓰기"
+   }
+  ],
+  "stars": true,
+  "src": "★ 출처: 국립4·19민주묘지, 한국민족문화대백과사전, 국가기록원"
+ },
+ {
+  "title": "장면 2. 마산 앞바다에 떠오른 학생",
+  "story": [
+   "선거 날, 경상남도 마산에서는 시민과 학생들이 거리로 나와 이 선거는 [[무효]]라고 외쳤어. ★경찰은 [[최루탄]]을 쏘고 총까지 쏘며 막았어. 여러 사람이 다치고 목숨을 잃었지.",
+   "그날 이후 **김주열**이라는 학생이 집에 돌아오지 않았어. ★마산에 있는 고등학교의 입학시험을 치르고 합격 발표를 기다리던 학생이었는데, [[시위]]에 나갔다가 사라진 거야. ★어머니는 27일 동안 아들을 찾아 헤맸어.",
+   "거의 한 달이 지난 4월 11일, 마산 앞바다에서 한 학생의 [[시신]]이 떠올랐어. 바로 김주열이었어. ★눈에는 최루탄이 박혀 있었지. 이 소식이 사람들 입과 신문을 타고 퍼지자, 마산 시민들의 분노가 폭발했어. 시위는 마산을 넘어 **전국으로** 퍼졌어."
+  ],
+  "items": [
+   {
+    "type": "fill",
+    "no": "근현대1나-2",
+    "label": "3",
+    "q": "3월 15일 마산 시위에 나갔다가 4월 11일 바다에서 시신으로 발견된 학생의 이름은 (　　)이다.",
+    "answer": "김주열",
+    "accept": [
+     "김주열"
+    ],
+    "exp": "김주열의 소식이 알려지면서 시위는 전국으로 퍼졌어."
+   },
+   {
+    "type": "write",
+    "no": "근현대1나-줄2",
+    "label": "4",
+    "q": "김주열의 소식을 들은 사람들은 왜 더 크게 화가 났을까? 한 문장으로 써 보자.",
+    "example": "부정 선거에 항의하던 학생이 억울하게 목숨을 잃었기 때문이야.",
+    "note": "이런 뜻을 내 말로 쓰면 돼.",
+    "kind": "한 줄 쓰기"
+   }
+  ],
+  "stars": true,
+  "src": "★ 출처: 한국민족문화대백과사전, 국립4·19민주묘지, 주간경향"
+ },
+ {
+  "title": "장면 3. 4월 19일, 서울 거리를 메운 사람들",
+  "story": [
+   "★4월 18일, 서울의 고려대학교 학생들이 부정 선거에 [[항의]]하는 시위를 하고 학교로 돌아가고 있었어. 그때 정부 편에 선 깡패들이 [[흉기]]를 들고 덮쳐 많은 학생이 다쳤어. 이 소식은 다음 날 신문에 실려 널리 퍼졌지.",
+   "다음 날인 **4월 19일**, 서울을 비롯한 여러 도시에서 학생들이 거리로 쏟아져 나왔어. 서울에서는 시민들까지 합쳐져 대통령이 사는 [[경무대]] 쪽으로 걸어갔어. 부정 선거에 항의하는 외침이 거리를 가득 채웠어.",
+   "★이때 경찰이 시위대를 향해 **총을 쏘았어.** 많은 사람이 다치고 목숨을 잃었어. ★정부는 서울 같은 큰 도시에 [[계엄령]]을 내려 군인을 거리에 세웠어. 그래도 사람들은 물러서지 않았어. 부정 선거에 맞선 학생과 시민들의 이 운동을 [[4·19 혁명]]이라고 해."
+  ],
+  "items": [
+   {
+    "type": "fill",
+    "no": "근현대1나-3",
+    "label": "5",
+    "q": "1960년 4월 19일, 부정 선거에 항의하며 학생과 시민들이 일으킨 민주주의 운동을 4·19 (　　)이라고 한다.",
+    "answer": "혁명",
+    "accept": [
+     "혁명",
+     "4·19 혁명",
+     "4.19 혁명",
+     "419혁명"
+    ],
+    "exp": "혁명은 낡은 것을 크게 바꾸는 일이야. 국민의 힘으로 잘못된 정치를 바꾸려 했기 때문에 4·19 혁명이라고 불러."
+   },
+   {
+    "type": "write",
+    "no": "근현대1나-줄3",
+    "label": "6",
+    "q": "총소리가 났는데도 사람들은 왜 물러서지 않았을까? 그 시대 사람이 되어 한 문장으로 써 보자.",
+    "example": "지금 물러서면 잘못된 선거를 바로잡을 수 없다고 생각했어.",
+    "note": "이런 뜻을 내 말로 쓰면 돼.",
+    "kind": "한 줄 쓰기"
+   }
+  ],
+  "stars": true,
+  "src": "★ 출처: 국립4·19민주묘지, 민주화운동사전"
+ },
+ {
+  "title": "장면 4. 4월 26일, 대통령이 물러나다",
+  "story": [
+   "4월 19일 이후에도 시위는 멈추지 않았어. 대학교수들까지 나섰어. ★4월 25일, 교수들은 \"학생의 피에 [[보답]]하라\"라고 쓴 [[현수막]]을 들고 거리를 행진하며, 이승만 대통령이 물러나야 한다고 했지. 초등학생부터 대학교수까지, [[각계각층]]의 사람들이 한마음이 된 거야.",
+   "4월 26일, 서울 거리는 다시 사람들로 가득 찼어. 초등학생들도 시위에 나섰어. ★그 속에는 너와 비슷한 또래인 수송초등학교 학생 100여 명도 있었어. 같은 학교 친구가 시위 중에 목숨을 잃었거든. 아이들은 \"부모 형제에게 [[총부리]]를 대지 말라\"라고 쓴 현수막을 들고 군인들 앞을 걸었어.",
+   "결국 그날 **이승만** 대통령은 대통령 자리에서 물러나겠다고 밝혔어. ★이것을 [[하야]]라고 해. 그리고 3·15 부정 선거는 **무효**가 되었어. 12년 동안 이어진 이승만 정부가 학생과 시민의 힘으로 끝난 순간이었어. 국민이 나라의 주인이라는 것을 보여 준, 우리나라 [[민주주의]] 발전의 [[밑거름]]이 되었지."
+  ],
+  "items": [
+   {
+    "type": "choice",
+    "no": "근현대1나-4",
+    "label": "7",
+    "q": "일이 일어난 순서로 알맞은 것은?",
+    "options": [
+     "3·15 부정 선거 → 학생과 시민의 시위 → 이승만이 대통령 자리에서 물러남",
+     "학생과 시민의 시위 → 이승만이 대통령 자리에서 물러남 → 3·15 부정 선거",
+     "이승만이 대통령 자리에서 물러남 → 3·15 부정 선거 → 학생과 시민의 시위"
+    ],
+    "answer": 0,
+    "exp": "부정 선거가 까닭이 되어 학생과 시민이 거리로 나서는 선택을 했고, 그 결과 이승만이 대통령 자리에서 물러났어."
+   },
+   {
+    "type": "fill",
+    "no": "근현대1나-5",
+    "label": "8",
+    "q": "4·19 혁명으로 이승만은 대통령 자리에서 물러났고, 3·15 부정 선거는 (　　)가 되었다.",
+    "answer": "무효",
+    "accept": [
+     "무효"
+    ],
+    "exp": "무효는 효력이 없다는 뜻이야. 부정한 방법으로 치른 선거라서 없던 일이 되었어."
+   },
+   {
+    "type": "write",
+    "no": "근현대1나-논술",
+    "label": "9",
+    "kind": "마지막 글쓰기",
+    "q": "이야기 속 사람 중 한 명(또는 한 무리)을 골라, 세 문장으로 써 보자.",
+    "starts": [
+     "나는 (누구)가 (무엇을 한 것)이 기억에 남아.",
+     "내가 그 자리에 있었다면 …",
+     "지금 우리 반이나 우리 사회에서도 …"
+    ],
+    "example": "나는 수송초등학교 학생들이 현수막을 들고 군인들 앞을 걸은 것이 기억에 남아. 내가 그 자리에 있었다면 무서웠겠지만 친구들과 함께라면 걸었을 것 같아. 지금 우리 반에서도 누가 억울한 일을 당하면 모른 척하지 않고 같이 말해 주고 싶어.",
+    "note": "한 문장에 1점씩 3점 만점이고, 2점 이상이면 통과야. 정해진 답은 없어. 네 생각을 쓰면 돼."
+   }
+  ],
+  "stars": true,
+  "src": "★ 출처: 민주화운동사전, 국립4·19민주묘지"
+ }
+];
+var VOCAB = [
+[
+"정부통령 선거",
+"대통령과 부통령을 함께 뽑는 선거.",
+"지금은 부통령이 없어서 대통령만 뽑아."
+],
+[
+"헌법",
+"나라에서 가장 으뜸이 되는 법.",
+"다른 법은 모두 헌법에 어긋나면 안 돼."
+],
+[
+"당선",
+"선거에서 뽑히는 것.",
+"내 짝이 전교 회장에 당선되었어."
+],
+[
+"권력",
+"다른 사람을 자기 뜻대로 따르게 할 수 있는 힘.",
+"권력을 한 사람이 다 가지면 말릴 사람이 없어져."
+],
+[
+"집권",
+"나라를 다스리는 힘을 잡는 것.",
+"선거에서 이긴 쪽이 집권하게 돼."
+],
+[
+"부통령",
+"대통령 바로 다음 자리. 대통령에게 일이 생기면 그 자리를 이어받는 사람.",
+"회장이 결석하면 부회장이 대신하는 것과 비슷해."
+],
+[
+"자유당",
+"이승만 대통령 편에 선 정당. 정당은 정치에 대한 생각이 비슷한 사람들이 모인 단체야.",
+"자유당은 이승만과 이기붕을 후보로 내세웠어."
+],
+[
+"후보",
+"선거에서 자기를 뽑아 달라고 나선 사람.",
+"회장 후보 세 명이 교실 앞에 나와 약속을 말했어."
+],
+[
+"조장",
+"한 조를 이끄는 사람.",
+"모둠 활동에서 조장이 발표 순서를 정했어."
+],
+[
+"야당",
+"대통령과 같은 편이 아닌 정당.",
+"야당은 정부가 잘못하지 않는지 살피고 따져."
+],
+[
+"참관인",
+"투표와 개표가 바르게 되는지 옆에서 지켜보는 사람.",
+"참관인이 있으면 표를 몰래 바꾸기 어려워."
+],
+[
+"개표",
+"투표함을 열어 표를 세는 일.",
+"개표가 끝나야 누가 뽑혔는지 알 수 있어."
+],
+[
+"3·15 부정 선거",
+"1960년 3월 15일에 바르지 않은 방법으로 치른 선거.",
+"'부정'은 바르지 않다는 뜻이야."
+],
+[
+"연설회",
+"여러 사람 앞에서 자기 생각을 말하는 모임.",
+"후보의 연설회를 들으려고 사람들이 광장에 모였어."
+],
+[
+"무효",
+"효력이 없는 것. 없던 일로 치는 것.",
+"규칙을 어긴 경기라서 점수가 무효가 되었어."
+],
+[
+"최루탄",
+"눈물이 나고 숨쉬기 힘들게 하는 가스가 든 탄. 사람들을 흩어지게 하려고 쏘았어.",
+"최루탄이 터지자 모두 눈을 뜨지 못했어."
+],
+[
+"시위",
+"여러 사람이 모여 자기들의 뜻을 밖으로 드러내는 일.",
+"사람들이 손팻말을 들고 시위를 했어."
+],
+[
+"시신",
+"죽은 사람의 몸을 이르는 말.",
+"바다에서 시신이 발견되어 모두 슬퍼했어."
+],
+[
+"분노",
+"몹시 화가 나는 마음.",
+"억울한 일을 보고 사람들의 분노가 커졌어."
+],
+[
+"항의",
+"옳지 않다고 생각하는 일에 반대하는 뜻을 말하는 것.",
+"심판의 잘못된 판정에 선수들이 항의했어."
+],
+[
+"흉기",
+"사람을 다치게 하거나 해치는 데 쓰는 도구.",
+"경찰이 범인의 흉기를 빼앗았어."
+],
+[
+"경무대",
+"그때 대통령이 살면서 일하던 곳. 나중에 청와대로 이름이 바뀌었어.",
+"학생들은 대통령에게 뜻을 전하려고 경무대로 향했어."
+],
+[
+"계엄령",
+"나라에 아주 급한 일이 생겼을 때 군대가 질서를 맡게 하는 명령.",
+"계엄령이 내려지면 모이거나 다니는 자유가 줄어들어."
+],
+[
+"4·19 혁명",
+"1960년 4월, 부정 선거에 맞서 학생과 시민이 일어나 이승만 정부를 물러나게 한 일.",
+"'혁명'은 나라의 큰 틀을 바꾸는 일이야."
+],
+[
+"현수막",
+"글을 써서 여러 사람이 보게 내거는 긴 천.",
+"운동회 날 학교 앞에 현수막이 걸렸어."
+],
+[
+"보답",
+"받은 고마움을 갚는 것.",
+"도와준 친구에게 보답하려고 편지를 썼어."
+],
+[
+"각계각층",
+"사회의 여러 분야와 여러 자리에 있는 모든 사람들.",
+"학생, 교수, 회사원까지 각계각층이 모였어."
+],
+[
+"총부리",
+"총에서 총알이 나가는 앞쪽 부분. '총부리를 대다'는 총을 겨눈다는 뜻이야.",
+"군인이 총부리를 내렸어."
+],
+[
+"하야",
+"대통령처럼 높은 자리에 있던 사람이 그 자리에서 물러나는 것.",
+"대통령이 하야하겠다고 라디오로 알렸어."
+],
+[
+"민주주의",
+"국민이 나라의 주인이 되어 나라의 일을 정하는 것.",
+"학급 회의로 규칙을 정하는 것도 작은 민주주의야."
+],
+[
+"밑거름",
+"어떤 일이 잘되게 하는 바탕.",
+"꾸준한 연습이 우승의 밑거름이 되었어."
+]
+];
+var STORE = 'studypad:' + LESSON.key + ':v2';
+// 공부 미션(home.html) 역사 카드가 읽는 기록: 1차 통과하고 결과를 보내면 done
+// 시험용: 공부 미션(통합 대시보드)에는 연결하지 않아요.
+function dashGet() { return {}; }
+function dashSet() {}
+var NUM = ['①', '②', '③', '④', '⑤'];
+
+var ITEMS = [];
+PARTS.forEach(function (p) { (p.items || []).forEach(function (it) { ITEMS.push(it); }); });
+var state = { answers: {}, picks: {}, graded: false };
+
+function $(id) { return document.getElementById(id); }
+function norm(s) { return String(s).replace(/[\s.·ㆍ‧・\-()（）]/g, '').toLowerCase(); }
+function isQuiz(s) { return s.type === 'fill' || s.type === 'choice'; }
+function quizItems() { return ITEMS.filter(isQuiz); }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (x) {} }
+function load() { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.answers) { s.picks = s.picks || {}; if (s.graded === undefined) s.graded = quizItems().every(function (q) { return s.answers[q.no]; }); if (s.fdraft) Object.keys(s.fdraft).forEach(function (no) { if (!s.answers[no] && !s.picks[no] && s.fdraft[no]) s.picks[no] = { given: s.fdraft[no] }; }); return s; } } catch (x) {} return null; }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function answerText(it) { return it.type === 'choice' ? NUM[it.answer] + ' ' + it.options[it.answer] : it.answer; }
+
+// **굵게** 와 ★ 표시를 안전하게 그린다
+function richInto(node, text) {
+  String(text).split(/(\[\[.+?\]\])/).forEach(function (seg) {
+    var m = seg.match(/^\[\[(.+)\]\]$/);
+    if (m) node.appendChild(wordBtn(m[1])); else if (seg) richPlain(node, seg);
+  });
+}
+function wordBtn(w) {
+  var b = el('span', 'vw', w); b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', w + ' 쉬운 뜻 보기');
+  b.onclick = function (e) { e.stopPropagation(); showWord(w, b); };
+  b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showWord(w, b); } };
+  return b;
+}
+var POP = null;
+function hideWord() { if (POP) { POP.remove(); POP = null; } }
+function showWord(w, at) {
+  var v = VOCAB.filter(function (x) { return x[0] === w; })[0], same = POP && POP.dataset.w === w;
+  hideWord(); if (!v || same) return;
+  POP = el('div', 'vpop'); POP.dataset.w = w;
+  POP.appendChild(el('b', '', w)); POP.appendChild(el('div', '', v[1])); POP.appendChild(el('div', 'vex', '💬 ' + v[2]));
+  POP.onclick = hideWord;
+  document.body.appendChild(POP);
+  var r = at.getClientRects()[0], W = document.documentElement.clientWidth, h = POP.offsetHeight;
+  POP.style.left = Math.max(10, Math.min(r.left, W - POP.offsetWidth - 10)) + 'px';
+  var last = at.getBoundingClientRect(), below = last.bottom + 8;
+  POP.style.top = (window.scrollY + (below + h > window.innerHeight && r.top - h - 8 > 0 ? r.top - h - 8 : below)) + 'px';
+}
+document.addEventListener('click', hideWord);
+window.addEventListener('resize', hideWord);
+function richPlain(node, text) {
+  var parts = String(text).split('**');
+  parts.forEach(function (seg, i) {
+    var holder = i % 2 ? el('b') : node;
+    seg.split('★').forEach(function (s, j) {
+      if (j > 0) holder.appendChild(el('span', 'star', '★'));
+      if (s) holder.appendChild(document.createTextNode(s));
+    });
+    if (i % 2) node.appendChild(holder);
+  });
+}
+
+function pctOf(sc) { return sc.m ? Math.round(sc.n / sc.m * 100) : 0; }
+function scoreFirst() { var q = quizItems(); var n = q.filter(function (s) { var a = state.answers[s.no]; return a && a.first; }).length; return { n: n, m: q.length }; }
+
+function updateTop() {
+  var q = quizItems(), w = ITEMS.filter(function (s) { return s.type === 'write'; });
+  var doneQ = q.filter(function (s) { return state.answers[s.no] || (state.picks[s.no] && state.picks[s.no].given); }).length;
+  var doneW = w.filter(function (s) { var a = state.answers[s.no]; return a && a.text; }).length;
+  var sc = scoreFirst();
+  $('stat').textContent = '고르기·빈칸 ' + doneQ + '/' + q.length + ' 풀었어' + (state.graded ? ' (처음에 맞힘 ' + sc.n + ')' : ' (채점 전)') + ' · 쓰기 ' + doneW + '/' + w.length;
+  var gb = $('gradeBtn'), sb = $('sendBtn');
+  if (gb) { gb.classList.toggle('hidden', !!state.graded); gb.disabled = doneQ < q.length || doneW < w.length; }
+  if (sb) sb.classList.toggle('hidden', !state.graded);
+  if (!state.graded) {
+    $('finalScore').textContent = '채점 전'; $('pctText').textContent = '';
+    var p0 = $('passText'); p0.className = 'pass';
+    var left = q.length + w.length - doneQ - doneW;
+    p0.textContent = left ? '아직 안 푼 문제가 ' + left + '개 있어.' : '다 풀었어! 제출하기를 누르면 채점해.';
+    $('retryBtn').classList.add('hidden');
+    $('barFill').style.width = ((doneQ + doneW) / (q.length + w.length) * 100) + '%';
+    return;
+  }
+  $('barFill').style.width = ((doneQ + doneW) / (q.length + w.length) * 100) + '%';
+  var p = $('passText'), rb = $('retryBtn');
+  $('pctText').textContent = '';
+  if (doneQ < q.length) {
+    $('finalScore').textContent = sc.n + ' / ' + sc.m;
+    p.className = 'pass'; p.textContent = '아직 안 푼 고르기·빈칸 문제가 ' + (q.length - doneQ) + '개 있어.';
+    rb.classList.add('hidden');
+    return;
+  }
+  $('finalScore').textContent = sc.n + ' / ' + sc.m;
+  var pc = pctOf(sc);
+  $('pctText').textContent = pc + '% (기준 80%)';
+  if (sc.m && pc >= 80) { p.className = 'pass ok'; p.textContent = '🎉 1차 통과! 쓰기 문제는 따로 채점할게.'; }
+  else { p.className = 'pass no'; p.textContent = '80% 이상 맞혀야 1차 통과야. 해설을 읽고 틀린 문제를 다시 풀어 봐.'; }
+  var wrongNow = q.filter(function (s) { var a = state.answers[s.no]; return a && !a.ok && !a.retry; });
+  rb.classList.toggle('hidden', !wrongNow.length);
+  if (sc.m && pc >= 80 && !dashGet().pass) dashSet({ pass: true, pct: pc });
+}
+function gradeAll() {
+  quizItems().forEach(function (it) {
+    if (state.answers[it.no] && !state.picks[it.no]) return;
+    var d = state.picks[it.no] || {}, good = false, given = d.given || '';
+    if (it.type === 'choice') good = d.pick !== undefined && d.pick === it.answer;
+    else good = it.accept.some(function (x) { return norm(x) === norm(given); });
+    state.answers[it.no] = { given: given, pick: d.pick, first: good, ok: good, tries: 1 };
+  });
+  state.graded = true; save(); renderAll(); $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function firstPass() { var q = quizItems(), sc = scoreFirst(); var all = q.every(function (s) { return state.answers[s.no]; }); return all && sc.m && pctOf(sc) >= 80; }
+function summaryPng(text) {
+  var W = 1000, pad = 36, c = document.createElement('canvas'), ctx = c.getContext('2d');
+  ctx.font = 'bold 30px sans-serif'; var ls = wrapLines(ctx, text, W - pad * 2);
+  c.width = W; c.height = pad * 2 + ls.length * 44;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, c.height); ctx.textBaseline = 'top';
+  ctx.font = 'bold 30px sans-serif'; ctx.fillStyle = '#111';
+  ls.forEach(function (t, i) { ctx.fillText(t, pad, pad + i * 44); });
+  return c.toDataURL('image/png');
+}
+
+function record(it, ok, given) {
+  var a = state.answers[it.no];
+  if (!a) state.answers[it.no] = { given: given, first: ok, ok: ok, tries: 1 };
+  else { a.given = given; a.ok = ok; a.tries = (a.tries || 1) + 1; a.retry = false; }
+  save(); updateTop();
+}
+
+function showFb(box, it, ok, again) {
+  var fb = el('div', 'fb ' + (ok ? 'right' : 'wrong'));
+  var head = ok ? (again ? '✅ 이번엔 정답!' : '✅ 정답!') : '❌ 아쉬워! 정답은 ' + answerText(it);
+  fb.appendChild(el('b', '', head));
+  fb.appendChild(document.createTextNode('\n' + it.exp));
+  box.appendChild(fb);
+}
+
+function renderItem(it, box) {
+  box.innerHTML = '';
+  var a = state.answers[it.no];
+  var kind = it.type === 'write' ? '생각 쓰기' : it.type === 'choice' ? '고르기' : '빈칸';
+  box.appendChild(el('span', 'tag' + (it.type === 'write' ? ' write' : it.type === 'choice' ? ' choice' : ''), kind));
+  if (a && a.retry) box.appendChild(el('span', 'tag again', '다시 풀기'));
+  box.appendChild(el('div', 'q', it.label + '. ' + it.q));
+  var open = !a || a.retry;
+
+  if (it.type === 'fill') {
+    var row = el('div', 'typed');
+    var inp = el('input', 'ans'); inp.placeholder = '답을 써 줘'; inp.autocomplete = 'off'; inp.setAttribute('autocapitalize', 'off');
+    var ok = el('button', 'btn', '확인');
+    row.appendChild(inp); row.appendChild(ok); box.appendChild(row);
+    if (!open) {
+      inp.value = a.given; inp.disabled = true; ok.disabled = true;
+      inp.classList.add(a.ok ? 'right' : 'wrong');
+      showFb(box, it, a.ok, a.tries > 1);
+      return;
+    }
+    if (!state.graded) {
+      ok.style.display = 'none';
+      var dr = state.picks[it.no]; if (dr && dr.given) inp.value = dr.given;
+      inp.oninput = function () { state.picks[it.no] = { given: inp.value.trim() }; save(); updateTop(); };
+      return;
+    }
+    var go = function () {
+      var v = inp.value.trim(); if (!v) { inp.focus(); return; }
+      var good = it.accept.some(function (x) { return norm(x) === norm(v); });
+      var again = !!state.answers[it.no];
+      record(it, good, v); renderItem(it, box);
+      if (again) box.querySelector('.fb').firstChild.textContent = good ? '✅ 이번엔 정답!' : '❌ 아직 아니야. 정답은 ' + answerText(it);
+    };
+    ok.onclick = go; inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  } else if (it.type === 'choice') {
+    var opts = el('div', 'opts');
+    it.options.forEach(function (o, i) {
+      var b = el('button', 'opt', NUM[i] + ' ' + o);
+      if (!open) {
+        b.disabled = true;
+        if (i === it.answer) b.classList.add('right');
+        if (String(a.pick) === String(i) && i !== it.answer) b.classList.add('wrong');
+      } else {
+        if (!state.graded) {
+          var dp = state.picks[it.no]; if (dp && dp.pick === i) b.classList.add('sel');
+          b.onclick = function () { state.picks[it.no] = { pick: i, given: NUM[i] + ' ' + o }; save(); updateTop(); renderItem(it, box); };
+          opts.appendChild(b); return;
+        }
+        b.onclick = function () {
+          var good = i === it.answer, again = !!state.answers[it.no];
+          record(it, good, NUM[i] + ' ' + o);
+          state.answers[it.no].pick = i; save();
+          renderItem(it, box);
+          if (again) box.querySelector('.fb').firstChild.textContent = good ? '✅ 이번엔 정답!' : '❌ 아직 아니야. 정답은 ' + answerText(it);
+        };
+      }
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+    if (!open) showFb(box, it, a.ok, a.tries > 1);
+  } else if (it.type === 'write') {
+    var ta = el('textarea', 'ans'); ta.placeholder = '한두 문장으로 써 줘';
+    box.appendChild(ta);
+    if (a && a.text) ta.value = a.text;
+    ta.addEventListener('input', function () {
+      var t = ta.value.trim();
+      if (t) state.answers[it.no] = { text: t }; else delete state.answers[it.no];
+      save(); updateTop();
+    });
+    if (state.graded) {
+      var fb = el('div', 'fb note');
+      fb.appendChild(el('b', '', '예시 답'));
+      fb.appendChild(document.createTextNode('\n' + it.example + '\n\n' + (it.note || '이런 뜻이면 맞아. 네 답은 오늘 밤 채점해 줄게.')));
+      box.appendChild(fb);
+    }
+  }
+}
+
+var BOXES = {};
+function renderAll() {
+  var root = $('parts'); root.innerHTML = '';
+  PARTS.forEach(function (p) {
+    var card = el('div', 'card');
+    card.appendChild(el('h2', '', p.title));
+    if (p.book) {
+      var bk = el('div', 'book');
+      var pg = parseInt(p.book, 10);
+      var ln = el('button', 'bookbtn', '📖 교과서 ' + p.book + ' 보기'); ln.type = 'button';
+      ln.onclick = function () { showBook(pg, p.book); };
+      var tip = el('span', '', '누르면 교과서가 이 쪽으로 넘어가. 그림과 사진을 보면서 읽어 봐.');
+      bk.appendChild(ln); bk.appendChild(tip); card.appendChild(bk);
+    }
+    if (p.story && p.story.length) {
+      var st = el('div', 'story');
+      p.story.forEach(function (para) { var pe = el('p'); richInto(pe, para); st.appendChild(pe); });
+      card.appendChild(st);
+      if (p.stars) card.appendChild(el('p', 'starnote', '★ 표시는 교과서 밖 배경 이야기야. 시험 용어는 아니니까 이해하는 데만 쓰면 돼.'));
+      if (p.src) card.appendChild(el('p', 'src', p.src));
+    }
+    if (p.items && p.items.length) {
+      var qs = el('div', p.story && p.story.length ? 'qs' : '');
+      if (p.story && p.story.length) qs.appendChild(el('div', 'qs-title', '이 장면 문제'));
+      p.items.forEach(function (it) {
+        var box = el('div', 'item'); box.id = 'item-' + it.no; BOXES[it.no] = box;
+        renderItem(it, box); qs.appendChild(box);
+      });
+      card.appendChild(qs);
+    }
+    root.appendChild(card);
+  });
+  updateTop();
+}
+
+function retry() {
+  var first = null;
+  quizItems().forEach(function (s) {
+    var a = state.answers[s.no];
+    if (a && !a.ok) { a.retry = true; if (!first) first = s; }
+  });
+  save();
+  quizItems().forEach(function (s) { renderItem(s, BOXES[s.no]); });
+  updateTop();
+  if (first) BOXES[first.no].scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ---- 보내기: 서버는 그림(PNG)만 받으니 문제마다 답을 그림으로 만든다 ----
+function wrapLines(ctx, text, maxW) {
+  var out = [];
+  String(text).split('\n').forEach(function (para) {
+    var line = '';
+    for (var i = 0; i < para.length; i++) {
+      var t = line + para[i];
+      if (ctx.measureText(t).width > maxW && line) { out.push(line); line = para[i]; } else line = t;
+    }
+    out.push(line);
+  });
+  return out;
+}
+
+function answerPng(it) {
+  var a = state.answers[it.no];
+  var W = 1000, pad = 36, maxW = W - pad * 2;
+  var c = document.createElement('canvas'), ctx = c.getContext('2d');
+  var blocks = [];
+  blocks.push({ font: '24px sans-serif', color: '#666', h: 34, text: LESSON.title + ' · ' + it.no });
+  var qtext = '문제: ' + it.q;
+  if (it.type === 'choice') qtext += '\n' + it.options.map(function (o, i) { return NUM[i] + ' ' + o; }).join('\n');
+  blocks.push({ font: '26px sans-serif', color: '#333', h: 38, text: qtext });
+  if (it.type === 'write') {
+    blocks.push({ font: 'bold 32px sans-serif', color: '#111', h: 46, text: '답: ' + a.text });
+    blocks.push({ font: '22px sans-serif', color: '#6d3fc0', h: 32, text: '생각 쓰기 (바로 채점 없음)' });
+  } else {
+    blocks.push({ font: 'bold 32px sans-serif', color: '#111', h: 46, text: '답: ' + a.given });
+    var line = '채점 결과: ' + (a.first ? '맞음' : '틀림') + ' (정답: ' + answerText(it) + ')';
+    if (!a.first) line += a.ok ? '\n다시 풀기: 맞음 (' + a.tries + '번째에)' : '\n다시 풀기: 아직 틀림';
+    blocks.push({ font: 'bold 26px sans-serif', color: a.first ? '#2e7d32' : '#c62828', h: 38, text: line });
+  }
+  var H = pad, laid = [];
+  blocks.forEach(function (b) { ctx.font = b.font; var ls = wrapLines(ctx, b.text, maxW); laid.push({ b: b, ls: ls }); H += ls.length * b.h + 14; });
+  H += pad;
+  c.width = W; c.height = H;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'top';
+  var y = pad;
+  laid.forEach(function (o) { ctx.font = o.b.font; ctx.fillStyle = o.b.color; o.ls.forEach(function (t) { ctx.fillText(t, pad, y); y += o.b.h; }); y += 14; });
+  return c.toDataURL('image/png');
+}
+
+function send() {
+  if (location.hostname !== 'freekassl.github.io' || /test/.test(location.pathname)) { $('sendMsg').textContent = '시험용 페이지라서 보내지 않아요.'; return; }
+  var answers = [], left = 0;
+  try {
+    ITEMS.forEach(function (s) {
+      var a = state.answers[s.no];
+      if (!a || (s.type === 'write' && !a.text)) { left++; return; }
+      answers.push({ no: s.no, data: answerPng(s) });
+    });
+  } catch (err) { alert('보낼 것을 만들지 못했어. (' + (err && err.message ? err.message : err) + ')'); return; }
+  if (!answers.length) { alert('아직 푼 문제가 없어.'); return; }
+  var sc = scoreFirst(), ok1 = firstPass(), wN = ITEMS.filter(function (s) { var a = state.answers[s.no]; return s.type === 'write' && a && a.text; }).length;
+  var note = '역사 · 고르기·빈칸 처음 푼 것 ' + sc.n + '/' + sc.m + ' (' + pctOf(sc) + '%) ' + (ok1 ? '1차 통과' : '1차 불통과') + ' · 쓰기 ' + wN + '/4';
+  try { answers.push({ no: LESSON.key + '-결과-' + (ok1 ? '통과' : '불통과'), data: summaryPng(LESSON.title + '\n' + note) }); } catch (err) {}
+  if (left) { $('sendMsg').textContent = '아직 안 푼 문제가 ' + left + '개 있어.'; return; }
+  var btn = $('sendBtn'), msg = $('sendMsg');
+  btn.disabled = true; msg.textContent = '보내는 중…';
+  fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ lesson: LESSON.key, note: note, answers: answers }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
+      msg.textContent = '보냈어! 수고했어. (' + res.n + '개)';
+      dashSet({ sent: true, pass: ok1 || dashGet().pass, sentAt: new Date().toISOString() });
+      btn.disabled = false; btn.textContent = '다시 보내기';
+    })
+    .catch(function (err) {
+      msg.textContent = '보내지 못했어. 잠시 뒤 다시 눌러 줘. (' + (err && err.message ? err.message : err) + ')';
+      btn.disabled = false;
+    });
+}
+
+$('title').textContent = LESSON.title;
+$('subtitle').textContent = LESSON.sub;
+$('retryBtn').onclick = retry;
+$('sendBtn').onclick = send;
+$('gradeBtn').onclick = function () { if ($('gradeBtn').disabled || !confirm('결과를 제출할까? 제출하면 한꺼번에 채점돼.')) return; gradeAll(); send(); };
+$('resetBtn').onclick = function () {
+  if (!confirm('처음부터 다시 할까? 지금까지 쓴 답은 지워져.')) return;
+  state = { answers: {}, picks: {}, graded: false }; save(); renderAll(); window.scrollTo(0, 0);
+};
+state = load() || { answers: {}, picks: {}, graded: false };
+renderAll();
+</script>
+</div>
+<script src="upload-1fdc56d30375d2af.js?v=3"></script>
+
+<script>
+// 필기칸 높이: 한 줄 쓰기는 2줄, 마지막 글쓰기는 6줄 (한 줄 110)
+(function () {
+  var make = PenPad.create, png = answerPng;
+  function rows(it) { return it.starts ? 6 : 2; }
+  PenPad.create = function (box, o) {
+    ITEMS.forEach(function (it) { if (box.id === 'item-' + it.no) o.h = rows(it) * 110; });
+    return make(box, o);
+  };
+  // 답 그림도 같은 비율로 만든다
+  answerPng = function (it) {
+    var a = state.answers[it.no];
+    if (it.type !== 'write' || !a || !a.ink) return png(it);
+    var im = new Image(); im.src = a.ink;
+    var c = document.createElement('canvas'), ctx = c.getContext('2d'), font = '26px sans-serif', h = Math.round(rows(it) * 110 * 0.928);
+    ctx.font = font;
+    var ls = wrapLines(ctx, LESSON.title + ' · ' + it.no + '\n문제: ' + it.q, 928), top = 36 + ls.length * 38 + 14;
+    c.width = 1000; c.height = top + h + 36;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.font = font; ctx.fillStyle = '#333'; ctx.textBaseline = 'top';
+    ls.forEach(function (t, i) { ctx.fillText(t, 36, 36 + i * 38); });
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, 36, top, 928, h);
+    return c.toDataURL('image/png');
+  };
+  // 쓰기 문제 이름표와 시작 문장
+  var draw = renderItem;
+  renderItem = function (it, box) {
+    draw(it, box);
+    if (it.type !== 'write') return;
+    box.querySelector('.tag').textContent = it.kind;
+    if (!it.starts) return;
+    var sl = el('ol', 'starts'), help = el('div', 'starthelp', '이렇게 시작하면 쉬워. 그대로 안 써도 돼.');
+    it.starts.forEach(function (s) { sl.appendChild(el('li', '', s)); });
+    box.querySelector('.q').after(help, sl);
+  };
+  VOCAB.forEach(function (v) {
+    var dl = document.getElementById('wordList');
+    dl.appendChild(el('dt', '', v[0])); dl.appendChild(el('dd', '', v[1]));
+  });
+  renderAll();
+})();
+</script>
+</body>
+</html>
