@@ -140,7 +140,7 @@ var SETS=[
   ['need','~할 필요가 있다','+ to부정사',[['You','S'],['need','V',1],['{to sign} here','O(to부정사)']],'여기에 서명해야 해요.']
  ]}
 ],test:{
- a:{info:'동사 옆 빈칸에 뒤에 오는 형태를 써. <b>-ing</b> 또는 <b>to</b>',items:['enjoy','want','avoid','decide','finish','hope','mind','promise','give up','refuse','practise','plan','keep','agree','consider','learn','deny','expect','admit','offer','imagine','afford','suggest','manage','look forward to','fail','pretend','need']},
+ r:{info:'뒤에 <b>-ing만</b> 오는 동사를 기억나는 대로 <b>모두</b> 손으로 써. 모두 <b>13개</b>야. 순서는 상관없어.',items:['','','','','','','','','','','','','']},
  b:{info:'괄호 안 동사를 알맞은 형태로 바꿔서 빈칸에 들어갈 말만 써.',items:[
   ['I enjoy ___ comics.','read'],['She finished ___ her homework.','do'],['We decided ___ a taxi.','take'],['He promised ___ late again.','not, be'],['Would you mind ___ the door?','close'],['I hope ___ you soon.','see'],
   ['He gave up ___ to fix the bike.','try'],['They refused ___ the rules.','follow'],["I'm looking forward to ___ you.",'meet'],['She suggested ___ for a walk.','go'],["We can't afford ___ a new phone.",'buy'],['Avoid ___ too much sugar.','eat']]}
@@ -282,18 +282,19 @@ function inkPaint(ctx,strokes,H,k){ var s=H/100*k;
 function inkHas(st){ return !!(st&&st.some(function(x){ return !x.e; })); }
 function testView(s){
   var T=S['t'+s.id]||(S['t'+s.id]={ink:{},page:0}); T.started=true; save();
-  var parts=[]; ['a','b','c'].forEach(function(k){ if(s.test[k]) parts.push(k); });
+  var parts=[]; ['r','a','b','c'].forEach(function(k){ if(s.test[k]) parts.push(k); });
   if(!(T.page>=0)||T.page>=parts.length) T.page=0;
-  var part=parts[T.page], P=s.test[part], last=T.page===parts.length-1, nm={a:'1부: 패턴 쓰기',b:'2부: 문장 완성',c:'3부: 뜻 차이 쓰기'};
+  var part=parts[T.page], P=s.test[part], last=T.page===parts.length-1, nm={r:'1부: -ing 동사 모두 쓰기',a:'1부: 패턴 쓰기',b:'2부: 문장 완성',c:'3부: 뜻 차이 쓰기'};
   var h='<div class="twrap"><div class="top-nav"><button class="link" id="back">← 공부 화면 (저장됨)</button><span class="badge">'+s.id+'묶음 시험</span></div>';
   h+='<div class="thead"><div class="ttl">'+nm[part]+' <span>('+(T.page+1)+' / '+parts.length+')</span></div><div class="tools"><button class="tb2'+(INK.erase?'':' on')+'" id="tpen">✏️ 펜</button><button class="tb2'+(INK.erase?' on':'')+'" id="terase">🧽 지우개</button></div></div>';
   h+='<div class="tinfo">'+P.info+' 쓴 답은 바로 저장돼.</div>';
   var rows=P.items.map(function(it,i){ var key=part+i, n=i+1;
+    if(part==='r') return '<div class="trow"><span class="tn">'+n+'</span><div class="tbox"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
     if(part==='a') return '<div class="trow"><span class="tn">'+n+'</span><span class="tp">'+esc(it)+'</span><div class="tbox"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
     if(part==='b') return '<div class="trow"><span class="tn">'+n+'</span><span class="tq">'+esc(it[0]).replace('___','<span class="bl"></span>')+' <b>('+esc(it[1])+')</b>'+(it[2]?'<i>'+esc(it[2])+'</i>':'')+'</span><div class="tbox"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
     return '<div class="trow col" style="align-items:stretch"><span class="tq"><b>'+n+'.</b> '+esc(it)+'</span><div class="tbox big"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
   });
-  if(part==='a'){ var half=Math.ceil(rows.length/2); h+='<div class="tgrid"><div>'+rows.slice(0,half).join('')+'</div><div>'+rows.slice(half).join('')+'</div></div>'; }
+  if(part==='a'||part==='r'){ var half=Math.ceil(rows.length/2); h+='<div class="tgrid"><div>'+rows.slice(0,half).join('')+'</div><div>'+rows.slice(half).join('')+'</div></div>'; }
   else h+='<div class="tgrid one"><div>'+rows.join('')+'</div></div>';
   h+='<div class="qnav">'+(T.page>0?'<button class="nb" id="prevp">← 앞으로</button>':'<span></span>')+(last?'<button class="btn green" id="submit" style="width:auto;margin:0;padding:12px 26px">다 썼어, 제출하기</button>':'<button class="nb" id="nextp">다음 →</button>')+'</div><div class="msg" id="tmsg"></div></div>';
   app.innerHTML=h;
