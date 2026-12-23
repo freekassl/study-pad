@@ -179,6 +179,40 @@ var SETS=[
   ["Don't forget ___ the lights.",'turn off','불 끄는 거 잊지 마.'],['I remember ___ him at the party last year.','see','작년 파티에서 그를 본 기억이 나.'],['He stopped ___ because his throat hurt.','sing','그는 목이 아파서 노래를 그만뒀다.'],['She stopped ___ a photo of the sunset.','take','그녀는 노을 사진을 찍으려고 멈췄다.'],
   ['I tried ___ the box, but it was too heavy.','lift','상자를 들어 올리려고 애썼지만 너무 무거웠다.'],['Try ___ some salt. It might taste better.','add','소금을 한번 넣어 봐. 더 맛있을지도 몰라.'],['I regret ___ so rude to her.','be','그녀에게 무례하게 군 것을 후회해.'],['It started ___.','snow','눈이 오기 시작했다. (두 가지로 쓸 수 있으면 둘 다 써)']]},
  c:{info:'두 문장의 뜻이 어떻게 다른지 우리말로 써.',items:['He stopped talking.  /  He stopped to talk.','Remember to call her.  /  I remember calling her.']}
+}},{id:3,name:'목적어 뒤에 동사원형·전치사가 오는 동사',desc:'동사원형이 오는 사역·지각동사 9개, with가 오는 동사 7개, from -ing가 오는 동사 4개',groups:[
+ {t:'⑤ 목적어 뒤에 동사원형이 와요 (사역동사와 help)',rows:[
+  ['make','(억지로) ~하게 하다','+ O + 동사원형',[['My mom','S'],['made','V',1],['me','O'],['{clean} my room','OC(동사원형)']],'엄마는 나에게 방을 청소하게 했다.','수동태가 되면 to가 붙어요. <b>I was made to clean my room.</b>'],
+  ['let','(허락해서) ~하게 해 주다','+ O + 동사원형',[['My parents','S'],['let','V',1],['me','O'],['{play} games on weekends','OC(동사원형)']],'부모님은 주말에 내가 게임을 하게 해 주신다.'],
+  ['have','(시켜서) ~하게 하다','+ O + 동사원형',[['I','S'],['had','V',1],['the mechanic','O'],['{fix} my bike','OC(동사원형)']],'나는 정비사에게 내 자전거를 고치게 했다.','뜻이 비슷한 <b>get</b>은 to부정사를 써요. <b>I got him to fix my bike.</b>'],
+  ['help','~하는 것을 돕다','+ O + 동사원형 / to부정사',[['He','S'],['helped','V',1],['me','O'],['{carry} the box','OC(동사원형)']],'그는 내가 상자 나르는 것을 도와주었다.','help는 동사원형과 to부정사 둘 다 돼요. <b>He helped me to carry the box.</b>도 맞아요.']
+ ]},
+ {t:'⑥ 목적어 뒤에 동사원형이나 -ing가 와요 (지각동사)',rows:[
+  ['see','~가 …하는 것을 보다','+ O + 동사원형 / -ing',[['I','S'],['saw','V',1],['a cat','O'],['{cross} the road','OC(동사원형)']],'나는 고양이가 길을 건너는 것을 보았다.','-ing를 쓰면 "건너고 있는 중"을 본 느낌이에요. <b>I saw a cat crossing the road.</b>'],
+  ['watch','~가 …하는 것을 지켜보다','+ O + 동사원형 / -ing',[['We','S'],['watched','V',1],['the children','O'],['{play} in the park','OC(동사원형)']],'우리는 아이들이 공원에서 노는 것을 지켜보았다.'],
+  ['hear','~가 …하는 것을 듣다','+ O + 동사원형 / -ing',[['I','S'],['heard','V',1],['someone','O'],['{call} my name','OC(동사원형)']],'나는 누군가 내 이름을 부르는 것을 들었다.'],
+  ['feel','~가 …하는 것을 느끼다','+ O + 동사원형 / -ing',[['I','S'],['felt','V',1],['the house','O'],['{shake}','OC(동사원형)']],'나는 집이 흔들리는 것을 느꼈다.'],
+  ['notice','~가 …하는 것을 알아차리다','+ O + 동사원형 / -ing',[['She','S'],['noticed','V',1],['him','O'],['{leave} the room','OC(동사원형)']],'그녀는 그가 방을 나가는 것을 알아차렸다.']
+ ]},
+ {t:'⑦ A with B 로 써요',rows:[
+  ['provide','A에게 B를 제공하다','+ A with B',[['The school','S'],['provides','V',1],['students','O'],['{with} free lunch','M']],'학교는 학생들에게 무료 점심을 제공한다.',null,'= The school provides free lunch for students.'],
+  ['supply','A에게 B를 공급하다','+ A with B',[['The farm','S'],['supplies','V',1],['the town','O'],['{with} milk','M']],'그 농장은 마을에 우유를 공급한다.',null,'= The farm supplies milk to the town.'],
+  ['present','A에게 B를 주다(수여하다)','+ A with B',[['They','S'],['presented','V',1],['the winner','O'],['{with} a prize','M']],'그들은 우승자에게 상을 주었다.',null,'= They presented a prize to the winner.'],
+  ['fill','A를 B로 채우다','+ A with B',[['She','S'],['filled','V',1],['the bottle','O'],['{with} water','M']],'그녀는 병을 물로 채웠다.'],
+  ['replace','A를 B로 바꾸다','+ A with B',[['We','S'],['replaced','V',1],['the old desk','O'],['{with} a new one','M']],'우리는 낡은 책상을 새것으로 바꾸었다.'],
+  ['compare','A를 B와 비교하다','+ A with B',[["Don't",''],['compare','V',1],['yourself','O'],['{with} others','M']],'너 자신을 다른 사람과 비교하지 마.','compare A <b>to</b> B 도 써요.'],
+  ['equip','A에 B를 갖추다','+ A with B',[['They','S'],['equipped','V',1],['the room','O'],['{with} computers','M']],'그들은 그 방에 컴퓨터를 갖추었다.','수동태로 자주 써요. <b>The room is equipped with computers.</b>']
+ ]},
+ {t:'⑧ A from -ing 로 써요 (A가 ~하지 못하게 하다)',rows:[
+  ['prevent','A가 ~하는 것을 막다','+ A from -ing',[['The heavy rain','S'],['prevented','V',1],['us','O'],['{from going} out','M']],'폭우 때문에 우리는 밖에 나가지 못했다.'],
+  ['stop','A가 ~하는 것을 막다','+ A from -ing',[['My mom','S'],['stopped','V',1],['me','O'],['{from eating} junk food','M']],'엄마는 내가 정크푸드를 먹지 못하게 했다.'],
+  ['keep','A가 ~하지 못하게 하다','+ A from -ing',[['The noise','S'],['kept','V',1],['me','O'],['{from sleeping}','M']],'그 소음 때문에 나는 잠을 자지 못했다.','<b>keep + -ing</b>(계속 ~하다)와 헷갈리지 마세요. keep A from -ing는 "못 하게" 하는 거예요.'],
+  ['prohibit','A가 ~하는 것을 금지하다','+ A from -ing',[['The law','S'],['prohibits','V',1],['people','O'],['{from smoking} here','M']],'법은 사람들이 여기서 담배 피우는 것을 금지한다.']
+ ]}
+],test:{
+ r:{info:'구조마다 해당하는 동사를 기억나는 대로 <b>모두</b> 손으로 써. 순서는 상관없어.',groups:[['목적어 뒤 동사원형: 사역동사와 help (4개)',4],['목적어 뒤 동사원형이나 -ing: 지각동사 (5개)',5],['A with B (7개)',7],['A from -ing (4개)',4]],items:['','','','','','','','','','','','','','','','','','','','']},
+ b:{info:'괄호 안 동사를 알맞은 형태로 바꾸거나, 알맞은 전치사를 넣어서 빈칸에 들어갈 말만 써.',items:[
+  ['My mom made me ___ my room.','clean'],['He let his brother ___ his phone.','use'],['I had the mechanic ___ my bike.','fix'],['I was made ___ the dishes.','wash'],
+  ['I heard someone ___ my name.','call'],['The school provides students ___ free lunch.','전치사'],['She filled the bottle ___ water.','전치사'],['The heavy rain prevented us ___ out.','go, 전치사도 같이']]}
 }}
 ];
 var app=document.getElementById('app');
