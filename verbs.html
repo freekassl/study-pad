@@ -167,7 +167,7 @@ var SETS=[
   ['hate','싫어하다','-ing = to',[['I','S'],['hate','V',1],['{jogging}','O(-ing)']],'나는 조깅하는 것을 싫어해.',null,'= I hate to jog.']
  ]}
 ],test:{
- a:{info:'뜻을 보고 빈칸에 <b>-ing</b> 또는 <b>to</b>를 써.',items:['remember: (과거에) ~한 것을 기억하다','forget: (해야 할 일을) 잊다','stop: ~하던 것을 그만두다','try: ~하려고 애쓰다','regret: ~한 것을 후회하다','remember: (앞으로) ~할 것을 기억하다','stop: ~하려고 멈추다','try: 시험 삼아 ~해 보다','forget: (과거에) ~한 것을 잊다','regret: 유감스럽게도 ~하다']},
+ r:{info:'-ing와 to가 둘 다 오는 동사를 기억나는 대로 <b>모두</b> 손으로 써. 왼쪽은 <b>뜻이 달라지는 동사 5개</b>, 오른쪽은 <b>뜻이 거의 같은 동사 6개</b>야. 순서는 상관없어.',groups:[['뜻이 달라지는 동사 (5개)',5],['뜻이 거의 같은 동사 (6개)',6]],items:['','','','','','','','','','','']},
  b:{info:'우리말 뜻에 맞게 괄호 안 동사를 바꿔서 빈칸에 들어갈 말만 써.',items:[
   ["Don't forget ___ the lights.",'turn off','불 끄는 거 잊지 마.'],['I remember ___ him at the party last year.','see','작년 파티에서 그를 본 기억이 나.'],['He stopped ___ because his throat hurt.','sing','그는 목이 아파서 노래를 그만뒀다.'],['She stopped ___ a photo of the sunset.','take','그녀는 노을 사진을 찍으려고 멈췄다.'],
   ['I tried ___ the box, but it was too heavy.','lift','상자를 들어 올리려고 애썼지만 너무 무거웠다.'],['Try ___ some salt. It might taste better.','add','소금을 한번 넣어 봐. 더 맛있을지도 몰라.'],['I regret ___ so rude to her.','be','그녀에게 무례하게 군 것을 후회해.'],['It started ___.','snow','눈이 오기 시작했다. (두 가지로 쓸 수 있으면 둘 다 써)']]},
@@ -294,7 +294,8 @@ function testView(s){
     if(part==='b') return '<div class="trow"><span class="tn">'+n+'</span><span class="tq">'+esc(it[0]).replace('___','<span class="bl"></span>')+' <b>('+esc(it[1])+')</b>'+(it[2]?'<i>'+esc(it[2])+'</i>':'')+'</span><div class="tbox"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
     return '<div class="trow col" style="align-items:stretch"><span class="tq"><b>'+n+'.</b> '+esc(it)+'</span><div class="tbox big"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
   });
-  if(part==='a'||part==='r'){ var half=Math.ceil(rows.length/2); h+='<div class="tgrid"><div>'+rows.slice(0,half).join('')+'</div><div>'+rows.slice(half).join('')+'</div></div>'; }
+  if(part==='r'&&P.groups){ var at=0; h+='<div class="tgrid">'+P.groups.map(function(g){ var c='<div><div class="tinfo" style="margin:8px 0 0;font-weight:800;color:#1e3a8a">'+esc(g[0])+'</div>'+rows.slice(at,at+g[1]).join('')+'</div>'; at+=g[1]; return c; }).join('')+'</div>'; }
+  else if(part==='a'||part==='r'){ var half=Math.ceil(rows.length/2); h+='<div class="tgrid"><div>'+rows.slice(0,half).join('')+'</div><div>'+rows.slice(half).join('')+'</div></div>'; }
   else h+='<div class="tgrid one"><div>'+rows.join('')+'</div></div>';
   h+='<div class="qnav">'+(T.page>0?'<button class="nb" id="prevp">← 앞으로</button>':'<span></span>')+(last?'<button class="btn green" id="submit" style="width:auto;margin:0;padding:12px 26px">다 썼어, 제출하기</button>':'<button class="nb" id="nextp">다음 →</button>')+'</div><div class="msg" id="tmsg"></div></div>';
   app.innerHTML=h;
