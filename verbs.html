@@ -179,7 +179,7 @@ var SETS=[
   ["Don't forget ___ the lights.",'turn off','불 끄는 거 잊지 마.'],['I remember ___ him at the party last year.','see','작년 파티에서 그를 본 기억이 나.'],['He stopped ___ because his throat hurt.','sing','그는 목이 아파서 노래를 그만뒀다.'],['She stopped ___ a photo of the sunset.','take','그녀는 노을 사진을 찍으려고 멈췄다.'],
   ['I tried ___ the box, but it was too heavy.','lift','상자를 들어 올리려고 애썼지만 너무 무거웠다.'],['Try ___ some salt. It might taste better.','add','소금을 한번 넣어 봐. 더 맛있을지도 몰라.'],['I regret ___ so rude to her.','be','그녀에게 무례하게 군 것을 후회해.'],['It started ___.','snow','눈이 오기 시작했다. (두 가지로 쓸 수 있으면 둘 다 써)']]},
  c:{info:'두 문장의 뜻이 어떻게 다른지 우리말로 써.',items:['He stopped talking.  /  He stopped to talk.','Remember to call her.  /  I remember calling her.']}
-}},{id:3,name:'목적어 뒤에 동사원형·전치사가 오는 동사',desc:'동사원형이 오는 사역·지각동사 9개, with가 오는 동사 7개, from -ing가 오는 동사 4개',groups:[
+}},{id:3,name:'목적어 뒤 구조가 정해진 동사',desc:'목적어 + 동사원형·to부정사, A with·from·to·of·for·as·into·on B (11가지 구조)',groups:[
  {t:'⑤ 목적어 뒤에 동사원형이 와요 (사역동사와 help)',rows:[
   ['make','(억지로) ~하게 하다','+ O + 동사원형',[['My mom','S'],['made','V',1],['me','O'],['{clean} my room','OC(동사원형)']],'엄마는 나에게 방을 청소하게 했다.','수동태가 되면 to가 붙어요. <b>I was made to clean my room.</b>'],
   ['let','(허락해서) ~하게 해 주다','+ O + 동사원형',[['My parents','S'],['let','V',1],['me','O'],['{play} games on weekends','OC(동사원형)']],'부모님은 주말에 내가 게임을 하게 해 주신다.'],
@@ -207,12 +207,72 @@ var SETS=[
   ['stop','A가 ~하는 것을 막다','+ A from -ing',[['My mom','S'],['stopped','V',1],['me','O'],['{from eating} junk food','M']],'엄마는 내가 정크푸드를 먹지 못하게 했다.'],
   ['keep','A가 ~하지 못하게 하다','+ A from -ing',[['The noise','S'],['kept','V',1],['me','O'],['{from sleeping}','M']],'그 소음 때문에 나는 잠을 자지 못했다.','<b>keep + -ing</b>(계속 ~하다)와 헷갈리지 마세요. keep A from -ing는 "못 하게" 하는 거예요.'],
   ['prohibit','A가 ~하는 것을 금지하다','+ A from -ing',[['The law','S'],['prohibits','V',1],['people','O'],['{from smoking} here','M']],'법은 사람들이 여기서 담배 피우는 것을 금지한다.']
+ ]},
+ {t:'⑨ A to B 로 써요',rows:[
+  ['prefer','B보다 A를 더 좋아하다','+ A to B',[['I','S'],['prefer','V',1],['tea','O'],['{to} coffee','M']],'나는 커피보다 차를 더 좋아한다.','앞에 오는 A가 더 좋아하는 쪽이에요.'],
+  ['owe','A는 B 덕분이다, B에게 A를 빚지다','+ A to B',[['I','S'],['owe','V',1],['my success','O'],['{to} my parents','M']],'나의 성공은 부모님 덕분이다.','돈을 빚질 때도 써요. <b>I owe ten dollars to Tom.</b>'],
+  ['attribute','A를 B 덕분(탓)으로 돌리다','+ A to B',[['He','S'],['attributed','V',1],['his success','O'],['{to} hard work','M']],'그는 자신의 성공을 노력 덕분으로 돌렸다.'],
+  ['devote','A를 B에 바치다','+ A to B',[['She','S'],['devoted','V',1],['her life','O'],['{to} helping the poor','M']],'그녀는 가난한 사람들을 돕는 데 일생을 바쳤다.','이 to는 전치사라서 뒤에 동사가 오면 <b>-ing</b>를 써요.'],
+  ['add','A를 B에 더하다(넣다)','+ A to B',[['Add','V',1],['some sugar','O'],['{to} the tea','M']],'차에 설탕을 좀 넣어.'],
+  ['explain','A를 B에게 설명하다','+ A to B',[['Can','조동사'],['you','S'],['explain','V',1],['the rule','O'],['{to} me','M']],'그 규칙을 나에게 설명해 줄래?','<b>explain me the rule</b>은 틀려요. 꼭 to를 써요.'],
+  ['introduce','A를 B에게 소개하다','+ A to B',[['Let','V'],['me','O'],['introduce','V',1],['my friend','O'],['{to} you','M']],'내 친구를 너에게 소개할게.']
+ ]},
+ {t:'⑩ 목적어 뒤에 to부정사가 와요',rows:[
+  ['want','A가 ~하기를 원하다','+ O + to부정사',[['I','S'],['want','V',1],['you','O'],['{to come} to my party','OC(to부정사)']],'나는 네가 내 파티에 오기를 원해.','<b>I want you come</b>은 틀려요. to를 꼭 써요.'],
+  ['ask','A에게 ~해 달라고 부탁하다','+ O + to부정사',[['She','S'],['asked','V',1],['me','O'],['{to help} her','OC(to부정사)']],'그녀는 나에게 도와 달라고 부탁했다.'],
+  ['tell','A에게 ~하라고 말하다','+ O + to부정사',[['The teacher','S'],['told','V',1],['us','O'],['{to be} quiet','OC(to부정사)']],'선생님은 우리에게 조용히 하라고 말했다.'],
+  ['allow','A가 ~하는 것을 허락하다','+ O + to부정사',[['My parents','S'],['allowed','V',1],['me','O'],['{to go} camping','OC(to부정사)']],'부모님은 내가 캠핑 가는 것을 허락해 주셨다.'],
+  ['expect','A가 ~하기를 기대하다','+ O + to부정사',[['I','S'],['expect','V',1],['you','O'],['{to finish} it by Friday','OC(to부정사)']],'나는 네가 금요일까지 그것을 끝내기를 기대해.'],
+  ['advise','A에게 ~하라고 충고하다','+ O + to부정사',[['The doctor','S'],['advised','V',1],['him','O'],['{to exercise} more','OC(to부정사)']],'의사는 그에게 운동을 더 하라고 충고했다.'],
+  ['encourage','A가 ~하도록 격려하다','+ O + to부정사',[['My teacher','S'],['encouraged','V',1],['me','O'],['{to try} again','OC(to부정사)']],'선생님은 내가 다시 도전하도록 격려해 주셨다.'],
+  ['force','A가 (어쩔 수 없이) ~하게 만들다','+ O + to부정사',[['The rain','S'],['forced','V',1],['us','O'],['{to stay} inside','OC(to부정사)']],'비 때문에 우리는 어쩔 수 없이 안에 있었다.'],
+  ['enable','A가 ~할 수 있게 하다','+ O + to부정사',[['The internet','S'],['enables','V',1],['us','O'],['{to learn} anything','OC(to부정사)']],'인터넷 덕분에 우리는 무엇이든 배울 수 있다.']
+ ]},
+ {t:'⑪ A of B 로 써요',rows:[
+  ['rob','A에게서 B를 빼앗다','+ A of B',[['The man','S'],['robbed','V',1],['her','O'],['{of} her bag','M']],'그 남자는 그녀에게서 가방을 빼앗았다.','rob 뒤에는 사람(장소)이 와요. 물건이 오면 <b>steal</b>: Someone stole her bag.'],
+  ['deprive','A에게서 B를 빼앗다','+ A of B',[['The noise','S'],['deprived','V',1],['me','O'],['{of} sleep','M']],'소음 때문에 나는 잠을 빼앗겼다.'],
+  ['remind','A에게 B를 떠올리게 하다','+ A of B',[['This song','S'],['reminds','V',1],['me','O'],['{of} my childhood','M']],'이 노래는 나에게 어린 시절을 떠올리게 한다.'],
+  ['inform','A에게 B를 알리다','+ A of B',[['Please',''],['inform','V',1],['us','O'],['{of} any changes','M']],'바뀌는 것이 있으면 우리에게 알려 주세요.'],
+  ['warn','A에게 B를 경고하다','+ A of B',[['They','S'],['warned','V',1],['us','O'],['{of} the danger','M']],'그들은 우리에게 그 위험을 경고했다.'],
+  ['cure','A의 B(병)를 고치다','+ A of B',[['The doctor','S'],['cured','V',1],['him','O'],['{of} his illness','M']],'의사는 그의 병을 고쳤다.'],
+  ['clear','A에서 B를 치우다','+ A of B',[['They','S'],['cleared','V',1],['the road','O'],['{of} snow','M']],'그들은 길에서 눈을 치웠다.']
+ ]},
+ {t:'⑫ A for B 로 써요 (주로 이유: B 때문에)',rows:[
+  ['blame','B 때문에 A를 탓하다','+ A for B',[['She','S'],['blamed','V',1],['me','O'],['{for} the mistake','M']],'그녀는 그 실수를 내 탓으로 했다.',null,'= She blamed the mistake on me.'],
+  ['thank','B에 대해 A에게 고마워하다','+ A for B',[['Thank','V',1],['you','O'],['{for} your help','M']],'도와줘서 고마워.'],
+  ['praise','B 때문에 A를 칭찬하다','+ A for B',[['The teacher','S'],['praised','V',1],['him','O'],['{for} his hard work','M']],'선생님은 그의 노력을 칭찬했다.'],
+  ['punish','B 때문에 A를 벌주다','+ A for B',[['They','S'],['punished','V',1],['him','O'],['{for} lying','M']],'그들은 거짓말한 것 때문에 그를 벌주었다.'],
+  ['scold','B 때문에 A를 꾸짖다','+ A for B',[['Mom','S'],['scolded','V',1],['me','O'],['{for} being late','M']],'엄마는 내가 늦은 것 때문에 나를 꾸짖었다.'],
+  ['excuse','B에 대해 A를 용서하다','+ A for B',[['Please',''],['excuse','V',1],['me','O'],['{for} being late','M']],'늦어서 죄송합니다.'],
+  ['exchange','A를 B로 바꾸다(교환하다)','+ A for B',[['I','S'],['exchanged','V',1],['the shirt','O'],['{for} a bigger one','M']],'나는 그 셔츠를 더 큰 것으로 교환했다.','이 for는 이유가 아니라 "~와 맞바꿔"라는 뜻이에요.']
+ ]},
+ {t:'⑬ A as B 로 써요 (A를 B로 여기다)',rows:[
+  ['regard','A를 B로 여기다','+ A as B',[['We','S'],['regard','V',1],['him','O'],['{as} a hero','OC']],'우리는 그를 영웅으로 여긴다.'],
+  ['think of','A를 B로 여기다','+ A as B',[['I','S'],['think of','V',1],['her','O'],['{as} my sister','OC']],'나는 그녀를 내 언니(누나)처럼 여긴다.'],
+  ['look upon','A를 B로 여기다','+ A as B',[['They','S'],['look upon','V',1],['him','O'],['{as} a leader','OC']],'그들은 그를 지도자로 여긴다.'],
+  ['see','A를 B로 보다(여기다)','+ A as B',[['Many people','S'],['see','V',1],['her','O'],['{as} a role model','OC']],'많은 사람들이 그녀를 본보기로 여긴다.'],
+  ['describe','A를 B라고 묘사하다','+ A as B',[['She','S'],['described','V',1],['the trip','O'],['{as} amazing','OC']],'그녀는 그 여행이 굉장했다고 말했다.','as 뒤에 형용사가 와도 돼요.']
+ ]},
+ {t:'⑭ A into B 로 써요 (A를 B로 바꾸다·나누다)',rows:[
+  ['turn','A를 B로 바꾸다','+ A into B',[['The witch','S'],['turned','V',1],['the prince','O'],['{into} a frog','M']],'마녀는 왕자를 개구리로 바꿨다.'],
+  ['change','A를 B로 바꾸다','+ A into B',[['Heat','S'],['changes','V',1],['ice','O'],['{into} water','M']],'열은 얼음을 물로 바꾼다.'],
+  ['translate','A를 B(언어)로 번역하다','+ A into B',[['Translate','V',1],['this sentence','O'],['{into} English','M']],'이 문장을 영어로 번역해.'],
+  ['divide','A를 B로 나누다','+ A into B',[['Divide','V',1],['the class','O'],['{into} three groups','M']],'반을 세 모둠으로 나눠.']
+ ]},
+ {t:'⑮ A on B 로 써요',rows:[
+  ['blame','A를 B 탓으로 돌리다','+ A on B',[['She','S'],['blamed','V',1],['the mistake','O'],['{on} me','M']],'그녀는 그 실수를 내 탓으로 돌렸다.','for와 순서가 반대예요. 사람 + for + 잘못 / 잘못 + on + 사람.','= She blamed me for the mistake.'],
+  ['congratulate','B에 대해 A를 축하하다','+ A on B',[['I','S'],['congratulated','V',1],['him','O'],['{on} his success','M']],'나는 그의 성공을 축하했다.'],
+  ['spend','A(돈·시간)를 B에 쓰다','+ A on B',[['He','S'],['spends','V',1],['a lot of money','O'],['{on} games','M']],'그는 게임에 돈을 많이 쓴다.','시간을 쓸 때는 -ing도 와요. <b>He spent two hours playing games.</b>']
  ]}
 ],test:{
- r:{info:'구조마다 해당하는 동사를 기억나는 대로 <b>모두</b> 손으로 써. 순서는 상관없어.',groups:[['목적어 뒤 동사원형: 사역동사와 help (4개)',4],['목적어 뒤 동사원형이나 -ing: 지각동사 (5개)',5],['A with B (7개)',7],['A from -ing (4개)',4]],items:['','','','','','','','','','','','','','','','','','','','']},
+ r:{info:'구조마다 해당하는 동사를 기억나는 대로 <b>모두</b> 손으로 써. 순서는 상관없어.',groups:[['목적어 뒤 동사원형: 사역동사와 help (4개)',4],['목적어 뒤 동사원형이나 -ing: 지각동사 (5개)',5],['A with B (7개)',7],['A from -ing (4개)',4],['A to B (7개)',7],['목적어 + to부정사 (9개)',9],['A of B (7개)',7],['A for B (7개)',7],['A as B (5개)',5],['A into B (4개)',4],['A on B (3개)',3]],items:['','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','']},
  b:{info:'괄호 안 동사를 알맞은 형태로 바꾸거나, 알맞은 전치사를 넣어서 빈칸에 들어갈 말만 써.',items:[
   ['My mom made me ___ my room.','clean'],['He let his brother ___ his phone.','use'],['I had the mechanic ___ my bike.','fix'],['I was made ___ the dishes.','wash'],
-  ['I heard someone ___ my name.','call'],['The school provides students ___ free lunch.','전치사'],['She filled the bottle ___ water.','전치사'],['The heavy rain prevented us ___ out.','go, 전치사도 같이']]}
+  ['I heard someone ___ my name.','call'],['The school provides students ___ free lunch.','전치사'],['She filled the bottle ___ water.','전치사'],['The heavy rain prevented us ___ out.','go, 전치사도 같이'],
+  ['I prefer summer ___ winter.','전치사'],['Can you explain the problem ___ me?','전치사'],['She devoted her life ___ others.','help, 전치사도 같이'],['My mom told me ___ my homework first.','do'],
+  ['The doctor advised him ___ more water.','drink'],['This photo reminds me ___ my grandmother.','전치사'],['The thief robbed the old man ___ his wallet.','전치사'],['They warned us ___ the storm.','전치사'],
+  ['Thank you ___ inviting me.','전치사'],['He was punished ___ cheating on the test.','전치사'],['She blamed the accident ___ the driver.','전치사'],['I congratulated her ___ winning the race.','전치사'],
+  ['We regard him ___ the best player.','전치사'],['Translate this sentence ___ Korean.','전치사'],['I spent all my money ___ clothes.','전치사'],['Can I exchange this ___ a smaller size?','전치사']]}
 }}
 ];
 var app=document.getElementById('app');
@@ -248,8 +308,8 @@ function studyView(s){
   h+='<div class="pbar"><span>✏️ 흰 칸(체크)에 펜으로 표시했다가 지울 수 있어. 가린 칸은 누르면 그 줄만 보여.</span><button class="hb sm" id="perase">지우개</button><button class="hb sm" id="pclear">체크 모두 지우기</button></div>';
   var k=0;
   s.groups.forEach(function(g,gi){
-    var ws=[]; g.rows.forEach(function(r){ if(ws.indexOf(r[0])<0) ws.push(r[0]); });
-    h+='<div class="grp">'+esc(g.t)+'</div><div class="mem" id="mem'+gi+'"><div class="mh"><span>한꺼번에 외우기 · '+ws.length+'개</span><button class="hb sm" data-mg="'+gi+'">가리기</button></div><div class="mw">'+ws.map(function(w){ return '<span class="chip" data-w="'+esc(w)+'">'+esc(w)+'</span>'; }).join('')+'</div><div class="mpen"><canvas class="pc" data-k="s'+s.id+'-m'+gi+'"></canvas></div><div class="mnote">가리기를 누르고 흰 칸에 펜으로 모두 써 본 뒤, 보이기를 눌러 맞춰 봐.</div></div>';
+    var ws=[], wi=[]; g.rows.forEach(function(r,ri){ if(ws.indexOf(r[0])<0){ ws.push(r[0]); wi.push(k+ri); } });
+    h+='<div class="grp">'+esc(g.t)+'</div><div class="mem" id="mem'+gi+'"><div class="mh"><span>한꺼번에 외우기 · '+ws.length+'개</span><button class="hb sm" data-mg="'+gi+'">가리기</button></div><div class="mw">'+ws.map(function(w,wj){ return '<span class="chip" data-ri="'+wi[wj]+'">'+esc(w)+'</span>'; }).join('')+'</div><div class="mpen"><canvas class="pc" data-k="s'+s.id+'-m'+gi+'"></canvas></div><div class="mnote">가리기를 누르고 흰 칸에 펜으로 모두 써 본 뒤, 보이기를 눌러 맞춰 봐.</div></div>';
     h+='<table class="vt'+cls+'"><thead><tr><th class="n">#</th><th class="pen">체크</th><th>동사</th><th>뜻</th><th>뒤에 오는 것</th><th class="pen">체크</th><th>예문과 구조</th></tr></thead><tbody>';
     g.rows.forEach(function(r){ var id=k++;
       h+='<tr data-i="'+id+'"><td class="n">'+(id+1)+'</td><td class="pen"><canvas class="pc" data-k="s'+s.id+'-'+id+'a"></canvas></td><td class="w"><u>'+esc(r[0])+'</u></td><td class="m">'+esc(r[1])+'</td><td class="p">'+esc(r[2])+'</td><td class="pen"><canvas class="pc" data-k="s'+s.id+'-'+id+'b"></canvas></td><td class="s">'+exHtml(r[3])+'<div class="ko">'+esc(r[4])+'</div>'+(r[6]&&/^=/.test(r[6])?'<div class="eq">'+esc(r[6])+'</div>':'')+'</td></tr>';
@@ -276,7 +336,7 @@ function studyView(s){
     });
   });
   app.querySelectorAll('[data-mg]').forEach(function(b){ b.onclick=function(){ var m=document.getElementById('mem'+b.getAttribute('data-mg')), on=!m.classList.contains('hid'); m.classList.toggle('hid',on); b.textContent=on?'보이기':'가리기'; b.classList.toggle('on',on); }; });
-  app.querySelectorAll('.chip').forEach(function(c){ c.onclick=function(){ if(c.parentNode.parentNode.classList.contains('hid')) return; var w=c.getAttribute('data-w'); for(var i=0;i<all.length;i++) if(all[i][0]===w){ sheet(all[i]); break; } }; });
+  app.querySelectorAll('.chip').forEach(function(c){ c.onclick=function(){ if(c.parentNode.parentNode.classList.contains('hid')) return; sheet(all[+c.getAttribute('data-ri')]); }; });
   setupPen(); window.scrollTo(0,0);
 }
 
