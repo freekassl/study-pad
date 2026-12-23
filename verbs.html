@@ -265,14 +265,12 @@ var SETS=[
   ['spend','A(돈·시간)를 B에 쓰다','+ A on B',[['He','S'],['spends','V',1],['a lot of money','O'],['{on} games','M']],'그는 게임에 돈을 많이 쓴다.','시간을 쓸 때는 -ing도 와요. <b>He spent two hours playing games.</b>']
  ]}
 ],test:{
- r:{info:'구조마다 해당하는 동사를 기억나는 대로 <b>모두</b> 손으로 써. 순서는 상관없어.',groups:[['목적어 뒤 동사원형: 사역동사와 help (4개)',4],['목적어 뒤 동사원형이나 -ing: 지각동사 (5개)',5],['A with B (7개)',7],['A from -ing (4개)',4],['A to B (7개)',7],['목적어 + to부정사 (9개)',9],['A of B (7개)',7],['A for B (7개)',7],['A as B (5개)',5],['A into B (4개)',4],['A on B (3개)',3]],items:['','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','']},
- b:{info:'괄호 안 동사를 알맞은 형태로 바꾸거나, 알맞은 전치사를 넣어서 빈칸에 들어갈 말만 써.',items:[
-  ['My mom made me ___ my room.','clean'],['He let his brother ___ his phone.','use'],['I had the mechanic ___ my bike.','fix'],['I was made ___ the dishes.','wash'],
-  ['I heard someone ___ my name.','call'],['The school provides students ___ free lunch.','전치사'],['She filled the bottle ___ water.','전치사'],['The heavy rain prevented us ___ out.','go, 전치사도 같이'],
-  ['I prefer summer ___ winter.','전치사'],['Can you explain the problem ___ me?','전치사'],['She devoted her life ___ others.','help, 전치사도 같이'],['My mom told me ___ my homework first.','do'],
-  ['The doctor advised him ___ more water.','drink'],['This photo reminds me ___ my grandmother.','전치사'],['The thief robbed the old man ___ his wallet.','전치사'],['They warned us ___ the storm.','전치사'],
-  ['Thank you ___ inviting me.','전치사'],['He was punished ___ cheating on the test.','전치사'],['She blamed the accident ___ the driver.','전치사'],['I congratulated her ___ winning the race.','전치사'],
-  ['We regard him ___ the best player.','전치사'],['Translate this sentence ___ Korean.','전치사'],['I spent all my money ___ clothes.','전치사'],['Can I exchange this ___ a smaller size?','전치사']]}
+ w:{info:'동사와 뜻을 보고 <b>구조 전체</b>를 써. 예: provide → <b>provide A with B</b>, make → <b>make O + 동사원형</b>',auto:1},
+ p:{info:'빈칸에 알맞은 말(with, from, to, of, for, as, into, on)을 써.',items:[
+  'The company supplies schools ___ computers.','The fence keeps the dog ___ running away.','I prefer walking ___ taking the bus.','This picture reminds me ___ our trip to Jeju.',
+  'Thank you ___ your kind words.','Everyone regards her ___ a genius.','She translated the poem ___ English.',"Don't blame it ___ me.",
+  'Please fill the box ___ books.','Nothing can stop him ___ trying.','Can you introduce me ___ your sister?','She informed the teacher ___ her absence.',
+  'He was punished ___ breaking the window.','I think of him ___ my best friend.','We divided the pizza ___ eight pieces.','We congratulated him ___ passing the exam.']}
 }}
 ];
 var app=document.getElementById('app');
@@ -387,20 +385,23 @@ function inkPaint(ctx,strokes,H,k){ var s=H/100*k;
 function inkHas(st){ return !!(st&&st.some(function(x){ return !x.e; })); }
 function testView(s){
   var T=S['t'+s.id]||(S['t'+s.id]={ink:{},page:0}); T.started=true; save();
-  var parts=[]; ['r','a','b','c'].forEach(function(k){ if(s.test[k]) parts.push(k); });
+  var parts=[]; if(s.test.w&&s.test.w.auto&&!s.test.w.items){ var wl=[]; s.groups.forEach(function(g){ g.rows.forEach(function(r){ wl.push([r[0],r[1]]); }); }); var hs=function(x){ var h=7; for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%100003; return h; }; wl.sort(function(a,b){ return hs(a[0]+a[1])-hs(b[0]+b[1]); }); s.test.w.items=wl; }
+  ['r','w','a','p','b','c'].forEach(function(k){ if(s.test[k]) parts.push(k); });
   if(!(T.page>=0)||T.page>=parts.length) T.page=0;
-  var part=parts[T.page], P=s.test[part], last=T.page===parts.length-1, nm={r:'1부: -ing 동사 모두 쓰기',a:'1부: 패턴 쓰기',b:'2부: 문장 완성',c:'3부: 뜻 차이 쓰기'};
+  var part=parts[T.page], P=s.test[part], last=T.page===parts.length-1, nm={w:'1부: 구조 통째로 쓰기',p:'2부: 전치사 빈칸',r:'1부: -ing 동사 모두 쓰기',a:'1부: 패턴 쓰기',b:'2부: 문장 완성',c:'3부: 뜻 차이 쓰기'};
   var h='<div class="twrap"><div class="top-nav"><button class="link" id="back">← 공부 화면 (저장됨)</button><span class="badge">'+s.id+'묶음 시험</span></div>';
   h+='<div class="thead"><div class="ttl">'+nm[part]+' <span>('+(T.page+1)+' / '+parts.length+')</span></div><div class="tools"><button class="tb2'+(INK.erase?'':' on')+'" id="tpen">✏️ 펜</button><button class="tb2'+(INK.erase?' on':'')+'" id="terase">🧽 지우개</button></div></div>';
   h+='<div class="tinfo">'+P.info+' 쓴 답은 바로 저장돼.</div>';
   var rows=P.items.map(function(it,i){ var key=part+i, n=i+1;
+    if(part==='w') return '<div class="trow"><span class="tn">'+n+'</span><span class="tq"><b style="color:#1e3a8a;font-size:19px">'+esc(it[0])+'</b><i>'+esc(it[1])+'</i></span><div class="tbox"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
+    if(part==='p') return '<div class="trow"><span class="tn">'+n+'</span><span class="tq">'+esc(it).replace('___','<span class="bl"></span>')+'</span><div class="tbox"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
     if(part==='r') return '<div class="trow"><span class="tn">'+n+'</span><div class="tbox"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
     if(part==='a') return '<div class="trow"><span class="tn">'+n+'</span><span class="tp">'+esc(it)+'</span><div class="tbox"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
     if(part==='b') return '<div class="trow"><span class="tn">'+n+'</span><span class="tq">'+esc(it[0]).replace('___','<span class="bl"></span>')+' <b>('+esc(it[1])+')</b>'+(it[2]?'<i>'+esc(it[2])+'</i>':'')+'</span><div class="tbox"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
     return '<div class="trow col" style="align-items:stretch"><span class="tq"><b>'+n+'.</b> '+esc(it)+'</span><div class="tbox big"><canvas class="ink" data-w="'+key+'"></canvas></div></div>';
   });
   if(part==='r'&&P.groups){ var at=0; h+='<div class="tgrid">'+P.groups.map(function(g){ var c='<div><div class="tinfo" style="margin:8px 0 0;font-weight:800;color:#1e3a8a">'+esc(g[0])+'</div>'+rows.slice(at,at+g[1]).join('')+'</div>'; at+=g[1]; return c; }).join('')+'</div>'; }
-  else if(part==='a'||part==='r'){ var half=Math.ceil(rows.length/2); h+='<div class="tgrid"><div>'+rows.slice(0,half).join('')+'</div><div>'+rows.slice(half).join('')+'</div></div>'; }
+  else if(part==='a'||part==='r'||part==='w'){ var half=Math.ceil(rows.length/2); h+='<div class="tgrid"><div>'+rows.slice(0,half).join('')+'</div><div>'+rows.slice(half).join('')+'</div></div>'; }
   else h+='<div class="tgrid one"><div>'+rows.join('')+'</div></div>';
   h+='<div class="qnav">'+(T.page>0?'<button class="nb" id="prevp">← 앞으로</button>':'<span></span>')+(last?'<button class="btn green" id="submit" style="width:auto;margin:0;padding:12px 26px">다 썼어, 제출하기</button>':'<button class="nb" id="nextp">다음 →</button>')+'</div><div class="msg" id="tmsg"></div></div>';
   app.innerHTML=h;
