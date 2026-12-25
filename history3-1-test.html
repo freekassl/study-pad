@@ -152,6 +152,7 @@
   </div>
 </div>
 
+<script src="spSync.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
 var LESSON = {"key": "중3역사1", "title": "중3 역사② 1차시 · 고조선의 성립", "sub": "역사②(비상) 교과서 8~12쪽"};
@@ -783,6 +784,7 @@ $('resetBtn').onclick = function () {
 };
 state = load() || { answers: {}, picks: {}, graded: false };
 renderAll();
+document.addEventListener('sp-sync', function (ev) { try { var ks = (ev && ev.detail && ev.detail.keys) || []; if (ks.indexOf(STORE) >= 0) { state = load() || state; renderAll(); } } catch (x) {} });
 </script>
 </div>
 <script src="upload-1fdc56d30375d2af.js?v=3"></script><button class="booktoggle" id="bookToggle" type="button">교과서 접기</button>

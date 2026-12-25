@@ -109,6 +109,7 @@ canvas.pc{position:absolute;left:0;top:0;display:block;touch-action:none}
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<script src="spSync.js?v=1"></script>
 <script>
 (function(){
 /* 예문 형식: [덩어리 글자, 이름표, 동사면 1]. {중괄호} 부분은 "패턴 가리기"를 하면 가려짐 */
@@ -434,6 +435,7 @@ function render(){ var o=q(), s=setOf(+o.set); document.querySelectorAll('.sheet
 var rt=null; window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(function(){ if(app.querySelector('canvas.pc')) setupPen(); },300); });
 document.addEventListener('touchstart',function(e){ var t=e.target; if(t&&t.closest&&t.closest('canvas.ink,canvas.pc,.tbox,td.pen')) e.preventDefault(); },{passive:false});
 document.addEventListener('touchmove',function(e){ var t=e.target; if(t&&t.closest&&t.closest('canvas.ink,canvas.pc,.tbox,td.pen')) e.preventDefault(); },{passive:false});
+document.addEventListener('sp-sync', function (ev) { try { var ks = (ev && ev.detail && ev.detail.keys) || []; if (ks.indexOf(LS) >= 0) { S = JSON.parse(localStorage.getItem(LS)) || S; render(); } } catch (x) {} });
 render();
 })();
 </script>

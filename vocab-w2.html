@@ -20,6 +20,7 @@ html body .vt td.pen{position:relative;width:36px;min-width:36px;max-width:36px}
 </head>
 <body>
 <div class="wrap" id="app" style="font-family:-apple-system,sans-serif;padding:24px;font-size:18px">불러오는 중...</div>
+<script src="spSync.js?v=1"></script>
 <script>
 (function(){
   var el=document.getElementById('app');
@@ -33,6 +34,7 @@ html body .vt td.pen{position:relative;width:36px;min-width:36px;max-width:36px}
     var b=x.response, dv=new DataView(b), n=dv.getUint32(4,true);
     var js=new TextDecoder('utf-8').decode(new Uint8Array(b,8,n));
     var P=[];
+    P.push(["save(); route();\n})();", "save(); route();\ndocument.addEventListener('sp-sync',function(ev){ try{ var ks=(ev&&ev.detail&&ev.detail.keys)||[]; if(ks.indexOf(LS)>=0){ S=load(LS)||S; render(); } }catch(x){} });\n})();"]);
     P.forEach(function(p){ js=js.split(p[0]).join(p[1]); });
     window.__AUBUF=b.slice(8+n);
     el.textContent=''; el.removeAttribute('style');

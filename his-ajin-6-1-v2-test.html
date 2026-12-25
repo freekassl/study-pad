@@ -281,6 +281,7 @@
   <div class="vex" id="vpopEx"></div>
 </div>
 
+<script src="spSync.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -1154,6 +1155,11 @@
     renderAll();
     window.scrollTo(0, 0);
   };
+  document.addEventListener('sp-sync', function (ev) {
+    var ks = (ev && ev.detail && ev.detail.keys) || [];
+    if (ks.indexOf(LSK) < 0) return;
+    try { ST = loadState(); renderAll(); } catch (x) {}
+  });
 })();
 </script>
 </body>

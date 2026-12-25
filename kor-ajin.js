@@ -2996,5 +2996,16 @@
   syncTabUI();
   renderRight();
   watchTab();
+  document.addEventListener('sp-sync', function (ev) {
+    var ks = (ev && ev.detail && ev.detail.keys) || [];
+    if (!ks.length || !T || ks.indexOf(T.lsk) < 0) return;
+    var tries = 0;
+    (function go() {
+      try {
+        if (hasActivePen() && tries++ < 10) { setTimeout(go, 1200); return; }
+        ST = loadState(T.lsk); renderRight();
+      } catch (x) {}
+    })();
+  });
   autoBootTab();
 })();

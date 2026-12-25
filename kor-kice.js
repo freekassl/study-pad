@@ -2538,4 +2538,15 @@
     },
     progress: function () { return { done: answeredCount(), total: TOTALQ, submitted: !!subAt(SUBMIT_NO) }; }
   });
+  document.addEventListener('sp-sync', function (ev) {
+    var ks = (ev && ev.detail && ev.detail.keys) || [];
+    if (ks.indexOf(LSK) < 0) return;
+    var tries = 0;
+    (function go() {
+      try {
+        if (hasActivePen() && tries++ < 10) { setTimeout(go, 1200); return; }
+        ST = loadState(); renderRight();
+      } catch (x) {}
+    })();
+  });
 })();

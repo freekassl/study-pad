@@ -149,6 +149,7 @@
   </div>
 </div>
 
+<script src="spSync.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
 var LESSON = {"key": "근현대1", "title": "6학년 사회 · 투표함 속 수상한 종이", "sub": "4·19 혁명 · 아이스크림 사회 6-1 교과서 29~30쪽 (시험용)"};
@@ -687,6 +688,7 @@ $('resetBtn').onclick = function () {
 };
 state = load() || { answers: {}, picks: {}, graded: false };
 renderAll();
+document.addEventListener('sp-sync', function (ev) { try { var ks = (ev && ev.detail && ev.detail.keys) || []; if (ks.indexOf(STORE) >= 0) { state = load() || state; renderAll(); } } catch (x) {} });
 </script>
 </div>
 <script src="upload-1fdc56d30375d2af.js?v=3"></script>

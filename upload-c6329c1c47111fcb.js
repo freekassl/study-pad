@@ -280,5 +280,9 @@ function resultView(d,s){
   var rt=document.getElementById('retry'); if(rt) rt.onclick=function(){ s.study=r.wrong.slice(); s.round++; s.phase='study'; s.queue=null; s.ink={}; s.sub=null; save(); render(); };
   window.scrollTo(0,0);
 }
+document.addEventListener('sp-sync', function (ev) { try { var ks = (ev && ev.detail && ev.detail.keys) || [];
+  if (ks.indexOf('nevoca') >= 0) { try { st = JSON.parse(localStorage.getItem('nevoca') || '{}'); } catch (e) {} if (!st[wk]) st[wk] = {}; S = st[wk]; render(); }
+  else if (ks.indexOf('nevoca-' + wk) >= 0) { render(); }
+} catch (x) {} });
 render();
 })();

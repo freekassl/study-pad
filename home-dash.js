@@ -1907,6 +1907,7 @@
     if (document.querySelector('.pov')) return;
     loadStatus(true, true);
   }
+  document.addEventListener('sp-sync', function () { try { render(); } catch (x) {} });
   setInterval(autoPhotoTick, 20000);
   render();
 })();
