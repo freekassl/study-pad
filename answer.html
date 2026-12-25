@@ -40,7 +40,7 @@
   .sp-auto-status { display: block; font-size: 13px; color: #5a6577; margin-top: 6px; min-height: 18px; }
   .sp-auto-status.ok { color: #2e7d32; font-weight: 600; }
   .sp-auto-status.err { color: #b42318; }
-  /* 오답1221 인쇄용 시험지 PDF 받기 (set=오답1221일 때만 보임) */
+  /* 오답1221 인쇄용 시험지 PDF 받기 (set=오답1221, 오답1229일 때 보임. 파일 이름 = print/<세트>_1단계_시험지.pdf) */
   .print-links { display: none; background: #fff; border-radius: 16px; padding: 14px 16px 16px; box-shadow: 0 2px 10px rgba(20,30,60,.07); margin-bottom: 14px; }
   .print-links.on { display: block; }
   .print-links .pt { font-size: 14px; font-weight: 700; color: #38414f; margin: 0 0 4px; line-height: 1.4; }
@@ -63,7 +63,11 @@
   (function () {
     var s = '';
     try { s = (new URLSearchParams(location.search).get('set') || '').trim(); } catch (e) {}
-    if (s === '오답1221') document.getElementById('printLinks').className += ' on';
+    if (s === '오답1221' || s === '오답1229') {
+      var box = document.getElementById('printLinks'), as = box.getElementsByTagName('a');
+      for (var i = 0; i < as.length; i++) as[i].setAttribute('href', as[i].getAttribute('href').replace('오답1221', s));
+      box.className += ' on';
+    }
   })();
   </script>
   <div id="list"></div>
@@ -76,7 +80,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
-<script src="hints-s1-1221.js?v=1"></script><script src="hints-s1-1229.js?v=1"></script><script src="upload-44991d3359b4452f.js?v=12"></script><script src="upload-7cc05ff217409bc2.js?v=1"></script><script src="draft.js?v=3"></script><script src="upload-7c2c1eb2ae5ffae4.js?v=1"></script><script src="wb1221.js?v=6"></script><script src="hintsave.js?v=1"></script><script src="upload-7f798907bcaa8ac5.js?v=1"></script><script src="upload-3c6416c1f28029e6.js?v=1"></script><script src="upload-f47cfdd7ea8cff39.js?v=1"></script>
+<script src="hints-s1-1221.js?v=1"></script><script src="hints-s1-1229.js?v=1"></script><script src="upload-44991d3359b4452f.js?v=12"></script><script src="upload-7cc05ff217409bc2.js?v=1"></script><script src="draft.js?v=3"></script><script src="upload-7c2c1eb2ae5ffae4.js?v=1"></script><script src="wb1221.js?v=6"></script><script src="wb1229.js?v=1"></script><script src="hintsave.js?v=1"></script><script src="upload-7f798907bcaa8ac5.js?v=1"></script><script src="upload-3c6416c1f28029e6.js?v=1"></script><script src="upload-f47cfdd7ea8cff39.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
 var group = null, slots = [];
