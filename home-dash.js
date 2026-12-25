@@ -902,6 +902,7 @@
   };
   // 날짜에만 더하는 과목 카드 (그날 PLAN[1] 내용과 함께 씀). 예: 12/22 화 학원 숙제를 수 8 : 목 2로 나눠 12/24 목에도 수학 카드
   var K1_FLOW_EXTRA = {
+    '2026-12-28': [['eng', []]], // 동사 외우기만 (아래 VERB_HW)
     '2026-12-25': [['eng', ['영어 단어 암기 (고1 수준)']]],
     '2026-12-24': [['math', [K1_WEEK[4].math]]],
     // 12/23 영어 학원 숙제 공지 (날짜는 공지에 없어 수요일 카드에 넣음)
@@ -931,10 +932,23 @@
     return { html: h, done: engDone };
   }
   var K1_SUBJ = { math: ['math', '📐', '수학'], eng: ['eng', '🔤', '영어'], kor: ['kor', '📖', '국어'], sci: ['sci', '🔬', '과학'], his: ['his', '🏛️', '역사'] };
+  // 동사 178개 (12/26 부모님: 일·월에 나누어 외우고 화요일 통합시험). verbs.html 에서 제출하면 no 뒤에 -p쪽 이 붙어 온다.
+  // 채점: 문제 탭에 사진확인 줄 (번호 = no, O/X). 번호를 바꾸면 verbs.html 의 HW 도 같이 바꿀 것.
+  var VERB_HW = {
+    '2026-12-27': [['v4', '동사 4묶음 외우고 시험 보기 (39개)', 4], ['v8', '동사 8묶음 외우고 시험 보기 (49개)', 8]],
+    '2026-12-28': [['v5', '동사 5묶음 외우고 시험 보기 (34개)', 5], ['v6', '동사 6묶음 외우고 시험 보기 (23개)', 6], ['v7', '동사 7묶음 외우고 시험 보기 (33개)', 7]],
+    '2026-12-29': [['v9', '동사 통합시험 (4~8묶음 178개)', 9]]
+  };
+  function verbIts(date) {
+    return (VERB_HW[date] || []).map(function (v) {
+      var no = '숙제K1-' + compact(date) + '-eng-' + v[0];
+      return { x: { no: no, label: v[1], lk: { url: 'verbs.html?set=' + v[2] + (v[2] === 9 ? '&test=1' : ''), text: v[2] === 9 ? '✏️ 통합시험 보러 가기 ›' : '✏️ 외우러 가기 ›' } }, st: genItem(no), up: 'data-upg="' + esc(no) + '" data-lesson="숙제K1-' + compact(date) + '"', ready: !!(lesson && stRows) };
+    });
+  }
   function k1Its(date, k, labels) {
     var its = genEntries(1, date, k);
     if (!its.length) its = labels.map(function (lb, i) { var no = '숙제K1-' + compact(date) + '-' + k + '-' + (i + 1); return { x: { no: no, label: lb }, st: genItem(no), up: 'data-upg="' + esc(no) + '" data-lesson="숙제K1-' + compact(date) + '"', ready: !!(lesson && stRows) }; });
-    return its;
+    return k === 'eng' ? its.concat(verbIts(date)) : its;
   }
   // 둘째 요일별 기본 체크리스트 (12/19 부모님): 0=일 … 6=토. 그날 PLAN[2]에 내용이 있으면 그 내용을 씀.
   // 12/20 부모님: "국어는 역사 한자리 빼고 화토로 가자 역사는 월수목일"
@@ -1414,6 +1428,7 @@
     var h = '<div class="hwi ' + s2 + '"><div class="hl"><span class="bx">' + (s2 === 'pass' ? '✓' : (s2 === 'fail' ? '!' : '')) + '</span><span>' + esc(x.label) + '</span></div>';
     if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (grOpen[x.no] ? ' open' : '') + ' data-gr="' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '');
     else if (busy) h += '<div class="hs">보내는 중… ' + sending.i + '/' + sending.n + '장</div>';
+    else if (x.lk && /^verbs\.html/.test(x.lk.url) && s2 !== 'todo') h += '<div class="hs">' + (s2 === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (s2 === 'fail' ? '<div class="why">' + esc(st.why || '') + '</div>' : '') + '<a class="hb' + (s2 === 'wait' ? ' gray' : '') + '" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + (s2 === 'wait' ? '동사 페이지 열기 ›' : '✏️ 다시 시험 보러 가기 ›') + '</a>';
     else if (s2 === 'wait') h += '<div class="hs">확인 중 · 사진 ' + ((st.sent && st.sent.n) || '') + '장 보냄</div><button class="hb gray" ' + upAttr + '>📷 사진 다시 올리기</button>';
     else if (s2 === 'fail') h += '<div class="hs">불통과</div><div class="why">' + esc(st.why || '') + '</div><button class="hb" ' + upAttr + '>📷 다시 올리기</button>';
     else if (x.lk && s2 !== 'pass') h += '<a class="hb" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + esc(x.lk.text) + '</a>';
