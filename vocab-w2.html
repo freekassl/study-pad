@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>영어 단어 · 고1·2 모의고사 수준</title>
+<title>영어 단어 · 고1 수준</title>
 <style>
 html body .vt.hide-ko tr:not(.rev) td.w small{visibility:hidden !important}
 html body .vt td.n{width:22px;padding-right:2px}
@@ -24,7 +24,7 @@ html body .vt td.pen{position:relative;width:36px;min-width:36px;max-width:36px}
 (function(){
   var el=document.getElementById('app');
   var x=new XMLHttpRequest();
-  x.open('GET','vocab-w2-b55e8ac643.bin?v=1');
+  x.open('GET','vocab-w2-g1.bin?v=1');
   x.responseType='arraybuffer';
   x.onprogress=function(e){ if(e.lengthComputable) el.textContent='불러오는 중... '+Math.round(e.loaded/e.total*100)+'% (처음 한 번은 조금 걸려요)'; };
   x.onerror=function(){ el.textContent='불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'; };

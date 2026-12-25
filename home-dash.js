@@ -901,7 +901,7 @@
   };
   // 날짜에만 더하는 과목 카드 (그날 PLAN[1] 내용과 함께 씀). 예: 12/22 화 학원 숙제를 수 8 : 목 2로 나눠 12/24 목에도 수학 카드
   var K1_FLOW_EXTRA = {
-    '2026-12-25': [['eng', ['영어 단어 암기 (고1·2 모의고사 수준)']]],
+    '2026-12-25': [['eng', ['영어 단어 암기 (고1 수준)']]],
     '2026-12-24': [['math', [K1_WEEK[4].math]]],
     // 12/23 영어 학원 숙제 공지 (날짜는 공지에 없어 수요일 카드에 넣음)
     '2026-12-23': [['eng', [
@@ -913,7 +913,7 @@
       '6. Reading Expert (1) Unit 7-2 지문 및 문제에서 모르는 단어 20개 이상 찾아 세 번씩 쓰고 암기 (과제노트 해석칸) → 수요일에 단어 TEST ★'
     ]]]
   };
-  // 12/25(금)~12/27(일) 영어 단어: 고1·2 모의고사 수준 W2 (vocab-w2.html, 시트 코드 단어W2-fri/sat/sun-sN-rM). 이 날짜의 영어 단어 카드는 이 단어 페이지로 바뀜.
+  // 12/25(금)~12/27(일) 영어 단어: 고1 수준 W2 (vocab-w2.html, 시트 코드 단어W2-fri/sat/sun-sN-rM). 이 날짜의 영어 단어 카드는 이 단어 페이지로 바뀜.
   var VW2 = { '2026-12-25': 'fri', '2026-12-26': 'sat', '2026-12-27': 'sun' };
   var VW2_OBJ = { vocab: { fri: 'vocab-w2-fri', sat: 'vocab-w2-sat', sun: 'vocab-w2-sun' }, vocabUrl: { fri: 'vocab-w2.html?day=fri', sat: 'vocab-w2.html?day=sat', sun: 'vocab-w2.html?day=sun' } };
   function vocabCardHtml(day, chipTxt) {
@@ -922,7 +922,7 @@
     var dots = ''; for (var i = 0; i < vt; i++) dots += '<i class="' + (i < (v.passed || 0) ? 'on' : '') + '"></i>';
     var h = '<div class="m' + (engDone ? ' done' : '') + '">';
     h += '<div class="top"><span class="ic">🔤</span><span class="name">영어 단어</span><span class="chip">' + (engDone ? '✓ ' : '') + chipTxt + '</span></div>';
-    h += '<div class="what">고1·2 모의고사 수준 단어 150개 · 50개씩 3세트<br>세트마다 1차 48개 이상, 아니면 재시험 25문제 모두 맞히면 통과</div>';
+    h += '<div class="what">고1 수준 단어 150개 · 50개씩 3세트<br>세트마다 1차 48개 이상, 아니면 재시험 25문제 모두 맞히면 통과</div>';
     h += '<div class="st">' + (engDone ? '✓ 완료!' + (day === 'sun' ? ' (4단계까지 통과)' : '') : ((v.passed || 0) ? (v.passed + '/' + vt + ' 세트 통과' + s4note) : (vsh && vsh.any ? '진행 중' : '시작 전'))) + (vsh && vsh.pending ? ' · 채점 기다리는 시험 ' + vsh.pending + '개' : '') + '</div>';
     h += '<div class="dots">' + dots + '</div>';
     h += '<details class="rec" data-open="eng2-' + day + '"' + (openD['eng2-' + day] ? ' open' : '') + '><summary>시험 기록 · 답안 보기</summary>' + (vsh ? vocabRoundsHtml(vsh) : '<div class="rmuted">' + (stErr || lesErr ? '기록을 못 불러왔어. 새로고침해 줘.' : '불러오는 중…') + '</div>') + '</details>';
