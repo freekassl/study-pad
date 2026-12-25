@@ -894,6 +894,11 @@
     6: [['math', [K1_HW + ' · 토요일 몫']], ['eng', ['영어 단어 암기 (그날 한 것)']], ['kor', ['국어 다 했어요']], ['his', ['역사 다 했어요']]],
     0: [['math', [K1_HW + ' · 일요일 몫']], ['eng', ['영어 단어 암기 (그날 한 것)', '영어 숙제 (수요일 학원 숙제, 월요일까지)']], ['kor', ['국어 다 했어요']], ['sci', ['과학 다 했어요']], ['his', ['역사 다 했어요']]]
   };
+  // 날짜별 수학 오답 노트: 그날 수학 카드를 answer.html 오답 노트 세트로 바꾼다 (월요일 monSet 카드와 같은 모양, 1·2단계 모두 통과 = 완료)
+  // 12/25 부모님 요청으로 바꿈 (원래 '수학 오답 다 했어요' 사진 인증)
+  var K1_MATH_SET = {
+    '2026-12-25': { set: '오답1229', label: '12/29 제출숙제 오답 노트' }
+  };
   // 날짜에만 더하는 과목 카드 (그날 PLAN[1] 내용과 함께 씀). 예: 12/22 화 학원 숙제를 수 8 : 목 2로 나눠 12/24 목에도 수학 카드
   var K1_FLOW_EXTRA = {
     '2026-12-25': [['eng', ['영어 단어 암기 (고1·2 모의고사 수준)']]],
@@ -1129,7 +1134,8 @@
   function k1SnapIts(s) {
     var k1 = s.subj, sb1 = K1_SUBJ[k1];
     var labels = s.labels || [(sb1 ? sb1[2] : '') + ' 다 했어요'];
-    var f = wOf(s.orig), w = f && f.key === 'mon' ? f.w : null;
+    var f = wOf(s.orig), w = f && f.key === 'mon' ? f.w : null, ms = k1 === 'math' ? K1_MATH_SET[s.orig] : null;
+    if (ms) return monItemsFor(ms.set, ms.label);
     if (w && k1 === 'math' && w.math.monSet) return monItems(w);
     return k1Its(s.orig, k1, labels);
   }
@@ -1462,7 +1468,9 @@
       }
       if (k === 'eng' && VW2[date]) { var vcW = vocabCardHtml(VW2[date], '할 일'); cards += vcW.html; cn++; if (vcW.done) dn++; return; }
       if (pst.out[cid]) { outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
-      if (w && k === 'math' && w.math.monSet) its = monItems(w);
+      var ms = k === 'math' ? K1_MATH_SET[date] : null;
+      if (ms) its = monItemsFor(ms.set, ms.label);
+      else if (w && k === 'math' && w.math.monSet) its = monItems(w);
       else if (w && k === 'math') ((w.math.tasks && w.math.tasks.mon) || []).forEach(function (t) {
         its.push({ x: { no: t[0], label: t[1] }, st: hwItem(w, t[0]), up: 'data-up="' + esc(t[0]) + '"', ready: !!(hwP || hwErr) });
       });
@@ -1473,7 +1481,7 @@
         badge = passFromBadge(mk.from, ' 미완료분');
         extra += '<div class="makeupbox"><div class="what">' + esc(mk.what) + '</div><div class="st">' + esc(mk.status) + '</div>' + linkListHtml(mk.links) + '</div>';
       }
-      if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its), monSet: (w && k === 'math' && w.math.monSet) ? w.math.monSet : null, mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
+      if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its), monSet: ms ? ms.set : ((w && k === 'math' && w.math.monSet) ? w.math.monSet : null), mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
       // 이 카드의 패스 버튼(내용 바로 아래)과, 패스해 들어온 상자는 따로 구역을 나눠 놓는다
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
       cards += subjCardHtml(sb, its, '할 일', '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns, badge);
