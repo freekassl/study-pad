@@ -896,6 +896,7 @@
   };
   // 날짜에만 더하는 과목 카드 (그날 PLAN[1] 내용과 함께 씀). 예: 12/22 화 학원 숙제를 수 8 : 목 2로 나눠 12/24 목에도 수학 카드
   var K1_FLOW_EXTRA = {
+    '2026-12-25': [['eng', ['영어 단어 암기 (고1·2 모의고사 수준)']]],
     '2026-12-24': [['math', [K1_WEEK[4].math]]],
     // 12/23 영어 학원 숙제 공지 (날짜는 공지에 없어 수요일 카드에 넣음)
     '2026-12-23': [['eng', [
@@ -907,6 +908,22 @@
       '6. Reading Expert (1) Unit 7-2 지문 및 문제에서 모르는 단어 20개 이상 찾아 세 번씩 쓰고 암기 (과제노트 해석칸) → 수요일에 단어 TEST ★'
     ]]]
   };
+  // 12/25(금)~12/27(일) 영어 단어: 고1·2 모의고사 수준 W2 (vocab-w2.html, 시트 코드 단어W2-fri/sat/sun-sN-rM). 이 날짜의 영어 단어 카드는 이 단어 페이지로 바뀜.
+  var VW2 = { '2026-12-25': 'fri', '2026-12-26': 'sat', '2026-12-27': 'sun' };
+  var VW2_OBJ = { vocab: { fri: 'vocab-w2-fri', sat: 'vocab-w2-sat', sun: 'vocab-w2-sun' }, vocabUrl: { fri: 'vocab-w2.html?day=fri', sat: 'vocab-w2.html?day=sat', sun: 'vocab-w2.html?day=sun' } };
+  function vocabCardHtml(day, chipTxt) {
+    var w = VW2_OBJ, v = engMerged(w, day), vt = 3, engDone = !!v.done, vsh = v.sheet, s4note = '';
+    if (day === 'sun' && v.passed >= 3 && !engDone) s4note = ' · 4단계 남음';
+    var dots = ''; for (var i = 0; i < vt; i++) dots += '<i class="' + (i < (v.passed || 0) ? 'on' : '') + '"></i>';
+    var h = '<div class="m' + (engDone ? ' done' : '') + '">';
+    h += '<div class="top"><span class="ic">🔤</span><span class="name">영어 단어</span><span class="chip">' + (engDone ? '✓ ' : '') + chipTxt + '</span></div>';
+    h += '<div class="what">고1·2 모의고사 수준 단어 150개 · 50개씩 3세트<br>세트마다 1차 48개 이상, 아니면 재시험 25문제 모두 맞히면 통과</div>';
+    h += '<div class="st">' + (engDone ? '✓ 완료!' + (day === 'sun' ? ' (4단계까지 통과)' : '') : ((v.passed || 0) ? (v.passed + '/' + vt + ' 세트 통과' + s4note) : (vsh && vsh.any ? '진행 중' : '시작 전'))) + (vsh && vsh.pending ? ' · 채점 기다리는 시험 ' + vsh.pending + '개' : '') + '</div>';
+    h += '<div class="dots">' + dots + '</div>';
+    h += '<details class="rec" data-open="eng2-' + day + '"' + (openD['eng2-' + day] ? ' open' : '') + '><summary>시험 기록 · 답안 보기</summary>' + (vsh ? vocabRoundsHtml(vsh) : '<div class="rmuted">' + (stErr || lesErr ? '기록을 못 불러왔어. 새로고침해 줘.' : '불러오는 중…') + '</div>') + '</details>';
+    h += '<a class="go" href="' + w.vocabUrl[day] + '" data-go="1">' + (engDone ? '복습하기 ›' : '하러 가기 ›') + '</a></div>';
+    return { html: h, done: engDone };
+  }
   var K1_SUBJ = { math: ['math', '📐', '수학'], eng: ['eng', '🔤', '영어'], kor: ['kor', '📖', '국어'], sci: ['sci', '🔬', '과학'], his: ['his', '🏛️', '역사'] };
   function k1Its(date, k, labels) {
     var its = genEntries(1, date, k);
@@ -1443,6 +1460,7 @@
         if (!hadOut) { cn++; if (hisStatus(hcF).done) dn++; }
         return;
       }
+      if (k === 'eng' && VW2[date]) { var vcW = vocabCardHtml(VW2[date], '할 일'); cards += vcW.html; cn++; if (vcW.done) dn++; return; }
       if (pst.out[cid]) { outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
       if (w && k === 'math' && w.math.monSet) its = monItems(w);
       else if (w && k === 'math') ((w.math.tasks && w.math.tasks.mon) || []).forEach(function (t) {
@@ -1479,6 +1497,19 @@
         cards += k1HisFlowHtml(hcW, date, pst, insBy, usedIns, outShown, '+' + hm(REWARD.his));
         ok.his = !hadOutW && hisStatus(hcW).done;
         if (!hadOutW) { maxT += REWARD.his; if (ok.his) { got += REWARD.his; dn++; } }
+        return;
+      }
+      if (k === 'eng' && VW2[date]) {
+        var vcF = vocabCardHtml(VW2[date], '+' + hm(REWARD.eng)), hwLb = (fl[1] || []).filter(function (lb) { return lb.indexOf('영어 단어 암기') < 0; }), hwOk = true;
+        cards += vcF.html;
+        if (hwLb.length) {
+          var itsH = k1Its(date, 'eng', hwLb), cidH = cid;
+          hwOk = allPass(itsH);
+          var exH = '';
+          if (!hwOk) { registerPass(cidH, date, 'eng', '영어 숙제', { kind: 'k1subj', orig: date, subj: 'eng', labels: hwLb, items: passSnapItems(itsH) }); exH += passRowHtml(cidH, 'eng', date); }
+          cards += subjCardHtml(['eng', '🔤', '영어 숙제'], itsH, '(단어와 함께 +' + hm(REWARD.eng) + ')', '한 것을 모두 찍어 올려. 확인되면 통과로 바뀌어.', exH);
+        }
+        ok.eng = vcF.done && hwOk; maxT += REWARD.eng; if (ok.eng) { got += REWARD.eng; dn++; }
         return;
       }
       var its = k1Its(date, k, fl[1]), pass = allPass(its);
