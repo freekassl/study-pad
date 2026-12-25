@@ -1,4 +1,4 @@
-/* spSync.js — study-pad 기기 간 상태 동기화 (2026-12-25 준비본, v1)
+/* spSync.js — study-pad 기기 간 상태 동기화 (2026-12-25 준비본, v1 · 2026-12-26 sp-paper-submit-v1 허용)
  *
  *  · 모든 페이지 맨 앞에서 <script src="spSync.js?v=1"></script> 로 불러온다.
  *  · 허용 목록(ALLOW)에 있는 localStorage 키만 가로채서
@@ -29,6 +29,7 @@
   // 동기화 허용 키 — 상태동기화.gs 의 SP_SYNC_KEY_RES 와 반드시 같아야 한다.
   var ALLOW = [
     /^sp-pass-moves-v1$/,
+    /^sp-paper-submit-v1$/,   // 📸 종이 풀이 통합 제출 최근 목록 (2026-12-26)
     /^sp-photo-sent$/,
     /^sp-math-hw-[A-Za-z0-9_-]{1,40}-sent$/,
     /^home-open$/,

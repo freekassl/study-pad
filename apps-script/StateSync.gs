@@ -36,6 +36,7 @@ var SP_SYNC_MAX_ITEMS = 40;
 // 동기화를 허용하는 키 (spSync.js 의 ALLOW 와 반드시 같아야 한다)
 var SP_SYNC_KEY_RES = [
   /^sp-pass-moves-v1$/,
+  /^sp-paper-submit-v1$/,   // 📸 종이 풀이 통합 제출 최근 목록 (2026-12-26)
   /^sp-photo-sent$/,
   /^sp-math-hw-[A-Za-z0-9_-]{1,40}-sent$/,
   /^home-open$/,

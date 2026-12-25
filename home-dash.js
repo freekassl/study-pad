@@ -691,6 +691,7 @@
     if (m = /^국어\d+-([^-]+)/.exec(no)) return '국어 ' + m[1];
     if (m = /^중3역사(\d+)-결과-(통과|불통과)$/.exec(no)) return '역사 ' + m[1] + '차시 결과 (1차 ' + m[2] + ')';
     if (m = /^중3역사(\d+)-/.exec(no)) return '역사 ' + m[1] + '차시';
+    if (m = /^종이-([^-]+)-\d{8}-\d{6}-p\d+$/.exec(no)) return '종이 풀이 · ' + m[1] + ' 사진';
     return '기타 (역사 등)';
   }
   function recentHtml(rows) {
@@ -1824,6 +1825,322 @@
     return h;
   }
 
+  // ===== 📸 종이 풀이 통합 제출 (언제든 · 여러 장 · 기존 doPost submitAnswers 그대로) =====
+  // 기존 Apps Script doPost 는 { lesson, note, answers:[{no, data}] } 를 그대로 받아
+  // 제출 시트에 [시각, 차시(설정 B2), no, Drive 링크, note] 행을 남긴다 → Apps Script 재배포 불필요.
+  // · data 는 'data:image/png;base64,' 로 시작하고 4,000,000자 미만이어야 한다(photoData 가 3,800,000자 미만으로 줄임).
+  // · 한 쪽씩 차례로 POST 해서 ‘1/3쪽 올리는 중…’ 진행 표시와 부분 실패 재시도를 쉽게 한다.
+  // · no = 종이-{과목}-{YYYYMMDD}-{HHMMSS}-p{n} / note = ‘종이 풀이 · 도진|아진 · 과목 · 메모 · n/총쪽’
+  var PAPER_KEY = 'sp-paper-submit-v1';           // 최근 목록 (localStorage + spSync 허용 목록)
+  var PAPER_SUBJS = ['수학', '영어', '국어', '역사', '사회', '기타'];
+  var PAPER_MAX = 12;                              // 한 번에 12장까지 (기존 사진 인증과 같은 한도)
+  var PAPER_KEEP = 30;                             // 최근 목록 보관 개수
+  var paper = { open: false, subj: '수학', memo: '', items: [], busy: false, done: null, msg: '', msgKind: '', prog: '', seq: '', ts: '', id: 0, pump: false };
+  var paperEl = null;
+  var cssPaper = document.createElement('style');
+  cssPaper.textContent = [
+    /* 대시보드 상단 카드 */
+    '.ppcard{margin:0 0 16px;background:linear-gradient(135deg,#fff8e8 0%,#eef4ff 100%);border:3px solid #f0b429;border-radius:20px;padding:16px 18px;box-shadow:0 2px 10px rgba(20,30,60,.07)}',
+    '.ppc-top{display:flex;align-items:center;gap:12px}',
+    '.ppc-ic{font-size:34px;line-height:1;flex:none}',
+    '.ppc-tt{min-width:0}',
+    '.ppc-t{font-size:22px;font-weight:800;color:#1d2430;line-height:1.25}',
+    '.ppc-s{font-size:14.5px;color:#5a6577;line-height:1.45;margin-top:3px}',
+    '.ppc-btn{display:block;width:100%;margin-top:12px;padding:15px 16px;border:0;border-radius:16px;background:#f08c00;color:#fff;font:800 20px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;cursor:pointer;box-shadow:0 3px 0 #c97300}',
+    '.ppc-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #c97300}',
+    '.ppc-rec{margin-top:12px;border-top:1px dashed #e3c98a;padding-top:10px}',
+    '.ppc-rh{font-size:13.5px;font-weight:800;color:#8a5a00;margin-bottom:4px}',
+    '.ppc-row{display:flex;align-items:center;gap:8px;font-size:14.5px;line-height:1.5;margin:3px 0;min-width:0}',
+    '.ppc-sub{flex:none;font-weight:800;background:#fff;border:1.5px solid #f0b429;color:#8a5a00;border-radius:8px;padding:1px 8px;font-size:13px}',
+    '.ppc-meta{flex:1;min-width:0;color:#3a4456;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.ppc-time{flex:none;font-size:12.5px;color:#5a6577}',
+    '.ppc-none{font-size:14px;color:#5a6577}',
+    /* 모달 */
+    'body.ppnoscroll{overflow:hidden}',
+    '.ppov{display:none;position:fixed;inset:0;background:rgba(10,15,25,.62);z-index:130;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom))}',
+    '.ppbox{max-width:680px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3)}',
+    '.pphead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;background:#1d2430;color:#fff}',
+    '.ppt{font-size:20px;font-weight:800}',
+    '.ppx{flex:none;border:0;border-radius:12px;background:#fff;color:#1d2430;font:700 15px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:9px 13px;cursor:pointer}',
+    '.ppbody{padding:4px 18px 16px}',
+    '.pplab{font-size:15px;font-weight:800;color:#1d2430;margin:14px 0 6px}',
+    '.pplab small{font-weight:600;color:#5a6577;font-size:13px}',
+    '.ppchips{display:flex;flex-wrap:wrap;gap:8px}',
+    '.ppchip{border:2px solid #d5dbe6;background:#fff;color:#3a4456;border-radius:999px;padding:9px 16px;font:700 17px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;cursor:pointer;min-height:44px}',
+    '.ppchip.on{border-color:#f08c00;background:#fff3d6;color:#8a5a00}',
+    '.ppchip:disabled{opacity:.6}',
+    '.ppinp{display:block;width:100%;box-sizing:border-box;border:2px solid #d5dbe6;border-radius:12px;padding:12px 13px;font:16px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1d2430}',
+    '.ppinp:focus{outline:none;border-color:#3b6fd8}',
+    '.ppadd{display:flex;gap:10px;flex-wrap:wrap}',
+    '.ppab{flex:1 1 44%;border:2px solid #3b6fd8;background:#eef3fd;color:#1f4fa8;border-radius:14px;padding:13px 10px;font:800 17px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;cursor:pointer;min-height:50px}',
+    '.ppab:active{background:#dfe9fb}',
+    '.ppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}',
+    '.ppgrid:empty{display:none}',
+    '.ppit{position:relative;background:#f4f6fa;border:2px solid #dfe4ee;border-radius:12px;overflow:hidden;aspect-ratio:3/4}',
+    '.ppit img{display:block;width:100%;height:100%;object-fit:cover}',
+    '.ppit-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;font-size:13px;color:#5a6577;text-align:center;padding:6px;box-sizing:border-box}',
+    '.ppit-t.err{color:#b42318}',
+    '.ppit-n{position:absolute;left:6px;bottom:6px;background:rgba(29,36,48,.78);color:#fff;font-size:12px;font-weight:700;border-radius:7px;padding:2px 7px}',
+    '.ppit.ok .ppit-n{background:rgba(27,110,42,.88)}',
+    '.ppit-x{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(29,36,48,.82);color:#fff;font-size:20px;line-height:1;font-weight:700;cursor:pointer}',
+    '.ppit-x:disabled{opacity:.4}',
+    '.ppsp{width:22px;height:22px;border:3px solid #cfd6e3;border-top-color:#3b6fd8;border-radius:50%;animation:ppspin .8s linear infinite;display:inline-block}',
+    '@keyframes ppspin{to{transform:rotate(360deg)}}',
+    '.ppmsg{font-size:15px;font-weight:700;line-height:1.45;margin-top:12px;white-space:pre-wrap}',
+    '.ppmsg.err{color:#b42318}',
+    '.ppmsg.warn{color:#8a5a00}',
+    '.ppmsg.ok{color:#1b6e2a}',
+    '.ppdone{font-size:19px;font-weight:800;color:#1b6e2a;background:#eaf7ee;border:2px solid #9fd3ae;border-radius:14px;padding:12px 14px}',
+    '.ppdone small{display:block;font-size:13.5px;font-weight:600;color:#3f7a52;margin-top:4px}',
+    '.ppgo{display:block;width:100%;margin-top:12px;border:0;border-radius:16px;background:#2e9d53;color:#fff;padding:16px;font:800 20px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;cursor:pointer}',
+    '.ppgo:disabled{opacity:.65}',
+    '.ppfoot{font-size:12.5px;color:#5a6577;line-height:1.45;margin-top:8px}',
+    '@media(max-width:480px){.ppab{font-size:15.5px;padding:12px 4px;white-space:nowrap;letter-spacing:-.3px}.ppbody{padding:4px 14px 14px}.pphead{padding:12px 14px}.ppt{font-size:18px}}'
+  ].join('\n');
+  document.head.appendChild(cssPaper);
+
+  function paperRead() {
+    var a = readLS(PAPER_KEY);
+    return (a && a.length) ? a : [];
+  }
+  function paperWrite(arr) {
+    try { localStorage.setItem(PAPER_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+  function paperRecent() {
+    return paperRead().filter(function (e) { return e && e.kid === KID; }).sort(function (a, b) { return String(b.ts) > String(a.ts) ? 1 : String(b.ts) < String(a.ts) ? -1 : 0; });
+  }
+  function paperTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return mdS(ymd(d)) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function paperEntrySave(entry) {
+    var arr = paperRead().filter(function (e) { return e && e.id !== entry.id; });
+    arr.push(entry);
+    arr.sort(function (a, b) { return String(a.ts) > String(b.ts) ? -1 : String(a.ts) < String(b.ts) ? 1 : 0; });
+    paperWrite(arr.slice(0, PAPER_KEEP));
+  }
+  function paperCardHtml() {
+    var h = '<div class="ppcard" id="paperCard">';
+    h += '<div class="ppc-top"><span class="ppc-ic">📸</span><div class="ppc-tt"><div class="ppc-t">종이 풀이 통합 제출</div><div class="ppc-s">종이에 푼 수학·영어·국어·역사·사회 문제를 사진으로 찍어 한 번에 올려요 · 언제든 제출 가능</div></div></div>';
+    h += '<button type="button" class="ppc-btn" data-paper-open="1">📸 종이 풀이 제출하기</button>';
+    var list = paperRecent().slice(0, 3);
+    h += '<div class="ppc-rec">';
+    if (list.length) {
+      h += '<div class="ppc-rh">최근 종이 제출</div>';
+      list.forEach(function (e) {
+        var meta = [e.n + '쪽' + (e.partial ? ' (일부 올림)' : '')];
+        if (e.memo) meta.push(e.memo);
+        h += '<div class="ppc-row"><span class="ppc-sub">' + esc(e.subj) + '</span><span class="ppc-meta">' + esc(meta.join(' · ')) + '</span><span class="ppc-time">' + esc(paperTime(e.ts)) + '</span></div>';
+      });
+    } else {
+      h += '<div class="ppc-none">아직 올린 종이 풀이가 없어. 사진을 찍어 올려 봐!</div>';
+    }
+    return h + '</div></div>';
+  }
+  function paperBuildModal() {
+    if (paperEl) return;
+    paperEl = document.createElement('div');
+    paperEl.className = 'ppov';
+    paperEl.id = 'paperModal';
+    paperEl.innerHTML =
+      '<div class="ppbox" role="dialog" aria-modal="true" aria-label="종이 풀이 통합 제출">' +
+        '<div class="pphead"><div class="ppt">📸 종이 풀이 통합 제출</div><button type="button" class="ppx" data-paper-close="1" aria-label="닫기">닫기 ✕</button></div>' +
+        '<div class="ppbody">' +
+          '<div class="pplab">과목</div><div class="ppchips" id="ppChips"></div>' +
+          '<div class="pplab">메모 <small>(선택)</small></div>' +
+          '<input type="text" class="ppinp" id="ppMemo" maxlength="80" autocomplete="off" placeholder="예) 개념원리 p.91 · RPM p.41 · 단어 재시험">' +
+          '<div class="pplab">사진 <small>(여러 장 OK · 최대 12장)</small></div>' +
+          '<div class="ppadd">' +
+            '<button type="button" class="ppab" data-paper-cam="1">📷 사진 찍기</button>' +
+            '<button type="button" class="ppab" data-paper-alb="1">🖼️ 앨범에서 고르기</button>' +
+            '<input type="file" id="ppCam" accept="image/*" capture="environment" style="display:none">' +
+            '<input type="file" id="ppAlb" accept="image/*" multiple style="display:none">' +
+          '</div>' +
+          '<div class="ppgrid" id="ppPrev"></div>' +
+          '<div class="ppmsg" id="ppMsg"></div>' +
+          '<button type="button" class="ppgo" id="ppGo" data-paper-go="1">제출하기</button>' +
+          '<div class="ppfoot">사진은 올릴 때 자동으로 줄여서(긴 변 1600px 이내 PNG) 시트 ‘제출’ 탭과 드라이브에 저장돼.</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(paperEl);
+    var q = function (s) { return paperEl.querySelector(s); };
+    q('#ppMemo').addEventListener('input', function (e) { paper.memo = e.target.value; });
+    q('#ppChips').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-paper-subj]') : null;
+      if (!b || paper.busy) return;
+      paper.subj = b.getAttribute('data-paper-subj');
+      paper.done = null; paper.msg = ''; paper.msgKind = '';
+      paperRenderModal();
+    });
+    q('#ppPrev').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-paper-del]') : null;
+      if (!b || paper.busy) return;
+      var id = +b.getAttribute('data-paper-del');
+      paper.items = paper.items.filter(function (it) { return it.id !== id; });
+      paperResetSeq();
+      paper.done = null; paper.msg = ''; paper.msgKind = '';
+      paperRenderModal();
+    });
+    paperEl.addEventListener('click', function (e) { if (e.target === paperEl) paperClose(); });
+    q('[data-paper-close]').addEventListener('click', paperClose);
+    q('[data-paper-cam]').addEventListener('click', function () { if (!paper.busy) q('#ppCam').click(); });
+    q('[data-paper-alb]').addEventListener('click', function () { if (!paper.busy) q('#ppAlb').click(); });
+    q('#ppCam').addEventListener('change', function (e) { var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; paperAddFiles(fs); });
+    q('#ppAlb').addEventListener('change', function (e) { var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; paperAddFiles(fs); });
+    q('#ppGo').addEventListener('click', function () { paperSubmit(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && paper.open) paperClose(); });
+  }
+  function paperResetSeq() {
+    paper.seq = ''; paper.ts = '';
+    paper.items.forEach(function (it) { it.sent = false; it.no = ''; });
+  }
+  function paperOpen() {
+    paperBuildModal();
+    paper.open = true;
+    paperEl.style.display = 'block';
+    try { document.body.classList.add('ppnoscroll'); } catch (e) {}
+    paperRenderModal();
+  }
+  function paperClose() {
+    paper.open = false;
+    if (paperEl) paperEl.style.display = 'none';
+    try { document.body.classList.remove('ppnoscroll'); } catch (e) {}
+  }
+  function paperRenderModal() {
+    if (!paperEl) return;
+    var q = function (s) { return paperEl.querySelector(s); };
+    q('#ppChips').innerHTML = PAPER_SUBJS.map(function (s) {
+      var on = s === paper.subj;
+      return '<button type="button" class="ppchip' + (on ? ' on' : '') + '" data-paper-subj="' + esc(s) + '"' + (paper.busy ? ' disabled' : '') + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '✓ ' : '') + esc(s) + '</button>';
+    }).join('');
+    var mi = q('#ppMemo');
+    if (document.activeElement !== mi && mi.value !== paper.memo) mi.value = paper.memo;
+    mi.disabled = !!paper.busy;
+    var pv = '';
+    paper.items.forEach(function (it, i) {
+      pv += '<div class="ppit ' + it.state + '">';
+      if (it.state === 'ok' && it.data) pv += '<img src="' + it.data + '" alt="' + (i + 1) + '번째 사진">';
+      else if (it.state === 'err') pv += '<span class="ppit-t err">⚠️<br>' + esc(it.err || '사진을 읽지 못했어') + '</span>';
+      else pv += '<span class="ppit-t"><span class="ppsp"></span>사진 준비 중…</span>';
+      pv += '<span class="ppit-n">' + (it.sent ? '✅ 올림' : (i + 1) + '쪽') + '</span>';
+      pv += '<button type="button" class="ppit-x" data-paper-del="' + it.id + '" aria-label="' + (i + 1) + '번째 사진 빼기"' + (paper.busy ? ' disabled' : '') + '>×</button>';
+      pv += '</div>';
+    });
+    q('#ppPrev').innerHTML = pv;
+    var msg = q('#ppMsg');
+    if (paper.done) {
+      msg.className = 'ppmsg ok';
+      msg.innerHTML = '<div class="ppdone">✅ 제출 완료! ' + esc(paper.done.subj) + ' ' + paper.done.n + '쪽' + (paper.done.memo ? ' · ' + esc(paper.done.memo) : '') + '<small>시트 ‘제출’ 탭과 드라이브에 올라갔어. ' + esc(paperTime(paper.done.ts)) + '</small></div>';
+    } else {
+      msg.className = 'ppmsg' + (paper.msgKind ? ' ' + paper.msgKind : '');
+      msg.textContent = paper.msg || '';
+    }
+    var go = q('#ppGo');
+    go.disabled = !!paper.busy;
+    go.textContent = paper.busy ? (paper.prog || '올리는 중…') : (paper.done ? '확인' : ((paper.msgKind === 'err' && paper.seq) ? '↻ 다시 시도' : '제출하기'));
+  }
+  function paperAddFiles(fs) {
+    if (paper.busy) return;
+    fs = (fs || []).filter(function (f) { return f && (/^image\//.test(f.type || '') || /\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(f.name || '')); });
+    if (!fs.length) { paper.msg = '사진 파일만 고를 수 있어.'; paper.msgKind = 'err'; paperRenderModal(); return; }
+    var room = PAPER_MAX - paper.items.length;
+    if (room <= 0) { paper.msg = '한 번에 ' + PAPER_MAX + '장까지 올릴 수 있어. 사진을 빼고 다시 골라 줘.'; paper.msgKind = 'err'; paperRenderModal(); return; }
+    var skipped = fs.length > room;
+    fs.slice(0, room).forEach(function (f) { paper.items.push({ id: ++paper.id, file: f, data: '', state: 'wait', err: '', no: '', sent: false }); });
+    paperResetSeq();
+    paper.done = null;
+    paper.msg = skipped ? ('한 번에 ' + PAPER_MAX + '장까지만 넣을 수 있어. ' + room + '장만 넣었어!') : '';
+    paper.msgKind = skipped ? 'warn' : '';
+    paperRenderModal();
+    paperPump();
+  }
+  function paperPump() {
+    if (paper.pump) return;
+    var it = null;
+    for (var i = 0; i < paper.items.length; i++) { if (paper.items[i].state === 'wait') { it = paper.items[i]; break; } }
+    if (!it) { paperRenderModal(); return; }
+    paper.pump = true; it.state = 'comp'; paperRenderModal();
+    photoData(it.file).then(function (d) {
+      it.data = d; it.state = 'ok'; it.file = null;
+    }, function (e) {
+      it.state = 'err'; it.err = (e && e.message) ? e.message : '사진을 읽지 못했어';
+    }).then(function () {
+      paper.pump = false;
+      paperRenderModal();
+      if (paper.items.some(function (x) { return x.state === 'wait'; })) paperPump();
+    });
+  }
+  function paperSubmit() {
+    if (paper.busy) return;
+    if (paper.done) { paperClose(); return; }
+    if (paper.items.some(function (it) { return it.state === 'wait' || it.state === 'comp'; })) {
+      paper.msg = '사진을 준비하고 있어. 조금만 기다려 줘…'; paper.msgKind = 'warn'; paperRenderModal(); return;
+    }
+    var ready = paper.items.filter(function (it) { return it.state === 'ok' && it.data; });
+    if (!ready.length) {
+      paper.msg = paper.items.length ? '사진을 읽지 못했어. 다른 사진으로 다시 골라 줘.' : '사진을 먼저 추가해 줘. (📷 사진 찍기 또는 🖼️ 앨범에서 고르기)';
+      paper.msgKind = 'err'; paperRenderModal(); return;
+    }
+    var now = new Date();
+    if (!paper.seq) {
+      var ymd8 = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate());
+      var hms = pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+      paper.seq = ymd8 + '-' + hms;
+      paper.ts = now.toISOString();
+      ready.forEach(function (it, i) { it.no = '종이-' + paper.subj + '-' + paper.seq + '-p' + (i + 1); });
+    }
+    var total = ready.length;
+    var memo = String(paper.memo || '').trim().slice(0, 80);
+    var kidName = KID === 2 ? '아진' : '도진';
+    var subj = paper.subj, seq = paper.seq, ts = paper.ts;
+    paper.busy = true; paper.msg = ''; paper.msgKind = ''; paper.done = null;
+    var i = 0;
+    var next = function () {
+      while (i < total && ready[i].sent) i++;
+      if (i >= total) { paperFinish(true, total, memo, ''); return; }
+      var it = ready[i];
+      paper.prog = (i + 1) + '/' + total + '쪽 올리는 중…';
+      paperRenderModal();
+      var note = '종이 풀이 · ' + kidName + ' · ' + subj + (memo ? ' · ' + memo : '') + ' · ' + (i + 1) + '/' + total + '쪽';
+      fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ lesson: '종이풀이', note: note, answers: [{ no: it.no, data: it.data }] }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.error) ? res.error : '알 수 없는 오류');
+          if (res.n !== 1) throw new Error('저장하지 못했어');
+          it.sent = true; i++;
+          next();
+        })
+        .catch(function (err) { paperFinish(false, i, memo, (err && err.message) ? err.message : String(err)); });
+    };
+    next();
+  }
+  function paperFinish(ok, sentN, memo, errText) {
+    var sentList = paper.items.filter(function (it) { return it.sent; });
+    var total = paper.items.filter(function (it) { return it.state === 'ok' && it.data; }).length;
+    if (ok) {
+      var subj = paper.subj;
+      paperEntrySave({ id: paper.seq, ts: paper.ts || new Date().toISOString(), kid: KID, subj: subj, memo: memo, n: total, nos: sentList.map(function (it) { return it.no; }) });
+      paper.busy = false; paper.prog = '';
+      paper.done = { n: total, subj: subj, memo: memo, ts: paper.ts || new Date().toISOString() };
+      paper.items = []; paper.memo = ''; paper.seq = ''; paper.ts = '';
+      paper.msg = ''; paper.msgKind = '';
+      paperRenderModal(); render();
+      return;
+    }
+    paper.busy = false; paper.prog = '';
+    if (sentN > 0) {
+      paperEntrySave({ id: paper.seq, ts: paper.ts || new Date().toISOString(), kid: KID, subj: paper.subj, memo: memo, n: sentN, partial: true, nos: sentList.map(function (it) { return it.no; }) });
+      paper.msg = sentN + '/' + total + '쪽까지 올라갔어. ' + (errText || '잠시 문제가 있었어') + ' — 「↻ 다시 시도」를 누르면 남은 쪽만 올려.';
+    } else {
+      paper.msg = '보내지 못했어. ' + (errText || '') + ' — 잠시 뒤 「↻ 다시 시도」를 눌러 줘.';
+    }
+    paper.msgKind = 'err';
+    paperRenderModal(); render();
+  }
+
   function pickFiles(cb) {
     var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = true;
     f.style.display = 'none'; document.body.appendChild(f);
@@ -1839,6 +2156,7 @@
     var title = KID === 2 ? '🌱 ' + learner + ' 공부 미션' : (wkend ? '🎮 ' + learner + ' 주말 미션' : '📚 ' + learner + ' 평일 미션');
     var lead = date < today ? '지난 기록' : (date > today ? '미리 보기' : (wkend && KID === 1 ? '학원 숙제 끝나고 하나씩 깨 보자' : '오늘 할 일 하나씩 끝내 보자'));
     var h = headHtml(date, today, title, lead);
+    h += paperCardHtml();   // 📸 종이 풀이 통합 제출 — 날짜·과제 잠금과 무관하게 언제든
     if (KID === 2) h += k2Day(date, today) + k2PhotoCardHtml() + k2RecHtml();
     else {
       if (wkend) h += (f && f.key !== 'mon') ? k1Weekend(f.w, f.key, date, today) : (date >= K1_FLOW_FROM ? k1WeekendFlow(date, today) : k1WeekendEmpty(date));
@@ -1866,6 +2184,7 @@
     root.querySelectorAll('button.pic').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); showPics(b.getAttribute('data-r'), b.getAttribute('data-cap')); }; });
     root.querySelectorAll('[data-pimg]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); showPics(b.getAttribute('data-pimg'), b.getAttribute('data-pcap')); }; });
     root.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function () { try { sessionStorage.setItem(FLAG, '1'); } catch (e) {} }); });
+    root.querySelectorAll('[data-paper-open]').forEach(function (b) { b.onclick = function () { paperOpen(); }; });
     root.querySelectorAll('[data-pass]').forEach(function (b) {
       b.onclick = function (e) {
         e.preventDefault(); e.stopPropagation();
