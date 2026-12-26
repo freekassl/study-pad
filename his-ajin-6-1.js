@@ -605,7 +605,7 @@
     var t = document.getElementById('progTxt'); if (t) t.textContent = '푼 문제 ' + nObj + '/7 · 논술 ' + nEss + '/2';
     ESSAYS.forEach(function (s) {
       var ok = essayWritten(s.id), b = document.getElementById('badge_' + s.id);
-      if (b) { b.className = 'qm ' + (ok ? 'o' : 'none'); b.textContent = ok ? '✓ 다 씀' : '쓰는 중'; }
+      if (b) { b.className = 'qm ' + (ok ? 'o' : 'none'); b.textContent = ok ? '✓ 다 씀' : (s.rubric.some(function (st) { return strokesOf(st.pad).length || ST.picks[st.pad]; }) ? '쓰는 중' : '아직 안 씀'); }
     });
     var f = document.getElementById('progFill'); if (f) f.style.width = Math.round((nObj + nEss) / 9 * 100) + '%';
   }
