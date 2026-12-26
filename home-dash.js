@@ -104,6 +104,8 @@
     '.hwi .hb{display:block;margin:10px 0 0 40px;width:calc(100% - 40px);padding:11px 12px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#3b6fd8;color:#fff}',
     '.hwi .hb.gray{background:#e4e8f0;color:#1d2430}',
     '.hwi .hb:disabled{opacity:.5}',
+    '.hwi .selfpic{display:block;margin:6px 0 0 40px;padding:6px 0;border:0;background:none;color:#5a6577;font-size:14px;text-decoration:underline}',
+    '.hwi .hs small{font-weight:400}',
     '.hwi details.gr summary{list-style:none;cursor:pointer;text-align:center}',
     '.hwi details.gr summary::-webkit-details-marker{display:none}',
     '.hwi .gtxt{white-space:pre-line;color:#1d2430;margin:8px 0 0 40px}',
@@ -345,6 +347,7 @@
   // ===== 시트 기록 (어느 기기에서 열어도 보이게) =====
   // API2 = 읽기 전용 배포 (제출 목록 + 답안 사진). 드라이브 공유는 안 바꿈.
   var API2 = 'https://script.google.com/macros/s/AKfycbz8HaUPKFXRrZ0OZKoX0hB1u_I_VtUnN4cDZztOqoRAzgO-KvjzowN3KOcXoLFbk7NS/exec';
+  var stAsk = ''; // 시트 줄을 부른 시각 (이 뒤에 누른 본인 체크는 기기 기록이 우선)
   var stRows = null, stErr = null, stLoading = false;
   var allRows = null; // '-진행임시' 포함 전체 제출 줄 (실시간 풀이 사진 카드용)
   var photoSig = '', photoAt = '';
@@ -362,9 +365,9 @@
   }
   function clockNow() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   function loadStatus(force, quiet) {
-    if (stLoading || (stRows && !force)) return; stLoading = true;
+    if (stLoading || (stRows && !force)) return; stLoading = true; var ask = kst();
     getJ('api=status', API2).then(function (d) {
-      allRows = d.rows || [];
+      allRows = d.rows || []; stAsk = ask;
       // 사진 자동 임시 저장('-진행임시') 줄은 최종 제출이 아니므로 대시보드의 제출·사진 수에 넣지 않는다.
       stRows = allRows.filter(function (r) { return !/-진행임시$/.test(String(r && r.no || '')); });
       stErr = null; photoAt = clockNow();
@@ -526,10 +529,11 @@
     return h + '</div>';
   }
 
+  function isSelfRow(no) { return /-(본인체크|체크취소)$/.test(String(no || '')); }
   // 수학 숙제: 시트에 올라온 사진 (항목별)
   function hwUp(no) {
     var o = { n: 0, t: '', imgs: [] };
-    (stRows || []).forEach(function (x) { if (x.no === no || x.no.indexOf(no + '-') === 0) { o.n++; if (x.t > o.t) o.t = x.t; if (x.img) o.imgs.push(x.img); } });
+    (stRows || []).forEach(function (x) { if (isSelfRow(x.no)) return; if (x.no === no || x.no.indexOf(no + '-') === 0) { o.n++; if (x.t > o.t) o.t = x.t; if (x.img) o.imgs.push(x.img); } });
     return o;
   }
 
@@ -539,7 +543,7 @@
   function isMathPhotoNo(no) {
     no = String(no || '');
     var m;
-    if (/-채점(수정)?$/.test(no)) return false; // 채점 메모 줄은 사진이 아니다
+    if (isSelfRow(no) || /-채점(수정)?$/.test(no)) return false; // 채점 메모 줄은 사진이 아니다
     if (m = /^숙제K(\d+)-/.exec(no)) return +m[1] === KID && /-math(-|$)/.test(no); // 아똥이 숙제는 수학만
     if (/^(오답|다시|수학)/.test(no)) return true;
     if (/^숙제\d/.test(no)) return KID === 1; // 메시 주말 수학 숙제 사진
@@ -584,7 +588,7 @@
   }
   function photoSigOf() {
     var list = (KID === 2 ? k2PhotoList() : mathPhotoList()).slice(0, 8);
-    return list.map(function (e) { return e.base + '|' + e.pick.t + '|' + (e.pick.tmp ? 1 : 0) + '|' + e.img; }).join(';');
+    return list.map(function (e) { return e.base + '|' + e.pick.t + '|' + (e.pick.tmp ? 1 : 0) + '|' + e.img; }).join(';') + '#' + (stRows || []).filter(function (r) { return isSelfRow(r.no); }).map(function (r) { return r.no + r.t; }).pop();
   }
   function photoCap(e) {
     var nm = photoName(e.base);
@@ -616,7 +620,7 @@
   // 아진 대시보드(home.html?kid=2)는 항상 보이는 카드로 보여 준다. 20초 자동 확인·탭 확대는 도진 사진 카드와 같은 방식.
   function isK2PhotoNo(no) {
     no = String(no || '');
-    if (/-채점(수정)?$/.test(no)) return false;
+    if (isSelfRow(no) || /-채점(수정)?$/.test(no)) return false;
     if (/^(국어아진|국어아똥이|사회아진)/.test(no)) return true;
     if (/^숙제K2-/.test(no)) return true;
     return false;
@@ -686,6 +690,7 @@
     if (m = /^단어W\d+-(sat|sun)-s(\d+)-r(\d+)-p\d+$/.exec(no)) return '영어 단어 ' + DK[m[1]] + ' ' + (m[2] === '4' ? '4단계' : m[2] + '세트') + ' ' + (+m[3] === 1 ? '1차' : '재시험 ' + (m[3] - 1) + '회');
     if (m = /^(오답\d+|다시\d+)-.*-(쌍둥이|응용)$/.exec(no)) return '수학 ' + m[1] + ' ' + (m[2] === '쌍둥이' ? '2단계' : '3단계');
     if (m = /^(오답\d+|다시\d+)-/.exec(no)) return '수학 ' + m[1] + ' 1단계';
+    if (isSelfRow(no) && (m = /^숙제K\d-\d{4}(\d\d)(\d\d)-([a-z]+)/.exec(no))) return (+m[1]) + '/' + (+m[2]) + ' ' + ({ math: '수학', eng: '영어', his: '역사', read: '독서', kor: '국어', sci: '과학' }[m[3]] || m[3]) + (/본인체크$/.test(no) ? ' 본인 체크' : ' 체크 취소');
     if (m = /^숙제K\d-(\d{4})(\d\d)(\d\d)-([a-z]+)/.exec(no)) return (+m[2]) + '/' + (+m[3]) + ' ' + ({ math: '수학', eng: '영어', his: '역사', read: '독서' }[m[4]] || m[4]) + ' 사진';
     if (/^숙제\d+/.test(no)) return '수학 숙제 사진';
     if (/^수학/.test(no)) return '수학 문제';
@@ -1004,7 +1009,7 @@
     }
   };
   var SUBJ_KO = { math: '수학', eng: '영어', his: '역사', kor: '국어', sci: '과학', read: '독서' };
-  var GEN_LS = 'sp-photo-sent';
+  var GEN_LS = 'sp-photo-sent', SELF_LS = 'sp-self-check';
   var KID = /[?&]kid=2(&|$)/.test(location.search) ? 2 : 1;
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var DOWL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -1417,7 +1422,56 @@
     });
     return r;
   }
+  // ===== 본인 체크 (12/26 재일님: "다음주 월요일부터 기본적으로 깔려있는 과제들 체크를 본인이 체크할수있게 바꿔줘 도진이꺼도") =====
+  // 12/28 이후 날짜의 기본 과제(번호 숙제K<아이>-YYYYMMDD-<과목>-<숫자>)만. 동사(-v4 …)·시험·오답 노트·교재 페이지는 번호 모양이 달라 해당 없음.
+  // 누르면 시트 제출 탭에 '<번호>-본인체크' 또는 '<번호>-체크취소' 줄이 하나 쌓이고, 마지막 줄이 지금 상태다.
+  function selfNo(no) { var m = /^숙제K\d-(\d{8})-[a-z]+-\d+$/.exec(String(no || '')); return !!(m && m[1] >= '20261228'); }
+  function isSelfItem(x) { return !!(x && !x.lk && !x.vq && selfNo(x.no)); }
+  function kst() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 19).replace('T', ' '); }
+  function selfSave(all) { try { localStorage.setItem(SELF_LS, JSON.stringify(all)); } catch (e) {} }
+  // {on, t, sent}: 시트 줄이 있으면 마지막 줄, 이 기기에서 더 늦게 눌렀으면 그것
+  function selfState(no) {
+    if (!selfNo(no)) return null;
+    var me = (readLS(SELF_LS) || {})[no] || null, sv = null;
+    (stRows || []).forEach(function (r) {
+      if (r.no === no + '-본인체크') sv = { on: true, t: String(r.t), sent: true };
+      else if (r.no === no + '-체크취소') sv = { on: false, t: String(r.t), sent: true };
+    });
+    if (me && (!sv || !me.sent || me.t > stAsk)) return me;
+    return sv;
+  }
+  function selfPng(txt) {
+    var c = document.createElement('canvas'); c.width = 420; c.height = 90;
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 420, 90); g.fillStyle = '#1d2430'; g.font = 'bold 22px sans-serif'; g.fillText(txt, 14, 52);
+    return c.toDataURL('image/png');
+  }
+  var selfBusy = false;
+  function selfPump() { // 아직 못 보낸 체크를 하나씩 보낸다 (못 보내면 이 기기에 두었다가 새로고침 때 다시)
+    if (selfBusy) return;
+    var all = readLS(SELF_LS) || {}, no = Object.keys(all).filter(function (k) { return !all[k].sent; })[0];
+    if (!no) return;
+    var it = all[no], w = it.on ? '본인체크' : '체크취소', w2 = it.on ? '본인 체크' : '체크 취소';
+    selfBusy = true;
+    Promise.resolve().then(function () {
+      return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ lesson: no.split('-').slice(0, 2).join('-'), note: w2, answers: [{ no: no + '-' + w, data: selfPng(w2 + ' ' + it.t) }] }) });
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res || !res.ok) throw new Error('x');
+      var a2 = readLS(SELF_LS) || {};
+      if (a2[no] && a2[no].t === it.t && a2[no].on === it.on) { a2[no].sent = true; a2[no].t = kst(); selfSave(a2); }
+      selfBusy = false; if (!sending) render(); selfPump();
+    }).catch(function () { selfBusy = false; });
+  }
+  function selfTap(no, on) {
+    if (!on && !window.confirm('체크를 취소할까?')) return;
+    var all = readLS(SELF_LS) || {};
+    all[no] = { on: on, t: kst(), sent: false }; selfSave(all);
+    render(); selfPump();
+  }
   function genItem(no) {
+    var sc = selfState(no), r0 = sc && photoRes(no);
+    // 부모님이 나중에 불통과(X)를 적으면 그것이 우선
+    if (sc && sc.on && !(r0 && r0.s === 'X' && r0.t && r0.t > sc.t.slice(0, 16))) return { s: 'pass', self: true, unsent: !sc.sent };
     var res = photoRes(no), up = hwUp(no), sent = (readLS(GEN_LS) || {})[no];
     var sig = res ? res.s + '|' + res.t + '|' + res.why : '';
     if (res && res.s === 'O') return { s: 'pass' };
@@ -1432,7 +1486,10 @@
   function itemHtml(x, st, upAttr, ready) {
     var s2 = st.s, busy = sending && sending.no === x.no;
     var h = '<div class="hwi ' + s2 + '"><div class="hl"><span class="bx">' + (s2 === 'pass' ? '✓' : (s2 === 'fail' ? '!' : '')) + '</span><span>' + esc(x.label) + '</span></div>';
-    if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (grOpen[x.no] ? ' open' : '') + ' data-gr="' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '');
+    var self = isSelfItem(x);
+    if (s2 === 'pass' && st.self) h += '<div class="hs">다 했어요 ✓' + (st.unsent ? ' <small>(아직 이 기기에만 저장됨)</small>' : '') + '</div><button class="hb gray" data-self-off="' + esc(x.no) + '">체크 취소</button>';
+    else if (self && s2 !== 'pass' && !busy) h += (s2 === 'fail' ? '<div class="hs">불통과</div><div class="why">' + esc(st.why || '') + '</div>' : '') + '<button class="hb" data-self-on="' + esc(x.no) + '"' + (ready || stErr || lesErr ? '' : ' disabled') + '>✓ 다 했어요</button><button class="selfpic" ' + upAttr + '>📷 사진도 올리기 (안 해도 돼)' + (s2 === 'wait' ? ' · 보냄' : '') + '</button>';
+    else if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (grOpen[x.no] ? ' open' : '') + ' data-gr="' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '');
     else if (busy) h += '<div class="hs">보내는 중… ' + sending.i + '/' + sending.n + '장</div>';
     else if (x.lk && /^(verbs|kor-meokbang)\.html/.test(x.lk.url) && s2 !== 'todo') h += '<div class="hs">' + (s2 === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (s2 === 'fail' ? '<div class="why">' + esc(st.why || '') + '</div>' : '') + '<a class="hb' + (s2 === 'wait' ? ' gray' : '') + '" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + (/^kor/.test(x.lk.url) ? (s2 === 'wait' ? '낸 페이지 열기 ›' : '✏️ 다시 풀러 가기 ›') : (s2 === 'wait' ? '동사 페이지 열기 ›' : '✏️ 다시 시험 보러 가기 ›')) + '</a>';
     else if (s2 === 'wait') h += '<div class="hs">확인 중 · 사진 ' + ((st.sent && st.sent.n) || '') + '장 보냄</div><button class="hb gray" ' + upAttr + '>📷 사진 다시 올리기</button>';
@@ -1454,8 +1511,10 @@
     var h = '<div class="m' + (done ? ' done' : (n ? '' : ' wait')) + (badge ? ' passin' : '') + '"><div class="top"><span class="ic">' + sb[1] + '</span><span class="name">' + esc(sb[2]) + '</span><span class="chip">' + (done ? '✓ ' : '') + esc(chip) + '</span></div>';
     if (badge) h += badge;
     if (!n) return h + '<div class="what">할 일 준비 중</div><div class="st">할 일이 정해지면 여기서 인증 사진을 올려</div>' + (extra || '') + '</div>';
-    h += '<div class="st">' + (done ? '✓ 완료!' : '통과 ' + p + '/' + n) + '</div><div class="hw">';
+    h += '<div class="st">' + (done ? '✓ 완료!' : (its.some(function (o) { return isSelfItem(o.x); }) ? '완료 ' : '통과 ') + p + '/' + n) + '</div><div class="hw">';
     its.forEach(function (o) { h += itemHtml(o.x, o.st, o.up, o.ready); });
+    var sn = its.filter(function (o) { return isSelfItem(o.x); }).length;
+    if (sn) note = '다 한 것은 직접 체크해. 바로 완료로 바뀌어.' + (sn < n ? ' 시험은 채점한 뒤 통과로 바뀌어.' : '');
     h += '</div><div class="note">' + esc(note) + '</div>' + (extra || '');
     return h + '</div>';
   }
@@ -1649,14 +1708,15 @@
     stRows.forEach(function (r) {
       var m = /^(숙제K2-(\d{4})(\d\d)(\d\d)-(\w+)-(\d+))/.exec(r.no); if (!m) return;
       var g = G[m[1]]; if (!g) { g = G[m[1]] = { no: m[1], d: m[2] + '-' + m[3] + '-' + m[4], subj: m[5], k: +m[6], t: '', n: 0 }; keys.push(m[1]); }
-      g.n++; if (r.t > g.t) g.t = r.t;
+      if (!isSelfRow(r.no)) g.n++; if (r.t > g.t) g.t = r.t;
     });
     if (!keys.length) return h + '<div class="rmuted">아직 올린 사진이 없어.</div></details>';
     keys.sort(function (a, b) { return G[a].t > G[b].t ? -1 : G[a].t < G[b].t ? 1 : 0; });
     keys.slice(0, 20).forEach(function (k) {
       var g = G[k], st = genItem(k), lab = (((PLAN[2] || {})[g.d] || {})[g.subj] || [])[g.k - 1];
-      var t = st.s === 'pass' ? tg('pass', '통과') : st.s === 'fail' ? tg('fail', '불통과') : tg('wait', '확인 중');
-      h += '<div class="rrow">' + t + '<div>' + esc(mdS(g.d)) + ' ' + esc(SUBJ_KO[g.subj] || g.subj) + (lab ? ' · ' + esc(lab) : '') + ' · 사진 ' + g.n + '장 · ' + esc(tShort(g.t)) + ' 제출' + (st.s === 'fail' && st.why ? '<div class="rmuted">' + esc(st.why) + '</div>' : '') + picBtn(hwUp(k).imgs, '사진 보기', '') + '</div></div>';
+      if (!g.n && !st.self) return; // 체크했다가 취소만 남은 것
+      var t = st.self ? tg('pass', '본인 체크') : st.s === 'pass' ? tg('pass', '통과') : st.s === 'fail' ? tg('fail', '불통과') : tg('wait', '확인 중');
+      h += '<div class="rrow">' + t + '<div>' + esc(mdS(g.d)) + ' ' + esc(SUBJ_KO[g.subj] || g.subj) + (lab ? ' · ' + esc(lab) : '') + (g.n ? ' · 사진 ' + g.n + '장' : '') + ' · ' + esc(tShort(g.t)) + (g.n ? ' 제출' : '') + (st.s === 'fail' && st.why ? '<div class="rmuted">' + esc(st.why) + '</div>' : '') + picBtn(hwUp(k).imgs, '사진 보기', '') + '</div></div>';
     });
     return h + '<div class="rmuted">최근 20개만 보여 줘. 시각은 한국 시간.</div></details>';
   }
@@ -2199,6 +2259,8 @@
         pickFiles(function (fs) { sendPhotos(w, no, fs); });
       };
     });
+    root.querySelectorAll('[data-self-on]').forEach(function (b) { b.onclick = function () { selfTap(b.getAttribute('data-self-on'), true); }; });
+    root.querySelectorAll('[data-self-off]').forEach(function (b) { b.onclick = function () { selfTap(b.getAttribute('data-self-off'), false); }; });
     root.querySelectorAll('[data-upg]').forEach(function (b) {
       b.onclick = function () { if (sending) return; var no = b.getAttribute('data-upg'), ls = b.getAttribute('data-lesson'); pickFiles(function (fs) { sendGen(no, ls, fs); }); };
     });
@@ -2240,7 +2302,7 @@
     });
   }
 
-  function refresh() { if (sending) return; mathP = null; mathErr = null; hwP = null; hwErr = null; korP = null; korErr = null; korFor = ''; loadStatus(true); loadLesson(true); if (recP) loadRec(true); render(); }
+  function refresh() { if (sending) return; mathP = null; mathErr = null; hwP = null; hwErr = null; korP = null; korErr = null; korFor = ''; loadStatus(true); loadLesson(true); if (recP) loadRec(true); render(); selfPump(); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(); });
   // 실시간 동기화처럼: 화면이 보이고, 사진을 보내는 중이거나 사진 크게 보기 창이 열려 있지 않을 때만 20초마다 조용히 확인
@@ -2251,5 +2313,5 @@
   }
   document.addEventListener('sp-sync', function () { try { render(); } catch (x) {} });
   setInterval(autoPhotoTick, 20000);
-  render();
+  render(); selfPump();
 })();
