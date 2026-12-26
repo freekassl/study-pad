@@ -1510,7 +1510,7 @@
     its.forEach(function (o) { h += itemHtml(o.x, o.st, o.up, o.ready); });
     var sn = its.filter(function (o) { return isSelfItem(o.x); }).length;
     if (sn) note = '다 한 것은 직접 체크해. 바로 완료로 바뀌어.' + (sn < n ? ' 시험은 채점한 뒤 통과로 바뀌어.' : '');
-    h += '</div><div class="note">' + esc(note) + '</div>' + (extra || '');
+    h += '</div>' + (note ? '<div class="note">' + esc(note) + '</div>' : '') + (extra || '');
     return h + '</div>';
   }
   function linkListHtml(links) {
@@ -1693,7 +1693,7 @@
       var done = allPass(its), extra = '', extraIns = '';
       if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k2subj', orig: date, subj: k, items: passSnapItems(its) }); extra += passRowHtml(cid, k, date); }
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
-      cards += subjCardHtml(sb, its, '+' + won(MONEY.k2) + (wk ? ' · 📱' + hm(MONEY.k2Phone) : ''), (K2_PAGE_HW[date] || {})[k] ? '다 풀고 제출하기를 눌러. 채점해서 80점이 넘으면 통과로 바뀌어.' : '한 것을 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns);
+      cards += subjCardHtml(sb, its, '+' + won(MONEY.k2) + (wk ? ' · 📱' + hm(MONEY.k2Phone) : ''), (K2_PAGE_HW[date] || {})[k] ? done ? '' : '다 풀고 제출하기를 눌러. 채점해서 80점이 넘으면 통과로 바뀌어.' : '한 것을 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns);
       cn++; max += MONEY.k2;
       if (done) { dn++; earned += MONEY.k2; if (wk) ph += MONEY.k2Phone; }
     });

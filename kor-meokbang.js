@@ -226,7 +226,7 @@
       +   '</div>'
       +   '<div class="right" id="right"></div>'
       + '</div></div>';
-    document.querySelectorAll('.mswb').forEach(function (bt) { bt.onclick = function () { setMobileView(bt.getAttribute('data-view')); }; });
+    document.querySelectorAll('.mswb').forEach(function (bt) { bt.onclick = function () { viewSet = true; setMobileView(bt.getAttribute('data-view')); }; });
     document.getElementById('fsDown').onclick = function () { setFontSize(ST.fs - 1); };
     document.getElementById('fsUp').onclick = function () { setFontSize(ST.fs + 1); };
     paintLeft();
@@ -1221,15 +1221,21 @@
   var st0 = document.createElement('style'); st0.textContent = CSS + '\n' + EXTRA_CSS + '\n' + MY_CSS; document.head.appendChild(st0);
 
   ST = loadState();
+  var viewSet = false; // 좁은 화면: 채점 결과가 있으면 문제 보기로 연다. 한 번 정했거나 직접 눌렀으면 그대로 둔다
+  function toQuiz() {
+    if (viewSet || !RES || ['pass', 'retry'].indexOf(RES.state()) < 0 || !document.getElementById('mswQuiz')) return;
+    viewSet = true; setMobileView('quiz');
+  }
   if (window.RetryFb) KEEP = RetryFb.guard(PADIDS);
   if (window.RetryFb) RES = RetryFb.start({
-    no: T.submitNo, boxes: PADIDS.length, busy: hasActivePen, change: function () { renderRight(); },
+    no: T.submitNo, boxes: PADIDS.length, busy: hasActivePen, change: function () { renderRight(); toQuiz(); },
     sentIso: function () { try { return (JSON.parse(localStorage.getItem('sp-korsub-' + T.submitNo) || 'null') || {}).ts || ''; } catch (e) { return ''; } }
   });
   skeleton();
   renderRight();
   watchDraft();
   autoBootTab();
+  toQuiz();
   if (RES) RES.load();
   document.addEventListener('sp-sync', function (ev) { // 다른 기기에서 쓴 답이 내려오면 다시 그린다
     if (((ev && ev.detail && ev.detail.keys) || []).indexOf(T.lsk) < 0) return;
