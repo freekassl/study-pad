@@ -1038,6 +1038,7 @@
         for (var b = 0; b < ids.length; b++) {
           if (b === a) continue;
           if (!by[ids[b]].some(function (x) { return x.fromDate === end; })) continue;
+          if (/^k1:subj:/.test(ids[b]) && ids[b].slice(8, 18) >= HIS_DAY_FROM) continue; // 날짜마다 차시가 달라서 합치지 않는다
           var first = arr.slice().sort(function (x, y) { return x.fromDate < y.fromDate ? -1 : 1; })[0];
           var snap = first.cardSnapshot;
           list = list.map(function (x) {
@@ -1197,27 +1198,24 @@
   // 12/26부터 역사 날마다 기록을 따로 둔다: 12/20에 끝낸 1차시 완료 표시가 뒤 날짜 카드에 이어져 보이지 않게 (12/26 재일님: "하지도 않았는데 누가했지")
   //   카드는 history3-1.html?d=YYYYMMDD 를 열고, 그 날짜의 저장 키(hw-his1-YYYYMMDD)와 결과 번호(중3역사1-YYYYMMDD-결과-통과)만 본다.
   var HIS_DAY_FROM = '2026-12-26';
-  // ▼ 날짜 → 차시 표. 새 차시는 여기에 한 줄만 더한다 (적은 날부터 다음 줄 날짜 전까지 그 차시가 나온다).
+  // ▼ 날짜 → 차시 표. 새 차시는 여기에 한 줄만 더한다. 표에 없는 날은 역사 카드가 없고 미션 수에도 안 들어간다 (12/26 재일님: "완료해도 그날만 해당되게").
   //   페이지는 ?d=YYYYMMDD 를 읽어 저장 키 studypad:중3역사N-YYYYMMDD:v3 · hw-hisN-YYYYMMDD, 번호 중3역사N-YYYYMMDD-… 를 쓴다 (history3-1.html 참고).
   var HIS_PLAN = {
     '2026-12-26': { set: '중3역사1', url: 'history3-1.html', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' }
   };
-  function hisPlan(date) {
-    var hit = null;
-    Object.keys(HIS_PLAN).sort().forEach(function (k) { if (k <= date) hit = HIS_PLAN[k]; });
-    return hit;
-  }
   function hisDated(date) {
-    var hc = hisPlan(date); if (!hc) return hc;
+    var hc = HIS_PLAN[date]; if (!hc) return null;
     var d = date.replace(/-/g, '');
     return { set: hc.set + '-' + d, url: hc.url + (hc.url.indexOf('?') < 0 ? '?' : '&') + 'd=' + d, key: 'hw-his' + hc.set.replace(/^\D*\d*\D+/, '') + '-' + d, what: hc.what };
   }
-  // 그날 카드가 쓸 기록: 패스로 넘어온 카드는 원래 날짜 기록을 그대로 쓴다
-  function k1HisEff(date, pst) {
-    var pin = null; pst.ins.forEach(function (p) { if (p.subj === 'his') pin = p; });
-    var o = pin && ((pin.snapshot && pin.snapshot.orig) || pin.orig);
-    if (!o || (date >= HIS_DAY_FROM && o < HIS_DAY_FROM)) o = date;
-    return { hc: k1HisCfg(o), orig: o };
+  // 12/26부터의 역사 날: 그날 차시 카드만 (패스로 넘어온 카드는 passInsRestHtml 이 원래 날짜 기록으로 따로 보여 준다)
+  function k1HisDay(date, pst, outShown, chip) {
+    var hc = k1HisCfg(date), cid = 'k1:subj:' + date + ':his';
+    if (pst.out[cid]) { outShown[cid] = 1; return { html: passOutHtml(pst.out[cid]), on: false, done: false }; }
+    if (!hc) return { html: '', on: false, done: false };
+    var done = hisStatus(hc).done, ph = '';
+    if (!done) { registerPass(cid, date, 'his', '역사', hisSnapOf(hc, date)); ph = passRowHtml(cid, 'his', date); }
+    return { html: hisCardHtml(hc, { chip: chip, passHtml: ph }), on: true, done: done };
   }
   function k1HisCfg(date) {
     if (date && date >= HIS_DAY_FROM) return hisDated(date);
@@ -1272,11 +1270,10 @@
     }
     var pin = ins.length ? ins[ins.length - 1] : null, badge = '';
     ins.forEach(function (p) { badge += passFromBadge(p.from); });
-    var eff = k1HisEff(date, pst); if (eff.hc) hc = eff.hc;
     var st = hisStatus(hc), passHtml = '';
     if (!st.done) {
       var passCid = pin ? pin.cardId : ('k1:subj:' + date + ':his');
-      registerPass(passCid, date, 'his', '역사', hisSnapOf(hc, eff.orig));
+      registerPass(passCid, date, 'his', '역사', hisSnapOf(hc, pin ? (pin.orig || date) : date));
       passHtml = passRowHtml(passCid, 'his', date);
     }
     return hisCardHtml(hc, { chip: chip, badge: badge, passHtml: passHtml });
@@ -1538,8 +1535,13 @@
     var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     flow.forEach(function (fl) {
       var k = fl[0], sb = K1_SUBJ[k], its = [], cid = 'k1:subj:' + date + ':' + k;
+      if (k === 'his' && date >= HIS_DAY_FROM) {
+        var hF = k1HisDay(date, pst, outShown, '할 일'); cards += hF.html;
+        if (hF.on) { cn++; if (hF.done) dn++; }
+        return;
+      }
       if (k === 'his' && k1HisCfg(date)) {
-        var hcF = k1HisEff(date, pst).hc, hadOut = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
+        var hcF = k1HisCfg(date), hadOut = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
         cards += k1HisFlowHtml(hcF, date, pst, insBy, usedIns, outShown, '할 일');
         if (!hadOut) { cn++; if (hisStatus(hcF).done) dn++; }
         return;
@@ -1574,12 +1576,18 @@
   // 첫째 주말 (12/21 이후, 미션 설정이 없는 주말): K1_FLOW 과목 카드 + 지금 주말 규칙
   // (영어·수학 + 국어·과학·역사 중 2개 = 4개 끝내면 밤 12시까지 자유시간 + 용돈 5,000원, 과목마다 게임 시간)
   function k1WeekendFlow(date, today) {
-    var flow = K1_FLOW[dParse(date).getDay()] || [], cards = '', got = 0, maxT = 0, dn = 0, ok = {};
+    var flow = K1_FLOW[dParse(date).getDay()] || [], cards = '', got = 0, maxT = 0, dn = 0, ok = {}, tot = flow.length;
     var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     flow.forEach(function (fl) {
       var k = fl[0], sb = K1_SUBJ[k], cid = 'k1:subj:' + date + ':' + k;
+      if (k === 'his' && date >= HIS_DAY_FROM) {
+        var hW = k1HisDay(date, pst, outShown, '+' + hm(REWARD.his)); cards += hW.html;
+        if (hW.on) { maxT += REWARD.his; ok.his = hW.done; if (hW.done) { got += REWARD.his; dn++; } }
+        else if (!hW.html) tot--;
+        return;
+      }
       if (k === 'his' && k1HisCfg(date)) {
-        var hcW = k1HisEff(date, pst).hc, hadOutW = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
+        var hcW = k1HisCfg(date), hadOutW = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
         cards += k1HisFlowHtml(hcW, date, pst, insBy, usedIns, outShown, '+' + hm(REWARD.his));
         ok.his = !hadOutW && hisStatus(hcW).done;
         if (!hadOutW) { maxT += REWARD.his; if (ok.his) { got += REWARD.his; dn++; } }
@@ -1611,7 +1619,7 @@
     cards += passInsRestHtml(insBy, usedIns, date, today);
     var kss = (ok.kor ? 1 : 0) + (ok.sci ? 1 : 0) + (ok.his ? 1 : 0);
     var freeN = (ok.eng ? 1 : 0) + (ok.math ? 1 : 0) + Math.min(2, kss), freeOk = freeN >= 4;
-    var h = '<div class="earn"><div class="l">' + (date === today ? '오늘' : DOWL[dParse(date).getDay()] + '에') + ' 번 게임 시간</div><div class="big">' + hm(got) + '</div><div class="bar"><i style="width:' + (maxT ? Math.round(got / maxT * 100) : 0) + '%"></i></div><div class="s">미션 ' + dn + '/' + flow.length + ' 완료 · 벌 수 있는 시간 ' + hm(maxT) + '</div></div>';
+    var h = '<div class="earn"><div class="l">' + (date === today ? '오늘' : DOWL[dParse(date).getDay()] + '에') + ' 번 게임 시간</div><div class="big">' + hm(got) + '</div><div class="bar"><i style="width:' + (maxT ? Math.round(got / maxT * 100) : 0) + '%"></i></div><div class="s">미션 ' + dn + '/' + tot + ' 완료 · 벌 수 있는 시간 ' + hm(maxT) + '</div></div>';
     h += '<div class="free' + (freeOk ? ' ok' : '') + '"><div class="ft">' + (freeOk ? '🌙 4개 다 끝! 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!' : '🌙 4개 끝내면 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!') + '</div>';
     h += '<div class="fn">' + freeN + ' / 4</div>';
     h += '<div class="fchips"><span class="' + (ok.eng ? 'on' : '') + '">' + (ok.eng ? '✓ ' : '') + '영어</span><span class="' + (ok.math ? 'on' : '') + '">' + (ok.math ? '✓ ' : '') + '수학</span><span class="' + (kss >= 2 ? 'on' : '') + '">국어·과학·역사 중 2개 (' + Math.min(2, kss) + '/2)</span></div></div>';
