@@ -1,11 +1,18 @@
 // 국어 · 먹방 글 읽고 답하기 (100점 · 80점 통과)
 // kor-k2.js(픽토그램 페이지)와 같은 화면: 왼쪽 지문 · 오른쪽 문제 · 펜 필기 · 자동 저장 · 제출.
-// 지문(EBS)은 잠근 글로만 들어 있고, 기기마다 한 번 암호를 넣으면 계속 보인다. 쓰기 문제의 정답은 이 파일에 없다.
+// 지문(EBS)과 4지선다 정답은 이 파일에 그대로 들어 있어 들어가자마자 지문이 보인다. 쓰기 문제의 정답은 이 파일에 없다.
 (function () {
   if (!document.getElementById('korapp')) return;
   var root = document.getElementById('korapp');
-  var ENC = {"it":2000000,"s":"bSlUowiul7EczYnONpM56Q==","iv":"m3SThy4akMeAdUQd","d":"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"};
-  var KEY_LS = 'kor-meokbang-key';
+  var SECRET = {
+    passage: [
+      "‘먹는 방송’을 뜻하는 ‘먹방’은 어느새 우리나라는 물론 전 세계적으로 유행하는 방송 콘텐츠가 되었다. 많은 사람이 먹방에 ⓐ<u>열광하는</u> 이유는 무엇일까? ㉠<u>어떤 전문가</u>들은 먹방이 사람들의 외로움과 허전함을 달래 주는 역할을 한다고 말한다. 최근 1인 가구가 증가하면서 혼자 밥을 먹는 경우가 예전보다 늘어났다. 혼자 밥을 먹으면 언제, 어디에서, 무엇을, 어떻게 먹을지 자유롭게 정할 수 있어 편리하다. 그러나 계속 혼자 먹다 보면 외로움이나 허전함을 느끼게 된다. 이럴 때 밥상머리에 먹방을 틀어 놓으면 영상에 등장하는 사람과 함께 밥을 먹는 기분을 느낄 수 있다는 것이다.",
+      "그러나 일부에서는 먹방이 사람들의 몸과 마음을 상하게 하고, 음식과 돈을 낭비하게 만든다고 지적한다. 이러한 주장을 하는 사람들은 먹방이 사람들의 마음을 ⓑ<u>위로하는</u> 것은 일시적인 것일 뿐이라고 말한다. 또 먹방이 잦은 야식과 폭식으로 이어져 사람들이 제때, 골고루, 적당히 먹는 것을 어렵게 만들고 음식물 쓰레기를 늘린다고 주장하기도 한다. 이에 중국에서는 최근 먹방을 금지하기에 이르렀다. 우리나라에서도 먹방을 ⓒ<u>규제해야</u> 한다는 주장과 규제를 반대하는 주장이 팽팽하게 맞서고 있다.",
+      "먹방이 사람의 몸과 마음에 어떤 영향을 미치는가에 대해서는 명확한 결론을 내리기가 어렵다. 전문가들의 의견도 다르게 나타난다. ㉡<u>어떤 전문가</u>는 먹방이 보는 사람의 식욕을 ⓓ<u>자극하여</u> 과식을 하게 만든다고 주장한다. 반면 식욕 증가보다는 대리 만족의 효과가 크다고 주장하는 전문가도 있다.",
+      "중요한 것은 먹방을 지혜롭게 시청하는 것이다. 먹방이 사람들의 몸과 마음에 미치는 영향의 좋은 점과 나쁜 점을 잘 알아야 한다. 그리고 먹방의 좋은 점은 살리고 나쁜 점은 줄이면서, 먹방을 즐겁고 맛있고 건강하게 먹기 위한 수단으로 활용할 필요가 있다. 이를 위해서는 무엇을, 언제, 얼마나 먹을지를 잘 따져 충동적으로 먹지 않도록 하고, 자신의 식습관을 건강하게 ⓔ<u>유지하는</u> 것이 중요하다."
+    ],
+    ans: { q1: '②', q2: '③', q3: '①', q4: '②' }
+  };
   var SUBMIT_API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
   var SUBMIT_LESSON = '국어아똥이1226';
   var T = {
@@ -37,7 +44,6 @@
   PADDEF[Q9.p2.id] = Q9.p2; PADDEF[Q9.p3.id] = Q9.p3;
   var PADIDS = Object.keys(PADDEF);
   var OPT = ['①', '②', '③', '④'], TOTALQ = 9, MCQ_PT = 10;
-  var SECRET = null;   // 잠금을 푼 뒤 {passage, ans}
   var ST = null, draftSync = null;
 
   function esc(s) {
@@ -82,42 +88,6 @@
   }
   function strokesOf(id) {
     return (ST.strokes[id] || []).filter(function (s) { return s && s.kind === 'pen' && s.pts && s.pts.length; });
-  }
-
-  // ===== 지문 잠금 풀기 (PBKDF2 → AES-GCM) =====
-  function b64d(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
-  function b64e(a) { return btoa(String.fromCharCode.apply(null, new Uint8Array(a))); }
-  function openWithKey(raw) {
-    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt'])
-      .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(ENC.iv) }, k, b64d(ENC.d)); })
-      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
-  }
-  function openWithCode(code) {
-    var raw;
-    return crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits'])
-      .then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64d(ENC.s), iterations: ENC.it }, k, 256); })
-      .then(function (bits) { raw = bits; return openWithKey(bits); })
-      .then(function (sec) { try { localStorage.setItem(KEY_LS, b64e(raw)); } catch (e) {} return sec; });
-  }
-  function opened(sec) { SECRET = sec; paintLeft(); if (ST.first) renderRight(); }
-  function tryCode(code) {
-    var msg = document.getElementById('lkMsg'), bt = document.getElementById('lkGo');
-    code = String(code || '').replace(/\D/g, '');
-    if (code.length !== 8) { if (msg) msg.textContent = '숫자 8자리를 넣어 주세요.'; return; }
-    if (msg) msg.textContent = '여는 중…';
-    if (bt) bt.disabled = true;
-    openWithCode(code).then(opened).catch(function () {
-      if (msg) msg.textContent = '암호가 맞지 않아요. 다시 넣어 주세요.';
-      if (bt) bt.disabled = false;
-    });
-  }
-  function bootLock() {
-    var m = /[#&]k=(\d{8})(?:&|$)/.exec(location.hash);
-    if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
-    var saved = null;
-    try { saved = localStorage.getItem(KEY_LS); } catch (e) {}
-    var p = saved ? Promise.resolve().then(function () { return openWithKey(b64d(saved)); }) : Promise.reject(new Error('none'));
-    p.then(opened).catch(function () { if (m) tryCode(m[1]); });
   }
 
   // ===== 필기(펜 전용) 공통 =====
@@ -232,14 +202,9 @@
   }
   function paintLeft() {
     var h = '<div class="phead"><span class="tag big">EBS 초등 문해력 · [4~6] 융합 · 먹방</span><div class="pttl">다음 글을 읽고 물음에 답하세요.</div></div><div class="pbox">';
-    if (SECRET) h += '<div class="pass">' + SECRET.passage.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
-    else h += '<form class="lock" id="lkForm"><b>🔒 지문 암호를 넣어 주세요</b><p>이 기기에서 처음 한 번만 넣으면 다음부터는 바로 보여요.</p>'
-      + '<input id="lkIn" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="숫자 8자리" aria-label="지문 암호 숫자 8자리">'
-      + '<button type="submit" id="lkGo">지문 열기</button><div class="lkmsg" id="lkMsg" aria-live="polite"></div></form>';
+    h += '<div class="pass">' + SECRET.passage.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
     h += '</div><div class="lfoot">' + esc(T.sourceLine) + '</div>';
     document.getElementById('lscroll').innerHTML = h;
-    var f = document.getElementById('lkForm');
-    if (f) f.onsubmit = function (e) { e.preventDefault(); tryCode(document.getElementById('lkIn').value); };
   }
   function setFontSize(v) {
     ST.fs = Math.max(15, Math.min(24, Math.round(v)));
@@ -284,7 +249,7 @@
   function mcqScore(p) { var n = 0; MCQ.forEach(function (q) { if (p[q.id] === SECRET.ans[q.id]) n += MCQ_PT; }); return n; }
   function pt(n) { return '<span class="qpts">[' + n + '점]</span>'; }
   function mcqHtml(q) {
-    var pick = ST.pick[q.id] || '', show = !!(ST.first && SECRET), good = show && pick === SECRET.ans[q.id];
+    var pick = ST.pick[q.id] || '', show = !!ST.first, good = show && pick === SECRET.ans[q.id];
     var h = '<div class="card qcard" id="card_' + q.id + '"><div class="qhead"><span class="qno">' + q.no + '</span><span class="qs">' + q.stem + '</span>' + pt(MCQ_PT);
     if (show) h += '<span class="qm ' + (good ? 'o">✓ 맞았어요' : 'x">✗ 다시 보기') + '</span>';
     h += '</div><div class="opts">';
@@ -518,7 +483,7 @@
     return out;
   }
   function mcqLine(p) {
-    return MCQ.map(function (q) { var v = p[q.id] || '안 고름'; return q.no + '번 ' + v + (SECRET ? (v === SECRET.ans[q.id] ? ' ✓' : ' ✗') : ''); }).join('  ·  ') + (SECRET ? '   → ' + mcqScore(p) + ' / 40점' : '');
+    return MCQ.map(function (q) { var v = p[q.id] || '안 고름'; return q.no + '번 ' + v + (v === SECRET.ans[q.id] ? ' ✓' : ' ✗'); }).join('  ·  ') + '   → ' + mcqScore(p) + ' / 40점';
   }
   function buildCombinedPng() {
     var W = 1000, PX = 40, F = '-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -637,7 +602,7 @@
     h = '<div class="expwrap"><div class="expbar"><button type="button" class="go subbtn" id="btnSubmit"' + (subBusy ? ' disabled' : '') + '>' + (subBusy ? '⏳ 보내는 중…' : at ? '📤 다시 제출하기' : '📤 제출하기') + '</button></div>';
     if (subBusy) h += '<div class="substat busy">⏳ 보내는 중…</div>';
     else if (subErr) h += '<div class="substat err">⚠️ 제출 실패: ' + esc(subErr) + ' · 잠시 뒤 다시 눌러 주세요.</div>';
-    else if (at) h += '<div class="substat ok">✅ 제출 완료! (' + esc(at) + ')' + (ST.first && SECRET ? ' · 고르기 ' + mcqScore(ST.first) + ' / 40점 · 쓰기 60점은 채점을 기다려요' : ' · 채점을 기다려요') + '</div>';
+    else if (at) h += '<div class="substat ok">✅ 제출 완료! (' + esc(at) + ')' + (ST.first ? ' · 고르기 ' + mcqScore(ST.first) + ' / 40점 · 쓰기 60점은 채점을 기다려요' : ' · 채점을 기다려요') + '</div>';
     else h += '<div class="substat">아직 제출 전이에요. 다 풀면 눌러 주세요.</div>';
     area.innerHTML = h + '</div>';
     document.getElementById('btnSubmit').onclick = onSubmit;
@@ -774,7 +739,7 @@
     if (T && T.submitNo === no) autoSetView('ok', at);
   }
 
-  // ===== 스타일 (kor-k2.js 와 동일 + 잠금 칸) =====
+  // ===== 스타일 (kor-k2.js 와 동일) =====
   var CSS = [
     '*{box-sizing:border-box}',
     'html,body{height:100%}',
@@ -1196,11 +1161,7 @@
     '.say{font-size:15px;font-weight:800;color:#243044;margin:0 2px 2px}.inrow{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:800;white-space:nowrap}',
     '.ptool{display:inline-flex;gap:4px;flex:0 0 auto}.ptool button{font:inherit;font-size:12.5px;font-weight:800;min-width:34px;min-height:32px;padding:3px 8px;border:1.5px solid #d2d9e5;border-radius:9px;background:#fff;color:#33405a}',
     '.step{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:800;line-height:1.35;color:#2d5bb8;margin:7px 2px 3px;word-break:keep-all}',
-    '.kx .fcard{padding:8px 10px}.kx .ftitle{display:none}.kx .expwrap{margin-top:4px}',
-    '.lock{text-align:center;padding:20px 6px}.lock b{font-size:18px}.lock p{font-size:14.5px;color:#5a6577;line-height:1.5;margin:8px 0 14px}',
-    '.lock input{font:inherit;font-size:22px;font-weight:800;letter-spacing:.12em;text-align:center;width:210px;max-width:100%;padding:10px;border:2px solid #cfd6e3;border-radius:12px;background:#fff;color:#1d2430}',
-    '.lock button{display:block;margin:12px auto 0;font:inherit;font-size:16px;font-weight:800;padding:11px 26px;border:0;border-radius:12px;background:#2d5bb8;color:#fff}.lock button:disabled{opacity:.6}',
-    '.lkmsg{min-height:22px;margin-top:10px;font-size:14px;font-weight:700;color:#9c1f1f}'
+    '.kx .fcard{padding:8px 10px}.kx .ftitle{display:none}.kx .expwrap{margin-top:4px}'
   ].join('\n');
   var st0 = document.createElement('style'); st0.textContent = CSS + '\n' + EXTRA_CSS + '\n' + MY_CSS; document.head.appendChild(st0);
 
@@ -1209,5 +1170,4 @@
   renderRight();
   watchDraft();
   autoBootTab();
-  bootLock();
 })();
