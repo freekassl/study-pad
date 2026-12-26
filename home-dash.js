@@ -964,6 +964,7 @@
   // 둘째 날짜별 체험 카드 (12/20 부모님: "아똥이는 평소에는 국어 하기로 한날에 넣어주면되고 오늘만든건 오늘거에 넣어줘 시험삼아 시켜보게")
   // 과목 용돈 계산에는 넣지 않고, 그 날짜에만 카드로 보여 줌.
   // 12/22 새벽 부모님: "어제 아똥이 국어 다 못한거 있거든 ... 다음 국어가 설정된 날로 보내줘" → 12/20 두 지문을 다음 국어 날(12/22 화)로 옮김 (from: '2026-12-20')
+  var K2_HIDE = { '2026-12-26': ['kor'] };
   var K2_TRIAL = {
     '2026-12-26': [{
       id: 'kor-ajin-1226', ic: '📖', name: '국어 독해 · 먹방', chip: '오늘', url: 'kor-meokbang.html?v=1',
@@ -1604,6 +1605,8 @@
     var p = (PLAN[2] || {})[date];
     var keys = (K2_WEEK[dow] || []).slice();
     if (p) Object.keys(p).forEach(function (k) { if (K2_SUBJ[k] && p[k] && p[k].length && keys.indexOf(k) < 0) keys.push(k); });
+    // 12/26 재일님: 오늘 국어 숙제 기존 칸(초고필)은 없애고 먹방 카드만 둔다 (제출 기록은 그대로)
+    if (K2_HIDE[date]) keys = keys.filter(function (k) { return K2_HIDE[date].indexOf(k) < 0; });
     var trials = K2_TRIAL[date] || [];
     var pst = passState(2, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     if (!keys.length && !trials.length && !pst.ins.length) return '<div class="earn"><div class="l">' + dayLabel(date, today) + ' 번 용돈</div><div class="big">🎈</div><div class="s">이날은 쉬는 날이야</div></div>';
