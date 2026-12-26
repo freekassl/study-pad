@@ -984,15 +984,16 @@
         { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=1&v=22', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아똥이1220-p1&v=3' } },
         { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=2&v=22', fb: { label: '📋 채점 결과 · 피드백 (29/100)', url: 'kor-feedback.html?id=국어아똥이1220-p2&v=2' } }
       ]
-    }, {
-      // 2026-12-22 저녁: 아똥이 사회 6-1 1단원 (2) 민주화 1차시 (역사의식 3층 · 어휘 주석 · 펜 필기) — 체험 카드
-      // 12/22 요청: 패스 버튼 추가(패스할 때 카드 내용·링크까지 그대로 옮긴다) · 버튼에는 과목 이름을 '사회'로 보여 준다
-      id: 'his-ajin-6-1', subj: 'his', passKo: '사회',
-      ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=5',
-      what: '아이스크림미디어 사회 6-1 · 1단원 (2) 민주화와 산업화로 달라진 생활 모습',
-      status: '100점 + 보너스 3 · 95점 통과 · 흐름 5 · 상황 2 · 논술 2',
+    }],
+    // 12/26 재일님: "전반적으로 난이도를 낮춰볼까?" → 쉬운 판으로 바꾸고 다음 사회 날(12/27 일)에 다시 놓음 (전에는 12/22 칸)
+    // redo: 예전에 패스로 옮긴 카드가 이날 뒤에 있으면 그쪽 하나만, 그 전이면 이 카드 하나만 보인다.
+    '2026-12-27': [{
+      id: 'his-ajin-6-1', from: '2026-12-22', redo: true, subj: 'his', passKo: '사회',
+      ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=6',
+      what: '아이스크림미디어 사회 6-1 · 민주화 이야기 읽고 풀기 (쉬운 판)',
+      status: '80점 통과 · 고르기 5 · 채우기 1 · 순서 1 · 논술 2',
       links: [
-        { t: '1차시 · 민주화 (어휘 뜻 보며 풀기)', s: '어휘 주석 50 · 흐름 5 · 상황 2 · 논술 2 · 펜 필기', url: 'his-ajin-6-1.html?v=5' }
+        { t: '1차시 · 민주화', s: '파란 말을 누르면 쉬운 설명 · 논술은 한 칸씩 · 막히면 힌트', url: 'his-ajin-6-1.html?v=6' }
       ]
     }]
   };
@@ -1042,9 +1043,21 @@
   }
   // 예전(v26 이전) 평일 역사 카드 패스 스냅샷(kind k1subj·subj his)은 실제 교재 카드(k1his)로 되살리고,
   // 앞 역사 체인이 어떤 날짜로 끝나는데 그 날짜에서 다른 역사 체인이 이어지면 앞 체인 하나로 합친다.
+  function redoCid(t) { return 'k2:trial:' + t.from + ':' + t.id; }
+  function redoMoved(t) { return !!t.redo && passLoad().some(function (m) { return m.kid === 2 && m.cardId === redoCid(t); }); }
   function passNorm(list) {
     var i, m, s;
     list = list.filter(function (x) { return x && typeof x === 'object' && typeof x.fromDate === 'string' && typeof x.toDate === 'string'; });
+    Object.keys(K2_TRIAL).forEach(function (d) {
+      K2_TRIAL[d].forEach(function (t) {
+        if (!t.redo) return;
+        var mv = list.filter(function (x) { return x.kid === 2 && x.cardId === redoCid(t); }); if (!mv.length) return;
+        var last = mv.map(function (x) { return x.toDate; }).sort().pop();
+        if (last < d) { list = list.filter(function (x) { return mv.indexOf(x) < 0; }); return; }
+        var t2 = Object.assign({}, t); delete t2.from; delete t2.redo;
+        list = list.map(function (x) { return mv.indexOf(x) < 0 ? x : Object.assign({}, x, { cardSnapshot: Object.assign({}, x.cardSnapshot, { kind: 'k2trial', orig: t.from, trial: t2 }) }); });
+      });
+    });
     for (i = 0; i < list.length; i++) {
       m = list[i];
       if (m.kid !== 1 || m.subj !== 'his') continue;
@@ -1679,6 +1692,7 @@
       if (done) { dn++; earned += MONEY.k2; if (wk) ph += MONEY.k2Phone; }
     });
     trials.forEach(function (t, ti) {
+      if (redoMoved(t)) return;
       var cid = 'k2:trial:' + date + ':' + (t.id || ti);
       if (pst.out[cid]) { outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
       var tsubj = t.subj || 'kor';
@@ -1690,7 +1704,7 @@
     // 다른 날로 옮긴 체험 카드 안내 (예: 12/20 → 12/22)
     Object.keys(K2_TRIAL).forEach(function (d) {
       (K2_TRIAL[d] || []).forEach(function (t) {
-        if (t.from !== date) return;
+        if (t.from !== date || redoMoved(t)) return;
         cards += '<div class="m passnote"><div class="top"><span class="ic">↪</span><span class="name">' + esc(t.name) + '</span><span class="chip">이동함</span></div>'
           + '<div class="st">' + mdS(d) + ' ' + DOWL[dParse(d).getDay()] + '로 옮겼어</div>'
           + '<button type="button" class="undobtn" data-date="' + d + '">' + mdS(d) + '로 보기 ›</button></div>';
