@@ -644,8 +644,8 @@
 
   // ===== 기록 칸 (부모님 현황에 있던 것) =====
   function what(no) {
-    var m, DK = { sat: '토요일', sun: '일요일' };
-    if (m = /^단어W\d+-(sat|sun)-s(\d+)-r(\d+)-p\d+$/.exec(no)) return '영어 단어 ' + (/^단어W2-sun/.test(no) ? '월요일' : DK[m[1]]) + ' ' + (m[2] === '4' ? '4단계' : m[2] + '세트') + ' ' + (+m[3] === 1 ? '1차' : '재시험 ' + (m[3] - 1) + '회');
+    var m, DK = { fri: '금요일', sat: '토요일', sun: '일요일' };
+    if (m = /^단어W\d+-(fri|sat|sun)-s(\d+)-r(\d+)-p\d+$/.exec(no)) return '영어 단어 ' + (/^단어W2-sun/.test(no) ? '월요일' : DK[m[1]]) + ' ' + (m[2] === '4' ? '4단계' : m[2] + '세트') + ' ' + (+m[3] === 1 ? '1차' : '재시험 ' + (m[3] - 1) + '회');
     if (m = /^(오답\d+|다시\d+)-.*-(쌍둥이|응용)$/.exec(no)) return '수학 ' + m[1] + ' ' + (m[2] === '쌍둥이' ? '2단계' : '3단계');
     if (m = /^(오답\d+|다시\d+)-/.exec(no)) return '수학 ' + m[1] + ' 1단계';
     if (isSelfRow(no) && (m = /^숙제K\d-\d{4}(\d\d)(\d\d)-([a-z]+)/.exec(no))) return (+m[1]) + '/' + (+m[2]) + ' ' + ({ math: '수학', eng: '영어', his: '역사', read: '독서', kor: '국어', sci: '과학' }[m[3]] || m[3]) + (/본인체크$/.test(no) ? ' 본인 체크' : ' 체크 취소');
@@ -653,6 +653,7 @@
     if (/^숙제\d+/.test(no)) return '수학 숙제 사진';
     if (/^수학/.test(no)) return '수학 문제';
     if (m = /^국어\d+-([^-]+)/.exec(no)) return '국어 ' + m[1];
+    if (/^국어/.test(no)) return '국어';
     if (m = /^중3역사(\d+)(?:-\d{8})?-결과-(통과|불통과)$/.exec(no)) return '역사 ' + m[1] + '차시 결과 (1차 ' + m[2] + ')';
     if (m = /^중3역사(\d+)-/.exec(no)) return '역사 ' + m[1] + '차시';
     if (m = /^종이-(?:아똥이)?([^-]+)-\d{8}-\d{6}-p\d+$/.exec(no)) return '종이 풀이 · ' + m[1] + ' 사진';
@@ -669,7 +670,7 @@
   function waitingHtml(rows) {
     var graded = {}; (lesson || []).forEach(function (x) { if (x.kind === '단어채점') graded[x.no] = 1; });
     var seen = {}, keys = [], h = '';
-    rows.forEach(function (r) { var m = /^(단어W\d+-(sat|sun)-s(\d+)-r(\d+))-p\d+$/.exec(r.no); if (!m || graded[m[1]] || seen[m[1]]) return; seen[m[1]] = r.t; keys.push(m[1]); });
+    rows.forEach(function (r) { var m = /^(단어W\d+-(fri|sat|sun)-s(\d+)-r(\d+))-p\d+$/.exec(r.no); if (!m || graded[m[1]] || seen[m[1]]) return; seen[m[1]] = r.t; keys.push(m[1]); });
     keys.reverse().forEach(function (k) { h += '<div class="rrow">' + tg('wait', '채점 전') + '<div>' + esc(what(k + '-p1')) + ' · ' + esc(tShort(seen[k])) + ' 제출</div></div>'; });
     return h;
   }
@@ -691,7 +692,7 @@
     return h + '</div>';
   }
   function korHtml(rows) {
-    var k = rows.filter(function (r) { return /^국어/.test(r.no); });
+    var k = rows.filter(function (r) { return /^국어\d+-/.test(r.no); }); // EBSi 국어 세트(국어1220-비문학1-0)만
     if (!k.length) return '<div class="rmuted">아직 낸 국어 세트가 없어.</div>';
     var h = '';
     k.slice().reverse().forEach(function (r) {
@@ -705,7 +706,7 @@
     var h = '<details class="recs" data-open="rec"' + (openD.rec ? ' open' : '') + '><summary>📋 기록 전체 보기 <small>최근 제출 · 채점 대기 · 수학 오답 · 용돈 · 국어</small></summary>';
     if (!stRows && !stErr) return h + '<div class="rmuted">불러오는 중…</div></details>';
     if (stErr && !stRows) return h + '<div class="rmuted">기록을 못 불러왔어. 새로고침해 줘.</div></details>';
-    var rows1 = stRows.filter(function (r) { return !/^숙제K2-/.test(r.no); });
+    var rows1 = stRows.filter(function (r) { return (+r.kid || kidByNo(String(r.no))) !== 2; }); // 둘째 줄은 뺀다
     var lt = rows1.length ? rows1[rows1.length - 1].t : '', wt = waitingHtml(rows1);
     h += '<div class="rcard"><div class="rh">최근 제출</div>' + (lt ? '<div class="rmuted">마지막 제출: ' + esc(tShort(lt)) + '</div>' : '') + (wt ? '<div class="rset"><div class="rname">채점 기다리는 것</div>' + wt + '</div>' : '') + '<div class="rset">' + recentHtml(rows1) + '</div></div>';
     if (lesson && openD.rec) loadRec();
@@ -1280,7 +1281,7 @@
   function hisSnapDone(s) { return hisStatus(s).done; }
   function hisSnapBodyHtml(s) {
     var st = hisStatus(s), done = st.done;
-    return '<div class="what">' + esc(s.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>'
+    return '<div class="what">' + esc(s.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 따로 채점)</div>'
       + '<div class="st">' + esc(st.text) + '</div>'
       + '<a class="btn-go" href="' + esc(hisGoUrl(s.url, done)) + '" data-go="1">' + (done ? '📋 채점 결과 보기 ›' : '하러 가기 ›') + '</a>';
   }
@@ -1290,7 +1291,7 @@
     var st = hisStatus(hc), done = st.done;
     var h = '<div class="m' + (done ? ' done' : '') + (opt.badge ? ' passin' : '') + '"><div class="top"><span class="ic">🏛️</span><span class="name">역사</span><span class="chip">' + (done ? '✓ ' : '') + esc(opt.chip || '할 일') + '</span></div>';
     if (opt.badge) h += opt.badge;
-    h += '<div class="what">' + esc(hc.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>';
+    h += '<div class="what">' + esc(hc.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 따로 채점)</div>';
     h += '<div class="st">' + esc(st.text) + '</div>';
     h += '<a class="btn-go" href="' + esc(hisGoUrl(hc.url, done)) + '" data-go="1">' + (done ? '📋 채점 결과 보기 ›' : '하러 가기 ›') + '</a>';
     if (opt.passHtml) h += opt.passHtml;
@@ -1368,7 +1369,7 @@
         var hcz0 = k1HisCfg(s.orig);
         if (hcz0) {
           var st0 = hisStatus(hcz0);
-          h += '<div class="what"><b>역사</b> · ' + esc(mdS(s.orig)) + ' 과제</div><div class="what">' + esc(hcz0.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div><div class="st">' + esc(st0.text) + '</div>';
+          h += '<div class="what"><b>역사</b> · ' + esc(mdS(s.orig)) + ' 과제</div><div class="what">' + esc(hcz0.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 따로 채점)</div><div class="st">' + esc(st0.text) + '</div>';
           h += '<a class="btn-go" href="' + esc(hisGoUrl(hcz0.url, st0.done)) + '" data-go="1">' + (st0.done ? '📋 채점 결과 보기 ›' : '하러 가기 ›') + '</a>';
           if (!st0.done) { registerPass(pin.cardId, date, 'his', '역사', hisSnapOf(hcz0, s.orig || date)); h += passRowHtml(pin.cardId, 'his', date); }
           return h + '</div>';
@@ -1617,27 +1618,26 @@
   // 첫째 주말 (12/21 이후, 미션 설정이 없는 주말): K1_FLOW 과목 카드 + 지금 주말 규칙
   // (영어·수학 + 국어·과학·역사 중 2개 = 4개 끝내면 밤 12시까지 자유시간 + 용돈 5,000원, 과목마다 게임 시간)
   function k1WeekendFlow(date, today) {
-    var flow = k1Flow(date), cards = '', got = 0, maxT = 0, dn = 0, ok = {}, tot = flow.length, noHis = {};
+    var flow = k1Flow(date), cards = '', got = 0, maxT = 0, dn = 0, ok = {}, on = {}; // on = 그날 남아 있는 과목 (다른 날로 넘긴 과목·카드가 없는 과목은 빠짐)
     var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     flow.forEach(function (fl) {
       var k = fl[0], sb = K1_SUBJ[k], cid = 'k1:subj:' + date + ':' + k;
       if (k === 'his' && date >= HIS_DAY_FROM) {
         var hW = k1HisDay(date, pst, outShown, '+' + hm(REWARD.his)); cards += hW.html;
-        if (hW.on) { maxT += REWARD.his; ok.his = hW.done; if (hW.done) { got += REWARD.his; dn++; } }
-        else if (!hW.html) { tot--; noHis.his = 1; }
+        if (hW.on) { on.his = 1; maxT += REWARD.his; ok.his = hW.done; if (hW.done) { got += REWARD.his; dn++; } }
         return;
       }
       if (k === 'his' && k1HisCfg(date)) {
         var hcW = k1HisCfg(date), hadOutW = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
         cards += k1HisFlowHtml(hcW, date, pst, insBy, usedIns, outShown, '+' + hm(REWARD.his));
         ok.his = !hadOutW && hisStatus(hcW).done;
-        if (!hadOutW) { maxT += REWARD.his; if (ok.his) { got += REWARD.his; dn++; } }
+        if (!hadOutW) { on.his = 1; maxT += REWARD.his; if (ok.his) { got += REWARD.his; dn++; } }
         return;
       }
       if (k === 'eng' && VW2[date]) {
         var vcF = engVocabDay(date, fl[1], '+' + hm(REWARD.eng), pst, insBy, usedIns, outShown, today);
         cards += vcF.html; ok.eng = vcF.on && vcF.done;
-        if (vcF.on) { maxT += REWARD.eng; if (ok.eng) { got += REWARD.eng; dn++; } }
+        if (vcF.on) { on.eng = 1; maxT += REWARD.eng; if (ok.eng) { got += REWARD.eng; dn++; } }
         return;
       }
       var its = k1Its(date, k, fl[1]), pass = allPass(its);
@@ -1647,19 +1647,26 @@
       if (!pass) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its) }); extra += passRowHtml(cid, k, date); }
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
       cards += subjCardHtml(sb, its, '+' + hm(REWARD[k]), engNote(its), extra + extraIns);
-      maxT += REWARD[k]; if (pass) { got += REWARD[k]; dn++; }
+      on[k] = 1; maxT += REWARD[k]; if (pass) { got += REWARD[k]; dn++; }
     });
     Object.keys(pst.out).forEach(function (cid) { if (!outShown[cid]) cards += passOutHtml(pst.out[cid]); });
     cards += passInsRestHtml(insBy, usedIns, date, today);
+    // 자유시간은 그날 남아 있는 과목만 센다: 영어 + 수학 + 국어·과학·역사 중 2개까지. 넘긴 과목은 빠진다 (모두 넘기면 자유시간 없음)
     // 국어·과학·역사 카드가 그날 하나뿐이면 있는 것만 다 끝내도 된다 (12/26 재일님: "3개만 끝내도 주는걸로 물론 과제가 추가되거나 변경될순있지")
-    var kNames = flow.map(function (fl) { return fl[0]; }).filter(function (k) { return /^(kor|sci|his)$/.test(k) && !noHis[k]; });
+    var kNames = flow.map(function (fl) { return fl[0]; }).filter(function (k) { return /^(kor|sci|his)$/.test(k) && on[k]; }), tot = Object.keys(on).length;
     var kNeed = Math.min(2, kNames.length);
     var kss = (ok.kor ? 1 : 0) + (ok.sci ? 1 : 0) + (ok.his ? 1 : 0);
-    var freeN = (ok.eng ? 1 : 0) + (ok.math ? 1 : 0) + Math.min(kNeed, kss), need = 2 + kNeed, freeOk = freeN >= need;
+    var freeN = (ok.eng ? 1 : 0) + (ok.math ? 1 : 0) + Math.min(kNeed, kss), need = (on.eng ? 1 : 0) + (on.math ? 1 : 0) + kNeed, freeOk = need > 0 && freeN >= need;
     var h = '<div class="earn"><div class="l">' + (date === today ? '오늘' : DOWL[dParse(date).getDay()] + '에') + ' 번 게임 시간</div><div class="big">' + hm(got) + '</div><div class="bar"><i style="width:' + (maxT ? Math.round(got / maxT * 100) : 0) + '%"></i></div><div class="s">미션 ' + dn + '/' + tot + ' 완료 · 벌 수 있는 시간 ' + hm(maxT) + '</div></div>';
-    h += '<div class="free' + (freeOk ? ' ok' : '') + '"><div class="ft">' + (freeOk ? '🌙 ' + need + '개 다 끝! 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!' : '🌙 ' + need + '개 끝내면 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!') + '</div>';
-    h += '<div class="fn">' + freeN + ' / ' + need + '</div>';
-    h += '<div class="fchips"><span class="' + (ok.eng ? 'on' : '') + '">' + (ok.eng ? '✓ ' : '') + '영어</span><span class="' + (ok.math ? 'on' : '') + '">' + (ok.math ? '✓ ' : '') + '수학</span><span class="' + (kss >= kNeed ? 'on' : '') + '">' + (kNeed < 2 ? kNames.map(function (k) { return K1_SUBJ[k][2]; }).join('') + ' (' : '국어·과학·역사 중 2개 (') + Math.min(kNeed, kss) + '/' + kNeed + ')</span></div></div>';
+    if (!need) h += '<div class="free"><div class="ft">🌙 이날 과제를 모두 다른 날로 넘겼어</div></div>';
+    else {
+      h += '<div class="free' + (freeOk ? ' ok' : '') + '"><div class="ft">' + (freeOk ? '🌙 ' + need + '개 다 끝! 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!' : '🌙 ' + need + '개 끝내면 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!') + '</div>';
+      h += '<div class="fn">' + freeN + ' / ' + need + '</div><div class="fchips">';
+      if (on.eng) h += '<span class="' + (ok.eng ? 'on' : '') + '">' + (ok.eng ? '✓ ' : '') + '영어</span>';
+      if (on.math) h += '<span class="' + (ok.math ? 'on' : '') + '">' + (ok.math ? '✓ ' : '') + '수학</span>';
+      if (kNeed) h += '<span class="' + (kss >= kNeed ? 'on' : '') + '">' + (kNames.length <= 2 ? kNames.map(function (k) { return K1_SUBJ[k][2]; }).join('·') + ' (' : '국어·과학·역사 중 2개 (') + Math.min(kNeed, kss) + '/' + kNeed + ')</span>';
+      h += '</div></div>';
+    }
     return h + '<div class="grid">' + cards + '</div>';
   }
   // 첫째 주말인데 미션이 아직 없을 때
