@@ -985,9 +985,9 @@
         { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=2&v=22', fb: { label: '📋 채점 결과 · 피드백 (29/100)', url: 'kor-feedback.html?id=국어아똥이1220-p2&v=2' } }
       ]
     }],
-    // 12/26 재일님: "전반적으로 난이도를 낮춰볼까?" → 쉬운 판으로 바꾸고 다음 사회 날(12/27 일)에 다시 놓음 (전에는 12/22 칸)
+    // 12/26 재일님: "전반적으로 난이도를 낮춰볼까?" → 쉬운 판으로 바꾸고 오늘(12/26 토) 칸에 놓음 (재일님: "일요일말고 오늘과제로 넘겨줘", 전에는 12/22 칸)
     // redo: 예전에 패스로 옮긴 카드가 이날 뒤에 있으면 그쪽 하나만, 그 전이면 이 카드 하나만 보인다.
-    '2026-12-27': [{
+    '2026-12-26': [{
       id: 'his-ajin-6-1', from: '2026-12-22', redo: true, subj: 'his', passKo: '사회',
       ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=6',
       what: '아이스크림미디어 사회 6-1 · 민주화 이야기 읽고 풀기 (쉬운 판)',
@@ -1047,7 +1047,7 @@
   function redoMoved(t) { return !!t.redo && passLoad().some(function (m) { return m.kid === 2 && m.cardId === redoCid(t); }); }
   function passNorm(list) {
     var i, m, s;
-    list = list.filter(function (x) { return x && typeof x === 'object' && typeof x.fromDate === 'string' && typeof x.toDate === 'string'; });
+    list = list.filter(function (x) { return x && typeof x === 'object' && typeof x.fromDate === 'string' && typeof x.toDate === 'string' && x.cardId !== 'k2:trial:2026-12-27:his-ajin-6-1'; }); // 잠깐 12/27 칸에 있던 카드의 패스는 버림 (겹침 방지)
     Object.keys(K2_TRIAL).forEach(function (d) {
       K2_TRIAL[d].forEach(function (t) {
         if (!t.redo) return;
