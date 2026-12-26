@@ -16,6 +16,11 @@
   'use strict';
   if (window.__spSyncLoaded) return;
   window.__spSyncLoaded = true;
+  // 확인용 로봇 브라우저(시간대 UTC, webdriver)는 동기화에 끼지 않는다 — 시험 답이 아이들 기기로 퍼지지 않게. 일부러 시험할 때만 SP_SYNC_FORCE.
+  try {
+    var robot = navigator.webdriver === true || /^(Etc\/)?(UTC|GMT)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+    if (robot && window.SP_SYNC_FORCE !== true && !window.SP_SYNC_API) return;
+  } catch (e) {}
 
   var API = (typeof window.SP_SYNC_API === 'string' && window.SP_SYNC_API) ? window.SP_SYNC_API :
     'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';

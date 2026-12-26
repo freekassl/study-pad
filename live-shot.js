@@ -19,7 +19,8 @@
   var me = document.currentScript, at = function (n) { return (me && me.getAttribute(n)) || ''; };
   var page = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
   var cfg = { kid: at('data-kid') === '2' ? 2 : 1, no: at('data-no') || page, title: at('data-title') || document.title || page };
-  var LIVE = (location.hostname === 'freekassl.github.io' && !/test/.test(location.pathname)) || window.LIVE_SHOT_FORCE === true;
+  var robot = false; try { robot = navigator.webdriver === true || /^(Etc\/)?(UTC|GMT)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) {} // 확인용 브라우저의 시험 필기는 올리지 않는다
+  var LIVE = (!robot && location.hostname === 'freekassl.github.io' && !/test/.test(location.pathname)) || window.LIVE_SHOT_FORCE === true;
   var provider = null, timer = null, firstAt = 0, lastSent = 0, busy = false, again = false, down = false, fails = 0, sent = {};
 
   function cleanNo(s) { return String(s).replace(/[^0-9A-Za-z가-힣 _-]/g, ' ').trim().slice(0, 34); }

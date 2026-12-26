@@ -541,7 +541,7 @@
   // API2(읽기 전용)가 api=status 에서 img 를 내준 줄은 과제 이름을 가리지 않고 모두 보여 준다. 새 과제도 여기는 고칠 것이 없다.
   // 새 과제는 live-shot.js 가 '-진행임시' 줄에 누구 것인지(kid)와 이름(title)을 붙여 올린다. 통과·장수 판정용 stRows 는 그대로 '-진행임시'를 뺀 값.
   function notPhotoNo(no) { return isSelfRow(no) || /-채점(수정)?$/.test(no) || /^중3역사\d+-결과-/.test(no); }
-  function kidByNo(no) { return /^(숙제K2-|단어K2-|국어아|사회아|역사아|수학아|영어아|과학아)/.test(no) ? 2 : 1; }
+  function kidByNo(no) { return /^(숙제K2-|단어K2-|종이-아똥이|국어아|사회아|역사아|수학아|영어아|과학아)/.test(no) ? 2 : 1; }
   function photoName(no) {
     var m, SJ = { math: '수학', eng: '영어', his: '역사', kor: '국어', read: '독서', sci: '과학' };
     if (m = /^오답(\d+)-(.+)$/.exec(no)) return { sub: '오답' + m[1], name: m[2] };
@@ -559,6 +559,7 @@
     if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-eng-v(\d+)-r\d+-p(\d+)$/.exec(no)) return { sub: '영어 동사', name: (m[3] === '9' ? '통합시험' : m[3] + '묶음') + ' ' + m[4] + '쪽' };
     if (m = /^국어메시1220-p(\d+)$/.exec(no)) return { sub: '국어', name: +m[1] === 1 ? '지문 1 · 극지방' : '지문 2 · 지역 축제' };
     if (m = /^중3역사(\d+)/.exec(no)) return { sub: '역사', name: m[1] + '차시' };
+    if (m = /^종이-(?:아똥이)?([^-]+)-\d{8}-\d{6}-p(\d+)$/.exec(no)) return { sub: '종이 풀이', name: m[1] + ' ' + m[2] + '쪽' };
     if (photoTitle[no]) return { sub: '', name: photoTitle[no] };
     return { sub: '', name: no.replace(/-\d{8}$/, '') };
   }
@@ -654,7 +655,7 @@
     if (m = /^국어\d+-([^-]+)/.exec(no)) return '국어 ' + m[1];
     if (m = /^중3역사(\d+)-결과-(통과|불통과)$/.exec(no)) return '역사 ' + m[1] + '차시 결과 (1차 ' + m[2] + ')';
     if (m = /^중3역사(\d+)-/.exec(no)) return '역사 ' + m[1] + '차시';
-    if (m = /^종이-([^-]+)-\d{8}-\d{6}-p\d+$/.exec(no)) return '종이 풀이 · ' + m[1] + ' 사진';
+    if (m = /^종이-(?:아똥이)?([^-]+)-\d{8}-\d{6}-p\d+$/.exec(no)) return '종이 풀이 · ' + m[1] + ' 사진';
     return '기타 (역사 등)';
   }
   function recentHtml(rows) {
@@ -2141,7 +2142,7 @@
       var hms = pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
       paper.seq = ymd8 + '-' + hms;
       paper.ts = now.toISOString();
-      ready.forEach(function (it, i) { it.no = '종이-' + paper.subj + '-' + paper.seq + '-p' + (i + 1); });
+      ready.forEach(function (it, i) { it.no = '종이-' + (KID === 2 ? '아똥이' : '') + paper.subj + '-' + paper.seq + '-p' + (i + 1); });
     }
     var total = ready.length;
     var memo = String(paper.memo || '').trim().slice(0, 80);
