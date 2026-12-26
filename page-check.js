@@ -15,7 +15,9 @@
       img.src = /^data:/.test(v) ? v : 'data:image/png;base64,' + v;
     } else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { show(v[k]); });
   }
+  var real = window.fetch; // 읽기만 하는 채점 결과 조회는 진짜로 보낸다
   window.fetch = function (u, o) {
+    if ((!o || !o.method || o.method === 'GET') && /[?&]api=(lesson|status)(&|$)/.test(String(u))) return real.call(window, u, o);
     var post = o && o.method === 'POST', b = {};
     if (post) {
       try { b = JSON.parse(o.body); } catch (e) {}

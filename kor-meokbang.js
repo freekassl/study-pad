@@ -66,7 +66,7 @@
   }
   function padDone(p) { return strokesOf(p.id).length > 0 && (!p.picks || !!selOf(p)); }
   var OPT = ['①', '②', '③', '④'], TOTALQ = 8, MCQ_PT = 5;
-  var ST = null, draftSync = null;
+  var ST = null, draftSync = null, RES = null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -74,7 +74,7 @@
 
   // ===== 상태 =====
   function loadState() {
-    var d = { v: 1, fs: 18, pick: {}, sel: {}, strokes: {}, first: null }, s = null;
+    var d = { v: 1, fs: 18, pick: {}, sel: {}, strokes: {}, first: null, sent: null }, s = null;
     PADIDS.forEach(function (id) { d.strokes[id] = []; });
     try { s = JSON.parse(localStorage.getItem(T.lsk) || 'null'); } catch (e) {}
     if (!s || typeof s !== 'object') return d;
@@ -82,6 +82,7 @@
     function picks(o) { var r = {}; MCQ.forEach(function (q) { if (o && OPT.indexOf(o[q.id]) >= 0) r[q.id] = o[q.id]; }); return r; }
     d.pick = picks(s.pick);
     if (s.first && typeof s.first === 'object') d.first = picks(s.first);
+    if (s.sent && typeof s.sent === 'object') d.sent = picks(s.sent); // 가장 마지막에 낸 고르기 답
     PADIDS.forEach(function (id) { if (PADDEF[id].picks && s.sel && typeof s.sel[id] === 'string') d.sel[id] = s.sel[id]; });
     PADIDS.forEach(function (id) {
       if (s.strokes && Array.isArray(s.strokes[id])) d.strokes[id] = s.strokes[id].filter(function (st) { return st && st.kind === 'pen' && Array.isArray(st.pts) && st.pts.length; });
@@ -259,9 +260,23 @@
 
   // ===== 오른쪽(문제) =====
   function wrDone(w) { return w.pads.every(padDone); }
+  // ----- 다시 풀기 -----
+  // 마지막에 낸 고르기 답. 이 기기에 없으면(다른 기기) 채점 때 적어 둔 것으로 채운다.
+  function lastPicks() {
+    if (ST.sent || ST.first) return ST.sent || ST.first;
+    if (!RES || RES.state() === 'none' || !RES.known(1)) return null;
+    var o = {}; MCQ.forEach(function (q) { var k = RES.known(q.no); o[q.id] = k.full || k.s >= MCQ_PT ? SECRET.ans[q.id] : k.pick || ''; }); return o;
+  }
+  // 지금 답: 이미 맞은 문제는 낸 답 그대로, 다시 풀 차례가 아니면 낸 답 그대로
+  function nowPicks() {
+    var l = lastPicks(), re = RES && RES.state() === 'retry', o = {};
+    MCQ.forEach(function (q) { var v = l && (l[q.id] === SECRET.ans[q.id] || !re) ? l[q.id] : ST.pick[q.id]; if (v) o[q.id] = v; });
+    return o;
+  }
+  function retrying() { return !!RES && RES.state() === 'retry'; }
   function missing() {
-    var m = [];
-    MCQ.forEach(function (q) { if (!ST.pick[q.id]) m.push(q.no + '번'); });
+    var m = [], now = nowPicks();
+    MCQ.forEach(function (q) { if (!now[q.id]) m.push(q.no + '번'); });
     WR.forEach(function (w) { if (!wrDone(w)) m.push(w.no + '번'); });
     return m;
   }
@@ -269,16 +284,17 @@
   function mcqScore(p) { var n = 0; MCQ.forEach(function (q) { if (p[q.id] === SECRET.ans[q.id]) n += MCQ_PT; }); return n; }
   function pt(n) { return '<span class="qpts">[' + n + '점]</span>'; }
   function mcqHtml(q) {
-    var pick = ST.pick[q.id] || '', show = !!ST.first, good = show && pick === SECRET.ans[q.id];
+    var last = lastPicks(), mode = RES ? RES.state() : 'none', re = mode === 'retry';
+    var pick = nowPicks()[q.id] || '', good = !!last && last[q.id] === SECRET.ans[q.id], same = !!last && (!pick || pick === last[q.id]), lock = !!last && (good || !re);
     var h = '<div class="card qcard" id="card_' + q.id + '"><div class="qhead"><span class="qno">' + q.no + '</span><span class="qs">' + q.stem + '</span>' + pt(MCQ_PT);
-    if (show) h += '<span class="qm ' + (good ? 'o">✓ 맞았어요' : 'x">✗ 다시 보기') + '</span>';
+    if (last) h += '<span class="qm ' + (good ? 'o">✓ 맞았어요' : !re ? 'x">✗ 틀렸어요' : same ? 'x">✗ 다시 풀기' : 'none">다시 골랐어요') + '</span>';
     h += '</div>' + (q.box ? '<div class="qbox"><b>보기</b>' + q.box + '</div>' : '') + '<div class="opts' + (q.opts.some(function (t) { return t.length > 19; }) ? ' one' : '') + '">';
     q.opts.forEach(function (t, i) {
       var o = OPT[i], on = pick === o;
-      h += '<button type="button" class="opt' + (on ? (show ? (good ? ' ans' : ' bad') : ' sel') : '') + '" data-q="' + q.id + '" data-o="' + o + '" aria-pressed="' + on + '"><span class="oc">' + o + '</span><span class="ot">' + t + '</span></button>';
+      h += '<button type="button" class="opt' + (mode === 'pass' && o === SECRET.ans[q.id] ? ' ans' : on ? (good ? ' ans' : last && same ? ' bad' : ' sel') : '') + '"' + (lock ? ' disabled' : '') + ' data-q="' + q.id + '" data-o="' + o + '" aria-pressed="' + on + '"><span class="oc">' + o + '</span><span class="ot">' + t + '</span></button>';
     });
     h += '</div>';
-    if (show && !good) h += '<div class="expl ex"><b>글에서 다시 찾아 골라 봐요.</b></div>';
+    if (last && !good && re) { var it = RES.item(q.no); h += '<div class="fbk"><i>💭 생각해 보기</i>' + esc(it && it.ask || '글에서 다시 찾아 골라 봐요.') + '</div>'; }
     return h + '</div>';
   }
   function toolHtml() {
@@ -291,11 +307,11 @@
   function wrHtml(w) {
     return '<div class="card scard' + (w.sub ? '' : ' shcard') + '"><div class="qhead"><span class="qno ' + (w.sub ? 'sub' : 'sh') + '">' + w.no + '</span><span class="qs">' + w.stem + '</span>' + pt(w.pts) + badge(w.no) + '</div>'
       + (w.note ? '<div class="wnote">' + w.note + '</div>' : '') + ''
-      + w.pads.map(function (p) {
+      + w.pads.map(function (p, i) {
         var pk = p.picks ? picksOf(p) : null;
         return (p.q ? '<div class="step"><span>' + p.q + ' [' + p.pts + '점]</span></div>' : '')
           + (pk ? (pk.length ? '<div class="opts pk' + (pk.length > 2 ? ' p3' : '') + '">' + pk.map(function (t) { var on = selOf(p) === t; return '<button type="button" class="opt' + (on ? ' sel' : '') + '" data-sel="' + p.id + '" data-v="' + t + '" aria-pressed="' + on + '"><span class="ot">' + t + '</span></button>'; }).join('') + '</div>' : '<div class="wnote">먼저 (1)에서 내 주장을 고르세요.</div>') : '')
-          + hintHtml(p.id, p.hint) + '<div class="say"><span>' + preOf(p) + '</span>' + ptool(p.id) + '</div>' + cvHtml(p, w.no + '번') + '</div>';
+          + (RES ? RES.padHtml(w.pads.length > 1 ? w.no + '-' + (i + 1) : String(w.no), p.pts || w.pts) : '') + hintHtml(p.id, p.hint) + '<div class="say"><span>' + preOf(p) + '</span>' + ptool(p.id) + '</div>' + cvHtml(p, w.no + '번') + '</div>';
       }).join('') + '</div>';
   }
   function sect(n, t, s) { return '<div class="sect"><span class="sectn">' + n + '</span><b>' + t + '</b><small>' + s + '</small></div>'; }
@@ -303,6 +319,7 @@
     finishPens();
     var rt = document.getElementById('right'), y = rt.scrollTop;
     rt.innerHTML = '<div class="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨</b><span id="progTxt"></span></div><div class="pbar"><i id="pfill"></i></div>' + '<div class="rtoolrow">' + toolHtml() + autoStatHtml() + '</div></div>'
+      + (RES ? RES.topHtml(!!lastPicks(), !PADIDS.some(function (id) { return strokesOf(id).length; })) : '')
       + sect('1', '글을 이해하고 고르기 (20점)', '') + MCQ.map(mcqHtml).join('')
       + sect('2', '글을 근거로 쓰기 (24점)', '펜으로만 써져요') + WR.slice(0, 3).map(wrHtml).join('')
       + sect('3', '내 주장 쓰기 (56점)', '고르고, 내 생각을 이어 써요') + wrHtml(WR[3])
@@ -499,11 +516,12 @@
     return out;
   }
   function mcqLine(p, graded) {
-    return MCQ.map(function (q) { var v = p[q.id] || '안 고름'; return q.no + '번 ' + v + (!graded ? '' : v === SECRET.ans[q.id] ? ' ✓' : ' ✗'); }).join('  ·  ') + (graded ? '   → ' + mcqScore(p) + ' / 20점' : '');
+    var l = lastPicks();
+    return MCQ.map(function (q) { var v = p[q.id] || '안 고름'; return q.no + '번 ' + v + (!graded && !(l && v === (l[q.id] || '안 고름')) ? '' : v === SECRET.ans[q.id] ? ' ✓' : ' ✗'); }).join('  ·  ') + (graded ? '   → ' + mcqScore(p) + ' / 20점' : '');
   }
   // 제출 전 자동 저장 그림에는 맞고 틀림을 적지 않는다 (graded 는 제출할 때만)
   function buildCombinedPng(graded) {
-    graded = graded || !!ST.first;
+    var last = lastPicks(), re = !!last && (retrying() || !!ST.sent); // graded: 제출할 때만 참. 새로 고른 답은 제출 전에는 맞고 틀림을 적지 않는다
     var W = 1000, PX = 40, F = '-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
     var scratch = document.createElement('canvas').getContext('2d'), items = [], y = 28;
     function addText(text, font, color, lh, after) {
@@ -527,8 +545,9 @@
     }
     addText(T.pngTitle, 'bold 32px ' + F, '#1d2430', 44, 4);
     addText('100점 만점 · 80점이면 통과 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
-    addText('고르기: ' + mcqLine(ST.pick, graded), 'bold 23px ' + F, '#2d5bb8', 34, 4);
-    if (ST.first) addText('처음 제출 때 고른 답: ' + mcqLine(ST.first, true), '21px ' + F, '#5a6577', 30, 4);
+    if (re) addText(graded || !retrying() ? '■ 다시 제출' : '■ 다시 푸는 중', 'bold 25px ' + F, '#b0305a', 36, 4);
+    addText((re ? '다시 고른 답: ' : '고르기: ') + mcqLine(nowPicks(), graded || (!!last && !retrying())), 'bold 23px ' + F, '#2d5bb8', 34, 4);
+    if (re) addText('처음 고른 답: ' + mcqLine(ST.first || last, true), '21px ' + F, '#5a6577', 30, 4);
     addText('쓰기 80점: 채점 대기', 'bold 23px ' + F, '#b0305a', 34, 16);
     WR.forEach(function (w) { addHead(w.no + '번  [' + w.pts + '점]'); addText(w.stem, '23px ' + F, '#33405a', 33, 8); w.pads.forEach(addPad); y += 10; });
     addText(T.sourceLine + ' · study-pad', '18px ' + F, '#7a8499', 26, 0);
@@ -612,10 +631,11 @@
   function renderExpArea() {
     var area = document.getElementById('expArea'), at = subAt(T.submitNo), h;
     if (!area) return;
-    h = '<div class="expwrap"><div class="expbar"><button type="button" class="go subbtn" id="btnSubmit"' + (subBusy ? ' disabled' : '') + '>' + (subBusy ? '⏳ 보내는 중…' : at ? '📤 다시 제출하기' : '📤 제출하기') + '</button></div>';
+    h = '<div class="expwrap"><div class="expbar"><button type="button" class="go subbtn" id="btnSubmit"' + (subBusy ? ' disabled' : '') + '>' + (subBusy ? '⏳ 보내는 중…' : at || retrying() ? '📤 다시 제출하기' : '📤 제출하기') + '</button></div>';
     if (subBusy) h += '<div class="substat busy">⏳ 보내는 중…</div>';
     else if (subErr) h += '<div class="substat err">⚠️ 제출 실패: ' + esc(subErr) + ' · 잠시 뒤 다시 눌러 주세요.</div>';
-    else if (at) h += '<div class="substat ok">✅ 제출 완료! (' + esc(at) + ')' + (ST.first ? ' · 고르기 ' + mcqScore(ST.first) + ' / 20점 · 쓰기 80점은 채점을 기다려요' : ' · 채점을 기다려요') + '</div>';
+    else if (retrying()) h += '<div class="substat">고친 뒤 다시 제출하기를 눌러 주세요.</div>';
+    else if (at) h += '<div class="substat ok">✅ ' + (ST.sent ? '다시 ' : '') + '제출 완료! (' + esc(at) + ')' + (RES && RES.state() === 'pass' ? '' : ST.first ? ' · 고르기 ' + mcqScore(lastPicks()) + ' / 20점 · 쓰기 80점은 채점을 기다려요' : ' · 채점을 기다려요') + '</div>';
     else h += '<div class="substat">아직 제출 전이에요. 다 풀면 눌러 주세요.</div>';
     area.innerHTML = h + '</div>';
     document.getElementById('btnSubmit').onclick = onSubmit;
@@ -627,7 +647,7 @@
     if (miss.length && !confirm(miss.join(', ') + ' 문제를 안 풀었습니다. 그래도 제출할까요?')) return;
     subBusy = true; subErr = '';
     renderExpArea();
-    var sentPick = JSON.parse(JSON.stringify(ST.pick));
+    var again = retrying(), before = lastPicks(), sentPick = nowPicks();
     try { dataUrl = canvasDataUrlForSubmit(buildCombinedPng(true)); } catch (e) {}
     if (dataUrl.indexOf('data:image/') !== 0) { subBusy = false; subErr = '이미지를 만들지 못했어요'; renderExpArea(); return; }
     fetch(SUBMIT_API, {
@@ -639,7 +659,8 @@
       .then(function (res) {
         if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
         ST.sentTime = setSubAt(T.submitNo);
-        if (!ST.first) ST.first = sentPick;
+        if (!ST.first) ST.first = before || sentPick;
+        if (again) ST.sent = sentPick;
         save(); autoNoteSubmitted(T.submitNo);
         subBusy = false; renderRight();
       })
@@ -1180,8 +1201,17 @@
   var st0 = document.createElement('style'); st0.textContent = CSS + '\n' + EXTRA_CSS + '\n' + MY_CSS; document.head.appendChild(st0);
 
   ST = loadState();
+  if (window.RetryFb) RES = RetryFb.start({
+    no: T.submitNo, busy: hasActivePen, change: function () { renderRight(); },
+    sentIso: function () { try { return (JSON.parse(localStorage.getItem('sp-korsub-' + T.submitNo) || 'null') || {}).ts || ''; } catch (e) { return ''; } }
+  });
   skeleton();
   renderRight();
   watchDraft();
   autoBootTab();
+  if (RES) RES.load();
+  document.addEventListener('sp-sync', function (ev) { // 다른 기기에서 쓴 답이 내려오면 다시 그린다
+    if (((ev && ev.detail && ev.detail.keys) || []).indexOf(T.lsk) < 0) return;
+    var n = 0; (function go() { if (hasActivePen() && n++ < 10) { setTimeout(go, 1200); return; } ST = loadState(); renderRight(); })();
+  });
 })();
