@@ -26,6 +26,7 @@
     'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
   var META_KEY = 'sp-sync-meta-v1';
   var DEVICE_KEY = 'sp-sync-device-v1';
+  var BAK = 'sp-bak|';
   var MAX_CHARS = 45000;
   var PUSH_DELAY = 900;
   var POLL_MS = 20000;
@@ -93,6 +94,7 @@
   function allowed(k) { for (var i = 0; i < ALLOW.length; i++) if (ALLOW[i].test(k)) return true; return false; }
   // 답이 들어 있는 키: 필기 키 + 역사 답(studypad:, 그림으로 저장) + 쓰던 답(sp-draft|)
   function isAnswerKey(k) { return isInkKey(k) || /^studypad:/.test(k) || /^sp-draft\|/.test(k); }
+  var STEP = /^(vocab-w1v2|vocab-w2v1|nevoca|verbs-v1)$/;
   function isInkKey(k) { for (var i = 0; i < INK.length; i++) if (INK[i].test(k)) return true; return false; }
 
   // ---- 기기 이름 ----
@@ -183,23 +185,69 @@
   // remote(서버=줄인 잉크) 를 기준으로 하되, remote 의 잉크 자리에 local 의 진짜 잉크가 있으면 local 것을 쓴다.
   // (remote 에 그 잉크 배열 자체가 없으면 = 상대가 지운 것 → 지운다)
   // keep=true: 이 기기에서 방금(10분 안) 쓴 필기는 remote 에 아직 없어도 지우지 않는다.
-  var keptInk = false;
   function hasInk(x) {
     if (!x || typeof x !== 'object') return false;
     if (isFlatInk(x) || isPtInk(x)) return true;
     for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k) && hasInk(x[k])) return true;
     return false;
   }
-  // 받아들여도 이 기기의 답이 하나도 없어지지 않는가: 내 쪽의 값(필기·고른 답·쓴 글)이 모두 next 에 그대로 있어야 한다
-  function lossless(mine, next) {
-    if (mine === null || mine === undefined || mine === '' || mine === false || mine === 0) return true;
-    if (typeof mine !== 'object') return mine === next;
-    if (!next || typeof next !== 'object') return score(mine) === 0;
-    for (var k in mine) if (Object.prototype.hasOwnProperty.call(mine, k) && k !== 'fs' && !lossless(mine[k], next[k])) return false;
+  // ---- 답 키 합치기 (12/26: 서버의 빈 상태가 둘째 먹방 필기를 지울 수 있던 것을 고침) ----
+  // 원칙: 이 기기에 있는 필기·고른 답·쓴 글은 서버 값 때문에 없어지거나 바뀌지 않는다. 서버에서는 내 쪽이 빈 자리만 채운다.
+  function emptyVal(v) { return v === null || v === undefined || v === '' || v === false || v === 0 || (typeof v === 'object' && score(v) === 0); }
+  function fillFrom(mine, other) {
+    if (hasInk(mine) && (isFlatInk(mine) || isPtInk(mine))) return mine;
+    if (isFlatInk(other) || isPtInk(other)) return mine === undefined ? null : mine; // 다른 기기의 필기는 점 하나뿐이라 채우지 않는다
+    if (emptyVal(mine) && !(mine && other && typeof mine === 'object' && typeof other === 'object' && !Array.isArray(mine))) {
+      if (mine !== undefined && emptyVal(other)) return mine;
+      return dropInk(other);
+    }
+    if (mine && other && typeof mine === 'object' && typeof other === 'object' && !Array.isArray(mine) && !Array.isArray(other)) {
+      var o = {}, k;
+      for (k in mine) if (Object.prototype.hasOwnProperty.call(mine, k)) o[k] = Object.prototype.hasOwnProperty.call(other, k) ? fillFrom(mine[k], other[k]) : mine[k];
+      for (k in other) if (Object.prototype.hasOwnProperty.call(other, k) && !Object.prototype.hasOwnProperty.call(mine, k)) o[k] = dropInk(other[k]);
+      return o;
+    }
+    return mine;
+  }
+  function dropInk(x) {
+    if (isFlatInk(x) || isPtInk(x)) return [];
+    if (Array.isArray(x)) return x.map(dropInk);
+    if (x && typeof x === 'object') { var o = {}; for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) o[k] = dropInk(x[k]); return o; }
+    return x;
+  }
+  // 내 필기 자리가 next 에 그대로 있는가
+  function inkKept(mine, next) {
+    if (!mine || typeof mine !== 'object') return true;
+    if (isFlatInk(mine) || isPtInk(mine)) return JSON.stringify(mine) === JSON.stringify(next);
+    for (var k in mine) if (Object.prototype.hasOwnProperty.call(mine, k) && !inkKept(mine[k], next && next[k])) return false;
     return true;
   }
+  // a 에는 있는데 b 에서는 빈 자리가 있는가 (서버에 올릴 것이 남았는지)
+  function hasMore(a, b) {
+    if (emptyVal(a)) return false;
+    if (emptyVal(b)) return true;
+    if (typeof a !== 'object' || typeof b !== 'object' || isFlatInk(a) || isPtInk(a)) return false;
+    for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k) && hasMore(a[k], b[k])) return true;
+    return false;
+  }
+  function hash(x) { if (x === null || x === undefined) return ''; var h = 5381; for (var i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) | 0; return x.length + ':' + h; }
+  // 사라지기 직전의 답을 이 기기에 하나 남긴다. 주소에 ?restore=1 을 붙이면 되살릴 수 있다.
+  function backup(key, raw) {
+    if (raw === null || raw.length > 1500000) return;
+    try { origSet.call(ls, BAK + key, raw); } catch (e) { rawRemove(BAK + key); }
+  }
+  function inkSize(x) {
+    if (!x || typeof x !== 'object') return typeof x === 'string' && /^data:image/.test(x) ? 1 : 0;
+    if (isFlatInk(x) || isPtInk(x)) return x.length;
+    var n = 0; for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) n += inkSize(x[k]);
+    return n;
+  }
+  function backupIfShrunk(key, prev, next) {
+    if (prev === null || !isAnswerKey(key) || (next !== null && next.length * 2 > prev.length)) return;
+    if (inkSize(parseJson(prev)) > 0) backup(key, prev);
+  }
   function mergeLocalInk(local, remote, keep) {
-    if (hasInk(local) && Array.isArray(local) && !hasInk(remote)) { keptInk = true; return local; } // 서버의 빈 칸이 내 필기를 지우지 못한다
+    if (Array.isArray(local) && hasInk(local) && !hasInk(remote)) return local; // 서버의 빈 칸이 내 필기를 지우지 못한다
     if (Array.isArray(remote)) {
       if (isFlatInk(remote)) return (Array.isArray(local) && local.length && isFlatInk(local)) ? local : remote;
       if (isPtInk(remote)) return (Array.isArray(local) && local.length && isPtInk(local)) ? local : remote;
@@ -212,7 +260,7 @@
       var lo = (local && typeof local === 'object' && !Array.isArray(local)) ? local : {};
       var o = {};
       for (var k in remote) if (Object.prototype.hasOwnProperty.call(remote, k)) o[k] = mergeLocalInk(lo[k], remote[k], keep);
-      if (keep) for (var j in lo) if (Object.prototype.hasOwnProperty.call(lo, j) && !(j in remote) && (isFlatInk(lo[j]) || isPtInk(lo[j]))) { o[j] = lo[j]; keptInk = true; }
+      if (keep) for (var j in lo) if (Object.prototype.hasOwnProperty.call(lo, j) && !(j in remote) && (isFlatInk(lo[j]) || isPtInk(lo[j]))) { o[j] = lo[j]; }
       return o;
     }
     return remote;
@@ -258,8 +306,8 @@
   });
 
   // meta.keys[키] = { t: 마지막으로 바뀐 시각, d: 기기, s: 서버와 같았던 때의 서버 시각, e: 이 기기에서 고친 시각(ms) }
-  function onLocalWrite(key) {
-    if (!usedAt) return;
+  function onLocalWrite(key, sure) {
+    if (!usedAt && !sure) return;
     dirty[key] = 1;
     if (!meta.keys[key]) meta.keys[key] = {};
     meta.keys[key].t = nowIso();
@@ -285,28 +333,38 @@
     try { document.dispatchEvent(new CustomEvent('sp-sync', { detail: { keys: keys.slice() } })); } catch (e) {}
   }
 
+  // 답 키: 서버 상태 st 와 이 기기의 답을 맞춘다. 화면에 다시 그릴 것이 있으면 true
+  function settleAnswer(key, st, first) {
+    var t = String(st.t || ''), localRaw = rawGet(key), m = meta.keys[key] || {};
+    var rv = parseJson(st.v), lv = parseJson(localRaw);
+    if (rv === null || rv === undefined) { if (first && score(lv) > 0) dirty[key] = 1; return false; } // 서버에서 지워졌어도 내 답은 둔다
+    if (typeof rv !== 'object' || !lv || typeof lv !== 'object') return false;
+    var mineRaw = JSON.stringify(isInkKey(key) ? stripInk(lv) : lv);
+    if (mineRaw === JSON.stringify(rv)) { meta.keys[key] = { t: t, d: String(st.d || ''), s: t, e: m.e, h: hash(localRaw) }; delete dirty[key]; return false; }
+    var touchedHere = (Date.parse(m.t) || 0) > (Date.parse(t) || 0) || (m.h && m.h !== hash(localRaw)) || !!dirty[key];
+    if (touchedHere && m.s === t) { // 서버는 그대로, 이 기기만 고쳤다 → 내 것을 올린다
+      dirty[key] = 1; if (!((Date.parse(m.t) || 0) > (Date.parse(t) || 0))) { m.t = nowIso(); m.d = device; } meta.keys[key] = m;
+      return false;
+    }
+    var next;
+    if (!touchedHere && m.h && m.s && STEP.test(key)) next = mergeLocalInk(lv, rv, true); // 단어·동사 진도: 이 기기에서 안 고친 것이 확실할 때만 앞선 진도를 받는다
+    if (!next || !inkKept(lv, next)) next = fillFrom(lv, rv);
+    var nextRaw = JSON.stringify(next), changed = nextRaw !== JSON.stringify(lv);
+    if (changed) { backupIfShrunk(key, localRaw, nextRaw); suppress++; try { rawSet(key, nextRaw); } finally { suppress--; } }
+    else nextRaw = localRaw;
+    var push = touchedHere || (first && hasMore(isInkKey(key) ? stripInk(next) : next, rv));
+    meta.keys[key] = { t: push ? nowIso() : t, d: push ? device : String(st.d || ''), s: t, e: m.e, h: hash(nextRaw) };
+    if (push) { dirty[key] = 1; if (bootstrapped) schedulePush(PUSH_DELAY); } else delete dirty[key];
+    return changed;
+  }
+
   function adoptRemote(key, st) {
     var t = String(st && st.t || '');
     var v = st ? st.v : null;
     var remoteRaw = (v === null || v === undefined) ? null : String(v);
     var localRaw = rawGet(key);
     var finalRaw = remoteRaw;
-    if (remoteRaw !== null && isInkKey(key)) {
-      var lv = parseJson(localRaw), rv = parseJson(remoteRaw);
-      if (lv !== null && rv && typeof rv === 'object') {
-        keptInk = false;
-        finalRaw = JSON.stringify(mergeLocalInk(lv, rv, true));
-      }
-    }
-    // 답이 든 키는 내 것이 하나라도 없어지거나 바뀌면 받지 않는다 (12/26 둘째 먹방 필기가 사라진 뒤 넣은 안전장치)
-    if (isAnswerKey(key) && localRaw !== null && finalRaw !== localRaw) {
-      var mineV = parseJson(localRaw), nextV = parseJson(finalRaw);
-      if (finalRaw === null ? score(mineV) > 0 : !lossless(mineV, nextV)) {
-        keptInk = false;
-        meta.keys[key] = { t: (meta.keys[key] || {}).t || t, d: device, s: t, e: (meta.keys[key] || {}).e, k: 1 };
-        return false;
-      }
-    }
+    if (isAnswerKey(key) && localRaw !== null) return settleAnswer(key, st, !bootstrapped);
     var changed = finalRaw !== localRaw;
     if (changed) {
       suppress++;
@@ -314,13 +372,8 @@
         if (finalRaw === null) rawRemove(key); else rawSet(key, finalRaw);
       } finally { suppress--; }
     }
-    if (t) meta.keys[key] = { t: t, d: String(st.d || ''), s: t, e: (meta.keys[key] || {}).e };
+    if (t) meta.keys[key] = { t: t, d: String(st.d || ''), s: t, e: (meta.keys[key] || {}).e, h: hash(finalRaw) };
     delete dirty[key];
-    if (keptInk) { // 서버에 없던 내 필기를 지켰으면 다시 올려서 서버도 알게 한다
-      keptInk = false;
-      dirty[key] = 1; meta.keys[key].t = nowIso(); meta.keys[key].d = device;
-      if (bootstrapped) schedulePush(PUSH_DELAY);
-    }
     return changed;
   }
 
@@ -333,6 +386,12 @@
       var st = states[key];
       if (!st || !st.t) continue;
       var cur = meta.keys[key];
+      if (isAnswerKey(key) && rawGet(key) !== null) {
+        if (cur && cur.s === st.t) continue;                 // 서버는 그대로다
+        if (Date.now() - usedAt < 15000) continue;            // 쓰는 중에는 화면을 바꾸지 않는다
+        if (settleAnswer(key, st, false)) applied.push(key);
+        continue;
+      }
       if (!cur) {
         if (adoptRemote(key, st)) applied.push(key);
         continue;
@@ -362,9 +421,9 @@
       var localRaw = rawGet(key);
       var m = meta.keys[key];
       if (localRaw === null) { if (adoptRemote(key, st)) applied.push(key); continue; }
+      if (isAnswerKey(key)) { if (settleAnswer(key, st, true)) applied.push(key); continue; }
       var lv = parseJson(localRaw), rv = parseJson(st.v);
-      if (isInkKey(key) && lv && typeof lv === 'object') lv = stripInk(lv); // 필기 숫자가 많다고 진도가 많은 것으로 세지 않게
-      if (JSON.stringify(lv) === JSON.stringify(rv)) { meta.keys[key] = { t: st.t, d: String(st.d || ''), s: st.t, e: m && m.e }; delete dirty[key]; continue; }
+      if (JSON.stringify(lv) === JSON.stringify(rv)) { meta.keys[key] = { t: st.t, d: String(st.d || ''), s: st.t, e: m && m.e, h: hash(localRaw) }; delete dirty[key]; continue; }
       var mine;
       if (m && m.s && m.t === m.s) mine = false;       // 맞춰 둔 뒤 이 기기에서는 안 고쳤다
       else if (m && m.s && m.s === st.t) mine = true;  // 서버는 그대로고 이 기기만 고쳤다
@@ -395,14 +454,26 @@
     if (Object.keys(dirty).length) schedulePush(10);
   }
 
+  // 가로채기가 놓친 저장도 찾는다: 마지막으로 맞춘 값과 지금 값이 다르면 이 기기에서 고친 것이다
+  function scan() {
+    if (!bootstrapped) return;
+    for (var key in meta.keys) if (Object.prototype.hasOwnProperty.call(meta.keys, key)) {
+      var m = meta.keys[key];
+      if (!m.h || dirty[key] || !allowed(key)) continue;
+      if (hash(rawGet(key)) !== m.h) onLocalWrite(key, isAnswerKey(key));
+    }
+    try { for (var j = 0; j < ls.length; j++) { var k = ls.key(j); if (k && allowed(k) && !meta.keys[k]) onLocalWrite(k); } } catch (e) {}
+  }
+
   function flush() {
     if (pushing || !bootstrapped) return;
     var keys = Object.keys(dirty);
     if (!keys.length) return;
-    var items = [], sentT = {};
+    var items = [], sentT = {}, sentH = {};
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i];
       var raw = rawGet(key);
+      sentH[key] = hash(raw);
       var val = null;
       if (raw !== null) {
         if (isInkKey(key)) {
@@ -410,7 +481,7 @@
           if (v && typeof v === 'object') { try { raw = JSON.stringify(stripInk(v)); } catch (e) {} }
         }
         val = raw;
-        if (val.length > MAX_CHARS) { delete dirty[key]; continue; }
+        if (val.length > MAX_CHARS) { delete dirty[key]; if (meta.keys[key]) meta.keys[key].h = sentH[key]; continue; }
       }
       var t = (meta.keys[key] && meta.keys[key].t) || nowIso();
       sentT[key] = t;
@@ -431,7 +502,7 @@
           if (!dirty[k]) return;
           if ((meta.keys[k] && meta.keys[k].t) === sentT[k]) delete dirty[k];
         }
-        (d.saved || []).forEach(function (k) { if (meta.keys[k]) meta.keys[k].s = sentT[k]; clearIfUnchanged(k); });
+        (d.saved || []).forEach(function (k) { if (meta.keys[k]) { meta.keys[k].s = sentT[k]; meta.keys[k].h = sentH[k]; } clearIfUnchanged(k); });
         saveMeta();
         (d.rejected || []).forEach(function (x) { if (x && x.key) clearIfUnchanged(x.key); });
         if (d.states) applyStates(d.states);
@@ -442,6 +513,7 @@
 
   function poll() {
     if (polling) return;
+    scan();
     polling = true;
     lastPollAt = Date.now();
     fetch(API + '?api=getState&t=' + Date.now(), { credentials: 'omit', redirect: 'follow' })
@@ -467,6 +539,7 @@
     var key = String(k), val = String(v);
     var prev = null;
     try { prev = origGet.call(this, key); } catch (e) {}
+    if (!suppress && this === ls && allowed(key) && prev !== val) backupIfShrunk(key, prev, val);
     origSet.call(this, key, val);
     if (suppress || this !== ls) return;
     if (!allowed(key)) return;
@@ -477,6 +550,7 @@
     var key = String(k);
     var prev = null;
     try { prev = origGet.call(this, key); } catch (e) {}
+    if (!suppress && this === ls && allowed(key)) backupIfShrunk(key, prev, null);
     origRemove.call(this, key);
     if (suppress || this !== ls) return;
     if (!allowed(key)) return;
@@ -485,9 +559,19 @@
   };
 
   // ---- 시작 ----
+  // ?restore=1 : 남겨 둔 답을 되살린다
+  if (window.location && /[?&]restore=1(&|$)/.test(window.location.search || '')) {
+    var baks = []; for (var bi = 0; bi < ls.length; bi++) { var bk = ls.key(bi); if (bk && bk.indexOf(BAK) === 0) baks.push(bk.slice(BAK.length)); }
+    baks = baks.filter(function (k) { return inkSize(parseJson(rawGet(BAK + k))) > inkSize(parseJson(rawGet(k))); });
+    if (baks.length && window.confirm('이 기기에 남아 있는 예전 필기 ' + baks.length + '개를 되살릴까요?')) baks.forEach(function (k) {
+      var now = rawGet(k); rawSet(k, rawGet(BAK + k)); if (now !== null) rawSet(BAK + k, now);
+      meta.keys[k] = { t: nowIso(), d: device, s: (meta.keys[k] || {}).s }; saveMeta();
+    });
+  }
   window.addEventListener('pageshow', function (e) { if (e.persisted) pollSoon(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pollSoon(); });
   window.addEventListener('focus', pollSoon);
+  window.addEventListener('pagehide', function () { scan(); });
   setInterval(function () { if (!document.visibilityState || document.visibilityState === 'visible') poll(); }, POLL_MS);
 
   window.spSync = {
