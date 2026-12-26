@@ -219,6 +219,8 @@
 
   function lessonLink(id) {
     if (id === '1-history-history3-1') return ['역사 · 고조선', 'history3-1.html'];
+    var hd = /^1-history-history3-1-(\d{4})(\d\d)(\d\d)$/.exec(id);
+    if (hd) return ['역사 · 고조선 (' + (+hd[2]) + '/' + (+hd[3]) + ')', 'history3-1.html?d=' + hd[1] + hd[2] + hd[3]];
     if (id === '1-korean-kor-kice-polar-v2') return ['국어 · 극지방', 'kor-kice.html'];
     if (id === '1-korean-kor-kice-festival-v1') return ['국어 · 지역 축제', 'kor-kice-2.html'];
     if (/^2-korean-kor-(?:k2|[a-z]{4})-gwonri-v1$/.test(id)) return ['국어 · 지문 1', 'kor-k2.html?p=1'];

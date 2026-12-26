@@ -1,7 +1,7 @@
 (function () {
   var writeLocal = save;
   var observer = StudyDrafts.observe({
-    id: '1-history-history3-1',
+    id: '1-history-history3-1' + (window.HIS_D ? '-' + window.HIS_D : ''),
     read: function () { return state; },
     apply: function (saved) {
       state = saved;

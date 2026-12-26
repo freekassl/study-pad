@@ -540,7 +540,7 @@
   // ===== 📸 실시간 풀이 사진 (모든 과목) =====
   // API2(읽기 전용)가 api=status 에서 img 를 내준 줄은 과제 이름을 가리지 않고 모두 보여 준다. 새 과제도 여기는 고칠 것이 없다.
   // 새 과제는 live-shot.js 가 '-진행임시' 줄에 누구 것인지(kid)와 이름(title)을 붙여 올린다. 통과·장수 판정용 stRows 는 그대로 '-진행임시'를 뺀 값.
-  function notPhotoNo(no) { return isSelfRow(no) || /-채점(수정)?$/.test(no) || /^중3역사\d+-결과-/.test(no); }
+  function notPhotoNo(no) { return isSelfRow(no) || /-채점(수정)?$/.test(no) || /^중3역사\d+(-\d{8})?-결과-/.test(no); }
   function kidByNo(no) { return /^(숙제K2-|단어K2-|종이-아똥이|국어아|사회아|역사아|수학아|영어아|과학아)/.test(no) ? 2 : 1; }
   function photoName(no) {
     var m, SJ = { math: '수학', eng: '영어', his: '역사', kor: '국어', read: '독서', sci: '과학' };
@@ -558,7 +558,7 @@
     if (m = /^단어K2-\d+-d(\d+)-r(\d+)-p\d+$/.exec(no)) return { sub: '능률VOCA', name: 'DAY ' + m[1] + (+m[2] > 1 ? ' 재시험 ' + (m[2] - 1) : '') };
     if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-eng-v(\d+)-r\d+-p(\d+)$/.exec(no)) return { sub: '영어 동사', name: (m[3] === '9' ? '통합시험' : m[3] + '묶음') + ' ' + m[4] + '쪽' };
     if (m = /^국어메시1220-p(\d+)$/.exec(no)) return { sub: '국어', name: +m[1] === 1 ? '지문 1 · 극지방' : '지문 2 · 지역 축제' };
-    if (m = /^중3역사(\d+)/.exec(no)) return { sub: '역사', name: m[1] + '차시' };
+    if (m = /^중3역사(\d+)(?:-\d{4}(\d\d)(\d\d))?/.exec(no)) return { sub: '역사', name: m[1] + '차시' + (m[2] ? ' · ' + (+m[2]) + '/' + (+m[3]) : '') };
     if (m = /^종이-(?:아똥이)?([^-]+)-\d{8}-\d{6}-p(\d+)$/.exec(no)) return { sub: '종이 풀이', name: m[1] + ' ' + m[2] + '쪽' };
     if (photoTitle[no]) return { sub: '', name: photoTitle[no] };
     return { sub: '', name: no.replace(/-\d{8}$/, '') };
@@ -573,7 +573,7 @@
       if (notPhotoNo(base)) return;
       if (r.kid) kid[base] = +r.kid;
       if (r.title) photoTitle[base] = String(r.title);
-      var h = /^중3역사\d+/.exec(base); if (h) base = h[0]; // 역사는 문제마다 줄이 생겨서 차시 하나로 묶는다
+      var h = /^중3역사\d+(-\d{8})?/.exec(base); if (h) base = h[0]; // 역사는 문제마다 줄이 생겨서 차시 하나로 묶는다
       if (!g[base]) { g[base] = []; keys.push(base); }
       g[base].push({ t: String(r.t), tmp: tmp, img: r.img || 0 });
     });
@@ -653,7 +653,7 @@
     if (/^숙제\d+/.test(no)) return '수학 숙제 사진';
     if (/^수학/.test(no)) return '수학 문제';
     if (m = /^국어\d+-([^-]+)/.exec(no)) return '국어 ' + m[1];
-    if (m = /^중3역사(\d+)-결과-(통과|불통과)$/.exec(no)) return '역사 ' + m[1] + '차시 결과 (1차 ' + m[2] + ')';
+    if (m = /^중3역사(\d+)(?:-\d{8})?-결과-(통과|불통과)$/.exec(no)) return '역사 ' + m[1] + '차시 결과 (1차 ' + m[2] + ')';
     if (m = /^중3역사(\d+)-/.exec(no)) return '역사 ' + m[1] + '차시';
     if (m = /^종이-(?:아똥이)?([^-]+)-\d{8}-\d{6}-p\d+$/.exec(no)) return '종이 풀이 · ' + m[1] + ' 사진';
     return '기타 (역사 등)';
@@ -1019,8 +1019,8 @@
       m = list[i];
       if (m.kid !== 1 || m.subj !== 'his') continue;
       s = m.cardSnapshot;
-      if (!s || s.kind !== 'k1his' || !s.url || !s.what) {
-        var hc = k1HisCfg(m.fromDate);
+      var hc = k1HisCfg((s && s.orig) || m.fromDate);
+      if (!s || s.kind !== 'k1his' || !s.url || !s.what || (((s.orig || m.fromDate) >= HIS_DAY_FROM) && hc && s.set !== hc.set)) {
         if (hc) list[i] = Object.assign({}, m, { cardSnapshot: hisSnapOf(hc, (s && s.orig) || m.fromDate) });
       }
     }
@@ -1194,7 +1194,33 @@
   }
   // 역사(주말 미션 전용 카드)는 교재 페이지 링크 하나라, 패스해도 같은 카드 모양(교재 링크·상태)으로 옮긴다.
   // 메시 평일·주말 흐름의 역사 날(월·토·일)도 같은 교재 페이지를 실제 카드 내용으로 보여 준다.
+  // 12/26부터 역사 날마다 기록을 따로 둔다: 12/20에 끝낸 1차시 완료 표시가 뒤 날짜 카드에 이어져 보이지 않게 (12/26 재일님: "하지도 않았는데 누가했지")
+  //   카드는 history3-1.html?d=YYYYMMDD 를 열고, 그 날짜의 저장 키(hw-his1-YYYYMMDD)와 결과 번호(중3역사1-YYYYMMDD-결과-통과)만 본다.
+  var HIS_DAY_FROM = '2026-12-26';
+  // ▼ 날짜 → 차시 표. 새 차시는 여기에 한 줄만 더한다 (적은 날부터 다음 줄 날짜 전까지 그 차시가 나온다).
+  //   페이지는 ?d=YYYYMMDD 를 읽어 저장 키 studypad:중3역사N-YYYYMMDD:v3 · hw-hisN-YYYYMMDD, 번호 중3역사N-YYYYMMDD-… 를 쓴다 (history3-1.html 참고).
+  var HIS_PLAN = {
+    '2026-12-26': { set: '중3역사1', url: 'history3-1.html', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' }
+  };
+  function hisPlan(date) {
+    var hit = null;
+    Object.keys(HIS_PLAN).sort().forEach(function (k) { if (k <= date) hit = HIS_PLAN[k]; });
+    return hit;
+  }
+  function hisDated(date) {
+    var hc = hisPlan(date); if (!hc) return hc;
+    var d = date.replace(/-/g, '');
+    return { set: hc.set + '-' + d, url: hc.url + (hc.url.indexOf('?') < 0 ? '?' : '&') + 'd=' + d, key: 'hw-his' + hc.set.replace(/^\D*\d*\D+/, '') + '-' + d, what: hc.what };
+  }
+  // 그날 카드가 쓸 기록: 패스로 넘어온 카드는 원래 날짜 기록을 그대로 쓴다
+  function k1HisEff(date, pst) {
+    var pin = null; pst.ins.forEach(function (p) { if (p.subj === 'his') pin = p; });
+    var o = pin && ((pin.snapshot && pin.snapshot.orig) || pin.orig);
+    if (!o || (date >= HIS_DAY_FROM && o < HIS_DAY_FROM)) o = date;
+    return { hc: k1HisCfg(o), orig: o };
+  }
   function k1HisCfg(date) {
+    if (date && date >= HIS_DAY_FROM) return hisDated(date);
     var f = date ? wOf(date) : null;
     if (f && f.w.his) { var h0 = f.w.his[f.key] || f.w.his.sun || f.w.his.sat || f.w.his.mon; if (h0) return h0; }
     for (var i = WEEKENDS.length - 1; i >= 0; i--) {
@@ -1246,10 +1272,11 @@
     }
     var pin = ins.length ? ins[ins.length - 1] : null, badge = '';
     ins.forEach(function (p) { badge += passFromBadge(p.from); });
+    var eff = k1HisEff(date, pst); if (eff.hc) hc = eff.hc;
     var st = hisStatus(hc), passHtml = '';
     if (!st.done) {
       var passCid = pin ? pin.cardId : ('k1:subj:' + date + ':his');
-      registerPass(passCid, date, 'his', '역사', hisSnapOf(hc, pin ? (pin.orig || date) : date));
+      registerPass(passCid, date, 'his', '역사', hisSnapOf(hc, eff.orig));
       passHtml = passRowHtml(passCid, 'his', date);
     }
     return hisCardHtml(hc, { chip: chip, badge: badge, passHtml: passHtml });
@@ -1512,7 +1539,7 @@
     flow.forEach(function (fl) {
       var k = fl[0], sb = K1_SUBJ[k], its = [], cid = 'k1:subj:' + date + ':' + k;
       if (k === 'his' && k1HisCfg(date)) {
-        var hcF = k1HisCfg(date), hadOut = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
+        var hcF = k1HisEff(date, pst).hc, hadOut = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
         cards += k1HisFlowHtml(hcF, date, pst, insBy, usedIns, outShown, '할 일');
         if (!hadOut) { cn++; if (hisStatus(hcF).done) dn++; }
         return;
@@ -1552,7 +1579,7 @@
     flow.forEach(function (fl) {
       var k = fl[0], sb = K1_SUBJ[k], cid = 'k1:subj:' + date + ':' + k;
       if (k === 'his' && k1HisCfg(date)) {
-        var hcW = k1HisCfg(date), hadOutW = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
+        var hcW = k1HisEff(date, pst).hc, hadOutW = Object.keys(pst.out).some(function (c) { return pst.out[c].subj === 'his'; });
         cards += k1HisFlowHtml(hcW, date, pst, insBy, usedIns, outShown, '+' + hm(REWARD.his));
         ok.his = !hadOutW && hisStatus(hcW).done;
         if (!hadOutW) { maxT += REWARD.his; if (ok.his) { got += REWARD.his; dn++; } }

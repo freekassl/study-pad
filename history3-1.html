@@ -153,7 +153,11 @@
   </div>
 </div>
 
-<script src="spSync.js?v=4"></script><script src="live-shot.js?v=2" data-kid="1" data-no="중3역사1" data-title="역사 1차시"></script>
+<script src="spSync.js?v=4"></script><script>
+// ?d=20261226 처럼 날짜가 붙으면 그 날짜 기록만 쓴다 (저장 키·제출 번호 모두 따로, 빈 상태로 시작). 날짜가 없으면 예전 그대로.
+var HIS_D = (/[?&]d=(20\d{6})(?:&|$)/.exec(location.search) || [])[1] || '';
+document.write('<script src="live-shot.js?v=2" data-kid="1" data-no="중3역사1' + (HIS_D ? '-' + HIS_D : '') + '" data-title="역사 1차시"><\/script>');
+</script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
 var LESSON = {"key": "중3역사1", "title": "중3 역사② 1차시 · 고조선의 성립", "sub": "역사②(비상) 교과서 8~12쪽"};
@@ -465,15 +469,16 @@ var PARTS = [
  }
 ];
 var BOOK = 'https://ibook.vivasam.com/CBS_iBook/6841/contents/index.html?skin=basic01';
+if (HIS_D) LESSON.key += '-' + HIS_D;
 var STORE = 'studypad:' + LESSON.key + ':v3';
 // 공부 미션(home.html) 역사 카드가 읽는 기록: 1차 통과하고 결과를 보내면 done
-var DASH = 'his-w1-sun';
+var DASH = HIS_D ? 'hw-his1-' + HIS_D : 'his-w1-sun';
 function dashGet() { try { return JSON.parse(localStorage.getItem(DASH) || 'null') || {}; } catch (x) { return {}; } }
 function dashSet(o) { try { var d = dashGet(); for (var k in o) d[k] = o[k]; d.done = !!(d.done || (d.pass && d.sent)); localStorage.setItem(DASH, JSON.stringify(d)); } catch (x) {} }
 var NUM = ['①', '②', '③', '④', '⑤'];
 
 var ITEMS = [];
-PARTS.forEach(function (p) { (p.items || []).forEach(function (it) { ITEMS.push(it); }); });
+PARTS.forEach(function (p) { (p.items || []).forEach(function (it) { if (HIS_D) it.no = it.no.replace(/^중3역사1-/, LESSON.key + '-'); ITEMS.push(it); }); });
 var state = { answers: {}, picks: {}, graded: false };
 
 function $(id) { return document.getElementById(id); }
@@ -789,7 +794,7 @@ renderAll();
 document.addEventListener('sp-sync', function (ev) { try { var ks = (ev && ev.detail && ev.detail.keys) || []; if (ks.indexOf(STORE) >= 0) { state = load() || state; renderAll(); } } catch (x) {} });
 </script>
 </div>
-<script src="upload-1fdc56d30375d2af.js?v=3"></script><script src="study-drafts.js?v=1"></script><script src="history-draft.js?v=1"></script><button class="booktoggle" id="bookToggle" type="button">교과서 접기</button>
+<script src="upload-1fdc56d30375d2af.js?v=3"></script><script src="study-drafts.js?v=2"></script><script src="history-draft.js?v=2"></script><button class="booktoggle" id="bookToggle" type="button">교과서 접기</button>
 <script>
 function bookUrl(n) { return BOOK + '&page=' + n; }
 function showBook(n, label) {
