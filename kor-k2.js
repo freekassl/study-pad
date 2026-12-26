@@ -409,7 +409,14 @@
     TOTALQ = MCQ.length + SHORT.length + SUBJ.length;
     ST = loadState(T.lsk);
   }
+  // 쓴 것이 하나라도 있는가 (글자 크기 같은 설정은 빼고 본다)
+  function hasWork(o, top) {
+    if (!o || typeof o !== 'object') return !!o;
+    return Object.keys(o).some(function (k) { return !(top && /^(v|fs|seedIdx)$/.test(k)) && hasWork(o[k]); });
+  }
   function save() {
+    var had = null; try { had = localStorage.getItem(T.lsk); } catch (e) {}
+    if (!had && !hasWork(ST, true)) return; // 아무것도 안 쓴 기기는 빈 답을 저장하지 않는다 (다른 기기의 답을 덮지 않게)
     try { localStorage.setItem(T.lsk, JSON.stringify(ST)); } catch (e) {}
     if (draftTabs[T.lsk]) draftTabs[T.lsk].changed();
     autoTouch();
@@ -1063,7 +1070,7 @@
     document.querySelectorAll('.tabbtn').forEach(function (bt) {
       bt.onclick = function () { switchTab(parseInt(bt.getAttribute('data-tab'), 10)); };
     });
-    setFontSize(ST.fs);
+    setFontSize(ST.fs, true);
   }
 
   function leftHtml() {
@@ -1078,13 +1085,13 @@
     return h;
   }
 
-  function setFontSize(v) {
+  function setFontSize(v, quiet) {
     ST.fs = Math.max(15, Math.min(24, Math.round(v)));
     var ls = document.getElementById('lscroll');
     if (ls) ls.style.setProperty('--pfs', ST.fs + 'px');
     var fv = document.getElementById('fsVal');
     if (fv) fv.textContent = ST.fs + 'px';
-    save();
+    if (!quiet) save(); // 페이지를 열 때는 저장하지 않는다
   }
 
   function syncTabUI() {
@@ -1111,7 +1118,7 @@
     autoBootTab();
     try { localStorage.setItem(TABKEY, String(i)); } catch (e) {}
     document.getElementById('lscroll').innerHTML = leftHtml();
-    setFontSize(ST.fs);
+    setFontSize(ST.fs, true);
     renderRight();
     syncTabUI();
     var ls = document.getElementById('lscroll'); if (ls) ls.scrollTop = 0;

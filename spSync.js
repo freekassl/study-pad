@@ -348,6 +348,7 @@
     }
     var next;
     if (!touchedHere && m.h && m.s && STEP.test(key)) next = mergeLocalInk(lv, rv, true); // 단어·동사 진도: 이 기기에서 안 고친 것이 확실할 때만 앞선 진도를 받는다
+    if (next && score(dropInk(rv)) * 2 < score(dropInk(lv))) next = null; // 서버 것이 훨씬 비어 있으면 시각이 새것이어도 받지 않는다
     if (!next || !inkKept(lv, next)) next = fillFrom(lv, rv);
     var nextRaw = JSON.stringify(next), changed = nextRaw !== JSON.stringify(lv);
     if (changed) { backupIfShrunk(key, localRaw, nextRaw); suppress++; try { rawSet(key, nextRaw); } finally { suppress--; } }

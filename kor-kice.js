@@ -287,7 +287,14 @@
     return d;
   }
   var draftSync;
+  // 쓴 것이 하나라도 있는가 (글자 크기 같은 설정은 빼고 본다)
+  function hasWork(o, top) {
+    if (!o || typeof o !== 'object') return !!o;
+    return Object.keys(o).some(function (k) { return !(top && /^(v|fs|seedIdx)$/.test(k)) && hasWork(o[k]); });
+  }
   function save() {
+    var had = null; try { had = localStorage.getItem(LSK); } catch (e) {}
+    if (!had && !hasWork(ST, true)) return; // 아무것도 안 쓴 기기는 빈 답을 저장하지 않는다 (다른 기기의 답을 덮지 않게)
     try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {}
     if (draftSync) draftSync.changed();
   }
@@ -948,7 +955,7 @@
       jt.textContent = hid ? '접기 ▴' : '펼치기 ▾';
       jt.setAttribute('aria-expanded', hid ? 'true' : 'false');
     };
-    setFontSize(ST.fs);
+    setFontSize(ST.fs, true);
   }
 
   function leftHtml() {
@@ -968,13 +975,13 @@
     return h;
   }
 
-  function setFontSize(v) {
+  function setFontSize(v, quiet) {
     ST.fs = Math.max(15, Math.min(24, Math.round(v)));
     var ls = document.getElementById('lscroll');
     if (ls) ls.style.setProperty('--pfs', ST.fs + 'px');
     var fv = document.getElementById('fsVal');
     if (fv) fv.textContent = ST.fs + 'px';
-    save();
+    if (!quiet) save(); // 페이지를 열 때는 저장하지 않는다
   }
 
   // ===== 휴대폰: 지문 ↔ 문제 단일 화면 전환 (넓은 화면에서는 CSS로 숨겨 2단 그대로) =====
