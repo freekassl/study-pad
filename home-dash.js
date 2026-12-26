@@ -964,16 +964,12 @@
   // 둘째 날짜별 체험 카드 (12/20 부모님: "아똥이는 평소에는 국어 하기로 한날에 넣어주면되고 오늘만든건 오늘거에 넣어줘 시험삼아 시켜보게")
   // 과목 용돈 계산에는 넣지 않고, 그 날짜에만 카드로 보여 줌.
   // 12/22 새벽 부모님: "어제 아똥이 국어 다 못한거 있거든 ... 다음 국어가 설정된 날로 보내줘" → 12/20 두 지문을 다음 국어 날(12/22 화)로 옮김 (from: '2026-12-20')
-  var K2_HIDE = { '2026-12-26': ['kor'] };
+  // 12/26 재일님: "국어과제는 오늘 먹방 만든그거니까 용돈이랑 폰사용 그것도 먹방과제 쪽에 붙혀줘" → 그날 국어 숙제 = 먹방 페이지(초고필 없음)
+  // 통과: 문제 탭에 [도진 문제, no, 사진확인, "O YYYY-MM-DD HH:MM", 점수] 줄이 생기면 통과로 바뀐다.
+  var K2_PAGE_HW = {
+    '2026-12-26': { kor: [{ no: '국어아똥이1226-p1', label: '먹방 글 읽고 답하기 (9문제 · 80점 통과)', lk: { url: 'kor-meokbang.html?v=1', text: '✏️ 풀러 가기 ›' } }] }
+  };
   var K2_TRIAL = {
-    '2026-12-26': [{
-      id: 'kor-ajin-1226', ic: '📖', name: '국어 독해 · 먹방', chip: '오늘', url: 'kor-meokbang.html?v=1',
-      what: 'EBS 초5 문해력 [4~6] · 먹방 (9문제 · 100점)',
-      status: '80점 통과 · 고르기 40 · 쓰기 40 · 내 생각 20 · 펜으로 쓰기',
-      links: [
-        { t: '먹방 글 읽고 답하기', s: '고르기 4 · 한 가지씩 쓰기 4 · 내 생각 1 · 펜 필기', url: 'kor-meokbang.html?v=1' }
-      ]
-    }],
     '2026-12-22': [{
       id: 'kor-ajin-1220', from: '2026-12-20',
       ic: '📖', name: '국어 독해 · 논술형', chip: '오늘', url: 'kor-k2.html?v=22',
@@ -1438,7 +1434,7 @@
     var h = '<div class="hwi ' + s2 + '"><div class="hl"><span class="bx">' + (s2 === 'pass' ? '✓' : (s2 === 'fail' ? '!' : '')) + '</span><span>' + esc(x.label) + '</span></div>';
     if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (grOpen[x.no] ? ' open' : '') + ' data-gr="' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '');
     else if (busy) h += '<div class="hs">보내는 중… ' + sending.i + '/' + sending.n + '장</div>';
-    else if (x.lk && /^verbs\.html/.test(x.lk.url) && s2 !== 'todo') h += '<div class="hs">' + (s2 === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (s2 === 'fail' ? '<div class="why">' + esc(st.why || '') + '</div>' : '') + '<a class="hb' + (s2 === 'wait' ? ' gray' : '') + '" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + (s2 === 'wait' ? '동사 페이지 열기 ›' : '✏️ 다시 시험 보러 가기 ›') + '</a>';
+    else if (x.lk && /^(verbs|kor-meokbang)\.html/.test(x.lk.url) && s2 !== 'todo') h += '<div class="hs">' + (s2 === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (s2 === 'fail' ? '<div class="why">' + esc(st.why || '') + '</div>' : '') + '<a class="hb' + (s2 === 'wait' ? ' gray' : '') + '" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + (/^kor/.test(x.lk.url) ? (s2 === 'wait' ? '낸 페이지 열기 ›' : '✏️ 다시 풀러 가기 ›') : (s2 === 'wait' ? '동사 페이지 열기 ›' : '✏️ 다시 시험 보러 가기 ›')) + '</a>';
     else if (s2 === 'wait') h += '<div class="hs">확인 중 · 사진 ' + ((st.sent && st.sent.n) || '') + '장 보냄</div><button class="hb gray" ' + upAttr + '>📷 사진 다시 올리기</button>';
     else if (s2 === 'fail') h += '<div class="hs">불통과</div><div class="why">' + esc(st.why || '') + '</div><button class="hb" ' + upAttr + '>📷 다시 올리기</button>';
     else if (x.lk && s2 !== 'pass') h += '<a class="hb" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + esc(x.lk.text) + '</a>';
@@ -1576,6 +1572,8 @@
   }
   // 둘째: 수학 숙제·영어 숙제·역사 공부 (평일 과목당 1천원, 주말 1천원 + 폰 30분)
   function k2SubjIts(date, k) {
+    var pg = (K2_PAGE_HW[date] || {})[k];
+    if (pg) return pg.map(function (x) { return { x: { no: x.no, label: x.label, lk: { url: x.lk.url, text: x.lk.text } }, st: genItem(x.no), up: '', ready: true }; });
     var sb = K2_SUBJ[k], its = genEntries(2, date, k);
     if (!its.length) its = (K2_LABELS[k] || [sb[2] + ' 다 했어요']).map(function (lb, i) { var no = '숙제K2-' + compact(date) + '-' + k + '-' + (i + 1); return { x: { no: no, label: lb }, st: genItem(no), up: 'data-upg="' + esc(no) + '" data-lesson="숙제K2-' + compact(date) + '"', ready: !!(lesson && stRows) }; });
     return its;
@@ -1605,8 +1603,6 @@
     var p = (PLAN[2] || {})[date];
     var keys = (K2_WEEK[dow] || []).slice();
     if (p) Object.keys(p).forEach(function (k) { if (K2_SUBJ[k] && p[k] && p[k].length && keys.indexOf(k) < 0) keys.push(k); });
-    // 12/26 재일님: 오늘 국어 숙제 기존 칸(초고필)은 없애고 먹방 카드만 둔다 (제출 기록은 그대로)
-    if (K2_HIDE[date]) keys = keys.filter(function (k) { return K2_HIDE[date].indexOf(k) < 0; });
     var trials = K2_TRIAL[date] || [];
     var pst = passState(2, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     if (!keys.length && !trials.length && !pst.ins.length) return '<div class="earn"><div class="l">' + dayLabel(date, today) + ' 번 용돈</div><div class="big">🎈</div><div class="s">이날은 쉬는 날이야</div></div>';
@@ -1619,7 +1615,7 @@
       var done = allPass(its), extra = '', extraIns = '';
       if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k2subj', orig: date, subj: k, items: passSnapItems(its) }); extra += passRowHtml(cid, k, date); }
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
-      cards += subjCardHtml(sb, its, '+' + won(MONEY.k2) + (wk ? ' · 📱' + hm(MONEY.k2Phone) : ''), '한 것을 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns);
+      cards += subjCardHtml(sb, its, '+' + won(MONEY.k2) + (wk ? ' · 📱' + hm(MONEY.k2Phone) : ''), (K2_PAGE_HW[date] || {})[k] ? '다 풀고 제출하기를 눌러. 채점해서 80점이 넘으면 통과로 바뀌어.' : '한 것을 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns);
       cn++; max += MONEY.k2;
       if (done) { dn++; earned += MONEY.k2; if (wk) ph += MONEY.k2Phone; }
     });
