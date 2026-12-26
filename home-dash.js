@@ -1195,9 +1195,9 @@
   }
   // 역사(주말 미션 전용 카드)는 교재 페이지 링크 하나라, 패스해도 같은 카드 모양(교재 링크·상태)으로 옮긴다.
   // 메시 평일·주말 흐름의 역사 날(월·토·일)도 같은 교재 페이지를 실제 카드 내용으로 보여 준다.
-  // 12/26부터 역사 날마다 기록을 따로 둔다: 12/20에 끝낸 1차시 완료 표시가 뒤 날짜 카드에 이어져 보이지 않게 (12/26 재일님: "하지도 않았는데 누가했지")
+  // 평일·주말 흐름(12/21부터)의 역사 날마다 기록을 따로 둔다: 12/20에 끝낸 1차시 완료 표시가 뒤 날짜 카드에 이어져 보이지 않게 (12/26 재일님: "하지도 않았는데 누가했지")
   //   카드는 history3-1.html?d=YYYYMMDD 를 열고, 그 날짜의 저장 키(hw-his1-YYYYMMDD)와 결과 번호(중3역사1-YYYYMMDD-결과-통과)만 본다.
-  var HIS_DAY_FROM = '2026-12-26';
+  var HIS_DAY_FROM = '2026-12-21';
   // ▼ 날짜 → 차시 표. 새 차시는 여기에 한 줄만 더한다. 표에 없는 날은 역사 카드가 없고 미션 수에도 안 들어간다 (12/26 재일님: "완료해도 그날만 해당되게").
   //   페이지는 ?d=YYYYMMDD 를 읽어 저장 키 studypad:중3역사N-YYYYMMDD:v3 · hw-hisN-YYYYMMDD, 번호 중3역사N-YYYYMMDD-… 를 쓴다 (history3-1.html 참고).
   var HIS_PLAN = {
@@ -1208,7 +1208,7 @@
     var d = date.replace(/-/g, '');
     return { set: hc.set + '-' + d, url: hc.url + (hc.url.indexOf('?') < 0 ? '?' : '&') + 'd=' + d, key: 'hw-his' + hc.set.replace(/^\D*\d*\D+/, '') + '-' + d, what: hc.what };
   }
-  // 12/26부터의 역사 날: 그날 차시 카드만 (패스로 넘어온 카드는 passInsRestHtml 이 원래 날짜 기록으로 따로 보여 준다)
+  // 12/21부터의 역사 날: 그날 차시 카드만 (패스로 넘어온 카드는 passInsRestHtml 이 원래 날짜 기록으로 따로 보여 준다)
   function k1HisDay(date, pst, outShown, chip) {
     var hc = k1HisCfg(date), cid = 'k1:subj:' + date + ':his';
     if (pst.out[cid]) { outShown[cid] = 1; return { html: passOutHtml(pst.out[cid]), on: false, done: false }; }
@@ -1679,7 +1679,13 @@
       var sb = K2_SUBJ[k], cid = 'k2:subj:' + date + ':' + k;
       if (pst.out[cid]) { outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
       var its = k2SubjIts(date, k);
-      if (k === 'eng') k2EngVq(its, date);
+      if (k === 'eng') {
+        k2EngVq(its, date);
+        // 한 주에 한 번 끝내는 능률VOCA: 앞 날짜에 끝냈으면 뒤 날짜 카드에는 다시 띄우지 않는다 (완료는 그날만)
+        var nvV = readLS('nevoca-' + nevocaWeek(date)) || {}, nvD = nvV.done && nvV.doneAt ? ymd(new Date(nvV.doneAt)) : '';
+        if (nvD && nvD < date) its = its.filter(function (o) { return !o.x.vq; });
+        if (!its.length) return;
+      }
       var done = allPass(its), extra = '', extraIns = '';
       if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k2subj', orig: date, subj: k, items: passSnapItems(its) }); extra += passRowHtml(cid, k, date); }
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
