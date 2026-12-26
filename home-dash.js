@@ -554,10 +554,10 @@
     if (m = /^오답(\d+)-(.+)$/.exec(no)) return { sub: '오답' + m[1], name: m[2] };
     if (m = /^다시(\d+)-(.+)$/.exec(no)) return { sub: '다시' + m[1], name: m[2] };
     if (m = /^수학(\d+)-(.+)$/.exec(no)) return { sub: '수학' + m[1], name: m[2] };
-    if (m = /^국어(?:아진|아똥이)1220-p(\d+)$/.exec(no)) return { sub: '국어', name: (+m[1] === 1 ? '지문 1 · 기본권 충돌' : '지문 2 · 픽토그램') };
+    if (m = /^국어아[가-힣]{1,2}1220-p(\d+)$/.exec(no)) return { sub: '국어', name: (+m[1] === 1 ? '지문 1 · 기본권 충돌' : '지문 2 · 픽토그램') };
     if (/^국어아똥이1226-p1$/.test(no)) return { sub: '국어', name: '먹방 글 읽고 답하기' };
-    if (/^국어(?:아진|아똥이)/.test(no)) return { sub: '국어', name: no.replace(/^국어(?:아진|아똥이)\d*-?/, '') || no };
-    if (/^사회아진/.test(no)) return { sub: '사회', name: '6-1 · 민주화 (1차시)' };
+    if (/^국어아[가-힣]{1,2}/.test(no)) return { sub: '국어', name: no.replace(/^국어아[가-힣]{1,2}\d*-?/, '') || no };
+    if (/^사회아[가-힣]{1,2}(?=\d)/.test(no)) return { sub: '사회', name: '6-1 · 민주화 (1차시)' };
     if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-([a-z]+)-\d+$/.exec(no)) return { sub: '숙제', name: (+m[1]) + '/' + (+m[2]) + ' ' + (SJ[m[3]] || m[3]) };
     if (m = /^숙제(\d+)-(.+)$/.exec(no)) return { sub: '숙제' + m[1], name: m[2] };
     return { sub: '', name: no };
@@ -616,12 +616,12 @@
     h += '</div><div class="rmuted">새 사진이 올라오면 20초 안에 자동으로 바뀌어. 사진을 누르면 크게 볼 수 있어.</div></div>';
     return h;
   }
-  // ===== 📸 아진 실시간 풀이 · 진행 사진 (국어아진/국어아똥이·사회아진·숙제K2) =====
-  // 아진 대시보드(home.html?kid=2)는 항상 보이는 카드로 보여 준다. 20초 자동 확인·탭 확대는 도진 사진 카드와 같은 방식.
+  // ===== 📸 아똥이 실시간 풀이 · 진행 사진 (국어아똥이·사회아똥이·숙제K2) =====
+  // 아똥이 대시보드(home.html?kid=2)는 항상 보이는 카드로 보여 준다. 20초 자동 확인·탭 확대는 메시 사진 카드와 같은 방식.
   function isK2PhotoNo(no) {
     no = String(no || '');
     if (isSelfRow(no) || /-채점(수정)?$/.test(no)) return false;
-    if (/^(국어아진|국어아똥이|사회아진)/.test(no)) return true;
+    if (/^(국어|사회)아[가-힣]{1,2}(?=\d)/.test(no)) return true;
     if (/^숙제K2-/.test(no)) return true;
     return false;
   }
@@ -651,7 +651,7 @@
   function k2PhotoCardHtml() {
     if (!allRows) return '';
     var list = k2PhotoList().slice(0, 8);
-    var h = '<div class="recs pcard" id="k2photocard"><div class="rh">📸 아진 실시간 풀이 · 진행 사진 <small class="rsync" id="photoSync">20초마다 자동 확인' + (photoAt ? ' · ' + esc(photoAt) + ' 확인' : '') + '</small></div>';
+    var h = '<div class="recs pcard" id="k2photocard"><div class="rh">📸 아똥이 실시간 풀이 · 진행 사진 <small class="rsync" id="photoSync">20초마다 자동 확인' + (photoAt ? ' · ' + esc(photoAt) + ' 확인' : '') + '</small></div>';
     if (!list.length) return h + '<div class="rmuted">아직 올라온 풀이 사진이 없어. 국어·사회를 풀면 6초 안에 여기 자동으로 떠.</div></div>';
     h += '<div class="pgrid">';
     list.forEach(function (e) {
@@ -970,7 +970,7 @@
   // 과목 용돈 계산에는 넣지 않고, 그 날짜에만 카드로 보여 줌.
   // 12/22 새벽 부모님: "어제 아똥이 국어 다 못한거 있거든 ... 다음 국어가 설정된 날로 보내줘" → 12/20 두 지문을 다음 국어 날(12/22 화)로 옮김 (from: '2026-12-20')
   // 12/26 재일님: "국어과제는 오늘 먹방 만든그거니까 용돈이랑 폰사용 그것도 먹방과제 쪽에 붙혀줘" → 그날 국어 숙제 = 먹방 페이지(초고필 없음)
-  // 통과: 문제 탭에 [도진 문제, no, 사진확인, "O YYYY-MM-DD HH:MM", 점수] 줄이 생기면 통과로 바뀐다.
+  // 통과: 문제 탭에 [수업 이름, no, 사진확인, "O YYYY-MM-DD HH:MM", 점수] 줄이 생기면 통과로 바뀐다.
   var K2_PAGE_HW = {
     '2026-12-26': { kor: [{ no: '국어아똥이1226-p1', label: '먹방 글 읽고 답하기 (9문제 · 80점 통과)', lk: { url: 'kor-meokbang.html?v=1', text: '✏️ 풀러 가기 ›' } }] }
   };
@@ -981,11 +981,11 @@
       what: 'EBS 초5 · 기본권 충돌 / 픽토그램 (100점 + 보너스 3)',
       status: '95점 통과 · 객관식 10 + 서술형 30 + 논술형 60',
       links: [
-        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=1&v=22', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아진1220-p1&v=1' } },
+        { t: '지문 1 · 기본권 충돌(노키즈존)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=1&v=22', fb: { label: '📋 채점 결과 · 피드백 (40/100)', url: 'kor-feedback.html?id=국어아똥이1220-p1&v=3' } },
         { t: '지문 2 · 픽토그램(성 고정 관념)', s: '객관식 10 · 서술형 30 · 논술형 60', url: 'kor-k2.html?p=2&v=22', fb: { label: '📋 채점 결과 · 피드백 (29/100)', url: 'kor-feedback.html?id=국어아똥이1220-p2&v=2' } }
       ]
     }, {
-      // 2026-12-22 저녁: 아진 사회 6-1 1단원 (2) 민주화 1차시 (역사의식 3층 · 어휘 주석 · 펜 필기) — 체험 카드
+      // 2026-12-22 저녁: 아똥이 사회 6-1 1단원 (2) 민주화 1차시 (역사의식 3층 · 어휘 주석 · 펜 필기) — 체험 카드
       // 12/22 요청: 패스 버튼 추가(패스할 때 카드 내용·링크까지 그대로 옮긴다) · 버튼에는 과목 이름을 '사회'로 보여 준다
       id: 'his-ajin-6-1', subj: 'his', passKo: '사회',
       ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=5',
@@ -1223,7 +1223,7 @@
     return h;
   }
   // 역사(주말 미션 전용 카드)는 교재 페이지 링크 하나라, 패스해도 같은 카드 모양(교재 링크·상태)으로 옮긴다.
-  // 도진 평일·주말 흐름의 역사 날(월·토·일)도 같은 교재 페이지를 실제 카드 내용으로 보여 준다.
+  // 메시 평일·주말 흐름의 역사 날(월·토·일)도 같은 교재 페이지를 실제 카드 내용으로 보여 준다.
   function k1HisCfg(date) {
     var f = date ? wOf(date) : null;
     if (f && f.w.his) { var h0 = f.w.his[f.key] || f.w.his.sun || f.w.his.sat || f.w.his.mon; if (h0) return h0; }
@@ -1262,7 +1262,7 @@
     if (opt.passHtml) h += opt.passHtml;
     return h + '</div>';
   }
-  // 도진 흐름(평일·주말)의 역사 날 카드: 들어온 역사 패스는 이 카드 하나에 뱃지로 합치고, 패스 버튼도 한 줄만.
+  // 메시 흐름(평일·주말)의 역사 날 카드: 들어온 역사 패스는 이 카드 하나에 뱃지로 합치고, 패스 버튼도 한 줄만.
   // 패스하면 들어온 체인(예: 12/20→12/21)을 이어 가고, 없으면 이 날짜 카드부터 새 체인을 시작한다.
   function k1HisFlowHtml(hc, date, pst, insBy, usedIns, outShown, chip) {
     var outs = [], ins = insBy.his || [];
@@ -1422,7 +1422,7 @@
     });
     return r;
   }
-  // ===== 본인 체크 (12/26 재일님: "다음주 월요일부터 기본적으로 깔려있는 과제들 체크를 본인이 체크할수있게 바꿔줘 도진이꺼도") =====
+  // ===== 본인 체크 (12/26 재일님: "다음주 월요일부터 기본적으로 깔려있는 과제들 체크를 본인이 체크할수있게 바꿔줘" 둘 다) =====
   // 12/28 이후 날짜의 기본 과제(번호 숙제K<아이>-YYYYMMDD-<과목>-<숫자>)만. 동사(-v4 …)·시험·오답 노트·교재 페이지는 번호 모양이 달라 해당 없음.
   // 누르면 시트 제출 탭에 '<번호>-본인체크' 또는 '<번호>-체크취소' 줄이 하나 쌓이고, 마지막 줄이 지금 상태다.
   function selfNo(no) { var m = /^숙제K\d-(\d{8})-[a-z]+-\d+$/.exec(String(no || '')); return !!(m && m[1] >= '20261228'); }
@@ -1913,7 +1913,7 @@
   // 제출 시트에 [시각, 차시(설정 B2), no, Drive 링크, note] 행을 남긴다 → Apps Script 재배포 불필요.
   // · data 는 'data:image/png;base64,' 로 시작하고 4,000,000자 미만이어야 한다(photoData 가 3,800,000자 미만으로 줄임).
   // · 한 쪽씩 차례로 POST 해서 ‘1/3쪽 올리는 중…’ 진행 표시와 부분 실패 재시도를 쉽게 한다.
-  // · no = 종이-{과목}-{YYYYMMDD}-{HHMMSS}-p{n} / note = ‘종이 풀이 · 도진|아진 · 과목 · 메모 · n/총쪽’
+  // · no = 종이-{과목}-{YYYYMMDD}-{HHMMSS}-p{n} / note = ‘종이 풀이 · 메시|아똥이 · 과목 · 메모 · n/총쪽’
   var PAPER_KEY = 'sp-paper-submit-v1';           // 최근 목록 (localStorage + spSync 허용 목록)
   var PAPER_SUBJS = ['수학', '영어', '국어', '역사', '사회', '기타'];
   var PAPER_MAX = 12;                              // 한 번에 12장까지 (기존 사진 인증과 같은 한도)
@@ -2175,7 +2175,7 @@
     }
     var total = ready.length;
     var memo = String(paper.memo || '').trim().slice(0, 80);
-    var kidName = KID === 2 ? '아진' : '도진';
+    var kidName = KID === 2 ? '아똥이' : '메시';
     var subj = paper.subj, seq = paper.seq, ts = paper.ts;
     paper.busy = true; paper.msg = ''; paper.msgKind = ''; paper.done = null;
     var i = 0;

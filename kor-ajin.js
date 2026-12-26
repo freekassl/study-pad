@@ -1,4 +1,4 @@
-// 아진(초5) 국어 · 오늘 2지문 — [지문 1] 기본권 충돌(노키즈존) / [지문 2] 픽토그램(성 고정 관념)
+// 아똥이(초5) 국어 · 오늘 2지문 — [지문 1] 기본권 충돌(노키즈존) / [지문 2] 픽토그램(성 고정 관념)
 // 지문마다 100점: 객관식 2문항(10점) + 서술형 3문항(30점: 12+12+사례 고르기 6) + 논술형 3문항(60점: 20+20+20) + 선택 보너스(+3점)
 //   채점표(요소별 부분점수 · 자가 체크 · ○/△/× 채점 · 선택 보너스 0/+1/+2/+3 · 피드백) + PNG 합본 저장
 // 왼쪽: 지문(원문 그대로) · 오른쪽: 문제 · 위쪽 탭으로 지문 1 ↔ 지문 2 전환
@@ -13,7 +13,15 @@
   var BONUS_PROMPT = '오늘 학교나 집에서 이 글과 비슷한 장면이 있었다면 간단히 써 보세요! (안 써도 괜찮아요 · 잘 쓰면 +3점 보너스!)';
   // 제출(구글 드라이브 · 시트 '제출') — 기존 study-pad Apps Script POST 주소 그대로
   var SUBMIT_API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
-  var SUBMIT_LESSON = '국어아진1220';
+  // 예전 제출 번호로 이 기기에 남은 기록을 새 번호로 옮겨 읽는다 (예전 것은 그대로 둠)
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (!/^sp-(korsub|korauto|hissub|hisauto)-/.test(k)) return;
+      var n = k.replace(/-(국어|사회)아[가-힣](?=\d)/, '-$1아똥이');
+      if (n !== k && localStorage.getItem(n) == null) localStorage.setItem(n, localStorage.getItem(k));
+    });
+  } catch (e) {}
+  var SUBMIT_LESSON = '국어아똥이1220';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -28,10 +36,10 @@
       bigTag: 'EBS 초등 문해력 · [10~12] 사회 · 기본권 충돌',
       headTitle: '[10~12] 다음 글을 읽고 물음에 답하시오.',
       lsk: 'kor-ajin-gwonri-v1',
-      submitNo: '국어아진1220-p1',
-      submitNote: '아진 국어 지문1(기본권 충돌) 제출',
+      submitNo: '국어아똥이1220-p1',
+      submitNote: '아똥이 국어 지문1(기본권 충돌) 제출',
       fileTag: '기본권충돌',
-      pngTitle: '아진 국어 · [지문 1] 기본권 충돌(노키즈존)',
+      pngTitle: '아똥이 국어 · [지문 1] 기본권 충돌(노키즈존)',
       sourceLine: '출처: 한국교육방송공사(EBS) 문해력 진단평가 초등 5학년 [10~12] 사회 · 지문 원문 그대로',
       passage: [
         '인간이 인간답게 살기 위해서 가장 필요한 것이 무엇일까? 여러 가지 필요한 것이 많지만 인간으로서 누릴 수 있는 권리를 법으로 지켜 주는 것이 무엇보다 중요하다. ‘기본권’은 헌법으로 지켜 주는 국민의 기본적인 권리이다. 기본권에는 모든 국민은 똑같이 법 앞에서 차별받지 않을 ‘평등권’과 직업이나 사는 곳을 자신이 원하는 대로 <span class="jm">ⓐ</span> 선택할 수 있는 ‘자유권’이 있다. 또 나라의 중요한 일을 정하거나 대표를 뽑는 데 참여할 수 있는 ‘참정권’도 있다.',
@@ -151,10 +159,10 @@
       bigTag: 'EBS 초등 문해력 · [1~3] 예술 · 픽토그램',
       headTitle: '[1~3] 다음 글을 읽고 물음에 답하시오.',
       lsk: 'kor-ajin-picto-v1',
-      submitNo: '국어아진1220-p2',
-      submitNote: '아진 국어 지문2(픽토그램) 제출',
+      submitNo: '국어아똥이1220-p2',
+      submitNote: '아똥이 국어 지문2(픽토그램) 제출',
       fileTag: '픽토그램',
-      pngTitle: '아진 국어 · [지문 2] 픽토그램(성 고정 관념)',
+      pngTitle: '아똥이 국어 · [지문 2] 픽토그램(성 고정 관념)',
       sourceLine: '출처: 한국교육방송공사(EBS) 문해력 진단평가 초등 5학년 [1~3] 예술 · 지문 원문 그대로',
       passage: [
         '픽토그램이란 어떤 물건이나 시설, 행동 등을 누가 보아도 쉽게 알 수 있도록 표현한 그림 문자이다. 픽토그램은 물건이나 시설, 행동의 핵심적인 요소를 ㉠ <span class="hl"><b class="sym">뽑아</b></span> 전형적이고 단순한 모양으로 표현한다. 또 약속된 모양을 사용해 많은 사람이 픽토그램의 내용을 쉽게 알아볼 수 있게 만든다.',
@@ -1012,7 +1020,7 @@
     var h = '<div class="kx mview-pass">'
       + '<div class="bar">'
       +   '<a class="home" href="home.html">← 주말 미션</a>'
-      +   '<h1>📝 아진 국어 · 오늘 2지문</h1>'
+      +   '<h1>📝 아똥이 국어 · 오늘 2지문</h1>'
       +   '<span class="tag" id="barTag">' + esc(T.barTag) + '</span>'
       +   '<span class="hbadge">95점 통과 · 100점+3</span>'
       + '</div>'
@@ -1498,29 +1506,26 @@
     return h;
   }
 
-  // ===== 📸 서버에 저장된 아진 손글씨 (API2 읽기 전용) =====
+  // ===== 📸 서버에 저장된 아똥이 손글씨 (API2 읽기 전용) =====
   // 이 기기의 localStorage 답안과 별개로, 시트에 올라가 있는 가장 최신 손글씨 사진을 읽어서 보여 준다.
   // 다른 기기(재일 님 아이패드)에서 열어도 20초마다 새 행을 조용히 확인하고, 행 번호(img)가 바뀐 때만 다시 받는다.
   // ※ 읽기(api=status·api=img)만 한다 — 자동 업로드(-진행임시)를 부르지 않는다.
   var API2 = 'https://script.google.com/macros/s/AKfycbz8HaUPKFXRrZ0OZKoX0hB1u_I_VtUnN4cDZztOqoRAzgO-KvjzowN3KOcXoLFbk7NS/exec';
   var SV = { slot: '', keys: [], idx: null, cache: {}, loading: {}, fail: {}, busy: false, timer: null, visHooked: false, min: false, status: 'idle' };
-  function svAliases(no) {
-    var a = [no];
-    if (/^국어아똥이/.test(no)) a.push(no.replace(/^국어아똥이/, '국어아진'));
-    else if (/^국어아진/.test(no)) a.push(no.replace(/^국어아진/, '국어아똥이'));
-    return a;
-  }
+  // 예전 번호로 올라온 줄도 함께 읽는다
+  function svAliases(no) { return [no]; }
+  function svNo(no) { return no.replace(/^(국어|사회)아[가-힣](?=\d)/, '$1아똥이'); }
   function svTimeText(t) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(t || ''));
     return m ? (+m[2]) + '/' + (+m[3]) + ' ' + m[4] + ':' + m[5] : String(t || '');
   }
-  function svCap(e) { return '아진 손글씨 · ' + svTimeText(e.t) + (e.tmp ? ' · 임시 저장' : ' · 제출본'); }
+  function svCap(e) { return '아똥이 손글씨 · ' + svTimeText(e.t) + (e.tmp ? ' · 임시 저장' : ' · 제출본'); }
   // 이 지문(submitNo와 옛 별명)으로 올라온 줄 중 사진(img 행 번호)이 있는 가장 최신 한 줄을 고른다.
   function svPickRows(rows) {
     var best = null;
     (rows || []).forEach(function (r) {
       if (!r || !r.no || !r.t || !r.img) return;
-      var no = String(r.no), tmp = /-진행임시$/.test(no), base = no.replace(/-진행임시$/, '');
+      var no = String(r.no), tmp = /-진행임시$/.test(no), base = svNo(no.replace(/-진행임시$/, ''));
       if (SV.keys.indexOf(base) < 0) return;
       var e = { t: String(r.t), tmp: tmp, img: Number(r.img) };
       if (!best || e.t > best.t || (e.t === best.t && e.tmp && !best.tmp)) best = e;
@@ -1567,12 +1572,12 @@
   }
   function svHtml() {
     return '<div class="svcard" id="svCard">'
-      + '<div class="svhead"><span class="svt">📸 서버에 저장된 아진 손글씨 보기</span>'
+      + '<div class="svhead"><span class="svt">📸 서버에 저장된 아똥이 손글씨 보기</span>'
       + '<span class="svcap" id="svCap"></span>'
       + '<button type="button" class="svtog" id="svTog" aria-expanded="true">접기 ▴</button></div>'
       + '<div class="svbody" id="svBody">'
       + '<div class="svst" id="svSt">서버에 올라온 손글씨를 확인하는 중…</div>'
-      + '<div class="svcrop" id="svCrop" role="button" tabindex="0" aria-label="아진이가 서버에 올린 손글씨 답안 미리보기 — 크게 보기" style="display:none"><img id="svPrev" alt="아진 손글씨 답안 미리보기"></div>'
+      + '<div class="svcrop" id="svCrop" role="button" tabindex="0" aria-label="아똥이가 서버에 올린 손글씨 답안 미리보기 — 크게 보기" style="display:none"><img id="svPrev" alt="아똥이 손글씨 답안 미리보기"></div>'
       + '<div class="svhint" id="svHint" style="display:none">🔍 누르면 전체 크게 보기</div>'
       + '</div></div>';
   }
@@ -1617,7 +1622,7 @@
     var ov = document.createElement('div'); ov.className = 'svov';
     ov.innerHTML = '<div class="svbox"><div class="svtop"><span class="svcap2">' + esc(svCap(e)) + '</span>'
       + '<button type="button" class="svclose">닫기 ✕</button></div>'
-      + '<div class="svscr"><img alt="아진이가 서버에 올린 손글씨 답안 크게 보기" src="' + SV.cache[e.img] + '"></div></div>';
+      + '<div class="svscr"><img alt="아똥이가 서버에 올린 손글씨 답안 크게 보기" src="' + SV.cache[e.img] + '"></div></div>';
     document.body.appendChild(ov);
     function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
     function onKey(ev) { if (ev.key === 'Escape') close(); }
@@ -2290,7 +2295,7 @@
     function p(n) { return ('0' + n).slice(-2); }
     return p(d.getHours()) + ':' + p(d.getMinutes());
   }
-  function pngFname() { return '국어_아진_' + T.fileTag + '_답안_' + ymd() + '.png'; }
+  function pngFname() { return '국어_아똥이_' + T.fileTag + '_답안_' + ymd() + '.png'; }
   // 제출 완료 시각은 지문(제출 번호)마다 기기에 저장 → 새로고침해도 ✅ 표시 유지
   function subAt(no) {
     if (ST.sentTime) return ST.sentTime;

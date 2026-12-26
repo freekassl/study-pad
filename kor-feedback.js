@@ -1,9 +1,9 @@
-// 아진 국어 채점 결과 · 피드백 페이지 (kor-feedback.html?id=<제출ID>)
+// 아똥이 국어 채점 결과 · 피드백 페이지 (kor-feedback.html?id=<제출ID>)
 // 정적 데이터만 사용 — localStorage 저장/읽기 없음. 새 제출은 FEEDBACK_DATA에 항목을 추가하면 됨.
 (function () {
   var FEEDBACK_DATA = {
-    '국어아진1220-p1': {
-      title: '아진 국어 · [지문 1] 기본권 충돌(노키즈존)',
+    '국어아똥이1220-p1': {
+      title: '아똥이 국어 · [지문 1] 기본권 충돌(노키즈존)',
       subtitle: '2026-12-20 22:25 제출본 채점 결과',
       imgRow: 145,
       score: 40,
@@ -78,7 +78,7 @@
       ]
     },
     '국어아똥이1220-p2': {
-      title: '아진 국어 · [지문 2] 픽토그램(성 고정 관념)',
+      title: '아똥이 국어 · [지문 2] 픽토그램(성 고정 관념)',
       subtitle: '2026-12-22 23:08 제출본 채점 결과',
       imgRow: 198,
       score: 29,
@@ -324,7 +324,7 @@
   function render() {
     var root = document.getElementById('fbapp');
     var id = qid();
-    var d = FEEDBACK_DATA[id];
+    var d = FEEDBACK_DATA[id] || FEEDBACK_DATA[String(id || '').replace(/^국어아[가-힣](?=\d)/, '국어아똥이')]; // 예전 주소도 열림
     var style = document.createElement('style');
     style.textContent = CSS;
     document.head.appendChild(style);

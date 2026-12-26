@@ -1514,29 +1514,26 @@
     return h;
   }
 
-  // ===== 📸 서버에 저장된 아진 손글씨 (API2 읽기 전용) =====
+  // ===== 📸 서버에 저장된 아똥이 손글씨 (API2 읽기 전용) =====
   // 이 기기의 localStorage 답안과 별개로, 시트에 올라가 있는 가장 최신 손글씨 사진을 읽어서 보여 준다.
   // 다른 기기(재일 님 아이패드)에서 열어도 20초마다 새 행을 조용히 확인하고, 행 번호(img)가 바뀐 때만 다시 받는다.
   // ※ 읽기(api=status·api=img)만 한다 — 자동 업로드(-진행임시)를 부르지 않는다.
   var API2 = 'https://script.google.com/macros/s/AKfycbz8HaUPKFXRrZ0OZKoX0hB1u_I_VtUnN4cDZztOqoRAzgO-KvjzowN3KOcXoLFbk7NS/exec';
   var SV = { slot: '', keys: [], idx: null, cache: {}, loading: {}, fail: {}, busy: false, timer: null, visHooked: false, min: false, status: 'idle' };
-  function svAliases(no) {
-    var a = [no];
-    if (/^국어아똥이/.test(no)) a.push(no.replace(/^국어아똥이/, '국어아진'));
-    else if (/^국어아진/.test(no)) a.push(no.replace(/^국어아진/, '국어아똥이'));
-    return a;
-  }
+  // 예전 번호로 올라온 줄도 함께 읽는다
+  function svAliases(no) { return [no]; }
+  function svNo(no) { return no.replace(/^(국어|사회)아[가-힣](?=\d)/, '$1아똥이'); }
   function svTimeText(t) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(t || ''));
     return m ? (+m[2]) + '/' + (+m[3]) + ' ' + m[4] + ':' + m[5] : String(t || '');
   }
-  function svCap(e) { return '아진 손글씨 · ' + svTimeText(e.t) + (e.tmp ? ' · 임시 저장' : ' · 제출본'); }
+  function svCap(e) { return '아똥이 손글씨 · ' + svTimeText(e.t) + (e.tmp ? ' · 임시 저장' : ' · 제출본'); }
   // 이 지문(submitNo와 옛 별명)으로 올라온 줄 중 사진(img 행 번호)이 있는 가장 최신 한 줄을 고른다.
   function svPickRows(rows) {
     var best = null;
     (rows || []).forEach(function (r) {
       if (!r || !r.no || !r.t || !r.img) return;
-      var no = String(r.no), tmp = /-진행임시$/.test(no), base = no.replace(/-진행임시$/, '');
+      var no = String(r.no), tmp = /-진행임시$/.test(no), base = svNo(no.replace(/-진행임시$/, ''));
       if (SV.keys.indexOf(base) < 0) return;
       var e = { t: String(r.t), tmp: tmp, img: Number(r.img) };
       if (!best || e.t > best.t || (e.t === best.t && e.tmp && !best.tmp)) best = e;
@@ -1583,12 +1580,12 @@
   }
   function svHtml() {
     return '<div class="svcard" id="svCard">'
-      + '<div class="svhead"><span class="svt">📸 서버에 저장된 아진 손글씨 보기</span>'
+      + '<div class="svhead"><span class="svt">📸 서버에 저장된 아똥이 손글씨 보기</span>'
       + '<span class="svcap" id="svCap"></span>'
       + '<button type="button" class="svtog" id="svTog" aria-expanded="true">접기 ▴</button></div>'
       + '<div class="svbody" id="svBody">'
       + '<div class="svst" id="svSt">서버에 올라온 손글씨를 확인하는 중…</div>'
-      + '<div class="svcrop" id="svCrop" role="button" tabindex="0" aria-label="아진이가 서버에 올린 손글씨 답안 미리보기 — 크게 보기" style="display:none"><img id="svPrev" alt="아진 손글씨 답안 미리보기"></div>'
+      + '<div class="svcrop" id="svCrop" role="button" tabindex="0" aria-label="아똥이가 서버에 올린 손글씨 답안 미리보기 — 크게 보기" style="display:none"><img id="svPrev" alt="아똥이 손글씨 답안 미리보기"></div>'
       + '<div class="svhint" id="svHint" style="display:none">🔍 누르면 전체 크게 보기</div>'
       + '</div></div>';
   }
@@ -1633,7 +1630,7 @@
     var ov = document.createElement('div'); ov.className = 'svov';
     ov.innerHTML = '<div class="svbox"><div class="svtop"><span class="svcap2">' + esc(svCap(e)) + '</span>'
       + '<button type="button" class="svclose">닫기 ✕</button></div>'
-      + '<div class="svscr"><img alt="아진이가 서버에 올린 손글씨 답안 크게 보기" src="' + SV.cache[e.img] + '"></div></div>';
+      + '<div class="svscr"><img alt="아똥이가 서버에 올린 손글씨 답안 크게 보기" src="' + SV.cache[e.img] + '"></div></div>';
     document.body.appendChild(ov);
     function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
     function onKey(ev) { if (ev.key === 'Escape') close(); }

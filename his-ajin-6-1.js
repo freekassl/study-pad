@@ -1,4 +1,4 @@
-// 아진 사회 6-1 · 1단원 (2) 민주화와 산업화로 달라진 생활 모습 — 1차시: 민주화
+// 아똥이 사회 6-1 · 1단원 (2) 민주화와 산업화로 달라진 생활 모습 — 1차시: 민주화
 // 아이스크림미디어 『사회 6-1』(한춘희, 2022 개정) · 2022 개정 교육과정 [6사07-02]
 // 역사의식 3층: 1층 흐름 잡기(5문항) · 2층 그 시대 눈으로 보기(2문항) · 3층 지금이랑 잇기(논술형 2문항 + 선택 보너스)
 // 어휘 주석(쉬운 말도 빠짐없이) 손가락 탭 팝오버 + 📖 어려운 말 모아 보기
@@ -12,8 +12,16 @@
   var OPT = ['①', '②', '③', '④', '⑤'];
   // 제출(구글 드라이브 · 시트 '제출') — 기존 study-pad Apps Script POST 주소 그대로 (kor-ajin.js · kor-kice.js와 같은 방식)
   var SUBMIT_API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
-  var SUBMIT_LESSON = '사회아진61';
-  var SUBMIT_NO = '사회아진61-p1';
+  // 예전 제출 번호로 이 기기에 남은 기록을 새 번호로 옮겨 읽는다 (예전 것은 그대로 둠)
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (!/^sp-(korsub|korauto|hissub|hisauto)-/.test(k)) return;
+      var n = k.replace(/-(국어|사회)아[가-힣](?=\d)/, '-$1아똥이');
+      if (n !== k && localStorage.getItem(n) == null) localStorage.setItem(n, localStorage.getItem(k));
+    });
+  } catch (e) {}
+  var SUBMIT_LESSON = '사회아똥이61';
+  var SUBMIT_NO = '사회아똥이61-p1';
   var BONUS_PROMPT = '오늘 내가 사는 집·학교·동네에서 민주화의 흔적을 하나 찾아 짧게 써 보세요. (안 써도 감점 없어요 · 잘 쓰면 +3점!)';
 
   function esc(s) {
@@ -1046,7 +1054,7 @@
       items.push(box); y += box.h + 14;
     }
 
-    addText('아진 사회 6-1 · 1단원 (2) 민주화 1차시 — 내 답안', 'bold 32px ' + F, '#1d2430', 44, 6);
+    addText('아똥이 사회 6-1 · 1단원 (2) 민주화 1차시 — 내 답안', 'bold 32px ' + F, '#1d2430', 44, 6);
     addText('아이스크림미디어 사회 6-1 (한춘희, 2022 개정) · [6사07-02] · ' + fmtNow() + ' · 기본 100점 + 보너스 3점', '21px ' + F, '#5a6577', 30, 10);
     addText('객관식(처음 푼 것): ' + objectiveScore() + ' / 70점   ·   논술형(자가 채점): ' + essayTotalScore() + ' / 30점   ·   합계: ' + (objectiveScore() + essayTotalScore()) + ' / 100점', 'bold 24px ' + F, '#2d5bb8', 36, 6);
     addText('95점 이상 통과 · 선택 보너스는 선생님이 +0~+3점 채점 · 자가 체크: 논술1 ' + selfCount('e1') + '/3, 논술2 ' + selfCount('e2') + '/3', '20px ' + F, '#5a6577', 28, 14);
@@ -1199,7 +1207,7 @@
       subBusy = false; subErr = '이미지를 만들지 못했어요';
       renderExpArea(); return;
     }
-    var note = '아진 사회 6-1 1단원 (2) 민주화 1차시 제출 · 객관식 ' + objectiveScore() + '/70 · 논술 자가 ' + essayTotalScore() + '/30 · 자가 체크 논술1 ' + selfCount('e1') + '/3, 논술2 ' + selfCount('e2') + '/3';
+    var note = '아똥이 사회 6-1 1단원 (2) 민주화 1차시 제출 · 객관식 ' + objectiveScore() + '/70 · 논술 자가 ' + essayTotalScore() + '/30 · 자가 체크 논술1 ' + selfCount('e1') + '/3, 논술2 ' + selfCount('e2') + '/3';
     fetch(SUBMIT_API, {
       method: 'POST', credentials: 'omit', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1221,24 +1229,26 @@
       });
   }
 
-  // ===== 📸 서버에 저장된 아진 손글씨 (API2 읽기 전용) =====
+  // ===== 📸 서버에 저장된 아똥이 손글씨 (API2 읽기 전용) =====
   // 이 기기의 localStorage 답안과 별개로, 시트에 올라가 있는 가장 최신 손글씨 사진을 읽어서 보여 준다.
   // 다른 기기(재일 님 아이패드)에서 열어도 20초마다 새 행을 조용히 확인하고, 행 번호(img)가 바뀐 때만 다시 받는다.
   // ※ 읽기(api=status·api=img)만 한다 — 자동 업로드(-진행임시)를 부르지 않는다.
   var API2 = 'https://script.google.com/macros/s/AKfycbz8HaUPKFXRrZ0OZKoX0hB1u_I_VtUnN4cDZztOqoRAzgO-KvjzowN3KOcXoLFbk7NS/exec';
   var SV = { slot: '', keys: [], idx: null, cache: {}, loading: {}, fail: {}, busy: false, timer: null, visHooked: false, min: false, status: 'idle' };
+  // 예전 번호로 올라온 줄도 함께 읽는다
   function svAliases(no) { return [no]; }
+  function svNo(no) { return no.replace(/^(국어|사회)아[가-힣](?=\d)/, '$1아똥이'); }
   function svTimeText(t) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(t || ''));
     return m ? (+m[2]) + '/' + (+m[3]) + ' ' + m[4] + ':' + m[5] : String(t || '');
   }
-  function svCap(e) { return '아진 손글씨 · ' + svTimeText(e.t) + (e.tmp ? ' · 임시 저장' : ' · 제출본'); }
+  function svCap(e) { return '아똥이 손글씨 · ' + svTimeText(e.t) + (e.tmp ? ' · 임시 저장' : ' · 제출본'); }
   // 이 학습지(submitNo)로 올라온 줄 중 사진(img 행 번호)이 있는 가장 최신 한 줄을 고른다.
   function svPickRows(rows) {
     var best = null;
     (rows || []).forEach(function (r) {
       if (!r || !r.no || !r.t || !r.img) return;
-      var no = String(r.no), tmp = /-진행임시$/.test(no), base = no.replace(/-진행임시$/, '');
+      var no = String(r.no), tmp = /-진행임시$/.test(no), base = svNo(no.replace(/-진행임시$/, ''));
       if (SV.keys.indexOf(base) < 0) return;
       var e = { t: String(r.t), tmp: tmp, img: Number(r.img) };
       if (!best || e.t > best.t || (e.t === best.t && e.tmp && !best.tmp)) best = e;
@@ -1285,12 +1295,12 @@
   }
   function svHtml() {
     return '<div class="svcard" id="svCard">'
-      + '<div class="svhead"><span class="svt">📸 서버에 저장된 아진 손글씨 보기</span>'
+      + '<div class="svhead"><span class="svt">📸 서버에 저장된 아똥이 손글씨 보기</span>'
       + '<span class="svcap" id="svCap"></span>'
       + '<button type="button" class="svtog" id="svTog" aria-expanded="true">접기 ▴</button></div>'
       + '<div class="svbody" id="svBody">'
       + '<div class="svst" id="svSt">서버에 올라온 손글씨를 확인하는 중…</div>'
-      + '<div class="svcrop" id="svCrop" role="button" tabindex="0" aria-label="아진이가 서버에 올린 손글씨 답안 미리보기 — 크게 보기" style="display:none"><img id="svPrev" alt="아진 손글씨 답안 미리보기"></div>'
+      + '<div class="svcrop" id="svCrop" role="button" tabindex="0" aria-label="아똥이가 서버에 올린 손글씨 답안 미리보기 — 크게 보기" style="display:none"><img id="svPrev" alt="아똥이 손글씨 답안 미리보기"></div>'
       + '<div class="svhint" id="svHint" style="display:none">🔍 누르면 전체 크게 보기</div>'
       + '</div></div>';
   }
@@ -1335,7 +1345,7 @@
     var ov = document.createElement('div'); ov.className = 'svov';
     ov.innerHTML = '<div class="svbox"><div class="svtop"><span class="svcap2">' + esc(svCap(e)) + '</span>'
       + '<button type="button" class="svclose">닫기 ✕</button></div>'
-      + '<div class="svscr"><img alt="아진이가 서버에 올린 손글씨 답안 크게 보기" src="' + SV.cache[e.img] + '"></div></div>';
+      + '<div class="svscr"><img alt="아똥이가 서버에 올린 손글씨 답안 크게 보기" src="' + SV.cache[e.img] + '"></div></div>';
     document.body.appendChild(ov);
     function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
     function onKey(ev) { if (ev.key === 'Escape') close(); }
@@ -1570,7 +1580,7 @@
     autoBusy = true; autoAgain = false;
     autoSetView('busy');
     var at = hhmmNow();
-    var note = '아진 사회 6-1 1단원 (2) 민주화 1차시 · 자동 임시 저장 · 객관식 ' + objectiveScore() + '/70 · 논술 자가 ' + essayTotalScore() + '/30';
+    var note = '아똥이 사회 6-1 1단원 (2) 민주화 1차시 · 자동 임시 저장 · 객관식 ' + objectiveScore() + '/70 · 논술 자가 ' + essayTotalScore() + '/30';
     fetch(SUBMIT_API, {
       method: 'POST', credentials: 'omit', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
