@@ -337,7 +337,7 @@ var PARTS = [
     }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) throw new Error((r && r.error) || '알 수 없는 오류');
       S.sentAt = new Date().toISOString(); WRITE.forEach(function (w) { if (INK[w.id]) S.w[w.id] = 1; });
-      busy = false; save(); dash(firstPass()); msg.textContent = '보냈어! 수고했어.'; render();
+      busy = false; save(); dash(firstPass()); msg.textContent = '보냈어! 수고했어.'; render(); $('endCard').scrollIntoView({ block: 'center' });
     }).catch(function (e) {
       S = clean(JSON.parse(before)); busy = false; render(); msg.textContent = '보내지 못했어. 잠시 뒤 다시 눌러 줘. (' + (e && e.message ? e.message : e) + ')';
     }).then(function () { $('sendBtn').disabled = false; });

@@ -1201,7 +1201,8 @@
   // ▼ 날짜 → 차시 표. 새 차시는 여기에 한 줄만 더한다. 표에 없는 날은 역사 카드가 없고 미션 수에도 안 들어간다 (12/26 재일님: "완료해도 그날만 해당되게").
   //   페이지는 ?d=YYYYMMDD 를 읽어 저장 키 studypad:중3역사N-YYYYMMDD:v3 · hw-hisN-YYYYMMDD, 번호 중3역사N-YYYYMMDD-… 를 쓴다 (history3-1.html 참고).
   var HIS_PLAN = {
-    '2026-12-26': { set: '중3역사1', url: 'history3-1.html', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' }
+    '2026-12-26': { set: '중3역사1', url: 'history3-1.html', what: '중3 역사② 1차시 · 고조선의 성립 (교과서 8~12쪽)' },
+    '2026-12-27': { set: '중3역사2', url: 'history3-2.html', what: '중3 역사② 2차시 · 여러 나라의 성장 (교과서 13~15쪽)' }
   };
   function hisDated(date) {
     var hc = HIS_PLAN[date]; if (!hc) return null;
