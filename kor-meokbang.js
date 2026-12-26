@@ -498,10 +498,12 @@
     });
     return out;
   }
-  function mcqLine(p) {
-    return MCQ.map(function (q) { var v = p[q.id] || '안 고름'; return q.no + '번 ' + v + (v === SECRET.ans[q.id] ? ' ✓' : ' ✗'); }).join('  ·  ') + '   → ' + mcqScore(p) + ' / 20점';
+  function mcqLine(p, graded) {
+    return MCQ.map(function (q) { var v = p[q.id] || '안 고름'; return q.no + '번 ' + v + (!graded ? '' : v === SECRET.ans[q.id] ? ' ✓' : ' ✗'); }).join('  ·  ') + (graded ? '   → ' + mcqScore(p) + ' / 20점' : '');
   }
-  function buildCombinedPng() {
+  // 제출 전 자동 저장 그림에는 맞고 틀림을 적지 않는다 (graded 는 제출할 때만)
+  function buildCombinedPng(graded) {
+    graded = graded || !!ST.first;
     var W = 1000, PX = 40, F = '-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
     var scratch = document.createElement('canvas').getContext('2d'), items = [], y = 28;
     function addText(text, font, color, lh, after) {
@@ -525,8 +527,8 @@
     }
     addText(T.pngTitle, 'bold 32px ' + F, '#1d2430', 44, 4);
     addText('100점 만점 · 80점이면 통과 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
-    addText('고르기: ' + mcqLine(ST.pick), 'bold 23px ' + F, '#2d5bb8', 34, 4);
-    if (ST.first) addText('처음 제출 때 고른 답: ' + mcqLine(ST.first), '21px ' + F, '#5a6577', 30, 4);
+    addText('고르기: ' + mcqLine(ST.pick, graded), 'bold 23px ' + F, '#2d5bb8', 34, 4);
+    if (ST.first) addText('처음 제출 때 고른 답: ' + mcqLine(ST.first, true), '21px ' + F, '#5a6577', 30, 4);
     addText('쓰기 80점: 채점 대기', 'bold 23px ' + F, '#b0305a', 34, 16);
     WR.forEach(function (w) { addHead(w.no + '번  [' + w.pts + '점]'); addText(w.stem, '23px ' + F, '#33405a', 33, 8); w.pads.forEach(addPad); y += 10; });
     addText(T.sourceLine + ' · study-pad', '18px ' + F, '#7a8499', 26, 0);
@@ -622,12 +624,11 @@
     if (subBusy) return;
     finishPens();
     var miss = missing(), dataUrl = '';
-    if (miss.length === TOTALQ) { alert('아직 푼 문제가 없어요.'); return; }
-    if (miss.length && !confirm('아직 안 푼 문제가 있어요: ' + miss.join(', ') + '\n\n그래도 제출할까요?')) return;
+    if (miss.length && !confirm(miss.join(', ') + ' 문제를 안 풀었습니다. 그래도 제출할까요?')) return;
     subBusy = true; subErr = '';
     renderExpArea();
     var sentPick = JSON.parse(JSON.stringify(ST.pick));
-    try { dataUrl = canvasDataUrlForSubmit(buildCombinedPng()); } catch (e) {}
+    try { dataUrl = canvasDataUrlForSubmit(buildCombinedPng(true)); } catch (e) {}
     if (dataUrl.indexOf('data:image/') !== 0) { subBusy = false; subErr = '이미지를 만들지 못했어요'; renderExpArea(); return; }
     fetch(SUBMIT_API, {
       method: 'POST', credentials: 'omit', redirect: 'follow',
