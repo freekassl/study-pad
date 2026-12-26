@@ -297,13 +297,22 @@
     if (typeof s.sentTime === 'string' && /^\d{2}:\d{2}$/.test(s.sentTime)) d.sentTime = s.sentTime;
     return d;
   }
-  var ST = loadState(), RES = null;
-  function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} autoTouch(); }
+  var ST = loadState(), RES = null, KEEP = null;
+  function anyContent() { return PADIDS.some(function (id) { return strokesOf(id).length || ST.picks[id]; }) || ALLQ.some(function (q) { return hasAns(q, ST.q[q.id].ans) || (q.type === 'order' && ST.q[q.id].ans.length); }); }
+  function save() {
+    var had = null; try { had = localStorage.getItem(LSK); } catch (e) {}
+    if (!had && !ST.first && !anyContent()) return; // 아무것도 안 쓴 기기는 빈 답을 저장하지 않는다 (다른 기기의 답을 덮지 않게)
+    if (KEEP && had) KEEP.fill(ST, loadState()).forEach(function (id) { if (PADS[id]) PADS[id].redraw(); });
+    try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {}
+    autoTouch();
+  }
   function qrec(id) { return ST.q[id]; }
   function strokesOf(id) { return ST.strokes[id] || []; }
   function rubricVal(sid, i) { return (ST.rubric[sid] && ST.rubric[sid][i]) || ''; }
   function stepDone(st) { return strokesOf(st.pad).length > 0 && (!st.picks || !!ST.picks[st.pad]); }
-  function essayWritten(id) { return essayById(id).rubric.every(stepDone); }
+  function kept(s, i) { return !!RES && (retrying() || !!ST.sent) && !strokesOf(s.rubric[i].pad).length && RES.had(s.no + '-' + (i + 1)); } // 비워 둔 칸 = 지난번 답 그대로
+  function passed() { return mode() === 'pass'; }
+  function essayWritten(id) { var s = essayById(id); return s.rubric.every(function (st, i) { return stepDone(st) || kept(s, i); }); }
 
   // ===== 점수 =====
   function isOk(q, a) {
@@ -423,13 +432,13 @@
     return h;
   }
 
-  function setFontSize(v) {
+  function setFontSize(v, quiet) {
     ST.fs = Math.max(15, Math.min(24, Math.round(v)));
     var ls = document.getElementById('lscroll');
     if (ls) ls.style.setProperty('--pfs', ST.fs + 'px');
     var fv = document.getElementById('fsVal');
     if (fv) fv.textContent = ST.fs + 'px';
-    save();
+    if (!quiet) save(); // 페이지를 열 때는 저장하지 않는다
   }
 
   // ===== 모바일 보기 전환 =====
@@ -530,11 +539,12 @@
   }
   function preText(st) { return st.pre.replace('{p}', st.picks && ST.picks[st.pad] ? '‘' + ST.picks[st.pad] + '’' : '(　　)'); }
   function essayCard(s) {
-    var h = '<div class="card scard" id="card_' + s.id + '"><div class="qhead"><span class="qno sub">' + s.no + '</span><span class="qs">' + vhtml(s.prompt) + '</span><span class="qpts">[' + s.pts + '점]</span><span class="qm none" id="badge_' + s.id + '"></span></div>';
+    var h = '<div class="card scard" id="card_' + s.id + '"><div class="qhead"><span class="qno sub">' + s.no + '</span><span class="qs">' + vhtml(s.prompt) + '</span><span class="qpts">[' + s.pts + '점]</span>' + (passed() ? '' : '<span class="qm none" id="badge_' + s.id + '"></span>') + '</div>';
     s.rubric.forEach(function (st, i) {
       h += '<div class="step">' + esc(st.q) + ' [' + st.w + '점]</div>';
+      if (passed()) { h += RES.inkHtml(PADIDS.indexOf(st.pad), true) + RES.padHtml(s.no + '-' + (i + 1), st.w); return; } // 통과한 뒤: 점수와 쓴 답만 보여 준다
       if (st.picks) h += '<div class="opts two">' + st.picks.map(function (t) { var on = ST.picks[st.pad] === t; return '<button type="button" class="opt' + (on ? ' sel' : '') + '" data-pick="' + st.pad + '" data-v="' + escAttr(t) + '" aria-pressed="' + on + '"><span class="ot">' + esc(t) + '</span></button>'; }).join('') + '</div>';
-      if (RES) h += RES.padHtml(s.no + '-' + (i + 1), st.w);
+      if (RES) h += RES.padHtml(s.no + '-' + (i + 1), st.w) + RES.inkHtml(PADIDS.indexOf(st.pad));
       h += '<details class="hint" data-h="' + st.pad + '"' + (HINT_OPEN[st.pad] ? ' open' : '') + '><summary>💡 힌트 보기</summary><div>' + esc(st.hint) + '</div></details>';
       h += padHtml(st.pad, st.h, s.no + '번', esc(preText(st)), st.post);
     });
@@ -542,7 +552,7 @@
   }
   var HINT_OPEN = {};
   function bonusCard() {
-    return '<div class="card bncard" id="card_bonus"><div class="qhead"><span class="qno bn">★</span><span class="qs">' + esc(BONUS_PROMPT) + '</span><span class="qpts">[+3점]</span></div>' + padHtml('bonus', 88, '선택 보너스', '', '') + '</div>';
+    return '<div class="card bncard" id="card_bonus"><div class="qhead"><span class="qno bn">★</span><span class="qs">' + esc(BONUS_PROMPT) + '</span><span class="qpts">[+3점]</span></div>' + (passed() ? RES.inkHtml(PADIDS.indexOf('bonus'), true) : padHtml('bonus', 88, '선택 보너스', '', '')) + '</div>';
   }
 
   function rubricTableHtml() {
@@ -652,9 +662,9 @@
     if (!confirm(ST.first ? '쓴 글과 필기를 모두 지울까요? 고르기 결과는 그대로 남아요.' : '처음부터 다시 할까요? 지금까지 쓴 답과 필기가 모두 지워져요.')) return;
     var old = ST; ST = defaultState();
     if (old.first) { ST.first = old.first; ST.sent = old.sent; ST.q = old.q; ST.submitted = old.submitted; ST.sentTime = old.sentTime; }
-    UNDO = {};
+    UNDO = {}; if (KEEP) KEEP.touch();
     save();
-    setFontSize(ST.fs);
+    setFontSize(ST.fs, true);
     renderRight();
     hideVocab();
   }
@@ -786,7 +796,7 @@
     pad.resize();
 
     function pos(e) { return padPos(e, canvas.getBoundingClientRect()); }
-    function snap() { var hh = UNDO[id] = UNDO[id] || []; hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift(); }
+    function snap() { if (KEEP) KEEP.touch(id); var hh = UNDO[id] = UNDO[id] || []; hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift(); }
     function eraseAt(p) {
       var r = canvas.getBoundingClientRect(), W = r.width || 1, H = r.height || 1;
       var keep = ST.strokes[id].filter(function (s) {
@@ -867,14 +877,14 @@
     else if (act === 'erase') { MODE = 'erase'; syncMode(); }
     else if (act === 'undo') {
       var st = UNDO[id]; if (!st || !st.length) return;
-      ST.strokes[id] = st.pop().slice(); save();
+      if (KEEP) KEEP.touch(id); ST.strokes[id] = st.pop().slice(); save();
       var pd = PADS[id]; if (pd) pd.redraw();
       updatePadUI(id); updateProgress();
     } else if (act === 'clear') {
       if (!strokesOf(id).length) return;
       if (!confirm('이 칸을 전부 지울까요?')) return;
       var hh = UNDO[id] = UNDO[id] || []; hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift();
-      ST.strokes[id] = []; save();
+      if (KEEP) KEEP.touch(id); ST.strokes[id] = []; save();
       var pd2 = PADS[id]; if (pd2) pd2.redraw();
       updatePadUI(id); updateProgress();
     }
@@ -935,10 +945,10 @@
       y += lines.length * lh + (after || 0);
     }
     function addHead(text) { items.push({ t: 'head', text: text, y: y }); y += 42; }
-    function addStrokeBox(sid, maxH, maxK) {
+    function addStrokeBox(sid, maxH, maxK, empty) {
       var strokes = strokesOf(sid);
       var box = { t: 'box', x: PX, y: y, w: W - PX * 2, h: 110, strokes: [], text: '' };
-      if (!strokes.length) { box.text = '아직 쓰지 않음'; }
+      if (!strokes.length) { box.text = empty || '아직 쓰지 않음'; }
       else {
         var minU = 1e9, minV = 1e9, maxU = -1e9, maxV = -1e9;
         strokes.forEach(function (st) { st.pts.forEach(function (p) { if (p.u < minU) minU = p.u; if (p.u > maxU) maxU = p.u; if (p.v < minV) minV = p.v; if (p.v > maxV) maxV = p.v; }); });
@@ -970,7 +980,7 @@
         var v = rubricVal(s.id, i);
         addText(st.q + ' [' + st.w + '점]' + (v ? '  → ' + essayElementScore(st.w, v) + '점' : ''), 'bold 21px ' + F, '#33405a', 30, 4);
         addText(preText(st), '21px ' + F, '#2d5bb8', 29, 4);
-        addStrokeBox(st.pad, 300, st.h * 1.6);
+        addStrokeBox(st.pad, 300, st.h * 1.6, kept(s, i) ? '지난번 답 그대로' : '');
         if (st.post) { y -= 8; addText(st.post, '21px ' + F, '#2d5bb8', 29, 10); }
       });
     });
@@ -1259,7 +1269,7 @@
     var y = rt.scrollTop;
     var nObj = objAnswered(), nEss = essWritten();
     var h = '<div class="rprog"><div class="rprogtop"><span>진행 · 자동 저장됨</span><span id="progTxt">푼 문제 ' + nObj + '/7 · 논술 ' + nEss + '/2</span></div><div class="pbar"><i id="progFill" style="width:' + Math.round((nObj + nEss) / 9 * 100) + '%"></i></div>' + '<div class="rtoolrow">' + toolHtml() + autoStatHtml() + '</div></div>';
-    if (RES) h += RES.topHtml(!!lastAns(), !PADIDS.some(function (id) { return strokesOf(id).length; }));
+    if (RES) h += RES.topHtml(!!lastAns());
     h += '<div class="sect"><span class="sectn">1층</span><b>흐름 잡기</b><small>한 문제 5점</small></div>';
     FLOW.forEach(function (q) { h += objectiveCard(q); });
     h += '<div class="sect"><span class="sectn">2층</span><b>그 시대 눈으로 보기</b><small>한 문제 5점</small></div>';
@@ -1268,7 +1278,9 @@
     ESSAYS.forEach(function (s) { h += essayCard(s); });
     h += bonusCard();
     h += resultSectionHtml();
-    h += expCardHtml();
+    if (RES) h += RES.allHtml();
+    if (passed()) h = h.replace(/^[\s\S]*?(?=<div class="fbtop)/, '<div class="rprog"><div class="rprogtop"><span>채점 결과</span></div></div>').replace('펜으로만 써져요 · 한 단계에 하나씩', '');
+    else h += expCardHtml();
     rt.innerHTML = h;
 
     rt.querySelectorAll('.opt[data-opt]').forEach(function (b) {
@@ -1314,6 +1326,7 @@
 
     PADS = {};
     PADIDS.forEach(initPad);
+    if (RES) RES.paint();
     syncMode(); syncPenSizeUI();
     refreshScores();
     updateProgress();
@@ -1350,7 +1363,7 @@
     document.querySelectorAll('.mswb').forEach(function (bt) { bt.onclick = function () { setMobileView(bt.getAttribute('data-view')); }; });
     document.getElementById('fsDown').onclick = function () { setFontSize(ST.fs - 1); };
     document.getElementById('fsUp').onclick = function () { setFontSize(ST.fs + 1); };
-    setFontSize(ST.fs);
+    setFontSize(ST.fs, true);
   }
 
   // ===== 전역 이벤트 =====
@@ -1847,8 +1860,9 @@
   if (lscrollEl) lscrollEl.addEventListener('scroll', function () { hideVocab(); }, { passive: true });
   var rightEl = document.getElementById('right');
   if (rightEl) rightEl.addEventListener('scroll', function () { hideVocab(); }, { passive: true });
+  if (window.RetryFb) KEEP = RetryFb.guard(PADIDS);
   if (window.RetryFb) RES = RetryFb.start({
-    no: SUBMIT_NO, change: function () { renderRight(); },
+    no: SUBMIT_NO, boxes: PADIDS.length, change: function () { renderRight(); },
     busy: function () { return hasActivePen() || !!(document.activeElement && document.activeElement.tagName === 'INPUT'); },
     sentIso: function () { try { return (JSON.parse(localStorage.getItem('sp-hissub-' + SUBMIT_NO) || 'null') || {}).ts || ''; } catch (e) { return ''; } }
   });
@@ -1862,9 +1876,10 @@
         canApply: function () { return !hasActivePen(); },
         read: function () { return ST; },
         apply: function (draft) {
+          var mine = ST;
           try { localStorage.setItem(LSK, JSON.stringify(draft)); } catch (e) {}
-          ST = loadState();
-          setFontSize(ST.fs);
+          ST = loadState(); if (KEEP && KEEP.merge(ST, mine)) save();
+          setFontSize(ST.fs, true);
           renderRight();
         },
         progress: function () { return { done: objAnswered() + essWritten(), total: 9, submitted: !!subAt(SUBMIT_NO) }; }
@@ -1878,7 +1893,7 @@
     (function go() {
       try {
         if (hasActivePen() && tries++ < 10) { setTimeout(go, 1200); return; }
-        ST = loadState(); setFontSize(ST.fs); renderRight();
+        var mine = ST; ST = loadState(); if (KEEP && KEEP.merge(ST, mine)) save(); setFontSize(ST.fs, true); renderRight();
       } catch (x) {}
     })();
   });

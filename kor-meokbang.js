@@ -11,7 +11,13 @@
       "먹방이 사람의 몸과 마음에 어떤 영향을 미치는가에 대해서는 명확한 결론을 내리기가 어렵다. 전문가들의 의견도 다르게 나타난다. ㉡<u>어떤 전문가</u>는 먹방이 보는 사람의 식욕을 ⓓ<u>자극하여</u> 과식을 하게 만든다고 주장한다. 반면 식욕 증가보다는 대리 만족의 효과가 크다고 주장하는 전문가도 있다.",
       "중요한 것은 먹방을 지혜롭게 시청하는 것이다. 먹방이 사람들의 몸과 마음에 미치는 영향의 좋은 점과 나쁜 점을 잘 알아야 한다. 그리고 먹방의 좋은 점은 살리고 나쁜 점은 줄이면서, 먹방을 즐겁고 맛있고 건강하게 먹기 위한 수단으로 활용할 필요가 있다. 이를 위해서는 무엇을, 언제, 얼마나 먹을지를 잘 따져 충동적으로 먹지 않도록 하고, 자신의 식습관을 건강하게 ⓔ<u>유지하는</u> 것이 중요하다."
     ],
-    ans: { q1: '③', q2: '①', q3: '④', q4: '②' }
+    ans: { q1: '③', q2: '①', q3: '④', q4: '②' },
+    why: {
+      q1: '먹방을 틀어 놓으면 영상 속 사람과 함께 밥을 먹는 기분을 느낄 수 있다고 했어요. (첫째 문단)',
+      q2: '먹방이 마음을 위로하는 것은 ‘일시적’일 뿐이라고 했어요. 일시적은 ‘잠깐’이라는 뜻이에요. 그리고 야식과 폭식으로 이어져 먹는 습관이 나빠질 수 있다고 했어요. (둘째 문단)',
+      q3: '한 전문가는 식욕을 자극해 과식하게 만든다고 하고, 다른 전문가는 대리 만족의 효과가 더 크다고 했어요. (셋째 문단)',
+      q4: '글쓴이는 무엇을, 언제, 얼마나 먹을지 따져서 충동적으로 먹지 않아야 한다고 했어요. (넷째 문단)'
+    }
   };
   var SUBMIT_API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
   var SUBMIT_LESSON = '국어아똥이1226';
@@ -66,7 +72,7 @@
   }
   function padDone(p) { return strokesOf(p.id).length > 0 && (!p.picks || !!selOf(p)); }
   var OPT = ['①', '②', '③', '④'], TOTALQ = 8, MCQ_PT = 5;
-  var ST = null, draftSync = null, RES = null;
+  var ST = null, draftSync = null, RES = null, KEEP = null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -92,6 +98,9 @@
   }
   var saveWarned = false;
   function save() {
+    var had = null; try { had = localStorage.getItem(T.lsk); } catch (e) {}
+    if (!had && !ST.first && !autoHasContent()) return; // 아무것도 안 쓴 기기는 빈 답을 저장하지 않는다 (다른 기기의 답을 덮지 않게)
+    if (KEEP && had) KEEP.fill(ST, loadState()).forEach(function (id) { if (PADS[id]) PADS[id].redraw(); });
     try { localStorage.setItem(T.lsk, JSON.stringify(ST)); } catch (e) {
       if (!saveWarned) { saveWarned = true; alert('이 기기에 저장 공간이 모자라 답을 저장하지 못했어요. 지금 제출하기를 눌러 주세요.'); }
     }
@@ -105,7 +114,7 @@
       active: function () { return true; },
       canApply: function () { return !hasActivePen(); },
       read: function () { return ST; },
-      apply: function (draft) { localStorage.setItem(T.lsk, JSON.stringify(draft)); ST = loadState(); renderRight(); autoTouch(); },
+      apply: function (draft) { var mine = ST; localStorage.setItem(T.lsk, JSON.stringify(draft)); ST = loadState(); if (KEEP && KEEP.merge(ST, mine)) save(); renderRight(); autoTouch(); },
       progress: function () { return { done: answeredCount(), total: TOTALQ, submitted: !!subAt(T.submitNo) }; }
     });
   }
@@ -221,7 +230,7 @@
     document.getElementById('fsDown').onclick = function () { setFontSize(ST.fs - 1); };
     document.getElementById('fsUp').onclick = function () { setFontSize(ST.fs + 1); };
     paintLeft();
-    setFontSize(ST.fs);
+    setFontSize(ST.fs, true);
   }
   function paintLeft() {
     var h = '<div class="phead"><span class="tag big">EBS 초등 문해력 · [4~6] 융합 · 먹방</span><div class="pttl">다음 글을 읽고 물음에 답하세요.</div></div><div class="pbox">';
@@ -229,13 +238,13 @@
     h += '</div><div class="lfoot">' + esc(T.sourceLine) + '</div>';
     document.getElementById('lscroll').innerHTML = h;
   }
-  function setFontSize(v) {
+  function setFontSize(v, quiet) {
     ST.fs = Math.max(15, Math.min(24, Math.round(v)));
     var ls = document.getElementById('lscroll');
     if (ls) ls.style.setProperty('--pfs', ST.fs + 'px');
     var fv = document.getElementById('fsVal');
     if (fv) fv.textContent = ST.fs + 'px';
-    save();
+    if (!quiet) save(); // 페이지를 열 때는 저장하지 않는다
   }
   var MVIEW = 'passage';
   function setMobileView(v) {
@@ -259,7 +268,10 @@
   }
 
   // ===== 오른쪽(문제) =====
-  function wrDone(w) { return w.pads.every(padDone); }
+  function fbKey(w, i) { return w.pads.length > 1 ? w.no + '-' + (i + 1) : String(w.no); }
+  function kept(w, i) { return !!RES && (retrying() || !!ST.sent) && !strokesOf(w.pads[i].id).length && RES.had(fbKey(w, i)); } // 비워 둔 칸 = 지난번 답 그대로
+  function passed() { return !!RES && RES.state() === 'pass'; }
+  function wrDone(w) { return w.pads.every(function (p, i) { return padDone(p) || kept(w, i); }); }
   // ----- 다시 풀기 -----
   // 마지막에 낸 고르기 답. 이 기기에 없으면(다른 기기) 채점 때 적어 둔 것으로 채운다.
   function lastPicks() {
@@ -295,6 +307,7 @@
     });
     h += '</div>';
     if (last && !good && re) { var it = RES.item(q.no); h += '<div class="fbk"><i>💭 생각해 보기</i>' + esc(it && it.ask || '글에서 다시 찾아 골라 봐요.') + '</div>'; }
+    if (last && !good && mode === 'pass') h += '<div class="fbk"><b>정답은 ' + SECRET.ans[q.id] + '</b> ' + SECRET.why[q.id] + '</div>';
     return h + '</div>';
   }
   function toolHtml() {
@@ -304,26 +317,33 @@
   function ptool(ids) { return '<span class="ptool"><button type="button" data-act="undo" data-pad="' + ids + '" aria-label="되돌리기">↶</button><button type="button" data-act="clear" data-pad="' + ids + '">지우기</button></span>'; }
   function hintHtml(id, t) { return '<details class="hint" data-h="' + id + '"' + (HINT_OPEN[id] ? ' open' : '') + '><summary>💡 힌트</summary><div>' + t + '</div></details>'; }
   function badge(no) { return '<span class="qms"><span class="qm none" id="badge_' + no + '"></span></span>'; }
+  // 통과한 뒤: 점수, 쓴 답, 잘한 점, 보충할 점만 보여 준다 (고치지 않음)
+  function wrDoneHtml(w) {
+    return '<div class="card scard' + (w.sub ? '' : ' shcard') + '"><div class="qhead"><span class="qno ' + (w.sub ? 'sub' : 'sh') + '">' + w.no + '</span><span class="qs">' + w.stem + '</span>' + pt(w.pts) + '</div>'
+      + w.pads.map(function (p, i) { return (p.q ? '<div class="step"><span>' + p.q + ' [' + p.pts + '점]</span></div>' : '') + RES.inkHtml(PADIDS.indexOf(p.id), true) + RES.padHtml(fbKey(w, i), p.pts || w.pts); }).join('') + '</div>';
+  }
   function wrHtml(w) {
+    if (passed()) return wrDoneHtml(w);
     return '<div class="card scard' + (w.sub ? '' : ' shcard') + '"><div class="qhead"><span class="qno ' + (w.sub ? 'sub' : 'sh') + '">' + w.no + '</span><span class="qs">' + w.stem + '</span>' + pt(w.pts) + badge(w.no) + '</div>'
       + (w.note ? '<div class="wnote">' + w.note + '</div>' : '') + ''
       + w.pads.map(function (p, i) {
         var pk = p.picks ? picksOf(p) : null;
         return (p.q ? '<div class="step"><span>' + p.q + ' [' + p.pts + '점]</span></div>' : '')
           + (pk ? (pk.length ? '<div class="opts pk' + (pk.length > 2 ? ' p3' : '') + '">' + pk.map(function (t) { var on = selOf(p) === t; return '<button type="button" class="opt' + (on ? ' sel' : '') + '" data-sel="' + p.id + '" data-v="' + t + '" aria-pressed="' + on + '"><span class="ot">' + t + '</span></button>'; }).join('') + '</div>' : '<div class="wnote">먼저 (1)에서 내 주장을 고르세요.</div>') : '')
-          + (RES ? RES.padHtml(w.pads.length > 1 ? w.no + '-' + (i + 1) : String(w.no), p.pts || w.pts) : '') + hintHtml(p.id, p.hint) + '<div class="say"><span>' + preOf(p) + '</span>' + ptool(p.id) + '</div>' + cvHtml(p, w.no + '번') + '</div>';
+          + (RES ? RES.padHtml(fbKey(w, i), p.pts || w.pts) + RES.inkHtml(PADIDS.indexOf(p.id)) : '') + hintHtml(p.id, p.hint) + '<div class="say"><span>' + preOf(p) + '</span>' + ptool(p.id) + '</div>' + cvHtml(p, w.no + '번') + '</div>';
       }).join('') + '</div>';
   }
   function sect(n, t, s) { return '<div class="sect"><span class="sectn">' + n + '</span><b>' + t + '</b><small>' + s + '</small></div>'; }
   function renderRight() {
     finishPens();
-    var rt = document.getElementById('right'), y = rt.scrollTop;
-    rt.innerHTML = '<div class="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨</b><span id="progTxt"></span></div><div class="pbar"><i id="pfill"></i></div>' + '<div class="rtoolrow">' + toolHtml() + autoStatHtml() + '</div></div>'
-      + (RES ? RES.topHtml(!!lastPicks(), !PADIDS.some(function (id) { return strokesOf(id).length; })) : '')
+    var rt = document.getElementById('right'), y = rt.scrollTop, ok = passed();
+    rt.innerHTML = ok ? '<div class="rprog"><div class="rprogtop"><b>채점 결과</b></div></div>' : '<div class="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨</b><span id="progTxt"></span></div><div class="pbar"><i id="pfill"></i></div>' + '<div class="rtoolrow">' + toolHtml() + autoStatHtml() + '</div></div>';
+    rt.innerHTML += (RES ? RES.topHtml(!!lastPicks()) : '')
       + sect('1', '글을 이해하고 고르기 (20점)', '') + MCQ.map(mcqHtml).join('')
-      + sect('2', '글을 근거로 쓰기 (24점)', '펜으로만 써져요') + WR.slice(0, 3).map(wrHtml).join('')
-      + sect('3', '내 주장 쓰기 (56점)', '고르고, 내 생각을 이어 써요') + wrHtml(WR[3])
-      + '<div class="card fcard"><div class="ftitle">📤 제출하기</div><div class="fmiss" id="fmiss"></div><div id="expArea"></div></div>';
+      + sect('2', '글을 근거로 쓰기 (24점)', ok ? '' : '펜으로만 써져요') + WR.slice(0, 3).map(wrHtml).join('')
+      + sect('3', '내 주장 쓰기 (56점)', ok ? '' : '고르고, 내 생각을 이어 써요') + wrHtml(WR[3])
+      + (RES ? RES.allHtml() : '')
+      + (ok ? '' : '<div class="card fcard"><div class="ftitle">📤 제출하기</div><div class="fmiss" id="fmiss"></div><div id="expArea"></div></div>');
     rt.querySelectorAll('.opt[data-q]').forEach(function (bt) {
       bt.onclick = function () { var q = bt.getAttribute('data-q'), o = bt.getAttribute('data-o'); ST.pick[q] = ST.pick[q] === o ? '' : o; save(); renderRight(); };
     });
@@ -341,7 +361,7 @@
         if (act === 'clear' && (!ids.some(function (id) { return strokesOf(id).length; }) || !confirm('쓴 글씨를 전부 지울까요?'))) return;
         if (act === 'undo') { if (ids.indexOf(LASTPAD) >= 0 && (UNDO[LASTPAD] || []).length) ids = [LASTPAD]; else ids = ids.filter(function (id) { return (UNDO[id] || []).length; }).slice(-1); }
         ids.forEach(function (id) {
-          var hh = UNDO[id] = UNDO[id] || [];
+          var hh = UNDO[id] = UNDO[id] || []; if (KEEP) KEEP.touch(id);
           if (act === 'undo') ST.strokes[id] = hh.pop().slice();
           else { hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift(); ST.strokes[id] = []; }
           PADS[id].redraw();
@@ -349,9 +369,8 @@
         save(); updateProgress();
       };
     });
-    syncMode();
-    updateProgress();
-    renderExpArea();
+    if (RES) RES.paint();
+    if (!ok) { syncMode(); updateProgress(); renderExpArea(); }
     rt.scrollTop = y;
   }
   function syncMode() {
@@ -361,6 +380,7 @@
   var LASTPAD = '';
   function updatePadUI(id) { LASTPAD = id; }
   function updateProgress() {
+    if (!document.getElementById('progTxt')) return;
     var miss = missing(), n = TOTALQ - miss.length;
     document.getElementById('progTxt').textContent = n + ' / ' + TOTALQ + ' 완료';
     document.getElementById('pfill').style.width = Math.round(n / TOTALQ * 100) + '%';
@@ -407,7 +427,7 @@
     pad.resize();
 
     function pos(e) { return padPos(e, canvas.getBoundingClientRect()); }
-    function snap() { var hh = UNDO[id] = UNDO[id] || []; hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift(); }
+    function snap() { if (KEEP) KEEP.touch(id); var hh = UNDO[id] = UNDO[id] || []; hh.push(ST.strokes[id].slice()); if (hh.length > 60) hh.shift(); }
     function eraseAt(p) {
       var r = canvas.getBoundingClientRect(), W = r.width || 1, H = r.height || 1;
       var keep = ST.strokes[id].filter(function (s) {
@@ -530,10 +550,10 @@
       y += lines.length * lh + (after || 0);
     }
     function addHead(text) { items.push({ t: 'head', text: text, y: y }); y += 42; }
-    function addPad(p) {
+    function addPad(p, i, pads) {
       var strokes = strokesOf(p.id), box = { t: 'box', x: PX, y: y, w: W - PX * 2, h: 90, strokes: [], text: '' };
       if (p.q) addText(p.q + ' [' + p.pts + '점]', '22px ' + F, '#33405a', 30, 4); addText(preOf(p), 'bold 22px ' + F, '#1d2430', 30, 6); box.y = y;
-      if (!strokes.length) box.text = '아직 쓰지 않음';
+      if (!strokes.length) box.text = kept({ no: WNO, pads: pads }, i) ? '지난번 답 그대로' : '아직 쓰지 않음';
       else {
         var minU = 1e9, minV = 1e9, maxU = -1e9, maxV = -1e9;
         strokes.forEach(function (st) { st.pts.forEach(function (q) { minU = Math.min(minU, q.u); maxU = Math.max(maxU, q.u); minV = Math.min(minV, q.v); maxV = Math.max(maxV, q.v); }); });
@@ -549,7 +569,7 @@
     addText((re ? '다시 고른 답: ' : '고르기: ') + mcqLine(nowPicks(), graded || (!!last && !retrying())), 'bold 23px ' + F, '#2d5bb8', 34, 4);
     if (re) addText('처음 고른 답: ' + mcqLine(ST.first || last, true), '21px ' + F, '#5a6577', 30, 4);
     addText('쓰기 80점: 채점 대기', 'bold 23px ' + F, '#b0305a', 34, 16);
-    WR.forEach(function (w) { addHead(w.no + '번  [' + w.pts + '점]'); addText(w.stem, '23px ' + F, '#33405a', 33, 8); w.pads.forEach(addPad); y += 10; });
+    var WNO; WR.forEach(function (w) { WNO = w.no; addHead(w.no + '번  [' + w.pts + '점]'); addText(w.stem, '23px ' + F, '#33405a', 33, 8); w.pads.forEach(addPad); y += 10; });
     addText(T.sourceLine + ' · study-pad', '18px ' + F, '#7a8499', 26, 0);
     y += 28;
     var c = document.createElement('canvas');
@@ -1201,8 +1221,9 @@
   var st0 = document.createElement('style'); st0.textContent = CSS + '\n' + EXTRA_CSS + '\n' + MY_CSS; document.head.appendChild(st0);
 
   ST = loadState();
+  if (window.RetryFb) KEEP = RetryFb.guard(PADIDS);
   if (window.RetryFb) RES = RetryFb.start({
-    no: T.submitNo, busy: hasActivePen, change: function () { renderRight(); },
+    no: T.submitNo, boxes: PADIDS.length, busy: hasActivePen, change: function () { renderRight(); },
     sentIso: function () { try { return (JSON.parse(localStorage.getItem('sp-korsub-' + T.submitNo) || 'null') || {}).ts || ''; } catch (e) { return ''; } }
   });
   skeleton();
@@ -1212,6 +1233,6 @@
   if (RES) RES.load();
   document.addEventListener('sp-sync', function (ev) { // 다른 기기에서 쓴 답이 내려오면 다시 그린다
     if (((ev && ev.detail && ev.detail.keys) || []).indexOf(T.lsk) < 0) return;
-    var n = 0; (function go() { if (hasActivePen() && n++ < 10) { setTimeout(go, 1200); return; } ST = loadState(); renderRight(); })();
+    var n = 0; (function go() { if (hasActivePen() && n++ < 10) { setTimeout(go, 1200); return; } var mine = ST; ST = loadState(); if (KEEP && KEEP.merge(ST, mine)) save(); renderRight(); })();
   });
 })();

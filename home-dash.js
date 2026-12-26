@@ -540,7 +540,7 @@
   // ===== 📸 실시간 풀이 사진 (모든 과목) =====
   // API2(읽기 전용)가 api=status 에서 img 를 내준 줄은 과제 이름을 가리지 않고 모두 보여 준다. 새 과제도 여기는 고칠 것이 없다.
   // 새 과제는 live-shot.js 가 '-진행임시' 줄에 누구 것인지(kid)와 이름(title)을 붙여 올린다. 통과·장수 판정용 stRows 는 그대로 '-진행임시'를 뺀 값.
-  function notPhotoNo(no) { return isSelfRow(no) || /-채점(수정)?$/.test(no) || /^중3역사\d+(-\d{8})?-결과-/.test(no); }
+  function notPhotoNo(no) { return isSelfRow(no) || /-채점(수정)?$/.test(no) || /-복원$/.test(no) || /^중3역사\d+(-\d{8})?-결과-/.test(no); }
   function kidByNo(no) { return /^(숙제K2-|단어K2-|종이-아똥이|국어아|사회아|역사아|수학아|영어아|과학아)/.test(no) ? 2 : 1; }
   function photoName(no) {
     var m, SJ = { math: '수학', eng: '영어', his: '역사', kor: '국어', read: '독서', sci: '과학' };
@@ -1484,7 +1484,7 @@
     var self = isSelfItem(x);
     if (s2 === 'pass' && st.self) h += '<div class="hs">다 했어요 ✓' + (st.unsent ? ' <small>(아직 이 기기에만 저장됨)</small>' : '') + '</div><button class="hb gray" data-self-off="' + esc(x.no) + '">체크 취소</button>';
     else if (self && s2 !== 'pass' && !busy) h += (s2 === 'fail' ? '<div class="hs">불통과</div><div class="why">' + esc(st.why || '') + '</div>' : '') + '<button class="hb" data-self-on="' + esc(x.no) + '"' + (ready || stErr || lesErr ? '' : ' disabled') + '>✓ 다 했어요</button><button class="selfpic" ' + upAttr + '>📷 사진도 올리기 (안 해도 돼)' + (s2 === 'wait' ? ' · 보냄' : '') + '</button>';
-    else if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (grOpen[x.no] ? ' open' : '') + ' data-gr="' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '');
+    else if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (grOpen[x.no] ? ' open' : '') + ' data-gr="' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '') + (x.lk && /^kor-meokbang\.html/.test(x.lk.url) ? '<a class="hb gray" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">📋 채점 결과 보기 ›</a>' : '');
     else if (busy) h += '<div class="hs">보내는 중… ' + sending.i + '/' + sending.n + '장</div>';
     else if (x.lk && /^(verbs|kor-meokbang)\.html/.test(x.lk.url) && s2 !== 'todo') h += '<div class="hs">' + (s2 === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (s2 === 'fail' ? '<div class="why">' + esc(st.why || '') + '</div>' : '') + '<a class="hb' + (s2 === 'wait' ? ' gray' : '') + '" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + (/^kor/.test(x.lk.url) ? (s2 === 'wait' ? '낸 페이지 열기 ›' : '✏️ 다시 풀러 가기 ›') : (s2 === 'wait' ? '동사 페이지 열기 ›' : '✏️ 다시 시험 보러 가기 ›')) + '</a>';
     else if (s2 === 'wait') h += '<div class="hs">확인 중 · 사진 ' + ((st.sent && st.sent.n) || '') + '장 보냄</div><button class="hb gray" ' + upAttr + '>📷 사진 다시 올리기</button>';
@@ -1663,8 +1663,8 @@
     h += '<div class="what">' + esc(t.what) + '</div><div class="st">' + esc(t.status) + '</div>';
     // 제출 번호(no)가 있으면 채점 결과를 보여 준다. 통과·불통과는 시트 사진확인 줄, 다시 내면 채점 기다림
     var ts = t.no ? genItem(t.no).s : 'todo', tu = t.links && t.links.length ? t.links[0].url : t.url;
-    if (ts !== 'todo') h += '<div class="hwi ' + ts + '"><div class="hs">' + (ts === 'pass' ? '통과 ✓' : ts === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (ts === 'fail' ? '<div class="why">' + esc(genItem(t.no).why || '') + '</div><a class="hb" style="text-align:center;text-decoration:none" href="' + esc(tu) + '" data-go="1">✏️ 다시 풀러 가기 ›</a>' : '') + '</div>';
-    if (ts === 'fail') { /* 위의 다시 풀러 가기 단추가 대신한다 */ }
+    if (ts !== 'todo') h += '<div class="hwi ' + ts + '"><div class="hs">' + (ts === 'pass' ? '통과 ✓' : ts === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (ts === 'fail' ? '<div class="why">' + esc(genItem(t.no).why || '') + '</div><a class="hb" style="text-align:center;text-decoration:none" href="' + esc(tu) + '" data-go="1">✏️ 다시 풀러 가기 ›</a>' : ts === 'pass' ? '<a class="hb gray" style="text-align:center;text-decoration:none" href="' + esc(tu) + '" data-go="1">📋 채점 결과 보기 ›</a>' : '') + '</div>';
+    if (ts === 'fail' || ts === 'pass') { /* 위의 단추가 대신한다 */ }
     else if (t.links && t.links.length) h += linkListHtml(t.links);
     else h += '<a class="btn-go" href="' + esc(t.url) + '" data-go="1">하러 가기 ›</a>';
     h += (passHtml || '') + '</div>';
