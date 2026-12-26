@@ -1577,14 +1577,14 @@
   // 첫째 주말 (12/21 이후, 미션 설정이 없는 주말): K1_FLOW 과목 카드 + 지금 주말 규칙
   // (영어·수학 + 국어·과학·역사 중 2개 = 4개 끝내면 밤 12시까지 자유시간 + 용돈 5,000원, 과목마다 게임 시간)
   function k1WeekendFlow(date, today) {
-    var flow = K1_FLOW[dParse(date).getDay()] || [], cards = '', got = 0, maxT = 0, dn = 0, ok = {}, tot = flow.length;
+    var flow = K1_FLOW[dParse(date).getDay()] || [], cards = '', got = 0, maxT = 0, dn = 0, ok = {}, tot = flow.length, noHis = {};
     var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     flow.forEach(function (fl) {
       var k = fl[0], sb = K1_SUBJ[k], cid = 'k1:subj:' + date + ':' + k;
       if (k === 'his' && date >= HIS_DAY_FROM) {
         var hW = k1HisDay(date, pst, outShown, '+' + hm(REWARD.his)); cards += hW.html;
         if (hW.on) { maxT += REWARD.his; ok.his = hW.done; if (hW.done) { got += REWARD.his; dn++; } }
-        else if (!hW.html) tot--;
+        else if (!hW.html) { tot--; noHis.his = 1; }
         return;
       }
       if (k === 'his' && k1HisCfg(date)) {
@@ -1618,12 +1618,15 @@
     });
     Object.keys(pst.out).forEach(function (cid) { if (!outShown[cid]) cards += passOutHtml(pst.out[cid]); });
     cards += passInsRestHtml(insBy, usedIns, date, today);
+    // 국어·과학·역사 카드가 그날 하나뿐이면 있는 것만 다 끝내도 된다 (12/26 재일님: "3개만 끝내도 주는걸로 물론 과제가 추가되거나 변경될순있지")
+    var kNames = flow.map(function (fl) { return fl[0]; }).filter(function (k) { return /^(kor|sci|his)$/.test(k) && !noHis[k]; });
+    var kNeed = Math.min(2, kNames.length);
     var kss = (ok.kor ? 1 : 0) + (ok.sci ? 1 : 0) + (ok.his ? 1 : 0);
-    var freeN = (ok.eng ? 1 : 0) + (ok.math ? 1 : 0) + Math.min(2, kss), freeOk = freeN >= 4;
+    var freeN = (ok.eng ? 1 : 0) + (ok.math ? 1 : 0) + Math.min(kNeed, kss), need = 2 + kNeed, freeOk = freeN >= need;
     var h = '<div class="earn"><div class="l">' + (date === today ? '오늘' : DOWL[dParse(date).getDay()] + '에') + ' 번 게임 시간</div><div class="big">' + hm(got) + '</div><div class="bar"><i style="width:' + (maxT ? Math.round(got / maxT * 100) : 0) + '%"></i></div><div class="s">미션 ' + dn + '/' + tot + ' 완료 · 벌 수 있는 시간 ' + hm(maxT) + '</div></div>';
-    h += '<div class="free' + (freeOk ? ' ok' : '') + '"><div class="ft">' + (freeOk ? '🌙 4개 다 끝! 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!' : '🌙 4개 끝내면 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!') + '</div>';
-    h += '<div class="fn">' + freeN + ' / 4</div>';
-    h += '<div class="fchips"><span class="' + (ok.eng ? 'on' : '') + '">' + (ok.eng ? '✓ ' : '') + '영어</span><span class="' + (ok.math ? 'on' : '') + '">' + (ok.math ? '✓ ' : '') + '수학</span><span class="' + (kss >= 2 ? 'on' : '') + '">국어·과학·역사 중 2개 (' + Math.min(2, kss) + '/2)</span></div></div>';
+    h += '<div class="free' + (freeOk ? ' ok' : '') + '"><div class="ft">' + (freeOk ? '🌙 ' + need + '개 다 끝! 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!' : '🌙 ' + need + '개 끝내면 밤 12시까지 자유시간 + 용돈 ' + won(MONEY.k1Weekend) + '!') + '</div>';
+    h += '<div class="fn">' + freeN + ' / ' + need + '</div>';
+    h += '<div class="fchips"><span class="' + (ok.eng ? 'on' : '') + '">' + (ok.eng ? '✓ ' : '') + '영어</span><span class="' + (ok.math ? 'on' : '') + '">' + (ok.math ? '✓ ' : '') + '수학</span><span class="' + (kss >= kNeed ? 'on' : '') + '">' + (kNeed < 2 ? kNames.map(function (k) { return K1_SUBJ[k][2]; }).join('') + ' (' : '국어·과학·역사 중 2개 (') + Math.min(kNeed, kss) + '/' + kNeed + ')</span></div></div>';
     return h + '<div class="grid">' + cards + '</div>';
   }
   // 첫째 주말인데 미션이 아직 없을 때
