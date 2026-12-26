@@ -109,7 +109,8 @@ canvas.pc{position:absolute;left:0;top:0;display:block;touch-action:none}
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="spSync.js?v=2"></script>
+<script src="spSync.js?v=3"></script>
+<script src="live-shot.js?v=1" data-kid="1" data-no="동사공부" data-title="영어 동사 공부"></script>
 <script>
 (function(){
 /* 예문 형식: [덩어리 글자, 이름표, 동사면 1]. {중괄호} 부분은 "패턴 가리기"를 하면 가려짐 */
@@ -491,6 +492,8 @@ var rt=null; window.addEventListener('resize',function(){ clearTimeout(rt); rt=s
 document.addEventListener('touchstart',function(e){ var t=e.target; if(t&&t.closest&&t.closest('canvas.ink,canvas.pc,.tbox,td.pen')) e.preventDefault(); },{passive:false});
 document.addEventListener('touchmove',function(e){ var t=e.target; if(t&&t.closest&&t.closest('canvas.ink,canvas.pc,.tbox,td.pen')) e.preventDefault(); },{passive:false});
 document.addEventListener('sp-sync', function (ev) { try { var ks = (ev && ev.detail && ev.detail.keys) || []; if (ks.indexOf(LS) >= 0) { S = JSON.parse(localStorage.getItem(LS)) || S; render(); } } catch (x) {} });
+/* 실시간 보기: 시험 화면이면 지금 쪽의 답안 그림, 아니면 보이는 화면 */
+if(window.LiveShot) LiveShot.use(function(){ var o=q(), s=setOf(+o.set); if(!s||!(o.test||s.exam)||!app.querySelector('canvas.ink')) return null; var T=S['t'+s.id], ps=['r'].concat(GK,['a','p','b','c']).filter(function(k){ return s.test[k]; }), n=T.page||0; return {no:(HW[s.id]||('동사구조-set'+s.id))+'-r'+((T.round||0)+1)+'-p'+(n+1),title:'영어 동사 '+s.name+' '+(n+1)+'쪽',img:partImage(s,T,ps[n],s.name+' · '+(n+1)+'쪽 · 쓰는 중')}; });
 render();
 })();
 </script>

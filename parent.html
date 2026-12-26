@@ -179,7 +179,7 @@ function load(){
     var math=bundles.filter(function(b){return /^(오답|다시|수학)/.test(b.set)&&b.items.length;});
     var hw=bundles.filter(function(b){return /^숙제/.test(b.set)&&b.items.length;});
     var all=math.concat(hw);
-    var S=null,Serr=null;var ps=all.map(function(b){return get('api=progress&set='+encodeURIComponent(b.set)).then(function(p){b.p=p;},function(e){b.err=e;});});ps.push(get('api=status',API2).then(function(d){S=d.rows||[];},function(e){Serr=e;}));
+    var S=null,Serr=null;var ps=all.map(function(b){return get('api=progress&set='+encodeURIComponent(b.set)).then(function(p){b.p=p;},function(e){b.err=e;});});ps.push(get('api=status',API2).then(function(d){S=(d.rows||[]).filter(function(r){return !/-진행임시$/.test(String(r.no));});},function(e){Serr=e;}));
     return Promise.all(ps).then(function(){
       var total=null,note='';all.forEach(function(b){if(b.p){total=b.p.allTotal;note=b.p.cancelNote||note;}});
       var h='';

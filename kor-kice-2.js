@@ -2517,4 +2517,6 @@
       } catch (x) {}
     })();
   });
+  // 실시간 보기 (live-shot.js)
+  if (window.LiveShot) LiveShot.use(function () { return { no: SUBMIT_NO, title: '국어 지문 2 지역 축제', img: buildCombinedPng() }; });
 })();

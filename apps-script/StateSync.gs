@@ -55,6 +55,8 @@ var SP_SYNC_KEY_RES = [
   /^kor-(ajin|k2)-(gwonri|picto)-v[0-9]+$/,
   /^kor-(ajin|k2)-tab-v1$/,
   /^kor-w1$/,
+  /^kor-meokbang-v[0-9]+$/,
+  /^hw-[A-Za-z0-9_-]{1,60}$/,   // 새 과제 페이지의 저장 키
   /^his-ajin-6-1-s[0-9]+$/,
   /^his-ajin-6-1-v2-test$/,
   /^his-w1-sun$/,
@@ -254,4 +256,29 @@ function spSyncSave_(req) {
   } finally {
     try { lock.releaseLock(); } catch (e) {}
   }
+}
+
+/* ---------- 제출 줄 넣기 — '-진행임시'(쓰는 중 자동 저장)는 같은 번호의 줄을 새 그림으로 바꾼다 ----------
+ * Code.gs 의 submitAnswers 가 잠금 안에서 부른다. 최종 제출 줄은 늘 새 줄로 덧붙인다.
+ * 바뀐 옛 임시 그림만 휴지통으로 보낸다(파일 이름에 '진행임시'가 있을 때만, 30일 동안 되살릴 수 있음). */
+function liveAppend_(log, out) {
+  var fresh = out.filter(function (row) { return !liveReplace_(log, row); });
+  if (fresh.length) log.getRange(log.getLastRow() + 1, 1, fresh.length, 5).setValues(fresh);
+}
+function liveReplace_(log, row) {
+  var no = String(row[2] || '');
+  if (!/-진행임시$/.test(no)) return false;
+  var last = log.getLastRow(), from = Math.max(2, last - 299);
+  if (last < 2) return false;
+  var v = log.getRange(from, 3, last - from + 1, 2).getValues();
+  for (var i = v.length - 1; i >= 0; i--) {
+    if (String(v[i][0]).trim() !== no) continue;
+    log.getRange(from + i, 1, 1, 5).setValues([row]);
+    try {
+      var m = /\/d\/([\w-]+)/.exec(String(v[i][1])), f = m && DriveApp.getFileById(m[1]);
+      if (f && /진행임시/.test(f.getName())) f.setTrashed(true);
+    } catch (err) {}
+    return true;
+  }
+  return false;
 }

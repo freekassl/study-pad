@@ -1,4 +1,4 @@
-/* spSync.js — study-pad 기기 간 상태 동기화 (2026-12-25 준비본, v1 · 2026-12-26 sp-paper-submit-v1 허용)
+/* spSync.js — study-pad 기기 간 상태 동기화 (2026-12-25 준비본, v1 · 2026-12-26 sp-paper-submit-v1 허용 · v3 첫 동기화 때 진도가 뒤로 가지 않게)
  *
  *  · 모든 페이지 맨 앞에서 <script src="spSync.js?v=1"></script> 로 불러온다.
  *  · 허용 목록(ALLOW)에 있는 localStorage 키만 가로채서
@@ -48,6 +48,8 @@
     /^kor-(ajin|k2)-(gwonri|picto)-v[0-9]+$/,
     /^kor-(ajin|k2)-tab-v1$/,
     /^kor-w1$/,
+    /^kor-meokbang-v[0-9]+$/,
+    /^hw-[A-Za-z0-9_-]{1,60}$/,   // 새 과제 페이지의 저장 키는 hw- 로 시작하게 만든다
     /^his-ajin-6-1-s[0-9]+$/,
     /^his-ajin-6-1-v2-test$/,
     /^his-w1-sun$/,
@@ -69,6 +71,8 @@
     /^kor-kice-(polar|festival)-v[0-9]+$/,
     /^kor-(ajin|k2)-(gwonri|picto)-v[0-9]+$/,
     /^kor-w1$/,
+    /^kor-meokbang-v[0-9]+$/,
+    /^hw-[A-Za-z0-9_-]{1,60}$/,
     /^his-ajin-6-1-s[0-9]+$/,
     /^his-ajin-6-1-v2-test$/
   ];
@@ -171,19 +175,22 @@
   }
   // remote(서버=줄인 잉크) 를 기준으로 하되, remote 의 잉크 자리에 local 의 진짜 잉크가 있으면 local 것을 쓴다.
   // (remote 에 그 잉크 배열 자체가 없으면 = 상대가 지운 것 → 지운다)
-  function mergeLocalInk(local, remote) {
+  // keep=true: 이 기기에서 방금(10분 안) 쓴 필기는 remote 에 아직 없어도 지우지 않는다.
+  var keptInk = false;
+  function mergeLocalInk(local, remote, keep) {
     if (Array.isArray(remote)) {
       if (isFlatInk(remote)) return (Array.isArray(local) && local.length && isFlatInk(local)) ? local : remote;
       if (isPtInk(remote)) return (Array.isArray(local) && local.length && isPtInk(local)) ? local : remote;
       if (!Array.isArray(local)) return remote;
       var out = [];
-      for (var i = 0; i < remote.length; i++) out.push(i < local.length ? mergeLocalInk(local[i], remote[i]) : remote[i]);
+      for (var i = 0; i < remote.length; i++) out.push(i < local.length ? mergeLocalInk(local[i], remote[i], keep) : remote[i]);
       return out;
     }
     if (remote && typeof remote === 'object') {
       var lo = (local && typeof local === 'object' && !Array.isArray(local)) ? local : {};
       var o = {};
-      for (var k in remote) if (Object.prototype.hasOwnProperty.call(remote, k)) o[k] = mergeLocalInk(lo[k], remote[k]);
+      for (var k in remote) if (Object.prototype.hasOwnProperty.call(remote, k)) o[k] = mergeLocalInk(lo[k], remote[k], keep);
+      if (keep) for (var j in lo) if (Object.prototype.hasOwnProperty.call(lo, j) && !(j in remote) && (isFlatInk(lo[j]) || isPtInk(lo[j]))) { o[j] = lo[j]; keptInk = true; }
       return o;
     }
     return remote;
@@ -222,11 +229,20 @@
     return Math.min(60000, 5000 * Math.pow(2, failCount - 1));
   }
 
+  // 사람이 손댄 뒤의 저장만 올린다. (페이지를 열기만 해도 저장하는 코드가 다른 기기의 답을 덮지 않게)
+  var usedAt = 0;
+  ['pointerdown', 'pointermove', 'keydown', 'touchstart'].forEach(function (n) {
+    window.addEventListener(n, function (e) { if (n !== 'pointermove' || e.buttons || e.pressure > 0) usedAt = Date.now(); }, { capture: true, passive: true });
+  });
+
+  // meta.keys[키] = { t: 마지막으로 바뀐 시각, d: 기기, s: 서버와 같았던 때의 서버 시각, e: 이 기기에서 고친 시각(ms) }
   function onLocalWrite(key) {
+    if (!usedAt) return;
     dirty[key] = 1;
     if (!meta.keys[key]) meta.keys[key] = {};
     meta.keys[key].t = nowIso();
     meta.keys[key].d = device;
+    meta.keys[key].e = Date.now();
     saveMeta();
     if (bootstrapped) schedulePush(PUSH_DELAY);
   }
@@ -255,7 +271,11 @@
     var finalRaw = remoteRaw;
     if (remoteRaw !== null && isInkKey(key)) {
       var lv = parseJson(localRaw), rv = parseJson(remoteRaw);
-      if (lv !== null && rv && typeof rv === 'object') finalRaw = JSON.stringify(mergeLocalInk(lv, rv));
+      if (lv !== null && rv && typeof rv === 'object') {
+        var m0 = meta.keys[key];
+        keptInk = false;
+        finalRaw = JSON.stringify(mergeLocalInk(lv, rv, !!(m0 && m0.e && Date.now() - m0.e < 600000)));
+      }
     }
     var changed = finalRaw !== localRaw;
     if (changed) {
@@ -264,7 +284,13 @@
         if (finalRaw === null) rawRemove(key); else rawSet(key, finalRaw);
       } finally { suppress--; }
     }
-    if (t) meta.keys[key] = { t: t, d: String(st.d || '') };
+    if (t) meta.keys[key] = { t: t, d: String(st.d || ''), s: t, e: (meta.keys[key] || {}).e };
+    delete dirty[key];
+    if (keptInk) { // 서버에 없던 내 필기를 지켰으면 다시 올려서 서버도 알게 한다
+      keptInk = false;
+      dirty[key] = 1; meta.keys[key].t = nowIso(); meta.keys[key].d = device;
+      if (bootstrapped) schedulePush(PUSH_DELAY);
+    }
     return changed;
   }
 
@@ -283,6 +309,7 @@
       }
       var curMs = Date.parse(cur.t) || 0, rt = Date.parse(st.t) || 0;
       if (rt < curMs) continue;
+      if (isInkKey(key) && Date.now() - usedAt < 15000) continue; // 쓰는 중에는 화면을 바꾸지 않는다
       var localRaw = rawGet(key);
       var remoteRaw = (st.v === null || st.v === undefined) ? null : String(st.v);
       if (rt === curMs && remoteRaw === localRaw) continue;
@@ -303,11 +330,18 @@
       seen[key] = 1;
       var st = states[key];
       var localRaw = rawGet(key);
+      var m = meta.keys[key];
       if (localRaw === null) { if (adoptRemote(key, st)) applied.push(key); continue; }
       var lv = parseJson(localRaw), rv = parseJson(st.v);
-      if (score(lv) > score(rv)) {
+      if (isInkKey(key) && lv && typeof lv === 'object') lv = stripInk(lv); // 필기 숫자가 많다고 진도가 많은 것으로 세지 않게
+      if (JSON.stringify(lv) === JSON.stringify(rv)) { meta.keys[key] = { t: st.t, d: String(st.d || ''), s: st.t, e: m && m.e }; delete dirty[key]; continue; }
+      var mine;
+      if (m && m.s && m.t === m.s) mine = false;       // 맞춰 둔 뒤 이 기기에서는 안 고쳤다
+      else if (m && m.s && m.s === st.t) mine = true;  // 서버는 그대로고 이 기기만 고쳤다
+      else mine = score(lv) > score(rv);               // 처음 맞추거나 둘 다 고쳤다: 내용이 많은 쪽
+      if (mine) {
         dirty[key] = 1;
-        meta.keys[key] = { t: nowIso(), d: device };
+        meta.keys[key] = { t: nowIso(), d: device, s: m && m.s, e: m && m.e };
       } else {
         if (adoptRemote(key, st)) applied.push(key);
       }
@@ -332,7 +366,8 @@
   }
 
   function flush() {
-    if (pushing || !bootstrapped) return;    var keys = Object.keys(dirty);
+    if (pushing || !bootstrapped) return;
+    var keys = Object.keys(dirty);
     if (!keys.length) return;
     var items = [], sentT = {};
     for (var i = 0; i < keys.length; i++) {
@@ -366,7 +401,8 @@
           if (!dirty[k]) return;
           if ((meta.keys[k] && meta.keys[k].t) === sentT[k]) delete dirty[k];
         }
-        (d.saved || []).forEach(clearIfUnchanged);
+        (d.saved || []).forEach(function (k) { if (meta.keys[k]) meta.keys[k].s = sentT[k]; clearIfUnchanged(k); });
+        saveMeta();
         (d.rejected || []).forEach(function (x) { if (x && x.key) clearIfUnchanged(x.key); });
         if (d.states) applyStates(d.states);
         if (Object.keys(dirty).length) schedulePush(1500);
