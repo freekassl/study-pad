@@ -549,6 +549,7 @@
     if (m = /^수학(\d+)-(.+)$/.exec(no)) return { sub: '수학' + m[1], name: m[2] };
     if (m = /^국어아[가-힣]{1,2}1220-p(\d+)$/.exec(no)) return { sub: '국어', name: (+m[1] === 1 ? '지문 1 · 기본권 충돌' : '지문 2 · 픽토그램') };
     if (/^국어아똥이1226-p[12]$/.test(no)) return { sub: '국어', name: '먹방 글 읽고 답하기' };
+    if (/^국어아똥이1227-p1$/.test(no)) return { sub: '국어', name: '지구 온난화와 탄소 중립' };
     if (/^국어아[가-힣]{1,2}/.test(no)) return { sub: '국어', name: no.replace(/^국어아[가-힣]{1,2}\d*-?/, '') || no };
     if (/^사회아[가-힣]{1,2}(?=\d)/.test(no)) return { sub: '사회', name: '6-1 · 민주화 (1차시)' };
     if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-([a-z]+)-\d+$/.exec(no)) return { sub: '숙제', name: (+m[1]) + '/' + (+m[2]) + ' ' + (SJ[m[3]] || m[3]) };
@@ -967,7 +968,9 @@
   // 12/26 재일님: "국어과제는 오늘 먹방 만든그거니까 용돈이랑 폰사용 그것도 먹방과제 쪽에 붙혀줘" → 그날 국어 숙제 = 먹방 페이지(초고필 없음)
   // 통과: 문제 탭에 [수업 이름, no, 사진확인, "O YYYY-MM-DD HH:MM", 점수] 줄이 생기면 통과로 바뀐다.
   var K2_PAGE_HW = {
-    '2026-12-26': { kor: [{ no: '국어아똥이1226-p2', label: '먹방 글 읽고 답하기 (8문제 · 80점 통과)', lk: { url: 'kor-meokbang.html?v=2', text: '✏️ 풀러 가기 ›' } }] }
+    '2026-12-26': { kor: [{ no: '국어아똥이1226-p2', label: '먹방 글 읽고 답하기 (8문제 · 80점 통과)', lk: { url: 'kor-meokbang.html?v=2', text: '✏️ 풀러 가기 ›' } }] },
+    // 12/26 재일님이 먹방처럼 다른 지문으로 하나 더 부탁하심 (일요일은 기본 국어가 없어 이날만 카드가 하나 더 생긴다)
+    '2026-12-27': { kor: [{ no: '국어아똥이1227-p1', label: '지구 온난화와 탄소 중립 (8문제 · 80점 통과)', lk: { url: 'kor-tanso.html?v=1', text: '✏️ 풀러 가기 ›' } }] }
   };
   var K2_TRIAL = {
     '2026-12-22': [{
@@ -1525,9 +1528,9 @@
     var self = isSelfItem(x);
     if (s2 === 'pass' && st.self) h += '<div class="hs">다 했어요 ✓' + (st.unsent ? ' <small>(아직 이 기기에만 저장됨)</small>' : '') + '</div><button class="hb gray" data-self-off="' + esc(x.no) + '">체크 취소</button>';
     else if (self && s2 !== 'pass' && !busy) h += (s2 === 'fail' ? '<div class="hs">불통과</div><div class="why">' + esc(st.why || '') + '</div>' : '') + '<button class="hb" data-self-on="' + esc(x.no) + '"' + (ready || stErr || lesErr ? '' : ' disabled') + '>✓ 다 했어요</button><button class="selfpic" ' + upAttr + '>📷 사진도 올리기 (안 해도 돼)' + (s2 === 'wait' ? ' · 보냄' : '') + '</button>';
-    else if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (grOpen[x.no] ? ' open' : '') + ' data-gr="' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '') + (x.lk && /^kor-meokbang\.html/.test(x.lk.url) ? '<a class="hb gray" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">📋 채점 결과 보기 ›</a>' : '');
+    else if (s2 === 'pass') h += '<div class="hs">통과 ✓</div>' + (st.note ? '<details class="gr"' + (grOpen[x.no] ? ' open' : '') + ' data-gr="' + esc(x.no) + '"><summary class="hb gray">📋 채점 결과 보기</summary><div class="why gtxt">' + esc(st.note) + '</div></details>' : '') + (x.lk && /^kor-(meokbang|tanso)\.html/.test(x.lk.url) ? '<a class="hb gray" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">📋 채점 결과 보기 ›</a>' : '');
     else if (busy) h += '<div class="hs">보내는 중… ' + sending.i + '/' + sending.n + '장</div>';
-    else if (x.lk && /^(verbs|kor-meokbang)\.html/.test(x.lk.url) && s2 !== 'todo') h += '<div class="hs">' + (s2 === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (s2 === 'fail' ? '<div class="why">' + esc(st.why || '') + '</div>' : '') + '<a class="hb' + (s2 === 'wait' ? ' gray' : '') + '" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + (/^kor/.test(x.lk.url) ? (s2 === 'wait' ? '낸 페이지 열기 ›' : '✏️ 다시 풀러 가기 ›') : (s2 === 'wait' ? '동사 페이지 열기 ›' : '✏️ 다시 시험 보러 가기 ›')) + '</a>';
+    else if (x.lk && /^(verbs|kor-meokbang|kor-tanso)\.html/.test(x.lk.url) && s2 !== 'todo') h += '<div class="hs">' + (s2 === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (s2 === 'fail' ? '<div class="why">' + esc(st.why || '') + '</div>' : '') + '<a class="hb' + (s2 === 'wait' ? ' gray' : '') + '" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + (/^kor/.test(x.lk.url) ? (s2 === 'wait' ? '낸 페이지 열기 ›' : '✏️ 다시 풀러 가기 ›') : (s2 === 'wait' ? '동사 페이지 열기 ›' : '✏️ 다시 시험 보러 가기 ›')) + '</a>';
     else if (s2 === 'wait') h += '<div class="hs">확인 중 · 사진 ' + ((st.sent && st.sent.n) || '') + '장 보냄</div><button class="hb gray" ' + upAttr + '>📷 사진 다시 올리기</button>';
     else if (s2 === 'fail') h += '<div class="hs">불통과</div><div class="why">' + esc(st.why || '') + '</div><button class="hb" ' + upAttr + '>📷 다시 올리기</button>';
     else if (x.lk && s2 !== 'pass') h += '<a class="hb" style="text-align:center;text-decoration:none" href="' + esc(x.lk.url) + '" data-go="1">' + esc(x.lk.text) + '</a>';
@@ -1715,6 +1718,7 @@
     var p = (PLAN[2] || {})[date];
     var keys = (K2_WEEK[dow] || []).slice();
     if (p) Object.keys(p).forEach(function (k) { if (K2_SUBJ[k] && p[k] && p[k].length && keys.indexOf(k) < 0) keys.push(k); });
+    Object.keys(K2_PAGE_HW[date] || {}).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
     var trials = K2_TRIAL[date] || [];
     var pst = passState(2, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     if (!keys.length && !trials.length && !pst.ins.length) return '<div class="earn"><div class="l">' + dayLabel(date, today) + ' 번 용돈</div><div class="big">🎈</div><div class="s">이날은 쉬는 날이야</div></div>';
