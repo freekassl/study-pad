@@ -1238,12 +1238,14 @@
   function hisSnapOf(hc, orig) {
     return { kind: 'k1his', orig: orig, subj: 'his', set: hc.set, url: hc.url, key: hc.key, what: hc.what };
   }
+  // 완료한 역사 카드는 고칠 수 없는 '채점 결과 보기' 화면을 연다 (다른 기기에서도 시트에 낸 그림으로 보임)
+  function hisGoUrl(u, done) { return done ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'view=result' : u; }
   function hisSnapDone(s) { return hisStatus(s).done; }
   function hisSnapBodyHtml(s) {
     var st = hisStatus(s), done = st.done;
     return '<div class="what">' + esc(s.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>'
       + '<div class="st">' + esc(st.text) + '</div>'
-      + '<a class="btn-go" href="' + esc(s.url) + '" data-go="1">' + (done ? '다시 보기 ›' : '하러 가기 ›') + '</a>';
+      + '<a class="btn-go" href="' + esc(hisGoUrl(s.url, done)) + '" data-go="1">' + (done ? '📋 채점 결과 보기 ›' : '하러 가기 ›') + '</a>';
   }
   // 역사 교재 카드 하나(교재 링크·설명·상태). 패스가 들어오면 뱃지로만 합치고, 패스 버튼은 한 줄만 둔다.
   function hisCardHtml(hc, opt) {
@@ -1253,7 +1255,7 @@
     if (opt.badge) h += opt.badge;
     h += '<div class="what">' + esc(hc.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div>';
     h += '<div class="st">' + esc(st.text) + '</div>';
-    h += '<a class="btn-go" href="' + esc(hc.url) + '" data-go="1">' + (done ? '다시 보기 ›' : '하러 가기 ›') + '</a>';
+    h += '<a class="btn-go" href="' + esc(hisGoUrl(hc.url, done)) + '" data-go="1">' + (done ? '📋 채점 결과 보기 ›' : '하러 가기 ›') + '</a>';
     if (opt.passHtml) h += opt.passHtml;
     return h + '</div>';
   }
@@ -1330,7 +1332,7 @@
         if (hcz0) {
           var st0 = hisStatus(hcz0);
           h += '<div class="what"><b>역사</b> · ' + esc(mdS(s.orig)) + ' 과제</div><div class="what">' + esc(hcz0.what) + '<br>빈칸·고르기 처음 푼 것 85% 이상 + 결과 보내기 = 완료 (생각 쓰기는 밤에 채점)</div><div class="st">' + esc(st0.text) + '</div>';
-          h += '<a class="btn-go" href="' + esc(hcz0.url) + '" data-go="1">' + (st0.done ? '다시 보기 ›' : '하러 가기 ›') + '</a>';
+          h += '<a class="btn-go" href="' + esc(hisGoUrl(hcz0.url, st0.done)) + '" data-go="1">' + (st0.done ? '📋 채점 결과 보기 ›' : '하러 가기 ›') + '</a>';
           if (!st0.done) { registerPass(pin.cardId, date, 'his', '역사', hisSnapOf(hcz0, s.orig || date)); h += passRowHtml(pin.cardId, 'his', date); }
           return h + '</div>';
         }
@@ -1902,7 +1904,7 @@
         kItems.forEach(function (it) { h += korItemHtml(kc, it); });
         h += '</details>';
       }
-      h += '<a class="btn-go" href="kor.html?set=' + encodeURIComponent(kc.set) + '" data-go="1">' + (korDone ? '다시 보기 ›' : (latest && latest.res === 'X' ? '재시험 하러 가기 ›' : '하러 가기 ›')) + '</a>';
+      h += '<a class="btn-go" href="kor.html?set=' + encodeURIComponent(kc.set) + '" data-go="1">' + (korDone ? '📋 채점 결과 보기 ›' : (latest && latest.res === 'X' ? '재시험 하러 가기 ›' : '하러 가기 ›')) + '</a>';
       h += '</div>';
     } else {
       h += '<div class="m wait"><div class="top"><span class="ic">📖</span><span class="name">국어 독해</span><span class="chip">+' + hm(30) + '</span></div>';

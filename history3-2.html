@@ -41,6 +41,7 @@
   .opt { text-align: left; padding: 9px 12px; font-size: 16px; line-height: 1.45; border: 2px solid #d9dfea; border-radius: 10px; background: #fff; color: #1d2430; }
   .opt.sel { border-color: #3b6fd8; background: #eaf0fc; font-weight: 700; }
   .opt.right { border-color: #2e9e5b; background: #e9f7ef; font-weight: 700; }
+  .opt.wrong { border-color: #d46a6a; background: #fdecec; font-weight: 700; }
   .opt:disabled { opacity: 1; cursor: default; }
   input.ans { width: 100%; font: inherit; font-size: 17px; padding: 9px 12px; border: 2px solid #d9dfea; border-radius: 10px; background: #fff; color: #1d2430; }
   input.ans:disabled { opacity: 1; -webkit-text-fill-color: #1d2430; border-color: #2e9e5b; background: #e9f7ef; }
@@ -97,7 +98,7 @@
 </div>
 </div>
 <button class="booktoggle" id="bookToggle" type="button">교과서 접기</button>
-<script src="page-check.js?v=2"></script><script src="study-drafts.js?v=2"></script><script src="spSync.js?v=7"></script><script src="retry-fb.js?v=1"></script>
+<script src="page-check.js?v=2"></script><script src="study-drafts.js?v=2"></script><script src="spSync.js?v=7"></script><script src="retry-fb.js?v=2"></script><script src="submit-pics.js?v=1"></script>
 <script>
 // ?d=YYYYMMDD: 대시보드가 붙이는 날짜. 없으면 처음 넣은 날(12/27) 기록을 쓴다 (패들렛 링크와 대시보드 카드가 같은 답을 이어 쓰게).
 var HIS_D = (/[?&]d=(20\d{6})(?:&|$)/.exec(location.search) || [])[1] || '20261227';
@@ -183,8 +184,8 @@ var PARTS = [
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function norm(s) { return String(s).replace(/[\s.·ㆍ‧・\-()（）'"]/g, '').toLowerCase(); }
 
-  // S: a = 지금 답(고르기 번호 또는 글자), w = 쓴 칸 표시, first = 처음 제출한 채점, ok = 맞아서 잠근 것, bad = 마지막 제출에서 틀린 답
-  function fresh() { return { a: {}, w: {}, first: null, ok: {}, bad: {}, sentAt: '' }; }
+  // S: a = 지금 답(고르기 번호 또는 글자), w = 쓴 칸 표시, first = 처음 제출한 채점, ok = 맞아서 잠근 것, bad = 마지막 제출에서 틀린 답, fa = 처음 제출한 답
+  function fresh() { return { a: {}, w: {}, first: null, fa: {}, ok: {}, bad: {}, sentAt: '' }; }
   function clean(s) { var f = fresh(); if (s && typeof s === 'object') Object.keys(f).forEach(function (k) { if (s[k] !== undefined && s[k] !== null) f[k] = s[k]; }); return f; }
   var S = clean(read(STORE)), INK = read(INKS) || {}, observer = null, full = false;
   function save() {
@@ -198,7 +199,11 @@ var PARTS = [
   function pct(x) { return Math.round(x / QUIZ.length * 100); }
   function firstPass() { return !!S.first && pct(firstN()) >= 85; }
 
-  var RF = RetryFb.start({ no: KEY, sentIso: function () { return S.sentAt; }, busy: function () { return PenPad.active() || typing(); }, change: function () { if (RF.state() === 'pass') dash(true); render(); } });
+  // 채점 결과 보기: 고칠 수 없는 화면. 최종 통과하면 늘, 1차 통과 뒤에는 카드의 '채점 결과 보기'(&view=result)로 열었을 때
+  var ASK = /[?&]view=result(?:&|$)/.test(location.search), PASSROW = false, SUBS = [];
+  function view() { return RF.state() === 'pass' || (ASK && (firstPass() || PASSROW)); }
+
+  var RF = RetryFb.start({ no: KEY, boxes: WRITE.length, sentIso: function () { return S.sentAt; }, busy: function () { return PenPad.active() || typing(); }, change: function () { if (RF.state() === 'pass') dash(true); render(); } });
   function typing() { var a = document.activeElement; return !!(a && a.className === 'ans'); }
   function dash(pass) {
     var d = read(DASH) || {}, was = JSON.stringify(d);
@@ -224,6 +229,7 @@ var PARTS = [
     var q = el('div', 'q'), k = it.t === 'w' ? ['write', '생각 쓰기'] : it.t === 'c' ? ['choice', '고르기'] : ['', '빈칸'];
     q.appendChild(el('span', 'tag ' + k[0], k[1])); q.appendChild(document.createTextNode(it.id + '. ' + it.q)); box.appendChild(q);
     if (it.t === 'w') { drawWrite(it, box); return; }
+    if (view()) { viewQuiz(it, box); return; }
     var lock = !!S.ok[it.id], wrong = !lock && S.bad[it.id] !== undefined;
     if (it.t === 'c') {
       var os = el('div', 'opts');
@@ -244,10 +250,26 @@ var PARTS = [
     if (lock) { box.classList.add('good'); box.appendChild(el('div', 'fb', '✅ ' + (S.first && S.first[it.id] ? '맞았어. ' : '고쳐서 맞혔어! ') + it.exp)); }
     else if (wrong) { box.classList.add('bad'); box.appendChild(el('div', 'fb no', '❌ 제출한 답: ' + S.bad[it.id] + '\n💡 ' + it.hint)); }
   }
+  function viewQuiz(it, box) {
+    var fa = S.first ? (S.fa[it.id] || S.bad[it.id] || given(it)) : '', good = !!(S.first && S.first[it.id]), ans = it.t === 'c' ? NUM[it.a] + ' ' + it.o[it.a] : it.a[0];
+    if (it.t === 'c') {
+      var os = el('div', 'opts');
+      it.o.forEach(function (o, i) { var t = NUM[i] + ' ' + o, b = el('button', 'opt' + (i === it.a ? ' right' : fa === t ? ' wrong' : ''), t); b.type = 'button'; b.disabled = true; os.appendChild(b); });
+      box.appendChild(os);
+    }
+    if (!S.first) { box.appendChild(el('div', 'fb', '정답: ' + ans + '\n' + it.exp)); return; }
+    box.classList.add(good ? 'good' : 'bad');
+    box.appendChild(el('div', 'fb' + (good ? '' : ' no'), good ? '✅ 내 답: ' + fa + '\n' + it.exp
+      : '❌ 처음 낸 답: ' + fa + (S.ok[it.id] ? '\n🔁 고쳐서 맞혔어: ' + given(it) : '') + '\n정답: ' + ans + '\n' + it.exp));
+  }
   function drawWrite(it, box) {
     var f = RF.padHtml(it.id, WMAX), noInk = S.w[it.id] && !INK[it.id];
     if (f) { var fd = el('div'); fd.innerHTML = f; box.appendChild(fd); }
-    if (openW(it)) {
+    if (view()) {
+      if (INK[it.id]) { var vi = el('img', 'ink'); vi.alt = it.id + '번에 쓴 답'; vi.src = INK[it.id]; box.appendChild(vi); }
+      else { var vh = RF.inkHtml(WRITE.indexOf(it), true), vd = el('div', vh ? '' : 'hint', vh ? undefined : '쓴 글씨는 맨 아래 낸 답 사진에서 볼 수 있어.'); if (vh) vd.innerHTML = vh; box.appendChild(vd); }
+      if (!f) box.appendChild(el('div', 'hint', RF.state() === 'none' || RF.state() === 'wait' ? '생각 쓰기는 채점을 기다리고 있어.' : '이 칸은 점수를 따로 적지 않았어.'));
+    } else if (openW(it)) {
       if (noInk) box.appendChild(el('div', 'hint', '다른 기기에서 쓴 글씨는 여기에 안 보여. 쓰던 기기에서 이어서 쓰면 돼.'));
       var pad = PenPad.create(box, { h: PAD_H, ink: INK[it.id] || null, onChange: function () {
         if (pad.isEmpty()) { delete INK[it.id]; delete S.w[it.id]; } else { INK[it.id] = pad.toDataURL(); if (!S.sentAt) S.w[it.id] = 1; }
@@ -270,7 +292,8 @@ var PARTS = [
       p.items.forEach(function (it) { var bx = BOX[it.id] = el('div', 'item'); drawItem(it, bx); qs.appendChild(bx); });
       card.appendChild(qs); root.appendChild(card);
     });
-    top(); window.scrollTo(0, y);
+    if (view() && SUBS.length) { var pc = el('div', 'card'); pc.appendChild(SubmitPics.fold('📷 낸 답 사진 전체 보기 (' + SUBS.length + '장)', SUBS)); root.appendChild(pc); }
+    top(); if (view()) RF.paint(); window.scrollTo(0, y);
   }
   function todo() { return QUIZ.filter(function (q) { return !S.ok[q.id]; }).concat(WRITE.filter(openW)); }
   function top() {
@@ -286,6 +309,15 @@ var PARTS = [
       sm += st === 'pass' ? ' 생각 쓰기도 통과했어.' : st === 'retry' ? ' 점수가 깎인 생각 쓰기를 고쳐서 다시 제출해 줘.' : ' 생각 쓰기는 채점을 기다리고 있어.';
       r.appendChild(el('small', '', sm.trim()));
     }
+    if (view()) {
+      $('fbTop').innerHTML = ''; var v = el('div', 'vtop'), wr = f && f.score != null ? ' · 생각 쓰기 ' + (+f.score) + ' / 60점' : '';
+      v.appendChild(el('b', '', '📋 채점 결과 · ' + (st === 'pass' ? '🎉 2차시 통과!' : '🎉 1차 통과!')));
+      v.appendChild(document.createTextNode((S.first ? '빈칸·고르기 처음 제출한 답 ' + firstN() + ' / ' + QUIZ.length + ' (' + pct(firstN()) + '%, 85%부터 통과)' : '고른 답은 맨 아래 낸 답 사진에서 볼 수 있어') + wr));
+      if (f && f.todo) v.appendChild(el('div', '', '보충할 것: ' + f.todo));
+      if (st !== 'pass' && S.first && todo().length) { var go = el('a', '', st === 'retry' ? '점수가 깎인 생각 쓰기 고치러 가기 ›' : '문제 화면으로 가기 ›'); go.href = location.pathname + '?d=' + HIS_D; v.appendChild(go); }
+      $('fbTop').appendChild(v); $('endCard').style.display = 'none'; $('stat').textContent = '채점 결과 보기'; $('barFill').style.width = '100%'; return;
+    }
+    $('endCard').style.display = '';
     b.textContent = S.sentAt ? '고친 답 다시 제출하기' : '제출하기'; b.style.display = S.sentAt && !todo().length ? 'none' : '';
     var h = '';
     if (st === 'retry') h = '<div class="fbtop"><b>🔁 생각 쓰기 다시 쓰기' + (f && f.score != null ? ' · 지난번 ' + (+f.score) + ' / 60점 (54점부터 통과)' : '') + '</b><div id="fbTodo"></div></div>';
@@ -309,12 +341,13 @@ var PARTS = [
     ITEMS.forEach(function (it) {
       if (it.t !== 'w') { add(it.id + '. ' + given(it) + (exam ? (S.ok[it.id] ? '  [O' + (S.first[it.id] ? '' : ', 고쳐서') + ']' : '  [X]') : ''), '22px sans-serif', exam && !S.ok[it.id] ? '#c62828' : '#333', 31); return; }
       add(it.id + '. [생각 쓰기] ' + it.q, 'bold 22px sans-serif', '#6d3fc0', 31);
-      if (imgs[it.id]) { var h = Math.round((W - P * 2) * PAD_H / 1000); B.push({ im: imgs[it.id], h: h }); H += h + 12; } else add(S.w[it.id] ? '(글씨가 다른 기기에 있음)' : '(안 씀)', '22px sans-serif', '#c62828', 31);
+      if (!imgs[it.id]) add(S.w[it.id] ? '(글씨가 다른 기기에 있음)' : '(안 씀)', '22px sans-serif', '#c62828', 31);
+      var h = imgs[it.id] ? Math.round(918 * PAD_H / 1000) : 90; B.push({ im: imgs[it.id] || null, box: 1, h: h }); H += h + 12;
     });
     var c = document.createElement('canvas'); c.width = W; c.height = H + P; ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, c.height); ctx.textBaseline = 'top';
     var y = P;
     B.forEach(function (b) {
-      if (b.im) { ctx.drawImage(b.im, P, y, W - P * 2, b.h); ctx.strokeStyle = '#c9d1de'; ctx.lineWidth = 2; ctx.strokeRect(P, y, W - P * 2, b.h); y += b.h + 12; return; }
+      if (b.box) { if (b.im) ctx.drawImage(b.im, 41, y, 918, b.h); ctx.strokeStyle = '#cfd6e3'; ctx.lineWidth = 4; ctx.strokeRect(41, y, 918, b.h); y += b.h + 12; return; } // 쓰기 칸은 늘 6개, 이 테두리 색과 자리로 retry-fb.js 가 잘라 낸다
       ctx.font = b.font; ctx.fillStyle = b.col; b.ls.forEach(function (t) { ctx.fillText(t, P, y); y += b.lh; }); y += 6;
     });
     return c;
@@ -327,7 +360,7 @@ var PARTS = [
     var before = JSON.stringify(S), again = !!S.sentAt, msg = $('sendMsg');
     busy = true; $('sendBtn').disabled = true; msg.textContent = '보내는 중…';
     var ok = {}, bad = {}; QUIZ.forEach(function (q) { if (S.ok[q.id] || right(q)) ok[q.id] = 1; else bad[q.id] = given(q); });
-    S.ok = ok; S.bad = bad; if (!S.first) S.first = JSON.parse(JSON.stringify(ok));
+    S.ok = ok; S.bad = bad; if (!S.first) { S.first = JSON.parse(JSON.stringify(ok)); QUIZ.forEach(function (q) { S.fa[q.id] = given(q); }); }
     loadInks().then(function (im) {
       if (location.hostname !== 'freekassl.github.io' || (/test/.test(location.pathname))) throw new Error('시험용 주소');
       var note = '역사 2차시 · 빈칸·고르기 처음 ' + firstN() + '/' + QUIZ.length + ' (' + pct(firstN()) + '%) ' + (firstPass() ? '1차 통과' : '1차 불통과') + ' · 지금 맞은 것 ' + Object.keys(ok).length + ' · 생각 쓰기 ' + WRITE.filter(has).length + '/' + WRITE.length + ' 채점 대기' + (again ? ' · 다시 제출' : '');
@@ -361,6 +394,10 @@ var PARTS = [
     progress: function () { return { done: ITEMS.filter(has).length, total: ITEMS.length, submitted: !!S.sentAt }; }
   });
   render(); RF.load();
+  if (ASK || S.sentAt) SubmitPics.rows(function (no) { return no === KEY || no === KEY + '-복원' || no === KEY + '-결과-통과'; }).then(function (l) {
+    PASSROW = l.some(function (r) { return / *-결과-통과$/.test(r.no); }); SUBS = l.filter(function (r) { return !/-결과-통과$/.test(r.no); });
+    (function go() { if (busy || PenPad.active() || typing()) { setTimeout(go, 1200); return; } if (view()) render(); })();
+  }).catch(function () {});
 })();
 
 // ---- 교과서 나란히 보기 (1차시와 같음. 미리 받기는 upload-1fdc56d30375d2af.js 가 한다) ----

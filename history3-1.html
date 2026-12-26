@@ -795,6 +795,62 @@ document.addEventListener('sp-sync', function (ev) { try { var ks = (ev && ev.de
 </script>
 </div>
 <script src="upload-1fdc56d30375d2af.js?v=3"></script><script src="study-drafts.js?v=2"></script><script src="history-draft.js?v=2"></script><button class="booktoggle" id="bookToggle" type="button">교과서 접기</button>
+<script src="retry-fb.js?v=2"></script><script src="submit-pics.js?v=1"></script><script>
+// 채점 결과 보기 (&view=result, 카드의 '채점 결과 보기'로 연 화면): 고칠 수 없고, 다른 기기에서는 시트에 낸 그림으로 보인다.
+(function () {
+  if (!/[?&]view=result(?:&|$)/.test(location.search)) return;
+  var ROWS = null, ERR = false, PASSROW = false, CUTOFF = 85, before = renderItem, beforeTop = updateTop, beforeAll = renderAll;
+  var RF = RetryFb.start({ no: LESSON.key, sentIso: function () { return state.sentAt; }, busy: function () { return false; }, change: function () { renderAll(); } });
+  function mine() { return !!state.graded; }
+  function on() { return mine() ? firstPass() || !!dashGet().pass : PASSROW; }
+  function rowOf(no) { return (ROWS || []).filter(function (r) { return r.no === no; })[0]; }
+  function write(it, box) {
+    var a = state.answers[it.no], f = RF.padHtml(it.label, 10), d, r = rowOf(it.no);
+    box.innerHTML = ''; box.appendChild(el('span', 'tag write', '생각 쓰기')); box.appendChild(el('div', 'q', it.label + '. ' + it.q));
+    if (f) { d = el('div'); d.innerHTML = f; box.appendChild(d); }
+    if (a && a.ink) { d = el('div', 'sppic'); var im = el('img'); im.alt = it.label + '번에 쓴 답'; im.src = a.ink; d.appendChild(im); box.appendChild(d); }
+    else if (a && a.text && a.text !== '(손글씨)') box.appendChild(el('div', 'fb', '내 답: ' + a.text));
+    else if (r) { d = el('div'); box.appendChild(d); SubmitPics.put(d, r.img); }
+    else box.appendChild(el('div', 'hint', '쓴 답을 찾지 못했어.'));
+    if (!f) box.appendChild(el('div', 'hint', '생각 쓰기 점수는 아직 여기에 적히지 않았어.'));
+    var ex = el('div', 'fb note'); ex.appendChild(el('b', '', '예시 답')); ex.appendChild(document.createTextNode('\n' + it.example)); box.appendChild(ex);
+  }
+  function sheetQuiz(it, box) { // 이 기기에 답이 없을 때: 낸 그림(문제·답·채점·정답이 적혀 있음) + 해설
+    var r = rowOf(it.no), d = el('div'); box.innerHTML = '';
+    box.appendChild(el('span', 'tag' + (it.type === 'choice' ? ' choice' : ''), it.type === 'choice' ? '고르기' : '빈칸'));
+    if (!r) box.appendChild(el('div', 'q', it.label + '. ' + it.q));
+    box.appendChild(d); if (r) SubmitPics.put(d, r.img); else { d.className = 'hint'; d.textContent = '낸 답을 찾지 못했어.'; }
+    box.appendChild(el('div', 'fb right', '정답: ' + answerText(it) + '\n' + it.exp));
+  }
+  renderItem = function (it, box) {
+    if (!on()) return before(it, box);
+    if (it.type === 'write') return write(it, box);
+    if (!mine()) return sheetQuiz(it, box);
+    var a = state.answers[it.no], was = a && a.retry; if (was) a.retry = false; // 다시 풀던 문제도 마지막에 낸 답으로 보여 준다
+    before(it, box); if (was) a.retry = true;
+    if (a && a.ok && !a.first) { var f = box.querySelector('.fb b'); if (f) f.textContent = '❌ 처음에는 틀렸고, 🔁 다시 풀어서 맞혔어.'; }
+  };
+  updateTop = function () {
+    beforeTop();
+    var v = on(), box = $('viewTop'), end = $('resultCard'), f = RF.fb(), sc = scoreFirst();
+    end.classList.toggle('hidden', v); end.nextElementSibling.classList.toggle('hidden', v);
+    if (!box) { box = el('div'); box.id = 'viewTop'; $('parts').parentNode.insertBefore(box, $('parts')); }
+    box.className = 'vtop'; box.textContent = '';
+    if (!v) { box.className = 'hint'; box.textContent = mine() ? '' : ERR ? '채점 결과를 불러오지 못했어. 새로고침해 줘.' : !ROWS ? '낸 답을 찾는 중이야…' : ''; return; }
+    $('stat').textContent = '채점 결과 보기'; $('barFill').style.width = '100%';
+    box.appendChild(el('b', '', '📋 채점 결과 · 🎉 1차 통과!'));
+    box.appendChild(document.createTextNode((mine() ? '빈칸·고르기 처음 푼 것 ' + sc.n + ' / ' + sc.m + ' (' + pctOf(sc) + '%, ' + CUTOFF + '%부터 통과)' : '다른 기기에서 푼 답이라 낸 그림으로 보여 줄게.') + (f && f.score != null ? ' · 생각 쓰기 ' + (+f.score) + ' / 60점' : '')));
+    if (f && f.todo) box.appendChild(el('div', '', '보충할 것: ' + f.todo));
+    if (mine() && quizItems().some(function (q) { var a = state.answers[q.no]; return !a || !a.ok || a.retry; })) { var go = el('a', '', '문제 화면으로 가기 ›'); go.href = location.pathname + (HIS_D ? '?d=' + HIS_D : ''); box.appendChild(go); }
+  };
+  renderAll();
+  var nos = {}; ITEMS.forEach(function (i) { nos[i.no] = 1; });
+  SubmitPics.rows(function (no) { return nos[no] || no === LESSON.key + '-결과-통과'; }).then(function (l) {
+    ROWS = l; PASSROW = l.some(function (r) { return r.no === LESSON.key + '-결과-통과'; });
+  }, function () { ERR = true; }).then(function () { if (ERR || !mine() || on()) renderAll(); });
+  RF.load();
+})();
+</script>
 <script>
 function bookUrl(n) { return BOOK + '&page=' + n; }
 function showBook(n, label) {

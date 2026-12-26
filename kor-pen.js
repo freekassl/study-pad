@@ -226,9 +226,12 @@ var KCSS2 = [
     if (!lockd) h += '<div class="keys">⌨️ 키보드 1~5로 골라도 돼 · ↑↓ 로 문제 이동</div>';
     ql.forEach(function (q, i) {
       var p = c.pick[q.key] || '', mark = res && res.mark ? res.mark[q.key] : '';
+      // 통과한 뒤에는 틀린 문제의 정답도 보여 준다 (답은 암호값과 맞는 보기를 찾는다)
+      var rt5 = s.passed && mark === 'X' ? ['①', '②', '③', '④', '⑤'].filter(function (o) { return h6(SALT + '|' + b.no + '|' + q.key + '|' + o) === q.h; })[0] : '';
       h += '<div class="q' + (!lockd && i === ACT ? ' act' : '') + '" data-qi="' + i + '"><span class="n">' + esc(q.label) + (q.sub ? '<small>' + esc(q.sub) + '</small>' : '') + '</span><span class="ch">';
       ['①', '②', '③', '④', '⑤'].forEach(function (o) { h += '<button data-q="' + esc(q.key) + '" data-i="' + i + '" data-o="' + o + '" class="' + (p === o ? 'on' : '') + '"' + (lockd ? ' disabled' : '') + '>' + o + '</button>'; });
       h += '</span>' + (mark ? '<span class="mk ' + (mark === 'O' ? 'o">⭕' : 'x">✗') + '</span>' : '');
+      if (rt5) h += '<div class="gsrc">정답은 ' + rt5 + '. 시험지에서 다시 확인해 봐.</div>';
       if (q.gsrc) h += '<div class="gsrc">문법 문제: ' + esc(q.gsrc) + '</div>';
       h += '</div>';
     });
