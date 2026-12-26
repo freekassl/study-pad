@@ -11,39 +11,61 @@
       "먹방이 사람의 몸과 마음에 어떤 영향을 미치는가에 대해서는 명확한 결론을 내리기가 어렵다. 전문가들의 의견도 다르게 나타난다. ㉡<u>어떤 전문가</u>는 먹방이 보는 사람의 식욕을 ⓓ<u>자극하여</u> 과식을 하게 만든다고 주장한다. 반면 식욕 증가보다는 대리 만족의 효과가 크다고 주장하는 전문가도 있다.",
       "중요한 것은 먹방을 지혜롭게 시청하는 것이다. 먹방이 사람들의 몸과 마음에 미치는 영향의 좋은 점과 나쁜 점을 잘 알아야 한다. 그리고 먹방의 좋은 점은 살리고 나쁜 점은 줄이면서, 먹방을 즐겁고 맛있고 건강하게 먹기 위한 수단으로 활용할 필요가 있다. 이를 위해서는 무엇을, 언제, 얼마나 먹을지를 잘 따져 충동적으로 먹지 않도록 하고, 자신의 식습관을 건강하게 ⓔ<u>유지하는</u> 것이 중요하다."
     ],
-    ans: { q1: '②', q2: '③', q3: '①', q4: '②' }
+    ans: { q1: '③', q2: '①', q3: '④', q4: '②' }
   };
   var SUBMIT_API = 'https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
   var SUBMIT_LESSON = '국어아똥이1226';
   var T = {
-    lsk: 'kor-meokbang-v1', submitNo: '국어아똥이1226-p1', submitNote: '국어 먹방 글 읽고 답하기 제출',
+    lsk: 'kor-meokbang-v2', submitNo: '국어아똥이1226-p2', submitNote: '국어 먹방 글 읽고 답하기 제출',
     pngTitle: '국어 · 먹방 글 읽고 답하기',
     sourceLine: '출처: 한국교육방송공사(EBS) 문해력 진단평가 초등 5학년 [4~6] 융합 · 지문 원문 그대로'
   };
+  // 12/26 재일님: "문제 이해를 쉽게 하되 난이도를 지나치게 낮추지 말자" → 묻는 말은 짧게, 한 줄에 하나씩 묻고, 생각은 하게 (예전 판 번호는 -p1)
   var MCQ = [
-    { id: 'q1', no: 1, stem: '‘먹방’은 무엇을 줄인 말일까요?', opts: ['먹는 방법', '먹는 방송', '먹는 방', '먹는 방향'] },
-    { id: 'q2', no: 2, stem: '혼자 밥 먹을 때 먹방을 틀면 어떤 기분이 들까요?', opts: ['식당에 간 기분', '요리를 잘하게 된 기분', '누군가와 함께 먹는 기분', '운동을 한 기분'] },
-    { id: 'q3', no: 3, stem: '최근에 먹방을 못 하게 한 나라는 어디일까요?', opts: ['중국', '일본', '미국', '호주'] },
-    { id: 'q4', no: 4, stem: '먹방에 대한 전문가들의 생각은 어떨까요?', opts: ['모두 좋다고 한다', '서로 생각이 다르다', '모두 나쁘다고 한다', '아무도 관심이 없다'] }
+    { id: 'q1', no: 1, stem: '혼자 밥 먹는 사람이 먹방을 틀어 놓는 까닭은 무엇일까요?', opts: ['먹을 음식을 고르기 쉬워서', '음식을 적게 먹게 되어서', '함께 먹는 기분이 들어 덜 외로워서', '언제든 자유롭게 먹을 수 있어서'] },
+    { id: 'q2', no: 2, stem: '먹방을 걱정하는 사람들의 생각으로 알맞은 것은 무엇일까요?', opts: ['마음을 달래 주는 것은 잠깐뿐이다', '마음을 조금도 달래 주지 못한다', '음식물 쓰레기를 줄여 준다', '먹방을 봐도 먹는 습관은 그대로다'] },
+    { id: 'q3', no: 3, stem: '셋째 문단에서 두 전문가의 생각은 어떻게 다를까요?', opts: ['둘 다 더 먹게 된다고 하지만 까닭이 다르다', '둘 다 보기만 해도 만족한다고 한다', '한쪽은 더 먹게 된다, 한쪽은 더 외로워진다고 한다', '한쪽은 더 먹게 된다, 한쪽은 보는 것으로 만족한다고 한다'] },
+    { id: 'q4', no: 4, stem: '글쓴이가 민지에게 해 줄 말로 알맞은 것은 무엇일까요?', box: '민지는 밤 10시에 먹방을 보다가, 배가 고프지 않은데도 라면을 끓여 먹었다.', opts: ['“먹방은 해로우니 앞으로 절대 보지 마.”', '“먹기 전에 지금 꼭 먹어야 하는지 따져 봐.”', '“외로움이 풀렸다면 그걸로 괜찮아.”', '“즐겁게 먹었으니 늦은 시간도 괜찮아.”'] }
   ];
-  // pads: id · 앞말(pre) · 뒷말(post) · h(칸 높이)
+  // 쓰기: 어려운 것(주장·까닭)은 먼저 고르고(고른 것만으로는 점수 없음), 생각은 직접 쓴다. 고른 것이 다음 단계로 이어진다.
+  // hint 는 눌러야 열리고, 답 대신 떠올릴 질문만 준다.
+  var YES = '규제해야 한다', NO = '규제하지 않아도 된다';
+  var WHY_YES = ['야식과 폭식으로 이어진다', '식욕을 자극해 많이 먹게 한다', '음식물 쓰레기가 늘어난다'];
+  var WHY_NO = ['외로움과 허전함을 달래 준다', '보기만 해도 대리 만족이 된다', '지혜롭게 보면 건강하게 즐길 수 있다'];
+  function mine() { return ST.sel.a8 === YES ? WHY_YES : ST.sel.a8 === NO ? WHY_NO : []; }
+  function other() { return ST.sel.a8 === YES ? WHY_NO : ST.sel.a8 === NO ? WHY_YES : []; }
   var WR = [
-    { no: 5, pts: 10, stem: '먹방의 좋은 점을 하나만 쓰세요.', pads: [{ id: 'w5', h: 124 }] },
-    { no: 6, pts: 10, stem: '먹방의 나쁜 점을 하나만 쓰세요.', pads: [{ id: 'w6', h: 124 }] },
-    { no: 7, pts: 10, stem: '먹방을 보면 왜 많이 먹게 될 수 있을까요?', pads: [{ id: 'w7', h: 124, pre: '왜냐하면', post: '때문이다.' }] },
-    { no: 8, pts: 10, stem: '글쓴이가 하고 싶은 말입니다. 빈칸을 채우세요.', pads: [{ id: 'w8a', h: 92, pre: '먹방의', post: '점은 살리고,' }, { id: 'w8b', h: 92, post: '점은 줄이자.' }] }
+    { no: 5, pts: 8, stem: '먹방의 좋은 점을 하나 고르고, 왜 그런 좋은 점이 생기는지 쓰세요.', note: '대리 만족: 남이 하는 것을 보며 내가 한 것처럼 만족하는 것', pads: [
+      { id: 'a5', h: 124, picks: ['외로움을 달래 준다', '대리 만족을 준다'], pre: '먹방이 {p}. 왜냐하면', ph: '먹방이 (　　). 왜냐하면',
+        hint: '혼자 밥 먹는 저녁을 떠올려 보세요. 먹방을 틀기 전과 튼 뒤에 마음이 어떻게 다를까요?' }] },
+    { no: 6, pts: 8, stem: '먹방의 나쁜 점을 하나 고르고, 그 일이 계속되면 어떻게 될지 쓰세요.', pads: [
+      { id: 'a6', h: 124, picks: ['야식을 자주 먹게 된다', '많이 먹게 된다', '음식과 돈을 낭비한다'], pre: '‘{p}’ 이 일이 계속되면', ph: '(　　) 이 일이 계속되면',
+        hint: '한 번이 아니라 한 달 동안 날마다 그렇게 한다고 생각해 보세요. 내 몸, 용돈, 쓰레기통은 어떻게 될까요?' }] },
+    { no: 7, pts: 8, stem: '글쓴이의 말대로 먹방을 ‘지혜롭게’ 보려고 해요.', pads: [
+      { id: 'a7', h: 88, pts: 4, q: '(1) 따져 볼 것을 하나 고르고, 내가 지킬 약속을 만들어 쓰세요.', picks: ['무엇을 먹을지', '언제 먹을지', '얼마나 먹을지'], pre: '{p} 따져 보려고, 나는', ph: '(　　) 따져 보려고, 나는',
+        hint: '나는 먹방을 보다가 언제 먹고 싶어지나요? 그 순간에 무엇을 하면 좋을까요?' },
+      { id: 'b7', h: 88, pts: 4, q: '(2) 이 약속이 왜 필요할까요?', pre: '이 약속이 필요한 까닭은', hint: '약속을 지킨 날과 안 지킨 날을 견주어 보세요. 다음 날 아침 내 몸과 마음은 어떻게 다를까요?' }] },
+    { no: 8, pts: 56, sub: true, stem: '먹방을 규제해야 할까요?', note: '규제: 규칙을 만들어 마음대로 하지 못하게 하는 것', pads: [
+      { id: 'a8', h: 104, pts: 10, q: '(1) 내 주장을 고르고, 내가 보거나 겪은 일을 쓰세요.', picks: [YES, NO], pre: '먹방은 {p}. 내가 보거나 겪은 일은', ph: '먹방은 (　　). 내가 보거나 겪은 일은',
+        hint: '나, 가족, 친구가 먹방을 보던 때를 떠올려 보세요. 그때 무엇을 먹었나요? 기분은 어땠나요?' },
+      { id: 'b8', h: 124, pts: 14, q: '(2) 글에서 내 주장을 도와줄 까닭을 고르고, 왜 중요한지 쓰세요.', picks: mine, pre: '‘{p}’ 이것이 중요한 까닭은', ph: '(　　) 이것이 중요한 까닭은',
+        hint: '이 까닭을 모르는 친구에게 말해 준다고 생각해 보세요. 친구가 “그게 왜?” 하고 물으면 뭐라고 할까요?' },
+      { id: 'c8', h: 124, pts: 14, q: '(3) 생각이 다른 사람의 말을 고르고, 내 대답을 쓰세요.', picks: other, pre: '“{p}”라는 말에 나는', ph: '“(　　)”라는 말에 나는',
+        hint: '그 말에서 맞는 점은 무엇인가요? 그래도 내 생각이 바뀌지 않는 까닭은 무엇인가요?' },
+      { id: 'd8', h: 165, pts: 18, q: '(4) 위에 쓴 것을 모아, 먹방을 어떻게 하면 좋을지 두세 문장으로 쓰세요.', pre: '내 주장은 ‘{a}’이다. 그래서', ph: '그래서',
+        hint: '모두 못 보게 할까요, 규칙을 하나 만들까요, 스스로 지키게 할까요? 양쪽 사람이 모두 고개를 끄덕일 방법이 있을까요?' }] }
   ];
-  var Q9 = {
-    no: 9, pts: 20, stem: '밥 먹을 때 먹방을 봐도 될까요? 순서대로 하나씩 쓰세요.',
-    s1: '(1) 내 생각에 ○표 하세요. [4점]', picks: ['봐도 된다', '안 보는 게 좋다'],
-    s2: '(2) 왜 그렇게 생각하나요? 글에서 이유를 하나 찾아 쓰세요. [8점]', p2: { id: 'w92', h: 128, pre: '왜냐하면', post: '때문이다.' },
-    s3: '(3) 내가 보거나 겪은 일을 하나 쓰세요. [8점]', p3: { id: 'w93', h: 150, pre: '예를 들어' }
-  };
-  var PADDEF = {};
+  var PADDEF = {}, HINT_OPEN = {};
   WR.forEach(function (w) { w.pads.forEach(function (p) { PADDEF[p.id] = p; }); });
-  PADDEF[Q9.p2.id] = Q9.p2; PADDEF[Q9.p3.id] = Q9.p3;
   var PADIDS = Object.keys(PADDEF);
-  var OPT = ['①', '②', '③', '④'], TOTALQ = 9, MCQ_PT = 10;
+  function picksOf(p) { return typeof p.picks === 'function' ? p.picks() : p.picks; }
+  function selOf(p) { var v = ST.sel[p.id]; return p.picks && picksOf(p).indexOf(v) >= 0 ? v : ''; }
+  function preOf(p) {
+    if (p.id === 'd8') return ST.sel.a8 ? p.pre.replace('{a}', ST.sel.a8) : p.ph;
+    return !p.picks ? p.pre : selOf(p) ? p.pre.replace('{p}', selOf(p)) : p.ph;
+  }
+  function padDone(p) { return strokesOf(p.id).length > 0 && (!p.picks || !!selOf(p)); }
+  var OPT = ['①', '②', '③', '④'], TOTALQ = 8, MCQ_PT = 5;
   var ST = null, draftSync = null;
 
   function esc(s) {
@@ -52,7 +74,7 @@
 
   // ===== 상태 =====
   function loadState() {
-    var d = { v: 1, fs: 18, pick: {}, agree: '', strokes: {}, first: null }, s = null;
+    var d = { v: 1, fs: 18, pick: {}, sel: {}, strokes: {}, first: null }, s = null;
     PADIDS.forEach(function (id) { d.strokes[id] = []; });
     try { s = JSON.parse(localStorage.getItem(T.lsk) || 'null'); } catch (e) {}
     if (!s || typeof s !== 'object') return d;
@@ -60,7 +82,7 @@
     function picks(o) { var r = {}; MCQ.forEach(function (q) { if (o && OPT.indexOf(o[q.id]) >= 0) r[q.id] = o[q.id]; }); return r; }
     d.pick = picks(s.pick);
     if (s.first && typeof s.first === 'object') d.first = picks(s.first);
-    if (Q9.picks.indexOf(s.agree) >= 0) d.agree = s.agree;
+    PADIDS.forEach(function (id) { if (PADDEF[id].picks && s.sel && typeof s.sel[id] === 'string') d.sel[id] = s.sel[id]; });
     PADIDS.forEach(function (id) {
       if (s.strokes && Array.isArray(s.strokes[id])) d.strokes[id] = s.strokes[id].filter(function (st) { return st && st.kind === 'pen' && Array.isArray(st.pts) && st.pts.length; });
     });
@@ -236,13 +258,11 @@
   }
 
   // ===== 오른쪽(문제) =====
-  function wrDone(w) { return w.pads.every(function (p) { return strokesOf(p.id).length; }); }
-  function q9Done() { return !!(ST.agree && strokesOf('w92').length && strokesOf('w93').length); }
+  function wrDone(w) { return w.pads.every(padDone); }
   function missing() {
     var m = [];
     MCQ.forEach(function (q) { if (!ST.pick[q.id]) m.push(q.no + '번'); });
     WR.forEach(function (w) { if (!wrDone(w)) m.push(w.no + '번'); });
-    if (!q9Done()) m.push('9번');
     return m;
   }
   function answeredCount() { return TOTALQ - missing().length; }
@@ -252,7 +272,7 @@
     var pick = ST.pick[q.id] || '', show = !!ST.first, good = show && pick === SECRET.ans[q.id];
     var h = '<div class="card qcard" id="card_' + q.id + '"><div class="qhead"><span class="qno">' + q.no + '</span><span class="qs">' + q.stem + '</span>' + pt(MCQ_PT);
     if (show) h += '<span class="qm ' + (good ? 'o">✓ 맞았어요' : 'x">✗ 다시 보기') + '</span>';
-    h += '</div><div class="opts">';
+    h += '</div>' + (q.box ? '<div class="qbox"><b>보기</b>' + q.box + '</div>' : '') + '<div class="opts' + (q.opts.some(function (t) { return t.length > 19; }) ? ' one' : '') + '">';
     q.opts.forEach(function (t, i) {
       var o = OPT[i], on = pick === o;
       h += '<button type="button" class="opt' + (on ? (show ? (good ? ' ans' : ' bad') : ' sel') : '') + '" data-q="' + q.id + '" data-o="' + o + '" aria-pressed="' + on + '"><span class="oc">' + o + '</span><span class="ot">' + t + '</span></button>';
@@ -266,38 +286,34 @@
   }
   function cvHtml(p, label) { return '<div class="penwrap"><canvas id="cv_' + p.id + '" style="height:' + p.h + 'px" role="img" aria-label="' + label + ' 답안 칸"></canvas>'; }
   function ptool(ids) { return '<span class="ptool"><button type="button" data-act="undo" data-pad="' + ids + '" aria-label="되돌리기">↶</button><button type="button" data-act="clear" data-pad="' + ids + '">지우기</button></span>'; }
-  function padHtml(p, label) {
-    return (p.pre ? '<div class="say">' + p.pre + '</div>' : '') + cvHtml(p, label) + (p.post ? '<span class="post">' + p.post + '</span>' : '') + '</div>';
-  }
+  function hintHtml(id, t) { return '<details class="hint" data-h="' + id + '"' + (HINT_OPEN[id] ? ' open' : '') + '><summary>💡 힌트</summary><div>' + t + '</div></details>'; }
   function badge(no) { return '<span class="qms"><span class="qm none" id="badge_' + no + '"></span></span>'; }
   function wrHtml(w) {
-    var ids = w.pads.map(function (p) { return p.id; }).join(','), body;
-    if (w.pads.length === 2) body = '<div class="inrow">' + w.pads.map(function (p) { return (p.pre ? '<span>' + p.pre + '</span>' : '') + cvHtml(p, w.no + '번') + '</div><span>' + p.post + '</span>'; }).join('') + '</div>';
-    else body = padHtml(w.pads[0], w.no + '번');
-    return '<div class="card scard shcard"><div class="qhead"><span class="qno sh">' + w.no + '</span><span class="qs">' + w.stem + '</span>' + pt(w.pts) + badge(w.no) + ptool(ids) + '</div>' + body + '</div>';
-  }
-  function step(t, p) { return '<div class="step"><span>' + t + '</span>' + (p ? ptool(p.id) : '') + '</div>'; }
-  function q9Html() {
-    return '<div class="card scard"><div class="qhead"><span class="qno sub">9</span><span class="qs">' + Q9.stem + '</span>' + pt(20) + badge(9) + '</div>'
-      + step(Q9.s1) + '<div class="opts">'
-      + Q9.picks.map(function (t) { var on = ST.agree === t; return '<button type="button" class="opt ag' + (on ? ' sel' : '') + '" data-agree="' + t + '" aria-pressed="' + on + '"><span class="ot">' + t + '</span><span class="oc">' + (on ? '○' : '&nbsp;') + '</span></button>'; }).join('')
-      + '</div>' + step(Q9.s2, Q9.p2) + padHtml(Q9.p2, '9번 (2)') + step(Q9.s3, Q9.p3) + padHtml(Q9.p3, '9번 (3)') + '</div>';
+    return '<div class="card scard' + (w.sub ? '' : ' shcard') + '"><div class="qhead"><span class="qno ' + (w.sub ? 'sub' : 'sh') + '">' + w.no + '</span><span class="qs">' + w.stem + '</span>' + pt(w.pts) + badge(w.no) + '</div>'
+      + (w.note ? '<div class="wnote">' + w.note + '</div>' : '') + ''
+      + w.pads.map(function (p) {
+        var pk = p.picks ? picksOf(p) : null;
+        return (p.q ? '<div class="step"><span>' + p.q + ' [' + p.pts + '점]</span></div>' : '')
+          + (pk ? (pk.length ? '<div class="opts pk' + (pk.length > 2 ? ' p3' : '') + '">' + pk.map(function (t) { var on = selOf(p) === t; return '<button type="button" class="opt' + (on ? ' sel' : '') + '" data-sel="' + p.id + '" data-v="' + t + '" aria-pressed="' + on + '"><span class="ot">' + t + '</span></button>'; }).join('') + '</div>' : '<div class="wnote">먼저 (1)에서 내 주장을 고르세요.</div>') : '')
+          + hintHtml(p.id, p.hint) + '<div class="say"><span>' + preOf(p) + '</span>' + ptool(p.id) + '</div>' + cvHtml(p, w.no + '번') + '</div>';
+      }).join('') + '</div>';
   }
   function sect(n, t, s) { return '<div class="sect"><span class="sectn">' + n + '</span><b>' + t + '</b><small>' + s + '</small></div>'; }
   function renderRight() {
     finishPens();
     var rt = document.getElementById('right'), y = rt.scrollTop;
     rt.innerHTML = '<div class="rprog"><div class="rprogtop"><b>진행 · 자동 저장됨</b><span id="progTxt"></span></div><div class="pbar"><i id="pfill"></i></div>' + '<div class="rtoolrow">' + toolHtml() + autoStatHtml() + '</div></div>'
-      + sect('1', '글에서 찾아 고르기 (40점)', '') + MCQ.map(mcqHtml).join('')
-      + sect('2', '한 가지씩 쓰기 (40점)', '펜으로만 써져요') + WR.map(wrHtml).join('')
-      + sect('3', '내 생각 쓰기 (20점)', '') + q9Html()
+      + sect('1', '글을 이해하고 고르기 (20점)', '') + MCQ.map(mcqHtml).join('')
+      + sect('2', '글을 근거로 쓰기 (24점)', '펜으로만 써져요') + WR.slice(0, 3).map(wrHtml).join('')
+      + sect('3', '내 주장 쓰기 (56점)', '고르고, 내 생각을 이어 써요') + wrHtml(WR[3])
       + '<div class="card fcard"><div class="ftitle">📤 제출하기</div><div class="fmiss" id="fmiss"></div><div id="expArea"></div></div>';
     rt.querySelectorAll('.opt[data-q]').forEach(function (bt) {
       bt.onclick = function () { var q = bt.getAttribute('data-q'), o = bt.getAttribute('data-o'); ST.pick[q] = ST.pick[q] === o ? '' : o; save(); renderRight(); };
     });
-    rt.querySelectorAll('[data-agree]').forEach(function (bt) {
-      bt.onclick = function () { var v = bt.getAttribute('data-agree'); ST.agree = ST.agree === v ? '' : v; save(); renderRight(); };
+    rt.querySelectorAll('[data-sel]').forEach(function (bt) {
+      bt.onclick = function () { var id = bt.getAttribute('data-sel'), v = bt.getAttribute('data-v'); ST.sel[id] = ST.sel[id] === v ? '' : v; if (id === 'a8') { ST.sel.b8 = ''; ST.sel.c8 = ''; } save(); renderRight(); };
     });
+    rt.querySelectorAll('details[data-h]').forEach(function (d) { d.addEventListener('toggle', function () { HINT_OPEN[d.getAttribute('data-h')] = d.open; }); });
     PADS = {};
     PADIDS.forEach(initPad);
     rt.querySelectorAll('[data-act]').forEach(function (bt) {
@@ -331,10 +347,10 @@
     var miss = missing(), n = TOTALQ - miss.length;
     document.getElementById('progTxt').textContent = n + ' / ' + TOTALQ + ' 완료';
     document.getElementById('pfill').style.width = Math.round(n / TOTALQ * 100) + '%';
-    document.getElementById('fmiss').textContent = miss.length ? '남은 문제: ' + miss.join(', ') : '9문제 모두 풀었어요! 🎉';
-    [5, 6, 7, 8, 9].forEach(function (no) {
+    document.getElementById('fmiss').textContent = miss.length ? '남은 문제: ' + miss.join(', ') : '8문제 모두 풀었어요! 🎉';
+    [5, 6, 7, 8].forEach(function (no) {
       var ok = miss.indexOf(no + '번') < 0, b = document.getElementById('badge_' + no);
-      if (b) { b.className = 'qm ' + (ok ? 'o' : 'none'); b.textContent = ok ? '✓' : '안 씀'; }
+      if (b) { b.className = 'qm ' + (ok ? 'o' : 'none'); b.textContent = ok ? '✓' : (PADIDS.some(function (id) { return id.slice(1) === String(no) && (strokesOf(id).length || ST.sel[id]); }) ? '쓰는 중' : '안 씀'); }
     });
   }
 
@@ -483,7 +499,7 @@
     return out;
   }
   function mcqLine(p) {
-    return MCQ.map(function (q) { var v = p[q.id] || '안 고름'; return q.no + '번 ' + v + (v === SECRET.ans[q.id] ? ' ✓' : ' ✗'); }).join('  ·  ') + '   → ' + mcqScore(p) + ' / 40점';
+    return MCQ.map(function (q) { var v = p[q.id] || '안 고름'; return q.no + '번 ' + v + (v === SECRET.ans[q.id] ? ' ✓' : ' ✗'); }).join('  ·  ') + '   → ' + mcqScore(p) + ' / 20점';
   }
   function buildCombinedPng() {
     var W = 1000, PX = 40, F = '-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -496,7 +512,7 @@
     function addHead(text) { items.push({ t: 'head', text: text, y: y }); y += 42; }
     function addPad(p) {
       var strokes = strokesOf(p.id), box = { t: 'box', x: PX, y: y, w: W - PX * 2, h: 90, strokes: [], text: '' };
-      if (p.pre) { addText(p.pre, '22px ' + F, '#33405a', 30, 2); box.y = y; }
+      if (p.q) addText(p.q + ' [' + p.pts + '점]', '22px ' + F, '#33405a', 30, 4); addText(preOf(p), 'bold 22px ' + F, '#1d2430', 30, 6); box.y = y;
       if (!strokes.length) box.text = '아직 쓰지 않음';
       else {
         var minU = 1e9, minV = 1e9, maxU = -1e9, maxV = -1e9;
@@ -505,19 +521,14 @@
         box.k = k; box.minU = minU; box.minV = minV; box.strokes = strokes; box.dw = bw * k; box.aw = aw; box.h = Math.max(90, Math.round(bh * k + 60));
       }
       items.push(box); y += box.h + 8;
-      if (p.post) addText(p.post, '22px ' + F, '#33405a', 30, 2);
       y += 10;
     }
     addText(T.pngTitle, 'bold 32px ' + F, '#1d2430', 44, 4);
     addText('100점 만점 · 80점이면 통과 · ' + fmtNow(), '21px ' + F, '#5a6577', 30, 10);
     addText('고르기: ' + mcqLine(ST.pick), 'bold 23px ' + F, '#2d5bb8', 34, 4);
     if (ST.first) addText('처음 제출 때 고른 답: ' + mcqLine(ST.first), '21px ' + F, '#5a6577', 30, 4);
-    addText('쓰기 60점: 채점 대기', 'bold 23px ' + F, '#b0305a', 34, 16);
+    addText('쓰기 80점: 채점 대기', 'bold 23px ' + F, '#b0305a', 34, 16);
     WR.forEach(function (w) { addHead(w.no + '번  [' + w.pts + '점]'); addText(w.stem, '23px ' + F, '#33405a', 33, 8); w.pads.forEach(addPad); y += 10; });
-    addHead('9번  [20점]'); addText(Q9.stem, '23px ' + F, '#33405a', 33, 8);
-    addText(Q9.s1, '22px ' + F, '#33405a', 32, 2); addText('○ ' + (ST.agree || '아직 고르지 않음'), 'bold 24px ' + F, '#1d2430', 36, 10);
-    addText(Q9.s2, '22px ' + F, '#33405a', 32, 6); addPad(Q9.p2);
-    addText(Q9.s3, '22px ' + F, '#33405a', 32, 6); addPad(Q9.p3);
     addText(T.sourceLine + ' · study-pad', '18px ' + F, '#7a8499', 26, 0);
     y += 28;
     var c = document.createElement('canvas');
@@ -602,7 +613,7 @@
     h = '<div class="expwrap"><div class="expbar"><button type="button" class="go subbtn" id="btnSubmit"' + (subBusy ? ' disabled' : '') + '>' + (subBusy ? '⏳ 보내는 중…' : at ? '📤 다시 제출하기' : '📤 제출하기') + '</button></div>';
     if (subBusy) h += '<div class="substat busy">⏳ 보내는 중…</div>';
     else if (subErr) h += '<div class="substat err">⚠️ 제출 실패: ' + esc(subErr) + ' · 잠시 뒤 다시 눌러 주세요.</div>';
-    else if (at) h += '<div class="substat ok">✅ 제출 완료! (' + esc(at) + ')' + (ST.first ? ' · 고르기 ' + mcqScore(ST.first) + ' / 40점 · 쓰기 60점은 채점을 기다려요' : ' · 채점을 기다려요') + '</div>';
+    else if (at) h += '<div class="substat ok">✅ 제출 완료! (' + esc(at) + ')' + (ST.first ? ' · 고르기 ' + mcqScore(ST.first) + ' / 20점 · 쓰기 80점은 채점을 기다려요' : ' · 채점을 기다려요') + '</div>';
     else h += '<div class="substat">아직 제출 전이에요. 다 풀면 눌러 주세요.</div>';
     area.innerHTML = h + '</div>';
     document.getElementById('btnSubmit').onclick = onSubmit;
@@ -677,7 +688,7 @@
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
     return h.toString(16) + ':' + s.length;
   }
-  function autoHasContent() { return !!ST.agree || MCQ.some(function (q) { return ST.pick[q.id]; }) || PADIDS.some(function (id) { return strokesOf(id).length; }); }
+  function autoHasContent() { return PADIDS.some(function (id) { return ST.sel[id]; }) || MCQ.some(function (q) { return ST.pick[q.id]; }) || PADIDS.some(function (id) { return strokesOf(id).length; }); }
   function autoTouch() {
     if (!T || !ST) return;
     if (!autoHasContent()) { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } return; }
@@ -1160,6 +1171,8 @@
     '.kx .penwrap{margin-top:0;border-width:1.5px;border-radius:9px;flex:1;min-width:0}.post{position:absolute;right:8px;bottom:4px;font-size:14px;font-weight:800;color:#5a6577;pointer-events:none}',
     '.say{font-size:15px;font-weight:800;color:#243044;margin:0 2px 2px}.inrow{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:800;white-space:nowrap}',
     '.ptool{display:inline-flex;gap:4px;flex:0 0 auto}.ptool button{font:inherit;font-size:12.5px;font-weight:800;min-width:34px;min-height:32px;padding:3px 8px;border:1.5px solid #d2d9e5;border-radius:9px;background:#fff;color:#33405a}',
+    '.kx .opts.one{grid-template-columns:1fr}.qbox{border:1.5px solid #cfd6e3;border-radius:9px;background:#fbfcfe;padding:6px 10px;margin:0 0 6px;font-size:15px;line-height:1.45}.qbox b{margin-right:8px;color:#2d5bb8}',
+    '.hint{margin:2px 0 4px}.hint summary{display:inline-block;cursor:pointer;font-size:13.5px;font-weight:800;color:#7a5200;background:#fff3d6;border-radius:8px;padding:4px 10px;list-style:none}.hint summary::-webkit-details-marker{display:none}.hint div{margin-top:4px;background:#fffaf0;border:1px solid #f0dcae;border-radius:8px;padding:6px 10px;font-size:14.5px;line-height:1.5}.kx .opts.p3{grid-template-columns:1fr 1fr 1fr}.kx .pk .opt{justify-content:center;text-align:center;font-weight:700}.kx .say{display:flex;align-items:center;justify-content:space-between;gap:8px}@media(max-width:640px){.kx .opts.p3{grid-template-columns:1fr}}.wnote{font-size:13.5px;color:#5a6577;margin:0 2px 2px}',
     '.step{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:800;line-height:1.35;color:#2d5bb8;margin:7px 2px 3px;word-break:keep-all}',
     '.kx .fcard{padding:8px 10px}.kx .ftitle{display:none}.kx .expwrap{margin-top:4px}'
   ].join('\n');

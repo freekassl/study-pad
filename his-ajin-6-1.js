@@ -154,21 +154,21 @@
   // ===== 문제 (4지선다) =====
   var FLOW = [
     {
-      id: 'f1', no: 1, type: 'choice', pts: 10,
+      id: 'f1', no: 1, type: 'choice', pts: 5,
       stem: '1960년, 학생과 시민이 거리로 나선 까닭은 무엇일까요?',
       opts: ['새 대통령을 축하하려고', '부정 선거에 화가 나서', '운동 경기를 응원하려고', '광주로 가는 길이 막혀서'],
       ans: 1,
       why: '이승만 정부가 3월 15일에 {{부정 선거}}를 했기 때문이에요. 이 일이 {{4·19 혁명}}으로 이어졌어요.'
     },
     {
-      id: 'f2', no: 2, type: 'fill', pts: 10,
+      id: 'f2', no: 2, type: 'fill', pts: 5,
       stem: '6월 민주 항쟁 뒤, 국민이 대통령을 직접 뽑는 (　　)가 시작되었어요.',
       bank: ['직선제', '간선제', '계엄', '검열'],
       accept: ['직선제', '대통령직선제'],
       why: '국민이 <u>직</u>접 뽑으니까 {{직선제}}예요. 대표가 대신 뽑으면 {{간선제}}예요.'
     },
     {
-      id: 'f3', no: 3, type: 'order', pts: 10,
+      id: 'f3', no: 3, type: 'order', pts: 5,
       stem: '먼저 일어난 일부터 차례로 누르세요.',
       initOrder: ['b', 'c', 'a'],
       correct: ['a', 'b', 'c'],
@@ -180,14 +180,14 @@
       why: '1960년 4·19 혁명 → 1980년 5·18 민주화 운동 → 1987년 6월 민주 항쟁 차례예요.'
     },
     {
-      id: 'f4', no: 4, type: 'choice', pts: 10,
+      id: 'f4', no: 4, type: 'choice', pts: 5,
       stem: '4·19 혁명을 차례대로 바르게 이은 것은 무엇일까요?',
       opts: ['대통령이 물러남 → 부정 선거 → 시민이 거리로 나섬', '부정 선거 → 아무도 나서지 않음 → 그대로 끝남', '부정 선거 → 시민이 거리로 나섬 → 대통령이 물러남', '시민이 거리로 나섬 → 대통령이 물러남 → 부정 선거'],
       ans: 2,
       why: '{{부정 선거}}가 까닭이고, 시민이 거리로 나선 것이 한 일이고, 대통령이 물러난 것이 바뀐 것이에요.'
     },
     {
-      id: 'f5', no: 5, type: 'choice', pts: 10,
+      id: 'f5', no: 5, type: 'choice', pts: 5,
       stem: '민주화로 달라진 우리 생활로 알맞은 것은 무엇일까요?',
       opts: ['정부가 노래를 미리 듣고 막는다', '대통령이 마음대로 다 정한다', '정부의 잘못을 말하면 안 된다', '18세가 되면 대통령을 직접 뽑는다'],
       ans: 3,
@@ -196,14 +196,14 @@
   ];
   var SIT = [
     {
-      id: 's1', no: 6, type: 'choice', pts: 10,
+      id: 's1', no: 6, type: 'choice', pts: 5,
       stem: '4·19 혁명 때 거리로 나온 학생들은 어떤 마음이었을까요?',
       opts: ['“국민의 표를 속이다니, 그냥 둘 수 없어!”', '“학교 끝났으니 놀러 가자!”', '“나가면 용돈을 준대!”', '“친구랑 내기했어!”'],
       ans: 0,
       why: '학생들은 {{부정 선거}}로 국민의 뜻이 무시되는 것을 그냥 볼 수 없었어요. 다칠 수도 있었지만 거리로 나섰지요.'
     },
     {
-      id: 's2', no: 7, type: 'choice', pts: 10,
+      id: 's2', no: 7, type: 'choice', pts: 5,
       stem: '1987년 6월, 회사원과 버스 기사까지 거리로 나온 까닭은 무엇일까요?',
       opts: ['축제를 구경하려고', '새 집을 받으려고', '대통령을 직접 뽑고 싶어서', '정부가 나오라고 시켜서'],
       ans: 2,
@@ -213,31 +213,31 @@
   // ===== 논술 2문제 · 한 단계에 하나씩 (고르기 → 첫머리 이어 쓰기 → 힌트 열어 보기) =====
   var ESSAYS = [
     {
-      id: 'e1', no: 8, idx: 1, pts: 15, tag: '지금 내가 누리는 것',
+      id: 'e1', no: 8, idx: 1, pts: 35, tag: '지금 내가 누리는 것',
       prompt: '지금 우리가 누리는 것 하나를 골라, 순서대로 하나씩 쓰세요.',
       rubric: [
-        { w: 5, plain: '고른 것과 소중한 까닭', q: '(1) 가장 소중한 것을 하나 고르고, 까닭을 쓰세요.', pad: 'e1a', h: 104,
+        { w: 10, plain: '고른 것과 소중한 까닭', q: '(1) 가장 소중한 것을 하나 고르고, 까닭을 쓰세요.', pad: 'e1a', h: 104,
           picks: ['대통령을 직접 뽑기', '내 생각을 자유롭게 말하기', '모여서 바꿔 달라고 외치기', '뉴스가 정부의 잘못을 알리기'], pre: '나는 {p}를 골랐다. 왜냐하면', post: '때문이다.',
           hint: '이것이 없어진다고 생각해 보세요. 무엇이 불편하거나 억울할까요?' },
-        { w: 5, plain: '사건 하나와 사람들이 한 일', q: '(2) 이것을 누리게 도와준 사건을 하나 고르고, 그때 사람들이 한 일을 쓰세요.', pad: 'e1b', h: 104,
+        { w: 15, plain: '사건 하나와 사람들이 한 일', q: '(2) 이것을 누리게 도와준 사건을 하나 고르고, 그때 사람들이 한 일을 쓰세요.', pad: 'e1b', h: 104,
           picks: ['4·19 혁명', '5·18 민주화 운동', '6월 민주 항쟁'], pre: '{p} 때 사람들은', post: '',
           hint: '왼쪽 이야기에서 고른 사건을 찾아보세요. 사람들이 어디로 나갔고, 무엇을 외쳤나요?' },
-        { w: 5, plain: '내가 할 수 있는 일', q: '(3) 이것을 지키려고 내가 할 수 있는 일을 하나 쓰세요.', pad: 'e1c', h: 88,
+        { w: 10, plain: '내가 할 수 있는 일', q: '(3) 이것을 지키려고 내가 할 수 있는 일을 하나 쓰세요.', pad: 'e1c', h: 88,
           pre: '나는 앞으로', post: '하겠다.',
           hint: '학급 회의 시간, 친구와 생각이 다를 때, 반장 선거 날을 떠올려 보세요.' }
       ]
     },
     {
-      id: 'e2', no: 9, idx: 2, pts: 15, tag: '기억하고 바꾸기',
+      id: 'e2', no: 9, idx: 2, pts: 30, tag: '기억하고 바꾸기',
       prompt: '민주화를 위해 다치거나 목숨을 잃은 분들이 있어요. 순서대로 하나씩 쓰세요.',
       rubric: [
-        { w: 5, plain: '기억하는 방법', q: '(1) 이분들을 잊지 않으려면 무엇을 하면 좋을까요?', pad: 'e2a', h: 88,
+        { w: 10, plain: '기억하는 방법', q: '(1) 이분들을 잊지 않으려면 무엇을 하면 좋을까요?', pad: 'e2a', h: 88,
           pre: '나는 이분들을 기억하려고', post: '하겠다.',
           hint: '4월 19일, 5월 18일, 6월 10일에 할 수 있는 일이나 책, 영상, 기념관을 떠올려 보세요.' },
-        { w: 5, plain: '의견을 잘 듣지 않은 일', q: '(2) 학교나 동네에서 사람들의 의견을 잘 듣지 않는다고 느낀 일을 하나 쓰세요.', pad: 'e2b', h: 104,
+        { w: 10, plain: '의견을 잘 듣지 않은 일', q: '(2) 학교나 동네에서 사람들의 의견을 잘 듣지 않는다고 느낀 일을 하나 쓰세요.', pad: 'e2b', h: 104,
           pre: '내가 아쉬웠던 일은', post: '일이다.',
           hint: '급식, 놀이터, 반 규칙, 체육 시간을 떠올려 보세요. 누구의 의견이 빠졌나요?' },
-        { w: 5, plain: '바꾸는 방법', q: '(3) 그 일을 어떻게 바꾸면 좋을까요?', pad: 'e2c', h: 88,
+        { w: 10, plain: '바꾸는 방법', q: '(3) 그 일을 어떻게 바꾸면 좋을까요?', pad: 'e2c', h: 88,
           pre: '그래서', post: '하면 좋겠다.',
           hint: '누구에게 말할까요? 어떻게 말할까요? 학급 회의나 건의함도 좋아요.' }
       ]
@@ -537,8 +537,8 @@
   }
 
   function rubricTableHtml() {
-    var h = '<div class="rbtable"><div class="rbttl">✍️ 논술형 채점표 <small>(부모님용 · 30점)</small></div>'
-      + '<div class="rblegend"><b>○</b> 5점 · <b>△</b> 3점 · <b>×</b> 0점</div>';
+    var h = '<div class="rbtable"><div class="rbttl">✍️ 논술형 채점표 <small>(부모님용 · 65점)</small></div>'
+      + '<div class="rblegend"><b>○</b> 만점 · <b>△</b> 절반 · <b>×</b> 0점</div>';
     ESSAYS.forEach(function (s) {
       h += '<div class="rbq" id="rbq_' + s.id + '"><div class="rbqh"><b>논술 ' + s.idx + ' · ' + s.no + '번</b><span class="qpts">' + s.pts + '점</span><span class="rbsum" id="rbsum_' + s.id + '">' + rbSumText(s) + '</span></div>';
       s.rubric.forEach(function (r, i) {
@@ -560,8 +560,8 @@
     var h = '<div class="sect"><span class="sectn">점수</span><b>내 점수</b><small>80점이면 통과</small></div>';
     h += '<div class="card" id="result">';
     h += '<div class="scorebar">'
-      + '<div class="sbox"><span>객관식 (처음 푼 것)</span><b id="scObj">' + obj + ' / 70점</b></div>'
-      + '<div class="sbox"><span>논술형 (부모님 채점)</span><b id="scEss">' + ess + ' / 30점</b></div>'
+      + '<div class="sbox"><span>객관식 (처음 푼 것)</span><b id="scObj">' + obj + ' / 35점</b></div>'
+      + '<div class="sbox"><span>논술형 (부모님 채점)</span><b id="scEss">' + ess + ' / 65점</b></div>'
       + '<div class="sbox tot"><span>합계 (보너스 빼고)</span><b id="scTot">' + tot + ' / 100점</b></div>'
       + '</div>';
     h += '<div class="passbadge ' + (pass ? 'pass' : 'progress') + '" id="passBadge">'
@@ -591,8 +591,8 @@
   }
   function refreshScores() {
     var obj = objectiveScore(), ess = essayTotalScore(), tot = obj + ess, pass = tot >= 80;
-    var a = document.getElementById('scObj'); if (a) a.textContent = obj + ' / 70점';
-    var b = document.getElementById('scEss'); if (b) b.textContent = ess + ' / 30점';
+    var a = document.getElementById('scObj'); if (a) a.textContent = obj + ' / 35점';
+    var b = document.getElementById('scEss'); if (b) b.textContent = ess + ' / 65점';
     var c = document.getElementById('scTot'); if (c) c.textContent = tot + ' / 100점';
     var pb = document.getElementById('passBadge');
     if (pb) pb.className = 'passbadge ' + (pass ? 'pass' : 'progress');
@@ -968,9 +968,9 @@
 
     addText('아똥이 사회 6-1 · 1단원 (2) 민주화 1차시 — 내 답안', 'bold 32px ' + F, '#1d2430', 44, 6);
     addText('아이스크림미디어 사회 6-1 (한춘희, 2022 개정) · [6사07-02] · ' + fmtNow() + ' · 기본 100점 + 보너스 3점', '21px ' + F, '#5a6577', 30, 10);
-    addText('객관식(처음 푼 것): ' + objectiveScore() + ' / 70점   ·   논술형: ' + essayTotalScore() + ' / 30점   ·   합계: ' + (objectiveScore() + essayTotalScore()) + ' / 100점', 'bold 24px ' + F, '#2d5bb8', 36, 6);
+    addText('객관식(처음 푼 것): ' + objectiveScore() + ' / 35점   ·   논술형: ' + essayTotalScore() + ' / 65점   ·   합계: ' + (objectiveScore() + essayTotalScore()) + ' / 100점', 'bold 24px ' + F, '#2d5bb8', 36, 6);
     addText('80점 이상 통과 · 논술은 부모님이 채점 · 선택 보너스 +0~+3점', '20px ' + F, '#5a6577', 28, 14);
-    addText('■ 1·2층 · 흐름 잡기 + 그 시대 눈으로 보기 (객관식 7문항 × 10점)', 'bold 24px ' + F, '#1d2430', 34, 8);
+    addText('■ 1·2층 · 흐름 잡기 + 그 시대 눈으로 보기 (객관식 7문항 × 5점)', 'bold 24px ' + F, '#1d2430', 34, 8);
     ALLQ.forEach(function (q) {
       var r = qrec(q.id), given = '';
       if (r.firstAns === null || r.firstAns === '' || (Array.isArray(r.firstAns) && !r.firstAns.length)) given = '안 풂';
@@ -978,7 +978,7 @@
       else if (q.type === 'fill') given = '“' + r.firstAns + '”';
       else if (q.type === 'order') given = r.firstAns.map(function (k) { return q.cards[k].short; }).join(' → ');
       var ok = r.firstOk === true;
-      var line = q.no + '번   내 답: ' + given + '  →  ' + (r.firstOk === null ? '채점 전' : (ok ? '✓ 정답 +10점' : '✗ 오답 +0점 · 정답: ' + ansStr(q)));
+      var line = q.no + '번   내 답: ' + given + '  →  ' + (r.firstOk === null ? '채점 전' : (ok ? '✓ 정답 +' + q.pts + '점' : '✗ 오답 +0점 · 정답: ' + ansStr(q)));
       addText(line, '21px ' + F, ok ? '#1e6b3a' : (r.firstOk === null ? '#5a6577' : '#8a1c1c'), 30, 4);
     });
     y += 10;
@@ -1112,7 +1112,7 @@
       subBusy = false; subErr = '이미지를 만들지 못했어요';
       renderExpArea(); return;
     }
-    var note = '아똥이 사회 6-1 1단원 (2) 민주화 1차시 제출 · 객관식 ' + objectiveScore() + '/70 · 논술 채점 대기 · 쉬운 판';
+    var note = '아똥이 사회 6-1 1단원 (2) 민주화 1차시 제출 · 객관식 ' + objectiveScore() + '/35 · 논술 채점 대기 · 쉬운 판';
     fetch(SUBMIT_API, {
       method: 'POST', credentials: 'omit', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1275,9 +1275,9 @@
     var y = rt.scrollTop;
     var nObj = objAnswered(), nEss = essWritten();
     var h = '<div class="rprog"><div class="rprogtop"><span>진행 · 자동 저장됨</span><span id="progTxt">푼 문제 ' + nObj + '/7 · 논술 ' + nEss + '/2</span></div><div class="pbar"><i id="progFill" style="width:' + Math.round((nObj + nEss) / 9 * 100) + '%"></i></div>' + '<div class="rtoolrow">' + toolHtml() + autoStatHtml() + '</div></div>';
-    h += '<div class="sect"><span class="sectn">1층</span><b>흐름 잡기</b><small>한 문제 10점</small></div>';
+    h += '<div class="sect"><span class="sectn">1층</span><b>흐름 잡기</b><small>한 문제 5점</small></div>';
     FLOW.forEach(function (q) { h += objectiveCard(q); });
-    h += '<div class="sect"><span class="sectn">2층</span><b>그 시대 눈으로 보기</b><small>한 문제 10점</small></div>';
+    h += '<div class="sect"><span class="sectn">2층</span><b>그 시대 눈으로 보기</b><small>한 문제 5점</small></div>';
     SIT.forEach(function (q) { h += objectiveCard(q); });
     h += '<div class="sect"><span class="sectn">3층</span><b>지금이랑 잇기 · 내 생각 쓰기</b><small>펜으로만 써져요 · 한 단계에 하나씩</small></div>';
     ESSAYS.forEach(function (s) { h += essayCard(s); });
@@ -1474,7 +1474,7 @@
     autoBusy = true; autoAgain = false;
     autoSetView('busy');
     var at = hhmmNow();
-    var note = '아똥이 사회 6-1 1단원 (2) 민주화 1차시 · 자동 임시 저장 · 객관식 ' + objectiveScore() + '/70 · 논술 자가 ' + essayTotalScore() + '/30';
+    var note = '아똥이 사회 6-1 1단원 (2) 민주화 1차시 · 자동 임시 저장 · 객관식 ' + objectiveScore() + '/35 · 논술 자가 ' + essayTotalScore() + '/30';
     fetch(SUBMIT_API, {
       method: 'POST', credentials: 'omit', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
