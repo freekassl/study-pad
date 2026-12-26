@@ -255,7 +255,7 @@
   ESSAYS.forEach(function (s) { s.rubric.forEach(function (st) { st.sid = s.id; STEPS.push(st); }); });
   var PADIDS = STEPS.map(function (st) { return st.pad; }).concat(['bonus']);
   function defaultState() {
-    var d = { v: 1, fs: 18, penSize: 'normal', q: {}, strokes: {}, picks: {}, rubric: {}, first: null, submitted: false, sentTime: '' };
+    var d = { v: 1, fs: 18, penSize: 'normal', q: {}, strokes: {}, picks: {}, rubric: {}, first: null, sent: null, submitted: false, sentTime: '' };
     PADIDS.forEach(function (id) { d.strokes[id] = []; });
     ALLQ.forEach(function (q) { d.q[q.id] = { ans: q.type === 'order' ? [] : '' }; });
     ESSAYS.forEach(function (s) { d.rubric[s.id] = s.rubric.map(function () { return ''; }); });
@@ -282,6 +282,7 @@
     });
     if (s.first && typeof s.first === 'object') { d.first = {}; ALLQ.forEach(function (q) { d.first[q.id] = cleanAns(q, s.first[q.id]); }); }
     else if (s.submitted) { d.first = {}; ALLQ.forEach(function (q) { var o = (s.q && s.q[q.id]) || {}; d.first[q.id] = cleanAns(q, o.firstOk === true || o.firstOk === false ? o.firstAns : o.ans); }); }
+    if (s.sent && typeof s.sent === 'object') { d.sent = {}; ALLQ.forEach(function (q) { d.sent[q.id] = cleanAns(q, s.sent[q.id]); }); } // 다시 제출한 답
     STEPS.forEach(function (st) { var v = s.picks && s.picks[st.pad]; if (st.picks && st.picks.indexOf(v) >= 0) d.picks[st.pad] = v; });
     PADIDS.forEach(function (id) {
       if (s.strokes && Array.isArray(s.strokes[id])) {
@@ -296,7 +297,7 @@
     if (typeof s.sentTime === 'string' && /^\d{2}:\d{2}$/.test(s.sentTime)) d.sentTime = s.sentTime;
     return d;
   }
-  var ST = loadState();
+  var ST = loadState(), RES = null;
   function save() { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {} autoTouch(); }
   function qrec(id) { return ST.q[id]; }
   function strokesOf(id) { return ST.strokes[id] || []; }
@@ -312,8 +313,24 @@
     var norm = function (x) { return String(x || '').replace(/\s+/g, '').replace(/[."'“”‘’]/g, ''); };
     return q.accept.some(function (x) { return norm(x) === norm(a); });
   }
-  function answersNow() { var o = {}; ALLQ.forEach(function (q) { o[q.id] = cloneAns(qrec(q.id).ans); }); return o; }
-  function objectiveScore(f) { var t = 0; f = f || ST.first; if (f) ALLQ.forEach(function (q) { if (isOk(q, f[q.id])) t += q.pts; }); return t; }
+  // ----- 다시 풀기 (retry-fb.js): 맞은 답은 잠그고 틀린 것만 다시 연다. 틀린 문제의 정답은 통과한 뒤에만 보여 준다 -----
+  function mode() { return RES ? RES.state() : 'none'; }
+  function retrying() { return mode() === 'retry'; }
+  // 마지막에 낸 답. 이 기기에 없으면(다른 기기) 채점 때 적어 둔 것으로 채운다
+  function lastAns() {
+    if (ST.sent || ST.first) return ST.sent || ST.first;
+    if (mode() === 'none' || !RES.known(1)) return null;
+    var o = {};
+    ALLQ.forEach(function (q) {
+      var k = RES.known(q.no);
+      o[q.id] = k.full || k.s >= q.pts ? (q.type === 'choice' ? q.ans : q.type === 'fill' ? q.accept[0] : q.correct.slice()) : cleanAns(q, q.type === 'choice' ? OPT.indexOf(k.pick) : q.type === 'fill' ? k.pick || '' : []);
+    });
+    return o;
+  }
+  function isLocked(q) { var l = lastAns(); return !!l && (!retrying() || isOk(q, l[q.id])); }
+  function nowAns(q) { return isLocked(q) ? lastAns()[q.id] : qrec(q.id).ans; }
+  function answersNow() { var o = {}; ALLQ.forEach(function (q) { o[q.id] = cloneAns(nowAns(q)); }); return o; }
+  function objectiveScore(f) { var t = 0; f = f || lastAns(); if (f) ALLQ.forEach(function (q) { if (isOk(q, f[q.id])) t += q.pts; }); return t; }
   function essayElementScore(w, v) { if (v === 'o') return w; if (v === 't') return Math.round(w / 2); return 0; }
   function essayScore(sid) {
     var s = essayById(sid), t = 0;
@@ -321,7 +338,7 @@
     return t;
   }
   function essayTotalScore() { var t = 0; ESSAYS.forEach(function (s) { t += essayScore(s.id); }); return t; }
-  function objAnswered() { var n = 0; ALLQ.forEach(function (q) { if (hasAns(q, qrec(q.id).ans)) n++; }); return n; }
+  function objAnswered() { var n = 0; ALLQ.forEach(function (q) { if (hasAns(q, nowAns(q))) n++; }); return n; }
   function essWritten() { var n = 0; ESSAYS.forEach(function (s) { if (essayWritten(s.id)) n++; }); return n; }
   function rbSumText(s) {
     var n = 0; s.rubric.forEach(function (_, i) { if (rubricVal(s.id, i)) n++; });
@@ -447,34 +464,36 @@
     if (q.type === 'order') return Array.isArray(ans) && ans.length === q.correct.length;
     return false;
   }
+  function sameAns(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   function objBadge(q) {
-    var a = ST.first[q.id];
+    var a = lastAns()[q.id];
     if (isOk(q, a)) return '<span class="qm o">✓ 정답 +' + q.pts + '점</span>';
+    if (retrying()) return !hasAns(q, nowAns(q)) || sameAns(nowAns(q), a) ? '<span class="qm x">✗ 다시 풀기</span>' : '<span class="qm none">다시 풀었어요</span>';
     return '<span class="qm x">' + (hasAns(q, a) ? '✗ 오답' : '안 풂') + ' +0점</span>';
   }
   function objFeedback(q) {
-    if (!ST.first) return '';
-    var ok = isOk(q, ST.first[q.id]);
+    var l = lastAns(); if (!l) return '';
+    var ok = isOk(q, l[q.id]), it = RES && RES.item(q.no);
+    if (!ok && retrying()) return '<div class="fbk"><i>💭 생각해 보기</i>' + esc(it && it.ask || '이야기에서 다시 찾아 풀어 봐요.') + '</div>';
+    if (!ok && mode() !== 'pass') return '';
     return '<div class="fb ' + (ok ? 'right"><b>⭕ 맞았어요!' : 'wrong"><b>정답은 ' + esc(ansStr(q))) + '</b>' + vhtml(q.why) + '</div>';
   }
   function objectiveCard(q) {
-    var locked = !!ST.first, r = locked ? { ans: ST.first[q.id] } : qrec(q.id);
+    var last = lastAns(), locked = isLocked(q), r = { ans: nowAns(q) }, showAns = !!last && (isOk(q, last[q.id]) || mode() === 'pass');
     var h = '<div class="card qcard" id="card_' + q.id + '">';
     h += '<div class="qhead"><span class="qno">' + q.no + '</span><span class="qs">' + vhtml(q.stem) + '</span>'
-      + (locked ? objBadge(q) : '<span class="qpts">[' + q.pts + '점]</span>') + '</div>';
+      + (last ? objBadge(q) : '<span class="qpts">[' + q.pts + '점]</span>') + '</div>';
     if (q.type === 'choice') {
       h += '<div class="opts' + (q.opts.every(function (t) { return t.length <= 18; }) ? ' two' : '') + '">';
       q.opts.forEach(function (t, i) {
         var sel = r.ans === i;
         var cls = 'opt' + (sel ? ' sel' : '');
-        if (locked) {
-          if (i === q.ans) cls += ' ans';
-          else if (sel) cls += ' bad';
-        }
+        if (showAns && i === q.ans) cls += ' ans';
+        else if (sel && last && i === last[q.id]) cls += ' bad';
         h += '<button type="button" class="' + cls + '" data-opt="' + q.id + '" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>'
           + '<span class="oc">' + OPT[i] + '</span><span class="ot">' + esc(t) + '</span>';
-        if (locked && i === q.ans) h += '<span class="obadge okb">정답</span>';
-        else if (locked && sel) h += '<span class="obadge nob">내 답</span>';
+        if (showAns && i === q.ans) h += '<span class="obadge okb">정답</span>';
+        else if (last && sel && i === last[q.id]) h += '<span class="obadge nob">내 답</span>';
         h += '</button>';
       });
       h += '</div>';
@@ -512,9 +531,10 @@
   function preText(st) { return st.pre.replace('{p}', st.picks && ST.picks[st.pad] ? '‘' + ST.picks[st.pad] + '’' : '(　　)'); }
   function essayCard(s) {
     var h = '<div class="card scard" id="card_' + s.id + '"><div class="qhead"><span class="qno sub">' + s.no + '</span><span class="qs">' + vhtml(s.prompt) + '</span><span class="qpts">[' + s.pts + '점]</span><span class="qm none" id="badge_' + s.id + '"></span></div>';
-    s.rubric.forEach(function (st) {
+    s.rubric.forEach(function (st, i) {
       h += '<div class="step">' + esc(st.q) + ' [' + st.w + '점]</div>';
       if (st.picks) h += '<div class="opts two">' + st.picks.map(function (t) { var on = ST.picks[st.pad] === t; return '<button type="button" class="opt' + (on ? ' sel' : '') + '" data-pick="' + st.pad + '" data-v="' + escAttr(t) + '" aria-pressed="' + on + '"><span class="ot">' + esc(t) + '</span></button>'; }).join('') + '</div>';
+      if (RES) h += RES.padHtml(s.no + '-' + (i + 1), st.w);
       h += '<details class="hint" data-h="' + st.pad + '"' + (HINT_OPEN[st.pad] ? ' open' : '') + '><summary>💡 힌트 보기</summary><div>' + esc(st.hint) + '</div></details>';
       h += padHtml(st.pad, st.h, s.no + '번', esc(preText(st)), st.post);
     });
@@ -546,7 +566,7 @@
   function resultSectionHtml() {
     var obj = objectiveScore(), ess = essayTotalScore(), tot = obj + ess;
     var pass = tot >= 80;
-    if (!ST.first) return '';
+    if (!lastAns() || mode() !== 'none') return ''; // 채점 결과가 오면 맨 위에 보여 준다
     var h = '<div class="sect"><span class="sectn">점수</span><b>내 점수</b><small>80점이면 통과</small></div>';
     h += '<div class="card" id="result">';
     h += '<div class="scorebar">'
@@ -603,14 +623,14 @@
   // ===== 객관식 동작 =====
   function selectOption(id, i) {
     var q = qById(id), r = qrec(id);
-    if (!q || ST.first) return;
+    if (!q || isLocked(q)) return;
     r.ans = i;
     save(); renderRight();
   }
   function orderTap(id, k) {
     var q = qById(id), r = qrec(id);
     if (!q || q.type !== 'order') return;
-    if (ST.first) return;
+    if (isLocked(q)) return;
     if (!q.cards[k] || (r.ans || []).indexOf(k) >= 0) return;
     if ((r.ans || []).length >= q.correct.length) return;
     r.ans = (r.ans || []).concat([k]);
@@ -618,20 +638,20 @@
   }
   function orderUntap(id, k) {
     var r = qrec(id);
-    if (!r || ST.first) return;
+    if (!r || isLocked(qById(id))) return;
     r.ans = (r.ans || []).filter(function (x) { return x !== k; });
     save(); renderRight();
   }
   function orderClear(id) {
     var r = qrec(id);
-    if (!r || ST.first) return;
+    if (!r || isLocked(qById(id))) return;
     r.ans = [];
     save(); renderRight();
   }
   function resetAll() {
     if (!confirm(ST.first ? '쓴 글과 필기를 모두 지울까요? 고르기 결과는 그대로 남아요.' : '처음부터 다시 할까요? 지금까지 쓴 답과 필기가 모두 지워져요.')) return;
     var old = ST; ST = defaultState();
-    if (old.first) { ST.first = old.first; ST.q = old.q; ST.submitted = old.submitted; ST.sentTime = old.sentTime; }
+    if (old.first) { ST.first = old.first; ST.sent = old.sent; ST.q = old.q; ST.submitted = old.submitted; ST.sentTime = old.sentTime; }
     UNDO = {};
     save();
     setFontSize(ST.fs);
@@ -903,7 +923,8 @@
   }
   // first 를 넘기면(제출할 때) 그 답으로 채점해 그린다. 제출 전에는 고른 답만 적고 맞고 틀림은 적지 않는다.
   function buildCombinedPng(first) {
-    first = first || ST.first;
+    var last = lastAns(), re = !!last && (retrying() || !!ST.sent), first0 = ST.first || last;
+    if (!first && !retrying()) first = last;
     var W = 1000, PX = 40;
     var F = '-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
     var scratch = document.createElement('canvas').getContext('2d');
@@ -933,13 +954,14 @@
     addText('아똥이 사회 6-1 · 1단원 (2) 민주화 1차시 — 내 답안', 'bold 32px ' + F, '#1d2430', 44, 6);
     addText('아이스크림미디어 사회 6-1 (한춘희, 2022 개정) · [6사07-02] · ' + fmtNow() + ' · 기본 100점 + 보너스 3점', '21px ' + F, '#5a6577', 30, 10);
     var obj = objectiveScore(first);
-    addText(!first ? '아직 제출 전 · 푼 문제 ' + objAnswered() + '/7' : '객관식(처음 제출): ' + obj + ' / 35점   ·   논술형: ' + (essayTotalScore() ? essayTotalScore() + ' / 65점   ·   합계: ' + (obj + essayTotalScore()) + ' / 100점' : '채점 대기 / 65점'), 'bold 24px ' + F, '#2d5bb8', 36, 6);
+    if (re) addText(first ? '■ 다시 제출' : '■ 다시 푸는 중', 'bold 25px ' + F, '#b0305a', 36, 4);
+    addText(!first ? '아직 제출 전 · 푼 문제 ' + objAnswered() + '/7' : (re ? '객관식(다시 제출): ' + obj + ' / 35점   ·   처음 제출: ' + objectiveScore(first0) : '객관식(처음 제출): ' + obj) + ' / 35점   ·   논술형: ' + (essayTotalScore() ? essayTotalScore() + ' / 65점   ·   합계: ' + (obj + essayTotalScore()) + ' / 100점' : '채점 대기 / 65점'), 'bold 24px ' + F, '#2d5bb8', 36, 6);
     addText('80점 이상 통과 · 논술은 부모님이 채점 · 선택 보너스 +0~+3점', '20px ' + F, '#5a6577', 28, 14);
     addText('■ 1·2층 · 흐름 잡기 + 그 시대 눈으로 보기 (객관식 7문항 × 5점)', 'bold 24px ' + F, '#1d2430', 34, 8);
     ALLQ.forEach(function (q) {
-      var a = first ? first[q.id] : qrec(q.id).ans, given = '안 풂', ok = isOk(q, a);
-      if (hasAns(q, a) || (q.type === 'order' && a.length)) given = q.type === 'choice' ? OPT[a] + ' ' + q.opts[a] : q.type === 'fill' ? '“' + a + '”' : a.map(function (k) { return q.cards[k].short; }).join(' → ');
-      addText(q.no + '번   내 답: ' + given + (!first ? '' : ok ? '  →  ✓ 정답 +' + q.pts + '점' : '  →  ✗ +0점 · 정답: ' + ansStr(q)), '21px ' + F, !first ? '#33405a' : ok ? '#1e6b3a' : '#8a1c1c', 30, 4);
+      var a = first ? first[q.id] : nowAns(q), ok = isOk(q, a), given = says(a), f0 = re && !isOk(q, first0[q.id]) ? '   (처음: ' + says(first0[q.id]) + ' ✗)' : '';
+      function says(a) { return !(hasAns(q, a) || (q.type === 'order' && a.length)) ? '안 풂' : q.type === 'choice' ? OPT[a] + ' ' + q.opts[a] : q.type === 'fill' ? '“' + a + '”' : a.map(function (k) { return q.cards[k].short; }).join(' → '); }
+      addText(q.no + '번   ' + (f0 ? '다시 푼 답: ' : '내 답: ') + given + (!first ? '' : ok ? '  →  ✓ 정답 +' + q.pts + '점' : '  →  ✗ +0점' + (mode() === 'pass' ? ' · 정답: ' + ansStr(q) : '')) + f0, '21px ' + F, !first ? '#33405a' : ok ? '#1e6b3a' : '#8a1c1c', 30, 4);
     });
     y += 10;
     ESSAYS.forEach(function (s) {
@@ -1017,20 +1039,21 @@
     return c2.toDataURL('image/jpeg', 0.8);
   }
   function missing() {
-    return ALLQ.filter(function (q) { return !ST.first && !hasAns(q, qrec(q.id).ans); }).concat(ESSAYS.filter(function (s) { return !essayWritten(s.id); })).map(function (q) { return q.no + '번'; });
+    return ALLQ.filter(function (q) { return !hasAns(q, nowAns(q)); }).concat(ESSAYS.filter(function (s) { return !essayWritten(s.id); })).map(function (q) { return q.no + '번'; });
   }
   function expAreaHtml() {
     var no = SUBMIT_NO, fname = pngFname(), at = subAt(no);
     var stat;
     if (subBusy) stat = '<div class="substat busy" id="subStat">⏳ 전송 중…</div>';
     else if (subErr) stat = '<div class="substat err" id="subStat">⚠️ 제출 실패: ' + esc(subErr) + ' — 잠시 뒤 다시 눌러 주세요. (PNG 저장은 돼요)</div>';
-    else if (at) stat = '<div class="substat ok" id="subStat">✅ 제출 완료! (' + esc(at) + ')' + (ST.first ? ' · 객관식 ' + objectiveScore() + ' / 35점' + (essayTotalScore() ? '' : ' · 논술 65점은 채점을 기다려요') : '') + '</div>';
+    else if (retrying()) stat = '<div class="substat" id="subStat">고친 뒤 다시 제출하기를 눌러 주세요.</div>';
+    else if (at) stat = '<div class="substat ok" id="subStat">✅ ' + (ST.sent ? '다시 ' : '') + '제출 완료! (' + esc(at) + ')' + (ST.first && mode() !== 'pass' ? ' · 객관식 ' + objectiveScore() + ' / 35점' + (essayTotalScore() ? '' : ' · 논술 65점은 채점을 기다려요') : '') + '</div>';
     else stat = '<div class="substat" id="subStat">아직 제출 전이에요. 다 풀면 눌러 주세요.</div>';
     var pngCtl = lastPngUrl
       ? '<a class="go dlbtn" id="dlPng" href="' + lastPngUrl + '" download="' + fname + '">⬇︎ PNG 저장 (' + fname + ')</a>'
       : '<button type="button" class="go dlbtn" id="dlPng">⬇︎ PNG 저장 (' + fname + ')</button>';
     return '<div class="expbar">'
-      + '<button type="button" class="go subbtn" id="btnSubmit"' + (subBusy ? ' disabled' : '') + '>' + (subBusy ? '⏳ 전송 중…' : '📤 제출하기') + '</button>'
+      + '<button type="button" class="go subbtn" id="btnSubmit"' + (subBusy ? ' disabled' : '') + '>' + (subBusy ? '⏳ 전송 중…' : retrying() || at ? '📤 다시 제출하기' : '📤 제출하기') + '</button>'
       + pngCtl + '</div>' + stat
       + (expImgShown && lastPngUrl ? '<img class="expimg" id="expImg" src="' + lastPngUrl + '" alt="논술·보너스 손글씨 답안 합본"><div class="penhint">아이패드에서는 이미지를 길게 눌러 ‘사진 앱에 저장’을 눌러도 돼요. 안 쓰고 비운 칸은 “아직 쓰지 않음”으로 들어가요.</div>' : '');
   }
@@ -1063,7 +1086,7 @@
     finishPens();
     var miss = missing();
     if (miss.length && !confirm(miss.join(', ') + ' 문제를 안 풀었습니다. 그래도 제출할까요?')) return;
-    var sent = ST.first || answersNow(), c = buildCombinedPng(sent);
+    var again = retrying(), before = lastAns(), sent = answersNow(), c = buildCombinedPng(sent);
     subBusy = true; subErr = '';
     renderExpArea();
     var dataUrl = '';
@@ -1072,7 +1095,7 @@
       subBusy = false; subErr = '이미지를 만들지 못했어요';
       renderExpArea(); return;
     }
-    var note = '아똥이 사회 6-1 1단원 (2) 민주화 1차시 제출 · 객관식 ' + objectiveScore(sent) + '/35 · 논술 채점 대기 · 쉬운 판';
+    var note = '아똥이 사회 6-1 1단원 (2) 민주화 1차시 제출 · 객관식 ' + objectiveScore(sent) + '/35 · 논술 채점 대기 · 쉬운 판' + (again ? ' · 다시 제출' : '');
     fetch(SUBMIT_API, {
       method: 'POST', credentials: 'omit', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1081,7 +1104,7 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error(res && res.error ? res.error : '알 수 없는 오류');
-        ST.sentTime = setSubAt(SUBMIT_NO); ST.submitted = true; if (!ST.first) ST.first = sent; save(); autoNoteSubmitted();
+        ST.sentTime = setSubAt(SUBMIT_NO); ST.submitted = true; if (!ST.first) ST.first = before || sent; if (again) ST.sent = sent; save(); autoNoteSubmitted();
         subBusy = false; subErr = '';
         lastPngUrl = ''; expImgShown = false;
         finishPens(); renderRight();
@@ -1236,6 +1259,7 @@
     var y = rt.scrollTop;
     var nObj = objAnswered(), nEss = essWritten();
     var h = '<div class="rprog"><div class="rprogtop"><span>진행 · 자동 저장됨</span><span id="progTxt">푼 문제 ' + nObj + '/7 · 논술 ' + nEss + '/2</span></div><div class="pbar"><i id="progFill" style="width:' + Math.round((nObj + nEss) / 9 * 100) + '%"></i></div>' + '<div class="rtoolrow">' + toolHtml() + autoStatHtml() + '</div></div>';
+    if (RES) h += RES.topHtml(!!lastAns(), !PADIDS.some(function (id) { return strokesOf(id).length; }));
     h += '<div class="sect"><span class="sectn">1층</span><b>흐름 잡기</b><small>한 문제 5점</small></div>';
     FLOW.forEach(function (q) { h += objectiveCard(q); });
     h += '<div class="sect"><span class="sectn">2층</span><b>그 시대 눈으로 보기</b><small>한 문제 5점</small></div>';
@@ -1823,7 +1847,13 @@
   if (lscrollEl) lscrollEl.addEventListener('scroll', function () { hideVocab(); }, { passive: true });
   var rightEl = document.getElementById('right');
   if (rightEl) rightEl.addEventListener('scroll', function () { hideVocab(); }, { passive: true });
+  if (window.RetryFb) RES = RetryFb.start({
+    no: SUBMIT_NO, change: function () { renderRight(); },
+    busy: function () { return hasActivePen() || !!(document.activeElement && document.activeElement.tagName === 'INPUT'); },
+    sentIso: function () { try { return (JSON.parse(localStorage.getItem('sp-hissub-' + SUBMIT_NO) || 'null') || {}).ts || ''; } catch (e) { return ''; } }
+  });
   renderRight();
+  if (RES) RES.load();
   autoBoot();
   if (window.StudyDrafts) {
     try {

@@ -945,12 +945,12 @@
     // 12/26 재일님: "전반적으로 난이도를 낮춰볼까?" → 쉬운 판으로 바꾸고 오늘(12/26 토) 칸에 놓음 (재일님: "일요일말고 오늘과제로 넘겨줘", 전에는 12/22 칸)
     // redo: 예전에 패스로 옮긴 카드가 이날 뒤에 있으면 그쪽 하나만, 그 전이면 이 카드 하나만 보인다.
     '2026-12-26': [{
-      id: 'his-ajin-6-1', from: '2026-12-22', redo: true, subj: 'his', passKo: '사회',
-      ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=7',
+      id: 'his-ajin-6-1', no: '사회아똥이61-p1b', from: '2026-12-22', redo: true, subj: 'his', passKo: '사회',
+      ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=8',
       what: '아이스크림미디어 사회 6-1 · 민주화 이야기 읽고 풀기 (쉬운 판)',
       status: '80점 통과 · 고르기 5 · 채우기 1 · 순서 1 · 논술 2',
       links: [
-        { t: '1차시 · 민주화', s: '파란 말을 누르면 쉬운 설명 · 논술은 한 칸씩 · 막히면 힌트', url: 'his-ajin-6-1.html?v=7' }
+        { t: '1차시 · 민주화', s: '파란 말을 누르면 쉬운 설명 · 논술은 한 칸씩 · 막히면 힌트', url: 'his-ajin-6-1.html?v=8' }
       ]
     }]
   };
@@ -1622,7 +1622,11 @@
     h += '<div class="top"><span class="ic">' + t.ic + '</span><span class="name">' + esc(t.name) + '</span><span class="chip">' + esc(chipTxt) + '</span></div>';
     if (badge) h += badge;
     h += '<div class="what">' + esc(t.what) + '</div><div class="st">' + esc(t.status) + '</div>';
-    if (t.links && t.links.length) h += linkListHtml(t.links);
+    // 제출 번호(no)가 있으면 채점 결과를 보여 준다. 통과·불통과는 시트 사진확인 줄, 다시 내면 채점 기다림
+    var ts = t.no ? genItem(t.no).s : 'todo', tu = t.links && t.links.length ? t.links[0].url : t.url;
+    if (ts !== 'todo') h += '<div class="hwi ' + ts + '"><div class="hs">' + (ts === 'pass' ? '통과 ✓' : ts === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (ts === 'fail' ? '<div class="why">' + esc(genItem(t.no).why || '') + '</div><a class="hb" style="text-align:center;text-decoration:none" href="' + esc(tu) + '" data-go="1">✏️ 다시 풀러 가기 ›</a>' : '') + '</div>';
+    if (ts === 'fail') { /* 위의 다시 풀러 가기 단추가 대신한다 */ }
+    else if (t.links && t.links.length) h += linkListHtml(t.links);
     else h += '<a class="btn-go" href="' + esc(t.url) + '" data-go="1">하러 가기 ›</a>';
     h += (passHtml || '') + '</div>';
     return h;
