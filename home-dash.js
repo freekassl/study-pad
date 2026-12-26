@@ -551,6 +551,7 @@
     if (m = /^다시(\d+)-(.+)$/.exec(no)) return { sub: '다시' + m[1], name: m[2] };
     if (m = /^수학(\d+)-(.+)$/.exec(no)) return { sub: '수학' + m[1], name: m[2] };
     if (m = /^국어(?:아진|아똥이)1220-p(\d+)$/.exec(no)) return { sub: '국어', name: (+m[1] === 1 ? '지문 1 · 기본권 충돌' : '지문 2 · 픽토그램') };
+    if (/^국어아똥이1226-p1$/.test(no)) return { sub: '국어', name: '먹방 글 읽고 답하기' };
     if (/^국어(?:아진|아똥이)/.test(no)) return { sub: '국어', name: no.replace(/^국어(?:아진|아똥이)\d*-?/, '') || no };
     if (/^사회아진/.test(no)) return { sub: '사회', name: '6-1 · 민주화 (1차시)' };
     if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-([a-z]+)-\d+$/.exec(no)) return { sub: '숙제', name: (+m[1]) + '/' + (+m[2]) + ' ' + (SJ[m[3]] || m[3]) };
@@ -965,11 +966,11 @@
   // 12/22 새벽 부모님: "어제 아똥이 국어 다 못한거 있거든 ... 다음 국어가 설정된 날로 보내줘" → 12/20 두 지문을 다음 국어 날(12/22 화)로 옮김 (from: '2026-12-20')
   var K2_TRIAL = {
     '2026-12-26': [{
-      id: 'kor-ajin-1226', ic: '📖', name: '국어 독해 · 먹방', chip: '오늘', url: 'kor-mukbang.html?v=1',
-      what: 'EBS 초5 문해력 [4~6] · 먹방 (100점)',
+      id: 'kor-ajin-1226', ic: '📖', name: '국어 독해 · 먹방', chip: '오늘', url: 'kor-meokbang.html?v=1',
+      what: 'EBS 초5 문해력 [4~6] · 먹방 (9문제 · 100점)',
       status: '80점 통과 · 고르기 40 · 쓰기 40 · 내 생각 20 · 펜으로 쓰기',
       links: [
-        { t: '먹방 글 읽고 풀기', s: '고르기 4 · 한 가지씩 쓰기 4 · 내 생각 1 · 펜 필기', url: 'kor-mukbang.html?v=1' }
+        { t: '먹방 글 읽고 답하기', s: '고르기 4 · 한 가지씩 쓰기 4 · 내 생각 1 · 펜 필기', url: 'kor-meokbang.html?v=1' }
       ]
     }],
     '2026-12-22': [{
