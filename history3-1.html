@@ -799,10 +799,10 @@ document.addEventListener('sp-sync', function (ev) { try { var ks = (ev && ev.de
 // 채점 결과 보기 (&view=result, 카드의 '채점 결과 보기'로 연 화면): 고칠 수 없고, 다른 기기에서는 시트에 낸 그림으로 보인다.
 (function () {
   if (!/[?&]view=result(?:&|$)/.test(location.search)) return;
-  var ROWS = null, ERR = false, PASSROW = false, CUTOFF = 85, before = renderItem, beforeTop = updateTop, beforeAll = renderAll;
+  var ROWS = null, ERR = false, RES = '', CUTOFF = 85, before = renderItem, beforeTop = updateTop, beforeAll = renderAll;
   var RF = RetryFb.start({ no: LESSON.key, sentIso: function () { return state.sentAt; }, busy: function () { return false; }, change: function () { renderAll(); } });
   function mine() { return !!state.graded; }
-  function on() { return mine() ? firstPass() || !!dashGet().pass : PASSROW; }
+  function on() { return mine() || !!RES; }
   function rowOf(no) { return (ROWS || []).filter(function (r) { return r.no === no; })[0]; }
   function write(it, box) {
     var a = state.answers[it.no], f = RF.padHtml(it.label, 10), d, r = rowOf(it.no);
@@ -836,18 +836,18 @@ document.addEventListener('sp-sync', function (ev) { try { var ks = (ev && ev.de
     end.classList.toggle('hidden', v); end.nextElementSibling.classList.toggle('hidden', v);
     if (!box) { box = el('div'); box.id = 'viewTop'; $('parts').parentNode.insertBefore(box, $('parts')); }
     box.className = 'vtop'; box.textContent = '';
-    if (!v) { box.className = 'hint'; box.textContent = mine() ? '' : ERR ? '채점 결과를 불러오지 못했어. 새로고침해 줘.' : !ROWS ? '낸 답을 찾는 중이야…' : ''; return; }
+    if (!v) { box.className = 'hint'; box.textContent = mine() ? '' : ERR ? '채점 결과를 불러오지 못했어. 새로고침해 줘.' : !ROWS ? '낸 답을 찾는 중이야…' : '낸 답을 찾지 못했어. 문제를 푼 기기에서 열면 볼 수 있어.'; return; }
     $('stat').textContent = '채점 결과 보기'; $('barFill').style.width = '100%';
-    box.appendChild(el('b', '', '📋 채점 결과 · 🎉 1차 통과!'));
+    box.appendChild(el('b', '', '📋 채점 결과 · ' + ((mine() ? firstPass() : RES === '통과') || dashGet().pass ? '🎉 1차 통과!' : '1차 통과 못 함')));
     box.appendChild(document.createTextNode((mine() ? '빈칸·고르기 처음 푼 것 ' + sc.n + ' / ' + sc.m + ' (' + pctOf(sc) + '%, ' + CUTOFF + '%부터 통과)' : '다른 기기에서 푼 답이라 낸 그림으로 보여 줄게.') + (f && f.score != null ? ' · 생각 쓰기 ' + (+f.score) + ' / 60점' : '')));
     if (f && f.todo) box.appendChild(el('div', '', '보충할 것: ' + f.todo));
     if (mine() && quizItems().some(function (q) { var a = state.answers[q.no]; return !a || !a.ok || a.retry; })) { var go = el('a', '', '문제 화면으로 가기 ›'); go.href = location.pathname + (HIS_D ? '?d=' + HIS_D : ''); box.appendChild(go); }
   };
   renderAll();
   var nos = {}; ITEMS.forEach(function (i) { nos[i.no] = 1; });
-  SubmitPics.rows(function (no) { return nos[no] || no === LESSON.key + '-결과-통과'; }).then(function (l) {
-    ROWS = l; PASSROW = l.some(function (r) { return r.no === LESSON.key + '-결과-통과'; });
-  }, function () { ERR = true; }).then(function () { if (ERR || !mine() || on()) renderAll(); });
+  SubmitPics.rows(function (no) { return nos[no] || no.indexOf(LESSON.key + '-결과-') === 0; }).then(function (l) {
+    ROWS = l; var res = l.filter(function (r) { return r.no.indexOf('-결과-') > 0; })[0]; RES = res ? res.no.split('-결과-')[1] : '';
+  }, function () { ERR = true; }).then(function () { renderAll(); });
   RF.load();
 })();
 </script>
