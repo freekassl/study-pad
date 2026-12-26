@@ -91,6 +91,8 @@
   function rawRemove(k) { try { origRemove.call(ls, k); } catch (e) {} }
 
   function allowed(k) { for (var i = 0; i < ALLOW.length; i++) if (ALLOW[i].test(k)) return true; return false; }
+  // 답이 들어 있는 키: 필기 키 + 역사 답(studypad:, 그림으로 저장) + 쓰던 답(sp-draft|)
+  function isAnswerKey(k) { return isInkKey(k) || /^studypad:/.test(k) || /^sp-draft\|/.test(k); }
   function isInkKey(k) { for (var i = 0; i < INK.length; i++) if (INK[i].test(k)) return true; return false; }
 
   // ---- 기기 이름 ----
@@ -182,7 +184,22 @@
   // (remote 에 그 잉크 배열 자체가 없으면 = 상대가 지운 것 → 지운다)
   // keep=true: 이 기기에서 방금(10분 안) 쓴 필기는 remote 에 아직 없어도 지우지 않는다.
   var keptInk = false;
+  function hasInk(x) {
+    if (!x || typeof x !== 'object') return false;
+    if (isFlatInk(x) || isPtInk(x)) return true;
+    for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k) && hasInk(x[k])) return true;
+    return false;
+  }
+  // 받아들여도 이 기기의 답이 하나도 없어지지 않는가: 내 쪽의 값(필기·고른 답·쓴 글)이 모두 next 에 그대로 있어야 한다
+  function lossless(mine, next) {
+    if (mine === null || mine === undefined || mine === '' || mine === false || mine === 0) return true;
+    if (typeof mine !== 'object') return mine === next;
+    if (!next || typeof next !== 'object') return score(mine) === 0;
+    for (var k in mine) if (Object.prototype.hasOwnProperty.call(mine, k) && k !== 'fs' && !lossless(mine[k], next[k])) return false;
+    return true;
+  }
   function mergeLocalInk(local, remote, keep) {
+    if (hasInk(local) && Array.isArray(local) && !hasInk(remote)) { keptInk = true; return local; } // 서버의 빈 칸이 내 필기를 지우지 못한다
     if (Array.isArray(remote)) {
       if (isFlatInk(remote)) return (Array.isArray(local) && local.length && isFlatInk(local)) ? local : remote;
       if (isPtInk(remote)) return (Array.isArray(local) && local.length && isPtInk(local)) ? local : remote;
@@ -277,9 +294,17 @@
     if (remoteRaw !== null && isInkKey(key)) {
       var lv = parseJson(localRaw), rv = parseJson(remoteRaw);
       if (lv !== null && rv && typeof rv === 'object') {
-        var m0 = meta.keys[key];
         keptInk = false;
-        finalRaw = JSON.stringify(mergeLocalInk(lv, rv, !!(m0 && m0.e && Date.now() - m0.e < 600000)));
+        finalRaw = JSON.stringify(mergeLocalInk(lv, rv, true));
+      }
+    }
+    // 답이 든 키는 내 것이 하나라도 없어지거나 바뀌면 받지 않는다 (12/26 둘째 먹방 필기가 사라진 뒤 넣은 안전장치)
+    if (isAnswerKey(key) && localRaw !== null && finalRaw !== localRaw) {
+      var mineV = parseJson(localRaw), nextV = parseJson(finalRaw);
+      if (finalRaw === null ? score(mineV) > 0 : !lossless(mineV, nextV)) {
+        keptInk = false;
+        meta.keys[key] = { t: (meta.keys[key] || {}).t || t, d: device, s: t, e: (meta.keys[key] || {}).e, k: 1 };
+        return false;
       }
     }
     var changed = finalRaw !== localRaw;
