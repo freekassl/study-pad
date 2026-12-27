@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>RPM 0247 · 두 교점을 지나는 가장 작은 원 — 초보자용 6단계 풀이</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: #f3f5f9; color: #1d2430;
+    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    line-height: 1.65; word-break: keep-all; overflow-wrap: break-word;
+  }
+  button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .katex { white-space: nowrap; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 14px 18px 90px; }
+
+  /* ---------- 맨 위: 돌아가기 ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .back {
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    font-size: 14.5px; font-weight: 800; color: #2d5bb8; background: #fff;
+    border: 1.5px solid #c9d7f5; border-radius: 999px; padding: 7px 13px;
+    box-shadow: 0 1px 4px rgba(20,30,60,.06);
+  }
+  .back:active { background: #eaf0fc; }
+  .topnote { font-size: 13px; color: #5a6577; font-weight: 600; }
+
+  /* ---------- 제목 ---------- */
+  .hero { margin: 6px 2px 14px; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .pill { display: inline-block; font-size: 13px; font-weight: 800; border-radius: 8px; padding: 3px 9px; line-height: 1.45; }
+  .pill.rpm { background: #e8effd; color: #2450ac; }
+  .pill.lv { background: #fff0d6; color: #8a5a00; }
+  .pill.sub { background: #e9f6ee; color: #17693c; }
+  h1 { font-size: 26px; margin: 4px 0 4px; line-height: 1.35; letter-spacing: -.02em; color: #142043; }
+  h1 em { font-style: normal; color: #2563eb; }
+  .hero .lead { color: #5a6577; font-size: 15px; margin: 0; }
+
+  /* ---------- 기본 카드 ---------- */
+  .card { background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(20,30,60,.07); margin-bottom: 14px; }
+  .card h2 { font-size: 20px; margin: 0 0 4px; line-height: 1.4; color: #16204a; letter-spacing: -.01em; }
+  .card .cap { font-size: 14.5px; color: #5a6577; margin: 0 0 10px; line-height: 1.6; }
+
+  /* ---------- 문제 카드 ---------- */
+  .qcard { border: 1.5px solid #d9e2f5; }
+  .qhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .qtag { display: inline-block; background: #eaf0fc; color: #2d5bb8; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+  .qsub { font-size: 13px; color: #5a6577; font-weight: 700; }
+  .qtext { font-size: 18.5px; line-height: 2.0; margin-top: 10px; font-weight: 500; color: #18223f; }
+  .qtext .katex { font-size: 1.06em; }
+
+  /* ---------- 메시 풀이 점검 ---------- */
+  .checkcard { background: linear-gradient(180deg, #f6fff9, #ffffff); border: 1.5px solid #bfe6cf; }
+  .checkhead { font-size: 17.5px; font-weight: 800; color: #13663a; margin: 0 0 8px; line-height: 1.45; display: flex; align-items: center; gap: 6px; }
+  .praise { background: #ecf9f1; border: 1px solid #b9e2c9; border-radius: 12px; padding: 9px 12px 10px; font-size: 15.5px; line-height: 1.9; }
+  .praise .pt { font-weight: 800; color: #0f5c34; font-size: 15px; margin-bottom: 2px; }
+  .praise ul { margin: 0; padding-left: 20px; }
+  .praise li { margin: 1px 0; }
+  .praise .katex { font-size: 1.06em; }
+  .misswrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+  .miss { min-width: 0; background: #fff8f2; border: 1.5px solid #f6cfae; border-radius: 12px; padding: 10px 12px; font-size: 15px; line-height: 1.8; }
+  .miss .mtitle { font-weight: 800; color: #b4520a; font-size: 15.5px; display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .mnum { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: #e8742c; color: #fff; font-weight: 900; font-size: 13.5px; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .minieq { background: #fff; border: 1px dashed #e9b98f; border-radius: 10px; padding: 6px 8px; margin-top: 6px; text-align: center; font-size: 17px; overflow-x: auto; overflow-y: hidden; }
+  .minieq .katex { font-size: 1.1em; }
+  .miss .katex { font-size: 1.05em; }
+  .tip { margin-top: 6px; color: #6f5216; background: #fffbe6; border: 1px solid #f1e0a6; border-radius: 8px; padding: 5px 9px; font-size: 13.8px; line-height: 1.65; }
+
+  /* ---------- 한눈에 보는 핵심 (저장소 오답 노트와 같은 노란 카드) ---------- */
+  .hintbox {
+    background: linear-gradient(180deg, #fffaf0, #fff6e4); border: 1px solid #f3e0ae; border-radius: 14px;
+    padding: 15px 20px 15px; box-shadow: 0 2px 8px rgba(160,120,20,.08); margin-bottom: 14px;
+  }
+  .h-head { display: inline-block; background: #fcefcc; color: #6b5210; font-size: 13px; font-weight: 800; letter-spacing: .02em; line-height: 1.35; padding: 3px 9px 4px; border-radius: 6px; margin-bottom: 6px; }
+  .h-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 9px; }
+  .h-num { flex: 0 0 auto; width: 25px; height: 25px; border-radius: 50%; background: #f5b731; color: #3a2a00; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 4px; }
+  .h-text { flex: 1 1 auto; min-width: 0; font-size: 17px; line-height: 1.85; letter-spacing: -.01em; color: #1d2430; }
+  .h-text b { color: #0f2f73; }
+  .h-text .katex { font-size: 1.05em; }
+  .hl { background: #ffe9a8; border-radius: 5px; padding: 0 4px; font-weight: 700; }
+  .h-en { font-size: 14px; color: #7a6a3a; }
+
+  /* ---------- 단계 ---------- */
+  .stepsbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 2px 10px; }
+  .stepsbar .st { font-size: 16.5px; font-weight: 800; color: #16204a; }
+  .toggle-all { flex: 0 0 auto; border: 1.5px solid #3b6fd8; background: #fff; color: #2450ac; border-radius: 999px; padding: 7px 14px; font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .toggle-all:active { background: #eaf0fc; }
+
+  .stepcard { background: #fff; border: 1px solid #e3e9f4; border-radius: 16px; box-shadow: 0 2px 10px rgba(20,30,60,.07); margin-bottom: 12px; overflow: hidden; }
+  .stephead { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 13px 16px; text-align: left; font: inherit; color: inherit; }
+  .stephead:active { background: #f7f9ff; }
+  .stepnum { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 10px; border-radius: 9px; background: linear-gradient(145deg, #3a4cc0, #2b3a9c); color: #fff; font-size: 13.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+  .steptitle { flex: 1 1 auto; min-width: 0; font-size: 17.5px; font-weight: 800; color: #16204a; line-height: 1.4; }
+  .stepchev { flex: 0 0 auto; font-size: 13px; font-weight: 800; color: #8a6d2a; background: #fcefcc; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+  .stepcard.open .stepchev { background: #3b6fd8; color: #fff; }
+  .stepbody { display: none; padding: 0 16px 16px; }
+  .stepcard.open .stepbody { display: block; }
+
+  .lab { display: inline-block; font-size: 12.5px; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-bottom: 5px; letter-spacing: .01em; }
+  .why { background: #eef3ff; border-left: 4px solid #4a62d8; border-radius: 6px 10px 10px 6px; padding: 9px 12px 10px; }
+  .why-lab { background: #dbe6ff; color: #2746b8; }
+  .why-t { font-size: 15.5px; line-height: 1.85; color: #222c52; }
+  .why-t .katex { font-size: 1.06em; }
+  .why-t b { color: #1a3aa8; }
+
+  .eqbox { margin-top: 10px; background: #fffaf0; border: 1.5px solid #f2d48e; border-radius: 12px; padding: 9px 12px 11px; }
+  .eq-lab { background: #ffe8b0; color: #8a5a00; }
+  .eq-sub { font-size: 14px; color: #7a6528; font-weight: 700; margin: 2px 0 4px; }
+  .oprow { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 12px; padding: 8px 3px; min-width: 0; }
+  .oprow + .oprow { border-top: 1px dashed #efdba8; }
+  .opmath { flex: 0 1 auto; max-width: 100%; font-size: 19px; line-height: 1.55; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .opmath .katex { font-size: 1.12em; }
+  .opnote { flex: 1 1 200px; min-width: 0; font-size: 14px; color: #5b6b8c; font-weight: 600; line-height: 1.55; }
+  .opnote b { color: #2746b8; }
+  .oprow.hot { background: #fff0ee; border: 1.5px solid #f0a79c; border-radius: 10px; margin: 7px 0; padding: 10px 10px; }
+  .oprow.hot + .oprow { border-top: 0; }
+  .oprow.hot .opnote { color: #b3261e; font-weight: 800; }
+  .oprow.final { background: #eefaf2; border: 1.5px solid #9fd9b4; border-radius: 10px; margin: 7px 0 0; padding: 10px 10px; }
+  .oprow.final .opnote { color: #17693c; font-weight: 800; }
+  .oprow.plus .opmath { color: #0f5c34; }
+
+  .warnbox { margin-top: 10px; background: #fff4f2; border: 1.5px solid #f3b8ae; border-radius: 12px; padding: 9px 12px 10px; }
+  .warn-lab { background: #ffd9d2; color: #a32218; }
+  .warn-t { font-size: 15px; line-height: 1.85; color: #5a1b15; }
+  .warn-t .katex { font-size: 1.06em; }
+  .bigsign { display: flex; flex-direction: column; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; background: #fff; border: 1px dashed #e9a196; border-radius: 10px; padding: 8px 10px; margin-top: 7px; font-size: 18px; overflow-x: auto; }
+  .bigsign .katex { font-size: 1.12em; }
+  .wrongx { color: #b3261e; font-weight: 800; text-decoration: line-through; text-decoration-thickness: 2px; }
+
+  .okbox { margin-top: 10px; background: #eefaf2; border: 1.5px solid #9fd9b4; border-radius: 12px; padding: 9px 12px 10px; }
+  .ok-lab { background: #c9efd8; color: #17693c; }
+  .ok-t { font-size: 15px; line-height: 1.85; color: #123c25; }
+  .ok-t .katex { font-size: 1.06em; }
+  .ok-t b { color: #0f5c34; }
+
+  .diagram { margin: 10px 0 2px; background: #fbfcff; border: 1px solid #e1e8f5; border-radius: 12px; padding: 8px 10px 4px; }
+  .diagram svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; }
+  .diagcap { text-align: center; font-size: 13px; color: #5a6577; padding: 2px 0 4px; }
+
+  /* STEP 4: 세 칸 비교 */
+  .cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .cmp { background: #f7f9ff; border: 1.5px solid #d9e2f5; border-radius: 12px; padding: 8px 6px 9px; text-align: center; }
+  .cmp svg { display: block; width: 100%; max-width: 96px; height: auto; margin: 0 auto 2px; }
+  .cmp .ceq { font-size: 17px; font-weight: 800; color: #16204a; }
+  .cmp .ceq .katex { font-size: 1.08em; }
+  .cmp .cname { font-size: 13px; font-weight: 800; color: #4a5475; line-height: 1.45; margin-top: 1px; }
+  .cmp .cpts { font-size: 12.5px; font-weight: 700; color: #5a6577; line-height: 1.4; }
+  .cmp.win { background: #eaf3ff; border: 2px solid #3b6fd8; box-shadow: 0 2px 8px rgba(59,111,216,.16); }
+  .cmp.win .cname { color: #1a4bb8; }
+  .cmp .wintag { display: inline-block; margin-top: 3px; background: #2563eb; color: #fff; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
+
+  /* ---------- 그림으로 확인 ---------- */
+  .figcard { border: 1.5px solid #d9e2f5; }
+  .figgrid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 14px; align-items: start; margin-top: 8px; }
+  .graphbox { background: #fbfcff; border: 1px solid #e1e8f5; border-radius: 14px; padding: 6px; }
+  .graphbox svg { display: block; width: 100%; height: auto; }
+  .figpanel { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .mbig { font-size: 22px; font-weight: 800; color: #16204a; line-height: 1.3; }
+  .mbig small { font-size: 13px; font-weight: 700; color: #5a6577; margin-left: 6px; }
+  .frac { display: inline-flex; flex-direction: column; align-items: stretch; vertical-align: middle; text-align: center; line-height: 1.05; font-size: .86em; margin: 0 .1em; position: relative; top: -.09em; }
+  .frac > .num { display: block; padding: 0 .16em .05em; border-bottom: 1.5px solid currentColor; white-space: nowrap; }
+  .frac > .den { display: block; padding: .05em .16em 0; white-space: nowrap; }
+
+  .mbtnlist { display: flex; flex-direction: column; gap: 7px; }
+  .mbtn { display: flex; align-items: center; gap: 9px; width: 100%; border: 2px solid #d9dfea; background: #fff; border-radius: 12px; padding: 8px 11px; text-align: left; font-size: 16.5px; font-weight: 800; color: #1d2430; line-height: 1.35; }
+  .mbtn .sw { flex: 0 0 auto; width: 26px; height: 5px; border-radius: 3px; }
+  .mbtn .ml { flex: 0 0 auto; }
+  .mbtn .mr { margin-left: auto; font-size: 12.5px; font-weight: 700; color: #5a6577; text-align: right; }
+  .mbtn.on { border-color: #2563eb; background: #eef4ff; box-shadow: 0 1px 6px rgba(37,99,235,.16); }
+  .mbtn.on .mr { color: #1d3f8f; }
+  .mbtn:active { transform: scale(.995); }
+
+  .sliderbox { background: #f7f9ff; border: 1.5px solid #d9e2f5; border-radius: 12px; padding: 8px 11px 7px; }
+  .sliderbox label { display: block; font-size: 13.5px; font-weight: 800; color: #33406b; margin-bottom: 2px; }
+  .sliderbox input[type=range] { width: 100%; height: 30px; accent-color: #2563eb; }
+  .sllab { display: flex; justify-content: space-between; font-size: 12px; color: #5a6577; font-weight: 700; padding: 0 2px; }
+
+  .readout { background: #f7f9ff; border: 1.5px solid #d9e2f5; border-radius: 12px; padding: 9px 12px 10px; font-size: 15px; line-height: 1.7; }
+  .readout .ro { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+  .readout .ro .k { color: #5a6577; font-weight: 700; font-size: 13.5px; min-width: 44px; }
+  .readout .ro .v { font-weight: 800; color: #16204a; }
+  .verdict { margin-top: 7px; border-radius: 10px; padding: 8px 10px; font-weight: 800; font-size: 15px; line-height: 1.5; }
+  .verdict.ok { background: #e7f2ff; border: 1.5px solid #a9c9f5; color: #174ea6; }
+  .verdict.tan { background: #fff5e0; border: 1.5px solid #f2c66d; color: #8a5a00; }
+  .verdict.no { background: #fdeeee; border: 1.5px solid #f3b3b3; color: #b42c2c; }
+  .verdict small { display: block; font-size: 12.5px; font-weight: 700; opacity: .85; margin-top: 1px; }
+
+  .mbar { position: relative; height: 22px; margin: 8px 2px 2px; border-radius: 7px; background: #e6eaf2; overflow: hidden; }
+  .mbar .ans { position: absolute; top: 0; bottom: 0; left: 33.333%; right: 0; background: #cfe0ff; }
+  .mbar .tick { position: absolute; top: 0; bottom: 0; left: 33.333%; width: 2px; background: #2563eb; }
+  .mbar .dot { position: absolute; top: 1px; width: 12px; height: 20px; margin-left: -6px; background: #1d2430; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .mbarlab { display: flex; justify-content: space-between; font-size: 12px; color: #5a6577; font-weight: 700; padding: 0 2px; }
+  .mbarnote { font-size: 12.5px; color: #2450ac; font-weight: 700; margin-top: 3px; line-height: 1.5; }
+
+  /* ---------- 검산 3칸 ---------- */
+  .chk3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+  .chk { border-radius: 13px; padding: 10px 11px; border: 1.5px solid #d9e2f5; background: #f7f9ff; min-width: 0; }
+  .chk .ch { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 800; color: #16204a; flex-wrap: wrap; }
+  .chk .ch .mark { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; font-weight: 900; color: #fff; }
+  .chk .line { font-size: 15px; line-height: 1.7; margin-top: 5px; overflow-x: auto; overflow-y: hidden; padding: 1px 0; }
+  .chk .line .katex { font-size: 1.06em; }
+  .chk .w { font-size: 12.5px; font-weight: 800; color: #5a6577; margin-top: 4px; }
+  .chk .resline { font-size: 14px; font-weight: 800; margin-top: 5px; line-height: 1.5; }
+  .chk.no { background: #f7f8fb; }
+  .chk.no .mark { background: #8a94a6; }
+  .chk.no .resline { color: #5a6577; }
+  .chk.tan { background: #fffaf0; border-color: #f2d48e; }
+  .chk.tan .mark { background: #e08a00; }
+  .chk.tan .resline { color: #8a5a00; }
+  .chk.win { background: #eef5ff; border: 2px solid #3b6fd8; }
+  .chk.win .mark { background: #2563eb; }
+  .chk.win .resline { color: #174ea6; }
+  .chk .bonus { font-size: 12.5px; color: #1a4bb8; font-weight: 700; margin-top: 3px; line-height: 1.5; }
+
+  /* ---------- 정답 확인 (접힘) ---------- */
+  .answrap { margin-top: 4px; }
+  .ansbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 14px; padding: 14px 16px; background: linear-gradient(135deg, #123f6d, #1d5c9e); color: #fff; font-size: 18px; font-weight: 800; box-shadow: 0 3px 10px rgba(18,63,109,.22); }
+  .ansbtn .car { font-size: 14px; opacity: .9; }
+  .ansbox { display: none; margin-top: 10px; background: linear-gradient(135deg, #123f6d, #1d5c9e); color: #fff; border-radius: 14px; padding: 14px 16px 15px; }
+  .answrap.open .ansbox { display: block; }
+  .answrap.open .ansbtn { display: none; }
+  .anslab { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #b9d8ff; margin-bottom: 2px; }
+  .ansmain { font-size: 26px; font-weight: 800; line-height: 1.5; }
+  .ansmain .katex { font-size: 1.12em; }
+  .ansmain .ko { font-size: 18px; font-weight: 700; margin-right: 8px; }
+  .anssub { margin-top: 8px; font-size: 14.5px; line-height: 1.8; color: #d3e5ff; }
+  .anssub .katex { color: #fff; }
+  .anssub .ko { font-weight: 700; color: #fff; }
+  .ansclose { display: inline-block; margin-top: 10px; border: 1.5px solid rgba(255,255,255,.5); background: none; color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 800; }
+
+  .footback { text-align: center; margin: 18px 0 0; }
+  .footback a { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-size: 15px; font-weight: 800; color: #2d5bb8; background: #fff; border: 1.5px solid #c9d7f5; border-radius: 999px; padding: 9px 16px; }
+  .tinyfoot { text-align: center; font-size: 12.5px; color: #8a94a6; margin-top: 10px; line-height: 1.6; }
+
+  /* ---------- 0247 에서 더한 것 ---------- */
+  .ansheet { background: #fff; border: 1px solid #ead9ae; border-radius: 10px; padding: 8px 14px; font-size: 16px; line-height: 1.85; color: #1d2430; }
+  .ansheet p { margin: 5px 0; }
+  .ansheet .mid { text-align: center; font-size: 17.5px; overflow-x: auto; overflow-y: hidden; padding: 3px 0; }
+  .verdict.min { background: #eefaf2; border: 1.5px solid #9fd9b4; color: #17693c; }
+  .mbar .fill { position: absolute; top: 0; bottom: 0; left: 0; background: #7fa6f0; }
+  .mbar .mintick { position: absolute; top: 0; bottom: 0; left: 42.857%; width: 3px; margin-left: -1.5px; background: #0f5c34; }
+  .readout .ro .k { min-width: 64px !important; }
+
+  /* ---------- 좁은 화면 (폰 390×844) ---------- */
+  @media (max-width: 760px) {
+    .misswrap { grid-template-columns: minmax(0, 1fr); }
+    .figgrid { grid-template-columns: 1fr; }
+    .chk3 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 10px 12px 80px; }
+    h1 { font-size: 21px; }
+    .card { padding: 14px 14px 15px; border-radius: 14px; }
+    .card h2 { font-size: 18px; }
+    .qtext { font-size: 16.5px; line-height: 1.95; }
+    .praise { font-size: 14.5px; }
+    .miss { font-size: 14.5px; }
+    .hintbox { padding: 13px 14px 13px; }
+    .h-text { font-size: 15.5px; line-height: 1.8; }
+    .stephead { padding: 11px 12px; gap: 8px; }
+    .stepnum { height: 27px; font-size: 12.5px; padding: 0 8px; }
+    .steptitle { font-size: 15.5px; }
+    .stepchev { font-size: 12px; padding: 3px 8px; }
+    .stepbody { padding: 0 12px 13px; }
+    .why-t { font-size: 14.5px; }
+    .opmath { font-size: 17px; }
+    .opnote { font-size: 13px; }
+    .eqbox { padding: 8px 9px 9px; }
+    .cmp3 { gap: 5px; }
+    .cmp { padding: 6px 3px 7px; }
+    .cmp .ceq { font-size: 14px; }
+    .cmp .cname { font-size: 11.5px; }
+    .cmp .cpts { font-size: 11px; }
+    .cmp .wintag { font-size: 10.5px; }
+    .readout { font-size: 14px; }
+    .mbig { font-size: 20px; }
+    .card h2 .katex { font-size: .95em; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back" id="backTop" href="home.html">← 대시보드로 돌아가기</a>
+    <span class="topnote">월요일 수학 과제 · RPM 오답풀이</span>
+  </div>
+
+  <header class="hero">
+    <div class="pills">
+      <span class="pill rpm">RPM 0247</span>
+      <span class="pill lv">상중하 · 서술형</span>
+      <span class="pill sub">원의 방정식 · 현의 길이</span>
+    </div>
+    <h1>두 교점을 지나는 원 중에서 <em>가장 작은 원</em>은?</h1>
+    <p class="lead">한 줄에 계산 하나씩 · 초보자도 따라오면 풀 수 있는 6단계 풀이</p>
+  </header>
+
+  <!-- ===== 문제 ===== -->
+  <section class="card qcard">
+    <div class="qhead">
+      <span class="qtag">0247 · 상중하 · 서술형</span>
+      <span class="qsub">공통수학2 · 원의 방정식</span>
+    </div>
+    <div class="qtext">
+      원 $(x+2)^2+(y-1)^2=4$와 직선 $3x-4y+5=0$의 두 교점을 지나는 원 중에서 넓이가 최소인 원의 넓이를 구하시오.
+    </div>
+  </section>
+
+  <!-- ===== 메시 풀이 점검 ===== -->
+  <section class="card checkcard">
+    <div class="checkhead">🌟 메시 풀이 점검 — 틀린 곳은 없고, 여기서 멈췄어</div>
+    <div class="praise">
+      <div class="pt">✓ 여기까지는 맞았어</div>
+      <ul>
+        <li>원의 중심을 <b>$(-2,\ 1)$</b>로 찾았어. ($x+2$에서 부호를 바꿔 $-2$)</li>
+        <li>반지름을 <b>$2$</b>로 찾았어. ($4$가 아니라 $\sqrt{4}=2$)</li>
+      </ul>
+    </div>
+    <div class="misswrap">
+      <div class="miss">
+        <div class="mtitle"><span class="mnum">1</span> 다음에 할 계산 — 현의 절반</div>
+        두 교점을 $\mathrm{A}$, $\mathrm{B}$라고 하면 선분 $\mathrm{AB}$는 원의 <b>현</b>이야. 바로 위 0245번에서 쓴 방법 그대로, 중심에서 직선까지의 거리 $d$로 구하면 돼.
+        <div class="minieq">$\left(\dfrac{\overline{\mathrm{AB}}}{2}\right)^2 = r^2 - d^2$</div>
+      </div>
+      <div class="miss">
+        <div class="mtitle"><span class="mnum">2</span> 이 문제의 열쇠 — 가장 작은 원 찾기</div>
+        $\mathrm{A}$와 $\mathrm{B}$를 지나는 원은 아주 많아. 그중 가장 작은 원은 <b>$\overline{\mathrm{AB}}$가 지름</b>인 원이야. 왜 그런지는 STEP 4에 있어.
+        <div class="minieq">(가장 작은 원의 반지름) $= \dfrac{\overline{\mathrm{AB}}}{2}$</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 한눈에 보는 핵심 ===== -->
+  <div class="hintbox">
+    <div class="h-head">한눈에 보는 핵심</div>
+    <div class="h-row">
+      <span class="h-num">1</span>
+      <div class="h-text">중심 $(-2,\ 1)$에서 직선 $3x-4y+5=0$까지의 거리는 <b>$d = 1$</b>.</div>
+    </div>
+    <div class="h-row">
+      <span class="h-num">2</span>
+      <div class="h-text">현 $\mathrm{AB}$의 절반은 <b>$\sqrt{2^2-1^2}=\sqrt{3}$</b>.<br><span class="h-en">중심에서 현에 수선을 그으면 현이 딱 반으로 나뉘니까!</span></div>
+    </div>
+    <div class="h-row">
+      <span class="h-num">3</span>
+      <div class="h-text">가장 작은 원은 <span class="hl">$\overline{\mathrm{AB}}$가 지름인 원</span> → 반지름이 $\sqrt{3}$ → 넓이는 <b>$3\pi$</b>.</div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 1 ~ 6 ===== -->
+  <div class="stepsbar">
+    <span class="st">STEP 1 ~ 6 · 한 단계씩 펼쳐 보기</span>
+    <button class="toggle-all" id="toggleAll" type="button" aria-expanded="false">모두 펼치기</button>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="stepcard" id="step1">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body1">
+      <span class="stepnum">STEP 1</span>
+      <span class="steptitle">원의 중심과 반지름 읽기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body1">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          현의 길이를 구하려면 <b>반지름</b>과 <b>중심에서 직선까지의 거리</b>가 필요해. 그래서 중심과 반지름부터 읽어 두는 거야.
+        </div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">한 줄씩 읽기</span>
+        <div class="oprow">
+          <div class="opmath">$(x-a)^2+(y-b)^2=r^2$</div>
+          <div class="opnote">중심이 $(a,\ b)$, 반지름이 $r$인 원의 식</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$(x+2)^2 = (x-(-2))^2$</div>
+          <div class="opnote">$x+2$는 $x-(-2)$와 같아서 $a=-2$</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$(y-1)^2$</div>
+          <div class="opnote">그대로 $b=1$</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$r^2 = 4$ &nbsp;→&nbsp; $r = 2$</div>
+          <div class="opnote">오른쪽 수는 반지름의 <b>제곱</b>이야</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">중심 $\mathrm{C}(-2,\ 1)$, &nbsp;반지름 $r = 2$</div>
+          <div class="opnote">메시가 쓴 값 그대로!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="stepcard" id="step2">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body2">
+      <span class="stepnum">STEP 2</span>
+      <span class="steptitle">중심에서 직선까지의 거리 $d$ 구하기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body2">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          두 교점의 좌표를 직접 구하면 루트가 섞여서 복잡해져. 그런데 우리가 필요한 건 좌표가 아니라 <b>$\overline{\mathrm{AB}}$의 길이</b>뿐이야.<br>
+          길이는 거리 $d$만 알면 구할 수 있어. 직선이 이미 $ax+by+c=0$ 모양이니까 공식에 바로 넣자.
+        </div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">거리 공식</span>
+        <div class="oprow" style="justify-content:center">
+          <div class="opmath" style="font-size:22px">$d = \dfrac{|a x_1 + b y_1 + c|}{\sqrt{a^2 + b^2}}$</div>
+        </div>
+        <div class="opnote" style="text-align:center">분자: 점 $(x_1,\ y_1)$을 직선의 식에 넣은 값의 절댓값</div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">하나씩 대입 — 한 줄에 하나</span>
+        <div class="oprow">
+          <div class="opmath">$a = 3,\quad b = -4,\quad c = 5$</div>
+          <div class="opnote">직선 $3x-4y+5=0$에서 읽은 값</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$x_1 = -2,\quad y_1 = 1$</div>
+          <div class="opnote">STEP 1에서 찾은 중심</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$d = \dfrac{|3 \cdot (-2) + (-4) \cdot 1 + 5|}{\sqrt{3^2 + (-4)^2}}$</div>
+          <div class="opnote">공식에 하나씩 넣었어</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">분자 $= |-6-4+5| = |-5| = 5$</div>
+          <div class="opnote">절댓값이라 $-5$가 $5$로</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">분모 $= \sqrt{9+16} = \sqrt{25} = 5$</div>
+          <div class="opnote">$(-4)^2 = 16$</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">$d = \dfrac{5}{5} = 1$</div>
+          <div class="opnote">$1 &lt; 2$, 즉 $d &lt; r$이라 두 점에서 만나는 것도 확인!</div>
+        </div>
+      </div>
+      <div class="warnbox">
+        <span class="lab warn-lab">⚠ $d = 1$은 작은 원의 반지름이 아니야!</span>
+        <div class="warn-t">
+          $1$은 <b>원래 원의 중심</b>에서 직선까지의 거리일 뿐이야. 이걸 반지름으로 쓰면 넓이가 $\pi$로 나와서 틀려.<br>
+          개념원리 196번에서도 거리 $2$를 반지름으로 써서 틀렸어. 같은 자리니까 여기서 한 번 더 확인하자.
+        </div>
+        <div class="bigsign">
+          <div><span class="wrongx">넓이 $= \pi \times 1^2$</span></div>
+          <div>$d$는 $\overline{\mathrm{AB}}$의 절반을 구할 때 쓰는 재료!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="stepcard" id="step3">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body3">
+      <span class="stepnum">STEP 3</span>
+      <span class="steptitle">현 $\mathrm{AB}$의 절반 구하기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body3">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          원의 중심에서 현에 수선을 그으면 그 수선은 <b>현을 반으로</b> 나눠. 수선이 닿는 점을 $\mathrm{M}$이라고 하면 $\mathrm{M}$은 $\overline{\mathrm{AB}}$의 중점이야.<br>
+          그러면 <b>직각삼각형 $\mathrm{CMA}$</b>가 생겨. 빗변은 반지름 $2$, 한 변은 $d = 1$이니까 피타고라스 정리로 나머지 한 변을 구할 수 있어.
+        </div>
+      </div>
+      <div class="diagram">
+        <svg viewBox="0 0 280 236" role="img" aria-label="중심 C에서 현 AB에 내린 수선의 발 M과 직각삼각형 CMA">
+          <circle cx="140" cy="116" r="96" fill="#dbe7ff" fill-opacity=".5" stroke="#2b3a9c" stroke-width="2.4"/>
+          <path d="M140,116 L140,164 L56.9,164 z" fill="#fff0c9" stroke="none"/>
+          <line x1="14" y1="164" x2="266" y2="164" stroke="#7b8496" stroke-width="2"/>
+          <line x1="56.9" y1="164" x2="223.1" y2="164" stroke="#0f8a4b" stroke-width="4"/>
+          <line x1="140" y1="116" x2="56.9" y2="164" stroke="#2b3a9c" stroke-width="2.6"/>
+          <line x1="140" y1="116" x2="140" y2="164" stroke="#d6336c" stroke-width="2.6" stroke-dasharray="5 4"/>
+          <path d="M130,164 L130,154 L140,154" fill="none" stroke="#55608a" stroke-width="1.6"/>
+          <circle cx="140" cy="116" r="4.5" fill="#2b3a9c"/>
+          <circle cx="56.9" cy="164" r="4.5" fill="#0f8a4b"/>
+          <circle cx="223.1" cy="164" r="4.5" fill="#0f8a4b"/>
+          <circle cx="140" cy="164" r="4.5" fill="#d6336c"/>
+          <text x="140" y="105" text-anchor="middle" font-size="14" font-weight="800" fill="#2b3a9c">C(−2, 1)</text>
+          <text x="84" y="131" text-anchor="middle" font-size="15" font-weight="800" fill="#2b3a9c">r = 2</text>
+          <text x="148" y="146" font-size="15" font-weight="800" fill="#c2255c">d = 1</text>
+          <text x="98" y="183" text-anchor="middle" font-size="15" font-weight="800" fill="#0f7a42">√3</text>
+          <text x="182" y="183" text-anchor="middle" font-size="15" font-weight="800" fill="#0f7a42">√3</text>
+          <text x="44" y="183" text-anchor="middle" font-size="15" font-weight="800" fill="#0f5c34">A</text>
+          <text x="236" y="183" text-anchor="middle" font-size="15" font-weight="800" fill="#0f5c34">B</text>
+          <text x="140" y="183" text-anchor="middle" font-size="15" font-weight="800" fill="#c2255c">M</text>
+        </svg>
+        <div class="diagcap">보기 쉽게 직선을 눕혀서 그렸어. 길이의 비율은 그대로야.</div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">한 줄에 계산 하나</span>
+        <div class="oprow">
+          <div class="opmath">$\overline{\mathrm{AM}}^2 + \overline{\mathrm{CM}}^2 = \overline{\mathrm{CA}}^2$</div>
+          <div class="opnote">직각삼각형 $\mathrm{CMA}$의 피타고라스 정리</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$\overline{\mathrm{AM}}^2 + 1^2 = 2^2$</div>
+          <div class="opnote">$\overline{\mathrm{CM}} = d = 1$, $\overline{\mathrm{CA}} = r = 2$</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$\overline{\mathrm{AM}}^2 = 4 - 1 = 3$</div>
+          <div class="opnote">양변에서 $1$을 뺌</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$\overline{\mathrm{AM}} = \sqrt{3}$</div>
+          <div class="opnote">길이니까 양수만</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">$\overline{\mathrm{AB}} = 2\sqrt{3}$</div>
+          <div class="opnote">$\mathrm{M}$이 중점이라 절반 $\sqrt{3}$의 두 배</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="stepcard" id="step4">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body4">
+      <span class="stepnum">STEP 4</span>
+      <span class="steptitle">왜 $\overline{\mathrm{AB}}$가 지름일 때 가장 작을까? ⭐ 열쇠</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body4">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 되냐면</span>
+        <div class="why-t">
+          <b>① $\mathrm{A}$, $\mathrm{B}$를 지나는 원은 아주 많아.</b> 문제의 원도 그중 하나일 뿐이야.<br>
+          <b>② 그 원들 모두에서 $\overline{\mathrm{AB}}$는 현이야.</b> 현은 원 위의 두 점을 이은 선분이니까.<br>
+          <b>③ 한 원에서 가장 긴 현은 지름이야.</b> 그래서 어떤 원이든 지름은 $\overline{\mathrm{AB}}$보다 짧을 수 없어.<br>
+          <b>④ 지름이 가장 짧아지는 때는 지름이 $\overline{\mathrm{AB}}$와 똑같을 때야.</b> 바로 $\overline{\mathrm{AB}}$가 지름인 원!
+        </div>
+      </div>
+      <div class="cmp3">
+        <div class="cmp">
+          <svg viewBox="0 0 96 76" role="img" aria-label="A와 B를 지나는 큰 원">
+            <circle cx="48" cy="30" r="26.46" fill="#eef1f6" stroke="#7b8496" stroke-width="2.2"/>
+            <line x1="30.68" y1="50" x2="65.32" y2="50" stroke="#0f8a4b" stroke-width="3"/>
+            <circle cx="48" cy="30" r="2.6" fill="#7b8496"/>
+            <circle cx="30.68" cy="50" r="3.4" fill="#0f8a4b"/><circle cx="65.32" cy="50" r="3.4" fill="#0f8a4b"/>
+          </svg>
+          <div class="ceq">지름 $&gt; \overline{\mathrm{AB}}$</div>
+          <div class="cname">큰 원</div>
+          <div class="cpts">중심이 AB에서 멀어</div>
+        </div>
+        <div class="cmp">
+          <svg viewBox="0 0 96 76" role="img" aria-label="문제에 준 원">
+            <circle cx="48" cy="40" r="20" fill="#dbe7ff" stroke="#2b3a9c" stroke-width="2.2"/>
+            <line x1="30.68" y1="50" x2="65.32" y2="50" stroke="#0f8a4b" stroke-width="3"/>
+            <circle cx="48" cy="40" r="2.6" fill="#2b3a9c"/>
+            <circle cx="30.68" cy="50" r="3.4" fill="#0f8a4b"/><circle cx="65.32" cy="50" r="3.4" fill="#0f8a4b"/>
+          </svg>
+          <div class="ceq">지름 $&gt; \overline{\mathrm{AB}}$</div>
+          <div class="cname">문제의 원</div>
+          <div class="cpts">중심이 조금 떨어짐</div>
+        </div>
+        <div class="cmp win">
+          <svg viewBox="0 0 96 76" role="img" aria-label="AB를 지름으로 하는 가장 작은 원">
+            <circle cx="48" cy="50" r="17.32" fill="#d9f3e4" stroke="#0f8a4b" stroke-width="2.2"/>
+            <line x1="30.68" y1="50" x2="65.32" y2="50" stroke="#0f8a4b" stroke-width="3"/>
+            <circle cx="48" cy="50" r="2.6" fill="#d6336c"/>
+            <circle cx="30.68" cy="50" r="3.4" fill="#0f8a4b"/><circle cx="65.32" cy="50" r="3.4" fill="#0f8a4b"/>
+          </svg>
+          <div class="ceq">지름 $= \overline{\mathrm{AB}}$</div>
+          <div class="cname">가장 작은 원</div>
+          <div class="cpts">중심이 AB의 중점</div>
+          <div class="wintag">← 우리가 찾는 원!</div>
+        </div>
+      </div>
+      <div class="eqbox" style="margin-top:10px">
+        <span class="lab eq-lab">식으로 쓰면</span>
+        <div class="oprow">
+          <div class="opmath">(지름) $\ge \overline{\mathrm{AB}}$</div>
+          <div class="opnote">현은 지름보다 길 수 없어</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$2R \ge 2\sqrt{3}$</div>
+          <div class="opnote">새 원의 반지름을 $R$이라고 하면 지름은 $2R$</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">$R \ge \sqrt{3}$</div>
+          <div class="opnote">양변을 $2$로 나눔 · 가장 작은 반지름은 $\sqrt{3}$!</div>
+        </div>
+      </div>
+      <div class="okbox">
+        <span class="lab ok-lab">한 줄 정리</span>
+        <div class="ok-t">“두 점을 지나는 원 중 가장 작은 원” → <b>두 점을 이은 선분이 지름</b>인 원!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="stepcard" id="step5">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body5">
+      <span class="stepnum">STEP 5</span>
+      <span class="steptitle">가장 작은 원의 넓이 구하기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body5">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          원의 넓이는 $\pi \times$ (반지름)$^2$이야. 반지름이 가장 작을 때 넓이도 가장 작아. 그러니 STEP 4에서 찾은 $R = \sqrt{3}$을 넣으면 끝!
+        </div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">한 줄에 계산 하나</span>
+        <div class="oprow">
+          <div class="opmath">$R = \dfrac{\overline{\mathrm{AB}}}{2} = \dfrac{2\sqrt{3}}{2} = \sqrt{3}$</div>
+          <div class="opnote">$\overline{\mathrm{AB}}$가 지름이니까 반지름은 그 절반</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">(넓이) $= \pi \times (\sqrt{3})^2$</div>
+          <div class="opnote">$\pi R^2$에 넣었어</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">(넓이) $= 3\pi$</div>
+          <div class="opnote">$(\sqrt{3})^2 = 3$ &nbsp;·&nbsp; 정답!</div>
+        </div>
+      </div>
+      <div class="warnbox">
+        <span class="lab warn-lab">⚠ 지름과 반지름을 헷갈리지 말자</span>
+        <div class="warn-t">
+          $2\sqrt{3}$은 <b>지름</b>이야. 이걸 반지름 자리에 넣으면 $12\pi$가 나와서 틀려. 넓이에는 꼭 <b>절반인 $\sqrt{3}$</b>을 넣어.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section class="stepcard" id="step6">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body6">
+      <span class="stepnum">STEP 6</span>
+      <span class="steptitle">서술형 답안으로 옮겨 쓰기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body6">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 쓰냐면</span>
+        <div class="why-t">
+          서술형은 답만 맞으면 되는 게 아니라 <b>어떻게 나왔는지</b>가 보여야 해. 이 문제에서는 <b>거리</b>, <b>현의 절반</b>, <b>AB가 지름이라는 이유</b>, <b>넓이</b> 이 네 가지가 꼭 보여야 해.
+        </div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">답안지에는 이렇게</span>
+        <div class="ansheet">
+          <p>원의 중심을 $\mathrm{C}(-2,\ 1)$, 원과 직선의 두 교점을 $\mathrm{A}$, $\mathrm{B}$라고 하자.</p>
+          <p>점 $\mathrm{C}$와 직선 $3x-4y+5=0$ 사이의 거리는</p>
+          <p class="mid">$\dfrac{|-6-4+5|}{\sqrt{3^2+(-4)^2}} = \dfrac{5}{5} = 1$</p>
+          <p>원의 반지름의 길이가 $2$이므로</p>
+          <p class="mid">$\dfrac{1}{2}\overline{\mathrm{AB}} = \sqrt{2^2-1^2} = \sqrt{3}$</p>
+          <p>두 점 $\mathrm{A}$, $\mathrm{B}$를 지나는 원에서 $\overline{\mathrm{AB}}$는 현이고, 현의 길이는 지름보다 길 수 없다. 따라서 넓이가 최소인 원은 $\overline{\mathrm{AB}}$를 지름으로 하는 원이다.</p>
+          <p>이 원의 반지름의 길이는 $\sqrt{3}$이므로 구하는 넓이는</p>
+          <p class="mid">$\pi \times (\sqrt{3})^2 = 3\pi$</p>
+        </div>
+      </div>
+      <div class="okbox">
+        <span class="lab ok-lab">다 쓰고 확인할 것 4가지</span>
+        <div class="ok-t">
+          ① 거리 $1$을 구한 식이 있나?<br>
+          ② 현의 절반 $\sqrt{3}$을 구한 식이 있나?<br>
+          ③ “$\overline{\mathrm{AB}}$가 지름일 때 최소”라는 문장이 있나? <b>(빼먹기 쉬워!)</b><br>
+          ④ 마지막 넓이에 $\pi$를 붙였나?
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 그림으로 확인 (인터랙티브) ===== -->
+  <section class="card figcard">
+    <h2>📐 그림으로 확인 — 원의 중심을 움직여 보자</h2>
+    <p class="cap">
+      색칠된 원은 언제나 두 점 $\mathrm{A}$, $\mathrm{B}$를 지나. $\mathrm{A}$와 $\mathrm{B}$에서 같은 거리에 있어야 하니까, 중심은 $\overline{\mathrm{AB}}$의 <b>수직이등분선</b>(점선) 위에서만 움직여.
+      중심을 움직이면서 넓이가 언제 가장 작아지는지 찾아봐.
+    </p>
+    <div class="figgrid">
+      <div class="graphbox">
+        <svg id="graph" viewBox="0 0 620 640" role="img" aria-label="두 점 A, B를 지나는 원의 중심을 수직이등분선 위에서 움직이는 그림"></svg>
+      </div>
+      <div class="figpanel">
+        <div class="mbig" id="mBig"></div>
+        <div class="mbtnlist" id="mbtns">
+          <button class="mbtn" type="button" data-t="2">
+            <span class="sw" style="background:#7b8496"></span>
+            <span class="ml">중심이 멀 때</span>
+            <span class="mr">M에서 거리 2</span>
+          </button>
+          <button class="mbtn on" type="button" data-t="1">
+            <span class="sw" style="background:#2563eb"></span>
+            <span class="ml">문제의 원</span>
+            <span class="mr">M에서 거리 1</span>
+          </button>
+          <button class="mbtn" type="button" data-t="0">
+            <span class="sw" style="background:#0f8a4b"></span>
+            <span class="ml">중심이 M</span>
+            <span class="mr">AB가 지름</span>
+          </button>
+        </div>
+        <div class="sliderbox">
+          <label for="tRange">직접 움직여 보기</label>
+          <input id="tRange" type="range" min="-1.5" max="2" step="0.01" value="1">
+          <div class="sllab"><span>직선 아래쪽</span><span>직선 위쪽</span></div>
+        </div>
+        <div class="readout">
+          <div class="ro"><span class="k">중심과 M</span><span class="v" id="roT"></span></div>
+          <div class="ro"><span class="k">반지름²</span><span class="v" id="roR2"></span></div>
+          <div class="ro"><span class="k">반지름</span><span class="v" id="roR"></span></div>
+          <div class="verdict ok" id="roVerdict"></div>
+          <div class="mbar" aria-hidden="true"><span class="fill" id="aFill"></span><span class="mintick"></span></div>
+          <div class="mbarlab"><span>넓이 0</span><span>7π</span></div>
+          <div class="mbarnote">초록 선이 $3\pi$. 막대는 이 선보다 짧아지지 않아.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 직접 검산해 보기 ===== -->
+  <section class="card">
+    <h2>🧮 직접 검산해 보기 — 세 원의 넓이를 비교</h2>
+    <p class="cap">중심에서 직선까지의 거리를 재면, STEP 3의 피타고라스 정리로 (반지름)$^2$ = (거리)$^2$ + $(\sqrt{3})^2$이야. 그림의 세 원을 직접 계산해 보자.</p>
+    <div class="chk3">
+      <div class="chk no">
+        <div class="ch"><span class="mark">✗</span> 중심이 멀 때</div>
+        <div class="line">중심 $\left(-\dfrac{13}{5},\ \dfrac{9}{5}\right)$<br>거리 $= \dfrac{\left|-\frac{39}{5}-\frac{36}{5}+5\right|}{5} = \dfrac{10}{5} = 2$<br>(반지름)$^2 = 4+3 = 7$</div>
+        <div class="resline">넓이 $7\pi$ → 너무 커</div>
+      </div>
+      <div class="chk tan">
+        <div class="ch"><span class="mark">△</span> 문제의 원</div>
+        <div class="line">중심 $(-2,\ 1)$<br>거리 $= \dfrac{|-6-4+5|}{5} = \dfrac{5}{5} = 1$<br>(반지름)$^2 = 1+3 = 4$</div>
+        <div class="resline">넓이 $4\pi$ → 아직 더 작은 원이 있어</div>
+      </div>
+      <div class="chk win">
+        <div class="ch"><span class="mark">✓</span> AB가 지름인 원</div>
+        <div class="line">중심 $\mathrm{M}\left(-\dfrac{7}{5},\ \dfrac{1}{5}\right)$<br>거리 $= \dfrac{\left|-\frac{21}{5}-\frac{4}{5}+5\right|}{5} = \dfrac{0}{5} = 0$<br>(반지름)$^2 = 0+3 = 3$</div>
+        <div class="resline">넓이 $3\pi$ → 가장 작아 (정답!)</div>
+        <div class="bonus">거리는 $0$보다 작을 수 없으니까 (반지름)$^2$은 $3$보다 작아질 수 없어. STEP 4와 같은 결론!</div>
+      </div>
+    </div>
+    <p class="cap" style="margin:10px 0 0">점 $\mathrm{M}$의 좌표는 확인용이야. 문제를 풀 때는 구하지 않아도 돼.</p>
+  </section>
+
+  <!-- ===== 정답 확인 (접힘) ===== -->
+  <div class="answrap" id="answrap">
+    <button class="ansbtn" id="ansBtn" type="button" aria-expanded="false" aria-controls="ansbox">
+      <span>✓ 정답 확인 — 눌러서 보기</span><span class="car">▾</span>
+    </button>
+    <div class="ansbox" id="ansbox">
+      <div class="anslab">정답</div>
+      <div class="ansmain"><span class="ko">넓이</span> $3\pi$</div>
+      <div class="anssub">
+        ① 중심 $(-2,\ 1)$, 반지름 $2$, 직선까지의 거리 $d = 1$<br>
+        ② 현의 절반 $\dfrac{\overline{\mathrm{AB}}}{2} = \sqrt{2^2-1^2} = \sqrt{3}$<br>
+        ③ $\overline{\mathrm{AB}}$가 지름일 때 넓이가 최소 → $\pi \times (\sqrt{3})^2 = 3\pi$
+      </div>
+      <button class="ansclose" id="ansClose" type="button">▲ 접기</button>
+    </div>
+  </div>
+
+  <div class="footback">
+    <a href="home.html">← 대시보드로 돌아가기</a>
+  </div>
+  <div class="tinyfoot">RPM 0247 · 상중하 · 원의 방정식 · 월요일 수학 과제 <b>RPM 오답풀이</b></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- KaTeX: $...$ 를 수식으로 그리기 ----------
+  var KD = [
+    { left: '$$', right: '$$', display: true },
+    { left: '$', right: '$', display: false }
+  ];
+  function renderIn(node) {
+    if (window.renderMathInElement) {
+      try { window.renderMathInElement(node, { delimiters: KD, throwOnError: false, strict: false, ignoredClasses: ['no-math'] }); } catch (e) {}
+    }
+  }
+  renderIn(document.body);
+
+  // ---------- STEP 접기/펼치기 ----------
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.stepcard'));
+  var toggleAll = document.getElementById('toggleAll');
+  function setStep(card, open) {
+    card.classList.toggle('open', open);
+    var head = card.querySelector('.stephead');
+    var chev = card.querySelector('.stepchev');
+    if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (chev) chev.textContent = open ? '▲ 접기' : '▾ 펼쳐';
+  }
+  function syncToggleAll() {
+    var allOpen = steps.length > 0 && steps.every(function (c) { return c.classList.contains('open'); });
+    toggleAll.textContent = allOpen ? '모두 접기' : '모두 펼치기';
+    toggleAll.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+  }
+  steps.forEach(function (card) {
+    var head = card.querySelector('.stephead');
+    head.addEventListener('click', function () {
+      setStep(card, !card.classList.contains('open'));
+      syncToggleAll();
+    });
+  });
+  toggleAll.addEventListener('click', function () {
+    var open = !steps.every(function (c) { return c.classList.contains('open'); });
+    steps.forEach(function (c) { setStep(c, open); });
+    syncToggleAll();
+  });
+  syncToggleAll();
+
+  // ---------- 정답 확인 접기/펼치기 ----------
+  var ansWrap = document.getElementById('answrap');
+  var ansBtn = document.getElementById('ansBtn');
+  var ansClose = document.getElementById('ansClose');
+  function setAns(open) {
+    ansWrap.classList.toggle('open', open);
+    ansBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  ansBtn.addEventListener('click', function () { setAns(true); });
+  ansClose.addEventListener('click', function () { setAns(false); });
+
+  // ---------- 그림으로 확인: SVG 좌표계 ----------
+  var VBW = 620, VBH = 640, S = 76, OX = 441, OY = 357;
+  function px(x) { return OX + S * x; }
+  function py(y) { return OY - S * y; }
+  var XMIN = (8 - OX) / S, XMAX = (VBW - 8 - OX) / S;
+  var YMIN = (OY - (VBH - 8)) / S, YMAX = (OY - 8) / S;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function mk(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function haloTxt(x, y, str, attrs) {
+    var a = { x: x, y: y, 'font-family': '-apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif', 'font-size': 18, 'font-weight': 800, stroke: '#ffffff', 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' };
+    if (attrs) for (var k in attrs) a[k] = attrs[k];
+    return mk('text', a, str);
+  }
+
+  // ---------- 점 좌표: 직선 3x-4y+5=0, 원의 중심 C(-2,1), 반지름 2 ----------
+  // M = AB의 중점 = (-7/5, 1/5), AB의 절반 = √3
+  // 직선 방향 (4/5, 3/5), 수직이등분선 방향 (-3/5, 4/5) (M에서 1만큼 가면 C)
+  var H = Math.sqrt(3), M = [-1.4, 0.2];
+  var A = [M[0] - 0.8 * H, M[1] - 0.6 * H], B = [M[0] + 0.8 * H, M[1] + 0.6 * H];
+  function center(t) { return [M[0] - 0.6 * t, M[1] + 0.8 * t]; }
+
+  var svg = document.getElementById('graph');
+  var defs = mk('defs');
+  var marker = mk('marker', { id: 'gax', markerWidth: 9, markerHeight: 9, refX: 7, refY: 4.5, orient: 'auto' });
+  marker.appendChild(mk('path', { d: 'M0,0 L9,4.5 L0,9 z', fill: '#48537a' }));
+  defs.appendChild(marker);
+  var clip = mk('clipPath', { id: 'gclip' });
+  clip.appendChild(mk('rect', { x: 8, y: 8, width: VBW - 16, height: VBH - 16 }));
+  defs.appendChild(clip);
+  svg.appendChild(defs);
+  var gAxes = mk('g'), gDyn = mk('g', { 'clip-path': 'url(#gclip)' });
+  svg.appendChild(gAxes); svg.appendChild(gDyn);
+  gAxes.appendChild(mk('rect', { x: 0, y: 0, width: VBW, height: VBH, fill: '#ffffff' }));
+  for (var gx = Math.ceil(XMIN); gx <= Math.floor(XMAX); gx++) {
+    gAxes.appendChild(mk('line', { x1: px(gx), y1: py(YMIN), x2: px(gx), y2: py(YMAX), stroke: '#edf1f8', 'stroke-width': 1 }));
+  }
+  for (var gy = Math.ceil(YMIN); gy <= Math.floor(YMAX); gy++) {
+    gAxes.appendChild(mk('line', { x1: px(XMIN), y1: py(gy), x2: px(XMAX), y2: py(gy), stroke: '#edf1f8', 'stroke-width': 1 }));
+  }
+  gAxes.appendChild(mk('line', { x1: px(XMIN), y1: py(0), x2: px(XMAX) - 4, y2: py(0), stroke: '#48537a', 'stroke-width': 1.8, 'marker-end': 'url(#gax)' }));
+  gAxes.appendChild(mk('line', { x1: px(0), y1: py(YMIN), x2: px(0), y2: py(YMAX) + 4, stroke: '#48537a', 'stroke-width': 1.8, 'marker-end': 'url(#gax)' }));
+  gAxes.appendChild(mk('text', { x: px(XMAX) - 8, y: py(0) + 24, 'font-family': 'Times New Roman, serif', 'font-style': 'italic', 'font-size': 20, fill: '#3a446c', 'text-anchor': 'end' }, 'x'));
+  gAxes.appendChild(mk('text', { x: px(0) + 12, y: py(YMAX) + 18, 'font-family': 'Times New Roman, serif', 'font-style': 'italic', 'font-size': 20, fill: '#3a446c' }, 'y'));
+  gAxes.appendChild(mk('text', { x: px(0) + 8, y: py(0) + 18, 'font-family': 'sans-serif', 'font-size': 15, 'font-weight': 700, fill: '#55608a' }, 'O'));
+  for (var tx = Math.ceil(XMIN); tx <= Math.floor(XMAX); tx++) {
+    if (tx === 0) continue;
+    gAxes.appendChild(mk('line', { x1: px(tx), y1: py(0) - 4, x2: px(tx), y2: py(0) + 4, stroke: '#48537a', 'stroke-width': 1.4 }));
+    gAxes.appendChild(mk('text', { x: px(tx), y: py(0) + 20, 'font-family': 'sans-serif', 'font-size': 14, 'font-weight': 600, fill: '#7a84a3', 'text-anchor': 'middle' }, String(tx).replace('-', '−')));
+  }
+  for (var ty = Math.ceil(YMIN); ty <= Math.floor(YMAX); ty++) {
+    if (ty === 0) continue;
+    gAxes.appendChild(mk('line', { x1: px(0) - 4, y1: py(ty), x2: px(0) + 4, y2: py(ty), stroke: '#48537a', 'stroke-width': 1.4 }));
+    gAxes.appendChild(mk('text', { x: px(0) + 9, y: py(ty) + 5, 'font-family': 'sans-serif', 'font-size': 14, 'font-weight': 600, fill: '#7a84a3' }, String(ty).replace('-', '−')));
+  }
+
+  var state = { t: 1 };
+  function near(a, b) { return Math.abs(a - b) < 1e-9; }
+
+  function drawGraph() {
+    while (gDyn.firstChild) gDyn.removeChild(gDyn.firstChild);
+    var t = state.t, P = center(t), R = Math.sqrt(3 + t * t), min = near(t, 0), orig = near(t, 1);
+    var col = min ? '#0f8a4b' : '#2563eb', fill = min ? '#d9f3e4' : '#dbe7ff';
+
+    // 1) 가장 작은 원 자리(연한 초록 점선)와 문제의 원 자리(연한 회색 점선)
+    if (!orig) gDyn.appendChild(mk('circle', { cx: px(-2), cy: py(1), r: 2 * S, fill: 'none', stroke: '#a3adc4', 'stroke-width': 2, 'stroke-dasharray': '5 6' }));
+    // 2) 움직이는 원
+    gDyn.appendChild(mk('circle', { id: 'movC', cx: px(P[0]), cy: py(P[1]), r: R * S, fill: fill, 'fill-opacity': 0.5, stroke: col, 'stroke-width': 4 }));
+    // 3) 수직이등분선(점선), 직선
+    var u = center(5.5), w = center(-5.5);
+    gDyn.appendChild(mk('line', { x1: px(u[0]), y1: py(u[1]), x2: px(w[0]), y2: py(w[1]), stroke: '#c2255c', 'stroke-width': 1.8, 'stroke-dasharray': '3 6', opacity: 0.65 }));
+    gDyn.appendChild(mk('line', { x1: px(-7), y1: py((3 * -7 + 5) / 4), x2: px(4), y2: py((3 * 4 + 5) / 4), stroke: '#7b8496', 'stroke-width': 2.4 }));
+    gDyn.appendChild(haloTxt(px(XMAX) - 8, py(2.62), '3x − 4y + 5 = 0', { fill: '#5a6577', 'font-size': 16, 'text-anchor': 'end' }));
+    // 4) 현 AB
+    gDyn.appendChild(mk('line', { x1: px(A[0]), y1: py(A[1]), x2: px(B[0]), y2: py(B[1]), stroke: '#0f8a4b', 'stroke-width': 5.5, 'stroke-linecap': 'round' }));
+    // 5) 직각삼각형 P-M-A
+    gDyn.appendChild(mk('line', { x1: px(P[0]), y1: py(P[1]), x2: px(A[0]), y2: py(A[1]), stroke: col, 'stroke-width': 3 }));
+    if (Math.abs(t) > 0.02) gDyn.appendChild(mk('line', { x1: px(P[0]), y1: py(P[1]), x2: px(M[0]), y2: py(M[1]), stroke: '#d6336c', 'stroke-width': 3.4 }));
+    // 6) 점과 이름표
+    [A, B].forEach(function (q) { gDyn.appendChild(mk('circle', { cx: px(q[0]), cy: py(q[1]), r: 7.5, fill: '#0f8a4b', stroke: '#fff', 'stroke-width': 2 })); });
+    gDyn.appendChild(haloTxt(px(A[0]) - 14, py(A[1]) + 26, 'A', { fill: '#0f5c34', 'font-size': 22, 'text-anchor': 'end' }));
+    gDyn.appendChild(haloTxt(px(B[0]) + 14, py(B[1]) - 14, 'B', { fill: '#0f5c34', 'font-size': 22 }));
+    gDyn.appendChild(mk('circle', { cx: px(M[0]), cy: py(M[1]), r: 6, fill: '#d6336c', stroke: '#fff', 'stroke-width': 2 }));
+    gDyn.appendChild(haloTxt(px(M[0]) + 12, py(M[1]) + (t < -0.02 ? -12 : 26), 'M', { fill: '#c2255c', 'font-size': 20 }));
+    gDyn.appendChild(mk('circle', { cx: px(P[0]), cy: py(P[1]), r: 7.5, fill: col, stroke: '#fff', 'stroke-width': 2 }));
+    var name = orig ? 'C(−2, 1)' : (Math.abs(t) > 0.25 ? '중심' : '');
+    if (name) gDyn.appendChild(haloTxt(px(P[0]) + 14, py(P[1]) + (t < 0 ? 22 : -8), name, { fill: '#1a4bb8', 'font-size': 18 }));
+    // 반지름 이름표: 중심~A 가운데
+    var mx = (P[0] + A[0]) / 2, my = (P[1] + A[1]) / 2;
+    var rl = min ? '√3' : (orig ? '2' : R.toFixed(2));
+    gDyn.appendChild(haloTxt(px(mx) - 10, py(my) + (t < 0 ? 26 : -8), '반지름 ' + rl, { fill: min ? '#0f5c34' : '#1a4bb8', 'font-size': 18, 'text-anchor': t < 0 ? 'middle' : 'end' }));
+  }
+
+  function num(v) { return (Math.round(v * 100) / 100).toFixed(2); }
+  function updateUI() {
+    var t = state.t, a = Math.abs(t), r2 = 3 + t * t, min = near(t, 0), whole = near(a, 1) || near(a, 2) || min;
+    var aTxt = whole ? String(Math.round(a)) : num(a), r2Txt = whole ? String(Math.round(r2)) : num(r2);
+    var big = document.getElementById('mBig');
+    big.textContent = '넓이 ' + r2Txt + 'π ';
+    var sm = document.createElement('small');
+    sm.textContent = min ? '가장 작아!' : (near(t, 1) ? '문제의 원' : 'A, B를 지나는 원');
+    big.appendChild(sm);
+    document.getElementById('roT').textContent = '거리 ' + aTxt;
+    document.getElementById('roR2').textContent = aTxt + '² + (√3)² = ' + r2Txt;
+    document.getElementById('roR').textContent = near(a, 1) ? '2' : (whole ? '√' + r2Txt + ' ≈ ' + num(Math.sqrt(r2)) : num(Math.sqrt(r2)));
+    var v = document.getElementById('roVerdict');
+    if (min) {
+      v.className = 'verdict min';
+      v.innerHTML = '지름 = AB → 넓이가 가장 작은 원!<small>반지름 √3, 넓이 3π</small>';
+    } else {
+      v.className = 'verdict ok';
+      v.innerHTML = '지름 &gt; AB → 더 작은 원이 있어<small>지름 ' + (near(a, 1) ? '4' : num(2 * Math.sqrt(r2))) + ' &gt; AB = 2√3 ≈ 3.46</small>';
+    }
+    var f = document.getElementById('aFill');
+    f.style.width = (r2 / 7 * 100) + '%';
+    f.style.background = min ? '#0f8a4b' : '#7fa6f0';
+    Array.prototype.forEach.call(document.querySelectorAll('#mbtns .mbtn'), function (b) {
+      b.classList.toggle('on', near(parseFloat(b.getAttribute('data-t')), t));
+    });
+    var range = document.getElementById('tRange');
+    if (Math.abs(parseFloat(range.value) - t) > 0.006 && document.activeElement !== range) range.value = String(t);
+    drawGraph();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#mbtns .mbtn'), function (b) {
+    b.addEventListener('click', function () {
+      state.t = parseFloat(b.getAttribute('data-t'));
+      document.getElementById('tRange').value = String(state.t);
+      updateUI();
+    });
+  });
+  var rangeEl = document.getElementById('tRange');
+  rangeEl.addEventListener('input', function () {
+    var v = parseFloat(rangeEl.value);
+    [0, 1, -1, 2].forEach(function (p) { if (Math.abs(v - p) <= 0.04) v = p; });
+    state.t = v;
+    updateUI();
+  });
+
+  updateUI();
+})();
+</script>
+</body>
+</html>
