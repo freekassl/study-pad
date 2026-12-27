@@ -20,6 +20,7 @@ html body .vt td.pen{position:relative;width:36px;min-width:36px;max-width:36px}
 </head>
 <body>
 <div class="wrap" id="app" style="font-family:-apple-system,sans-serif;padding:24px;font-size:18px">불러오는 중...</div>
+<script src="say-btn.js?v=1"></script>
 <script src="spSync.js?v=7"></script>
 <script src="live-shot.js?v=2" data-kid="1" data-no="단어공부W2" data-title="영어 단어 공부"></script>
 <script>
@@ -38,6 +39,7 @@ html body .vt td.pen{position:relative;width:36px;min-width:36px;max-width:36px}
     P.push(["save(); route();\n", "if(window.LiveShot) LiveShot.use(function(){ if(!app.querySelector('canvas.ink')) return null; var c=curOf(); if(!c||c.phase!=='quiz') return null; var p=c.page||0; return {no:tSubId(c)+'-p'+(p+1),title:'영어 단어 '+DAYNAME[day]+' '+SL(c)+' '+tLabel(c)+' '+(p+1)+'쪽',img:tImages(c)[p]}; });\nsave(); route();\n"]);
     P.push(["save(); route();\n})();", "save(); route();\ndocument.addEventListener('sp-sync',function(ev){ try{ var ks=(ev&&ev.detail&&ev.detail.keys)||[]; if(ks.indexOf(LS)>=0){ S=load(LS)||S; render(); } }catch(x){} });\n})();"]);
     P.push(["sat:'토요일', sun:'일요일'};\nvar LS=", "sat:'토요일', sun:'수요일'};\nvar LS="]); // sun 세트는 12/30 수요일에 한다 (코드·저장 키는 sun 그대로)
+    P.push(["'+esc(x[0])+fmH(x)", "'+SAY.word(x[0])+fmH(x)"]); // 단어 바로 옆 스피커 단추 (say-btn.js)
     P.forEach(function(p){ js=js.split(p[0]).join(p[1]); });
     window.__AUBUF=b.slice(8+n);
     el.textContent=''; el.removeAttribute('style');

@@ -196,7 +196,7 @@ function studyView(){
   h+='<div class="pbar"><span>✏️ 흰 칸(체크)에 펜으로 표시했다가 지울 수 있어</span><button class="hb sm'+(PEN.erase?' on':'')+'" id="perase">'+(PEN.erase?'지우개 쓰는 중 (누르면 펜)':'지우개')+'</button><button class="hb sm" id="pclear">체크 모두 지우기</button></div>';
   h+='<table class="vt vf'+(HIDE?' hide-'+HIDE:'')+(HPOS?' hide-pos':'')+'" id="vt"><thead><tr><th class="n">#</th><th class="pen">체크</th><th>단어</th><th>뜻</th><th class="pen">체크</th><th>예문</th></tr></thead><tbody>';
   list.forEach(function(x,i){
-    h+='<tr><td class="n">'+(i+1)+'</td><td class="pen"><canvas class="pc" data-w="'+esc(x[0])+'"></canvas></td><td class="w" data-say="'+esc(nm(x))+'">'+esc(nm(x))+fmH(x)+'<small>'+esc(x[1])+'</small></td><td class="m">'+esc(x[2])+'</td><td class="pen"><canvas class="pc" data-w="'+esc(x[0])+'#2"></canvas></td><td class="s">'+(pat(x)&&pat(x)[3]?'<div class="pt">'+esc(pat(x)[3])+'</div>':'')+'<div data-say="'+esc(x[6][0])+'">'+x[10]+'</div><div class="ko">'+esc(x[7])+'</div></td></tr>';
+    h+='<tr><td class="n">'+(i+1)+'</td><td class="pen"><canvas class="pc" data-w="'+esc(x[0])+'"></canvas></td><td class="w" data-say="'+esc(nm(x))+'">'+SAY.word(nm(x))+fmH(x)+'<small>'+esc(x[1])+'</small></td><td class="m">'+esc(x[2])+'</td><td class="pen"><canvas class="pc" data-w="'+esc(x[0])+'#2"></canvas></td><td class="s">'+(pat(x)&&pat(x)[3]?'<div class="pt">'+esc(pat(x)[3])+'</div>':'')+'<div data-say="'+esc(x[6][0])+'">'+x[10]+'</div><div class="ko">'+esc(x[7])+'</div></td></tr>';
   });
   h+='</tbody></table><button class="btn" id="start2">다 봤어, 시험 보기 →</button>';
   app.innerHTML=h;
@@ -378,7 +378,7 @@ function finishGraded(c,nums,memo){
 }
 function wrongTable(ws,mine){
   return '<table class="vt vf" style="margin-top:8px"><tbody>'+ws.map(function(w){ var x=find(w), m=mine&&mine[w];
-    return '<tr><td class="w" data-say="'+esc(nm(x))+'">'+esc(nm(x))+fmH(x)+'<small>'+esc(x[1])+'</small></td><td class="m">'+esc(x[2])+'</td><td class="s">'+(m?'<div class="mine">내가 쓴 답 ('+(m.e?'뜻 쓰기':'영어 쓰기')+')</div><canvas class="mink" data-w="'+esc(w)+'"></canvas>'+(m.f?'<div class="mlab">형식 칸</div><canvas class="mink" data-f="1" data-w="'+esc(w)+'"></canvas>':''):'')+'</td></tr>'; }).join('')+'</tbody></table>';
+    return '<tr><td class="w" data-say="'+esc(nm(x))+'">'+SAY.word(nm(x))+fmH(x)+'<small>'+esc(x[1])+'</small></td><td class="m">'+esc(x[2])+'</td><td class="s">'+(m?'<div class="mine">내가 쓴 답 ('+(m.e?'뜻 쓰기':'영어 쓰기')+')</div><canvas class="mink" data-w="'+esc(w)+'"></canvas>'+(m.f?'<div class="mlab">형식 칸</div><canvas class="mink" data-f="1" data-w="'+esc(w)+'"></canvas>':''):'')+'</td></tr>'; }).join('')+'</tbody></table>';
 }
 function paintMine(mine){
   var dpr=window.devicePixelRatio||1;

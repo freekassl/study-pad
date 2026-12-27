@@ -111,6 +111,7 @@ canvas.pc{position:absolute;left:0;top:0;display:block;touch-action:none}
 <div class="wrap" id="app"></div>
 <script src="spSync.js?v=7"></script>
 <script src="live-shot.js?v=2" data-kid="1" data-no="동사공부" data-title="영어 동사 공부"></script>
+<script src="say-btn.js?v=1"></script>
 <script>
 (function(){
 /* 예문 형식: [덩어리 글자, 이름표, 동사면 1]. {중괄호} 부분은 "패턴 가리기"를 하면 가려짐 */
@@ -332,7 +333,7 @@ function studyView(s){
     h+='<div class="grp">'+esc(g.t)+'</div><div class="mem" id="mem'+gi+'"><div class="mh"><span>한꺼번에 외우기 · '+ws.length+'개</span><button class="hb sm" data-mg="'+gi+'">가리기</button></div><div class="mw">'+ws.map(function(w,wj){ return '<span class="chip" data-ri="'+wi[wj]+'">'+esc(w)+'</span>'; }).join('')+'</div><div class="mpen"'+' style="height:220px"'+'><canvas class="pc" data-k="s'+s.id+'-m'+gi+'"></canvas></div><div class="mnote">'+'구조를 통째로 외워. '+'가리기를 누르고 흰 칸에 펜으로 모두 써 본 뒤, 보이기를 눌러 맞춰 봐.</div></div>';
     h+='<table class="vt'+cls+'"><thead><tr><th class="n">#</th><th class="pen">체크</th><th>동사</th><th>뜻</th><th>뒤에 오는 것</th><th class="pen">체크</th><th>예문과 구조</th></tr></thead><tbody>';
     g.rows.forEach(function(r){ var id=k++;
-      h+='<tr data-i="'+id+'"><td class="n">'+(id+1)+'</td><td class="pen"><canvas class="pc" data-k="s'+s.id+'-'+id+'a"></canvas></td><td class="w"><u>'+esc(r[0])+'</u></td><td class="m">'+esc(r[1])+'</td><td class="p">'+esc(r[2])+'</td><td class="pen"><canvas class="pc" data-k="s'+s.id+'-'+id+'b"></canvas></td><td class="s">'+exHtml(r[3])+'<div class="ko">'+esc(r[4])+'</div>'+(r[6]&&/^=/.test(r[6])?'<div class="eq">'+esc(r[6])+'</div>':'')+'</td></tr>';
+      h+='<tr data-i="'+id+'"><td class="n">'+(id+1)+'</td><td class="pen"><canvas class="pc" data-k="s'+s.id+'-'+id+'a"></canvas></td><td class="w">'+SAY.word(r[0],'<u>'+esc(r[0])+'</u>')+'</td><td class="m">'+esc(r[1])+'</td><td class="p">'+esc(r[2])+'</td><td class="pen"><canvas class="pc" data-k="s'+s.id+'-'+id+'b"></canvas></td><td class="s">'+exHtml(r[3])+'<div class="ko">'+esc(r[4])+'</div>'+(r[6]&&/^=/.test(r[6])?'<div class="eq">'+esc(r[6])+'</div>':'')+'</td></tr>';
     });
     h+='</tbody></table>';
   });
@@ -362,7 +363,7 @@ function studyView(s){
 
 function sheet(r){
   var d=document.createElement('div'); d.className='dim';
-  var h='<button class="close" id="cl">닫기</button><h2>'+esc(r[0])+'</h2><div class="mean">'+esc(r[1])+'</div><div class="pat">'+esc(r[0])+' '+esc(r[2])+'</div>';
+  var h='<button class="close" id="cl">닫기</button><h2>'+SAY.word(r[0])+'</h2><div class="mean">'+esc(r[1])+'</div><div class="pat">'+esc(r[0])+' '+esc(r[2])+'</div>';
   h+=exHtml(r[3])+'<div class="ko">'+esc(r[4])+'</div><button class="say" id="sy">🔊 예문 듣기</button>';
   if(r[5]) h+='<div class="tip"><b>주의</b> '+r[5]+'</div>';
   if(r[6]) h+='<div class="pair">'+(/^=/.test(r[6])?'<b>같은 뜻</b> ':'<b>헷갈리는 짝</b> ')+esc(r[6])+'</div>';
