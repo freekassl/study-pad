@@ -407,8 +407,8 @@
   // 영어: 시트의 제출(답안) + 채점 기록으로 하루치 정리
   function vocabSheet(w, d) {
     if (!lesson || !stRows) return null;
-    var wk = wkOf(w), pre = '단어W' + wk + '-' + d + '-s', G = {}, A = {}, sets = {};
-    lesson.forEach(function (x) { if (x.kind !== '단어채점' || x.no.indexOf(pre) !== 0) return; var m = /-s(\d+)-r(\d+)$/.exec(x.no); if (!m) return; var wr = wrongOf(x.text); G[x.no] = { bad: wr === null, wrong: wr || [], memo: x.size || '' }; });
+    var T = w.total || 3, wk = wkOf(w), pre = '단어W' + wk + '-' + d + '-s', G = {}, A = {}, sets = {};
+    lesson.forEach(function (x) { if (x.kind !== '단어채점' || x.no.indexOf(pre) !== 0) return; var m = /-s(\d+)-r(\d+)$/.exec(x.no); if (!m) return; var wr = wrongOf(x.text); G[x.no] = { bad: wr === null, wrong: wr || [], text: String(x.text || ''), memo: x.size || '' }; });
     stRows.forEach(function (r) { if (r.no.indexOf(pre) !== 0) return; var m = /^(.*-s(\d+)-r(\d+))-p\d+$/.exec(r.no); if (!m) return; var a = A[m[1]] || (A[m[1]] = { t: r.t }); if (r.wrong) a.words = r.wrong; if (r.img) (a.imgs || (a.imgs = [])).push(r.img); });
     Object.keys(G).concat(Object.keys(A)).forEach(function (k) { var m = /-s(\d+)-r(\d+)$/.exec(k); var s = sets[m[1]] || (sets[m[1]] = {}); s[m[2]] = k; });
     var out = { passed: 0, done: false, pending: 0, s4: false, sets: [], anyWrong: false, any: false };
@@ -426,30 +426,31 @@
       if (sn === 4) out.s4 = passed;
       if (rs.length) out.sets.push({ sn: sn, passed: passed, rounds: rounds, last: last });
     });
-    if (d === 'sun' && out.passed === 3 && !out.s4 && !out.anyWrong) out.s4 = true; // 틀린 단어가 하나도 없으면 4단계는 자동 통과
-    out.done = out.passed === 3 && (d !== 'sun' || out.s4);
+    if (d === 'sun' && out.passed === T && !out.s4 && !out.anyWrong) out.s4 = true; // 틀린 단어가 하나도 없으면 4단계는 자동 통과
+    out.done = out.passed === T && (d !== 'sun' || out.s4);
     out.sets.sort(function (a, b) { if (a.last && b.last) return a.last > b.last ? -1 : a.last < b.last ? 1 : b.sn - a.sn; if (a.last || b.last) return a.last ? -1 : 1; return b.sn - a.sn; });
     return out;
   }
   function engMerged(w, d) {
-    var v = (w.vocab[d] && readLS(w.vocab[d])) || { passed: 0, total: 3, done: false };
-    if (v.total !== 3 && !v.done) v = { passed: 0, total: 3, done: false };
-    v = { passed: v.passed || 0, total: 3, done: !!v.done };
+    var T = w.total || 3;
+    var v = (w.vocab[d] && readLS(w.vocab[d])) || { passed: 0, total: T, done: false };
+    if (v.total !== T && !v.done) v = { passed: 0, total: T, done: false };
+    v = { passed: v.passed || 0, total: T, done: !!v.done };
     var s = vocabSheet(w, d);
     if (s) { if (s.passed > v.passed) v.passed = s.passed; if (s.done) v.done = true; v.sheet = s; }
     return v;
   }
-  function vocabRoundsHtml(s) {
+  function vocabRoundsHtml(s, size) {
     if (!s || !s.sets.length) return '<div class="rmuted">아직 낸 시험이 없어.</div>';
     var h = '';
     s.sets.forEach(function (x) {
       var name = x.sn === 4 ? '4단계 (틀린 단어 모음)' : x.sn + '세트';
       h += '<div class="rset"><div class="rname">' + tg(x.passed ? 'pass' : 'fail', x.passed ? '통과' : '진행 중') + ' ' + esc(name) + '</div>';
       x.rounds.forEach(function (o) {
-        var g = o.g, a = o.a, lab = x.sn === 4 ? (o.r === 1 ? '1차' : '다시 ' + (o.r - 1) + '회') : (o.r === 1 ? '1차 (50문제)' : '재시험 ' + (o.r - 1) + '회 (25문제)');
+        var g = o.g, a = o.a, lab = x.sn === 4 ? (o.r === 1 ? '1차' : '다시 ' + (o.r - 1) + '회') : (o.r === 1 ? '1차 (' + (size || 50) + '문제)' : '재시험 ' + (o.r - 1) + '회 (25문제)');
         var t = !g ? tg('wait', '채점 대기') : (g.bad ? tg('none', '기록 확인') : tg(o.ok ? 'pass' : 'fail', o.ok ? '통과' : '불통과'));
         var wmap = {}; (a.words || []).forEach(function (wd) { wmap[wd.n] = wd; });
-        var chips = (g && !g.bad && g.wrong.length) ? '<div class="rchips">' + g.wrong.map(function (n) { var wd = wmap[+n]; return '<span class="rchip">' + esc(n) + '번' + (wd && wd.en ? ' ' + esc(wd.en) + (wd.ko ? ' (' + esc(wd.ko) + ')' : '') : '') + '</span>'; }).join('') + '</div>' : '';
+        var chips = (g && !g.bad && g.wrong.length) ? '<div class="rchips">' + g.wrong.map(function (n) { var wd = wmap[+n], wm = wd ? null : new RegExp('(?:^|[^0-9])' + (+n) + '번\\s*([a-z][a-z\' -]*)', 'i').exec(g.text); if (wm) wd = { en: wm[1].trim() }; return '<span class="rchip">' + esc(n) + '번' + (wd && wd.en ? ' ' + esc(wd.en) + (wd.ko ? ' (' + esc(wd.ko) + ')' : '') : '') + '</span>'; }).join('') + '</div>' : '';
         h += '<div class="rrow">' + t + '<div>' + esc(lab) + (a.t ? ' · ' + esc(tShort(a.t)) + ' 제출' : '') + (g && !g.bad ? ' · 틀림 ' + g.wrong.length + '개' : '') + chips + (g && g.memo ? '<div class="rmuted">' + esc(g.memo) + '</div>' : '') + picBtn(a.imgs, '답안 보기', g && !g.bad && g.wrong.length ? '틀린 번호: ' + g.wrong.map(function (n) { return n + '번'; }).join(', ') : '') + '</div></div>';
       });
       h += '</div>';
@@ -554,8 +555,8 @@
     if (/^사회아[가-힣]{1,2}(?=\d)/.test(no)) return { sub: '사회', name: '6-1 · 민주화 (1차시)' };
     if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-([a-z]+)-\d+$/.exec(no)) return { sub: '숙제', name: (+m[1]) + '/' + (+m[2]) + ' ' + (SJ[m[3]] || m[3]) };
     if (m = /^숙제(\d+)-(.+)$/.exec(no)) return { sub: '숙제' + m[1], name: m[2] };
-    var DN = { fri: '금', sat: '토', sun: '일' };
-    if (m = /^단어W\d+-(fri|sat|sun)-s(\d+)-r(\d+)-p(\d+)$/.exec(no)) return { sub: '영어 단어', name: (/^단어W2-sun/.test(no) ? '월' : DN[m[1]]) + ' ' + (m[2] === '4' ? '4단계' : m[2] + '세트') + (+m[3] > 1 ? ' 재시험 ' + (m[3] - 1) : '') + ' ' + m[4] + '쪽' };
+    var DN = { fri: '금', sat: '토', sun: '일', tue: '화' };
+    if (m = /^단어W\d+-(fri|sat|sun|tue)-s(\d+)-r(\d+)-p(\d+)$/.exec(no)) return { sub: /^단어W3/.test(no) ? '동사 단어' : '영어 단어', name: (/^단어W2-sun/.test(no) ? '수' : DN[m[1]]) + ' ' + (m[2] === '4' ? '4단계' : m[2] + '세트') + (+m[3] > 1 ? ' 재시험 ' + (m[3] - 1) : '') + ' ' + m[4] + '쪽' };
     if (m = /^단어K2-\d+-d(\d+)-r(\d+)-p\d+$/.exec(no)) return { sub: '능률VOCA', name: 'DAY ' + m[1] + (+m[2] > 1 ? ' 재시험 ' + (m[2] - 1) : '') };
     if (m = /^숙제K\d+-\d{4}(\d\d)(\d\d)-eng-v(\d+)-r\d+-p(\d+)$/.exec(no)) return { sub: '영어 동사', name: (m[3] === '9' ? '통합시험' : m[3] + '묶음') + ' ' + m[4] + '쪽' };
     if (m = /^국어메시1220-p(\d+)$/.exec(no)) return { sub: '국어', name: +m[1] === 1 ? '지문 1 · 극지방' : '지문 2 · 지역 축제' };
@@ -645,8 +646,8 @@
 
   // ===== 기록 칸 (부모님 현황에 있던 것) =====
   function what(no) {
-    var m, DK = { fri: '금요일', sat: '토요일', sun: '일요일' };
-    if (m = /^단어W\d+-(fri|sat|sun)-s(\d+)-r(\d+)-p\d+$/.exec(no)) return '영어 단어 ' + (/^단어W2-sun/.test(no) ? '월요일' : DK[m[1]]) + ' ' + (m[2] === '4' ? '4단계' : m[2] + '세트') + ' ' + (+m[3] === 1 ? '1차' : '재시험 ' + (m[3] - 1) + '회');
+    var m, DK = { fri: '금요일', sat: '토요일', sun: '일요일', tue: '화요일' };
+    if (m = /^단어W\d+-(fri|sat|sun|tue)-s(\d+)-r(\d+)-p\d+$/.exec(no)) return '영어 단어 ' + (/^단어W3/.test(no) ? '(동사) ' : '') + (/^단어W2-sun/.test(no) ? '수요일' : DK[m[1]]) + ' ' + (m[2] === '4' ? '4단계' : m[2] + '세트') + ' ' + (+m[3] === 1 ? '1차' : '재시험 ' + (m[3] - 1) + '회');
     if (m = /^(오답\d+|다시\d+)-.*-(쌍둥이|응용)$/.exec(no)) return '수학 ' + m[1] + ' ' + (m[2] === '쌍둥이' ? '2단계' : '3단계');
     if (m = /^(오답\d+|다시\d+)-/.exec(no)) return '수학 ' + m[1] + ' 1단계';
     if (isSelfRow(no) && (m = /^숙제K\d-\d{4}(\d\d)(\d\d)-([a-z]+)/.exec(no))) return (+m[1]) + '/' + (+m[2]) + ' ' + ({ math: '수학', eng: '영어', his: '역사', read: '독서', kor: '국어', sci: '과학' }[m[3]] || m[3]) + (/본인체크$/.test(no) ? ' 본인 체크' : ' 체크 취소');
@@ -671,7 +672,7 @@
   function waitingHtml(rows) {
     var graded = {}; (lesson || []).forEach(function (x) { if (x.kind === '단어채점') graded[x.no] = 1; });
     var seen = {}, keys = [], h = '';
-    rows.forEach(function (r) { var m = /^(단어W\d+-(fri|sat|sun)-s(\d+)-r(\d+))-p\d+$/.exec(r.no); if (!m || graded[m[1]] || seen[m[1]]) return; seen[m[1]] = r.t; keys.push(m[1]); });
+    rows.forEach(function (r) { var m = /^(단어W\d+-(fri|sat|sun|tue)-s(\d+)-r(\d+))-p\d+$/.exec(r.no); if (!m || graded[m[1]] || seen[m[1]]) return; seen[m[1]] = r.t; keys.push(m[1]); });
     keys.reverse().forEach(function (k) { h += '<div class="rrow">' + tg('wait', '채점 전') + '<div>' + esc(what(k + '-p1')) + ' · ' + esc(tShort(seen[k])) + ' 제출</div></div>'; });
     return h;
   }
@@ -868,6 +869,7 @@
   // 날짜에만 더하는 과목 카드 (그날 PLAN[1] 내용과 함께 씀). 예: 12/22 화 학원 숙제를 수 8 : 목 2로 나눠 12/24 목에도 수학 카드
   var K1_FLOW_EXTRA = {
     '2026-12-28': [['eng', []]], // 동사 외우기만 (아래 VERB_HW)
+    '2026-12-30': [['eng', []]], // 고1 단어 150개 + 동사 통합시험 (아래 VW2, VERB_HW)
     '2026-12-25': [['eng', ['영어 단어 암기 (고1 수준)']]],
     '2026-12-24': [['math', [K1_WEEK[4].math]]],
     // 12/23 영어 학원 숙제 공지 (날짜는 공지에 없어 수요일 카드에 넣음)
@@ -883,33 +885,43 @@
   // 날짜에만 빼는 과목 카드 (12/26 재일님: "내일꺼 과학, 국어는 없애주고"). 미션 수·게임 시간·자유시간도 남은 과목만 센다.
   var K1_FLOW_SKIP = { '2026-12-27': ['kor', 'sci'] };
   // 날짜에만 바꾸는 할 일. 12/26 재일님: "영어 남은숙제는 없어 그건 없애줘", "내일은 동사만 외우는걸로" → 12/27 영어는 VERB_HW 만
-  var K1_FLOW_LABELS = { '2026-12-27': { eng: [] } };
+  // 12/29 학원 숙제 항목은 12/26에 12/30으로 패스해 두셔서 VERB_HW 12/30 줄에 같은 번호로 옮김
+  var K1_FLOW_LABELS = { '2026-12-27': { eng: [] }, '2026-12-29': { eng: [] } };
   function k1Flow(date) {
     var sk = K1_FLOW_SKIP[date] || [];
     var lb = K1_FLOW_LABELS[date] || {};
     return (K1_FLOW[dParse(date).getDay()] || []).filter(function (f) { return sk.indexOf(f[0]) < 0; }).map(function (f) { return lb[f[0]] ? [f[0], lb[f[0]]] : f; });
   }
-  // 12/25(금)~12/28(월) 영어 단어: 고1 수준 W2 (vocab-w2.html, 시트 코드 단어W2-fri/sat/sun-sN-rM). 이 날짜의 영어 단어 카드는 이 단어 페이지로 바뀜.
-  var VW2 = { '2026-12-25': 'fri', '2026-12-26': 'sat', '2026-12-28': 'sun' }; // sun 세트는 12/26 재일님 결정으로 12/27 → 12/28 (월). 시트 코드·저장 키는 sun 그대로
+  // 날짜 → 단어 카드. fri/sat/sun = 고1 수준 단어 W2 (vocab-w2.html, 시트 코드 단어W2-…), v3sun/v3tue = 동사 단어 W3 (vocab-verbs.html, 시트 코드 단어W3-sun/tue-sN-rM).
+  // 12/27 재일님: "88개 순서 다 뒤죽박죽섞어서 기존 단어암기 하듯 똑같이 만들어줘 그래서 오늘 과제에 넣어주고 오늘거랑 내일거는 하루씩 미뤄줘", "화요일 수요일도 영어단어암기 한개씩으로 과제 만들어줘"
+  // W2 의 sun 세트는 원래 12/27 → 12/28 → 지금 12/30 (수). 시트 코드·저장 키는 sun 그대로
+  var VW2 = { '2026-12-25': 'fri', '2026-12-26': 'sat', '2026-12-27': 'v3sun', '2026-12-29': 'v3tue', '2026-12-30': 'sun' };
   var VW2_OBJ = { vocab: { fri: 'vocab-w2-fri', sat: 'vocab-w2-sat', sun: 'vocab-w2-sun' }, vocabUrl: { fri: 'vocab-w2.html?day=fri', sat: 'vocab-w2.html?day=sat', sun: 'vocab-w2.html?day=sun' } };
+  var VW3_OBJ = { total: 2, vocab: { sun: 'hw-vocab-w3-sun', tue: 'hw-vocab-w3-tue' }, vocabUrl: { sun: 'vocab-verbs.html?day=sun', tue: 'vocab-verbs.html?day=tue' } };
+  var VW_G1 = '고1 수준 단어 150개 · 50개씩 3세트<br>세트마다 1차 48개 이상, 아니면 재시험 25문제 모두 맞히면 통과';
+  var VW_OF = {
+    fri: { w: VW2_OBJ, day: 'fri', name: '영어 단어', what: VW_G1 }, sat: { w: VW2_OBJ, day: 'sat', name: '영어 단어', what: VW_G1 }, sun: { w: VW2_OBJ, day: 'sun', name: '영어 단어', what: VW_G1 },
+    v3sun: { w: VW3_OBJ, day: 'sun', size: 44, name: '동사 단어 88개', what: '동사 뜻과 뒤에 오는 형식 · 44개씩 2세트<br>세트마다 1차 42개 이상, 아니면 재시험 25문제 모두 맞히면 통과' },
+    v3tue: { w: VW3_OBJ, day: 'tue', size: 45, name: '동사 단어 90개', what: '동사 뜻과 뒤에 오는 형식 · 45개씩 2세트<br>세트마다 1차 43개 이상, 아니면 재시험 25문제 모두 맞히면 통과' }
+  };
   // 단어 카드도 패스할 수 있다 (12/26 재일님: "당연히 내용물도 같이 보내는거야"). 기록·시험 페이지는 요일(fri/sat/sun)로 찾으므로 어느 날에 놓여도 원래 날의 카드 그대로다.
   // orig = 단어의 원래 날짜, opt.on = 지금 놓인 날짜, opt.badge = 패스 표시
   function vocabCid(orig) { return 'k1:vocab:' + orig; }
   function vocabLbl(orig) { return mdS(orig) + ' ' + DOW[dParse(orig).getDay()]; }
   function vocabCardHtml(orig, chipTxt, opt) {
     opt = opt || {};
-    var day = VW2[orig];
-    var w = VW2_OBJ, v = engMerged(w, day), vt = 3, engDone = !!v.done, vsh = v.sheet, s4note = '';
-    if (day === 'sun' && v.passed >= 3 && !engDone) s4note = ' · 4단계 남음';
+    var code = VW2[orig], cf = VW_OF[code], day = cf.day;
+    var w = cf.w, v = engMerged(w, day), vt = w.total || 3, engDone = !!v.done, vsh = v.sheet, s4note = '';
+    if (day === 'sun' && v.passed >= vt && !engDone) s4note = ' · 4단계 남음';
     var dots = ''; for (var i = 0; i < vt; i++) dots += '<i class="' + (i < (v.passed || 0) ? 'on' : '') + '"></i>';
     var h = '<div class="m' + (engDone ? ' done' : '') + (opt.badge ? ' passin' : '') + '">';
-    h += '<div class="top"><span class="ic">🔤</span><span class="name">영어 단어 (' + vocabLbl(orig) + ')</span><span class="chip">' + (engDone ? '✓ ' : '') + chipTxt + '</span></div>' + (opt.badge || '');
-    h += '<div class="what">고1 수준 단어 150개 · 50개씩 3세트<br>세트마다 1차 48개 이상, 아니면 재시험 25문제 모두 맞히면 통과</div>';
+    h += '<div class="top"><span class="ic">🔤</span><span class="name">' + cf.name + ' (' + vocabLbl(orig) + ')</span><span class="chip">' + (engDone ? '✓ ' : '') + chipTxt + '</span></div>' + (opt.badge || '');
+    h += '<div class="what">' + cf.what + '</div>';
     h += '<div class="st">' + (engDone ? '✓ 완료!' + (day === 'sun' ? ' (4단계까지 통과)' : '') : ((v.passed || 0) ? (v.passed + '/' + vt + ' 세트 통과' + s4note) : (vsh && vsh.any ? '진행 중' : '시작 전'))) + (vsh && vsh.pending ? ' · 채점 기다리는 시험 ' + vsh.pending + '개' : '') + '</div>';
     h += '<div class="dots">' + dots + '</div>';
-    h += '<details class="rec" data-open="eng2-' + day + '"' + (openD['eng2-' + day] ? ' open' : '') + '><summary>시험 기록 · 답안 보기</summary>' + (vsh ? vocabRoundsHtml(vsh) : '<div class="rmuted">' + (stErr || lesErr ? '기록을 못 불러왔어. 새로고침해 줘.' : '불러오는 중…') + '</div>') + '</details>';
+    h += '<details class="rec" data-open="eng2-' + code + '"' + (openD['eng2-' + code] ? ' open' : '') + '><summary>시험 기록 · 답안 보기</summary>' + (vsh ? vocabRoundsHtml(vsh, cf.size) : '<div class="rmuted">' + (stErr || lesErr ? '기록을 못 불러왔어. 새로고침해 줘.' : '불러오는 중…') + '</div>') + '</details>';
     h += '<a class="go" href="' + w.vocabUrl[day] + '" data-go="1">' + (engDone ? '복습하기 ›' : '하러 가기 ›') + '</a>';
-    if (!engDone) { var on = opt.on || orig; registerPass(vocabCid(orig), on, 'eng', '영어 단어 (' + vocabLbl(orig) + ')', { kind: 'k1vocab', orig: orig, subj: 'eng' }); h += passRowHtml(vocabCid(orig), 'eng', on); }
+    if (!engDone) { var on = opt.on || orig; registerPass(vocabCid(orig), on, 'eng', cf.name + ' (' + vocabLbl(orig) + ')', { kind: 'k1vocab', orig: orig, subj: 'eng' }); h += passRowHtml(vocabCid(orig), 'eng', on); }
     return { html: h + '</div>', done: engDone };
   }
   // 그날의 단어 카드: 패스했으면 되돌리기 칩만. 다른 날에서 넘어온 단어 카드는 바로 뒤에 따로 놓는다.
@@ -922,11 +934,11 @@
   // 단어 카드가 있는 날의 영어 전체: 단어 카드 + 남은 영어 할 일(숙제·동사) 카드. 둘을 합쳐 영어 하나로 센다.
   // 하나를 패스하면 그날 남은 영어 카드만 끝내면 된다. 남은 카드가 없으면(on=false) 다른 과목 패스와 같이 그날 영어는 세지 않는다.
   function engVocabDay(date, labels, chip, pst, insBy, usedIns, outShown, today) {
-    var v = vocabDay(date, chip, pst, insBy, usedIns, outShown, today), h = v.html, cid = 'k1:subj:' + date + ':eng', o = pst.out[cid];
+    var v = vocabDay(date, chip, pst, insBy, usedIns, outShown, today), h = v.html, cid = subjCid(date, 'eng'), o = pst.out[cid];
     var lbs = (labels || []).filter(function (lb) { return lb.indexOf('영어 단어 암기') < 0; }), its = k1Its(date, 'eng', lbs), has = !o && its.length > 0, ok = allPass(its);
     if (o) { outShown[cid] = 1; h += passOutHtml(o); }
     else if (has) {
-      var nm = lbs.length ? '영어 숙제' : '영어 동사', ex = '';
+      var nm = its.some(function (x) { return !x.x.lk; }) ? '영어 숙제' : '영어 동사', ex = '';
       if (!ok) { registerPass(cid, date, 'eng', nm, { kind: 'k1subj', orig: date, subj: 'eng', labels: lbs, items: passSnapItems(its) }); ex = passRowHtml(cid, 'eng', date); }
       h += subjCardHtml(['eng', '🔤', nm], its, v.out ? chip : '단어와 함께 ' + chip, engNote(its), ex);
     }
@@ -936,17 +948,22 @@
   var K1_SUBJ = { math: ['math', '📐', '수학'], eng: ['eng', '🔤', '영어'], kor: ['kor', '📖', '국어'], sci: ['sci', '🔬', '과학'], his: ['his', '🏛️', '역사'] };
   // 동사 178개 (12/26 부모님: 일·월에 나누어 외우고 화요일 통합시험). verbs.html 에서 제출하면 no 뒤에 -p쪽 이 붙어 온다.
   // 채점: 문제 탭에 사진확인 줄 (번호 = no, O/X). 번호를 바꾸면 verbs.html 의 HW 도 같이 바꿀 것.
+  // 12/27 재일님 부탁으로 하루씩 뒤로 옮김. 이미 쓴 답과 제출이 번호로 이어지므로 번호의 날짜는 처음 날짜(네 번째 칸) 그대로 둔다.
   var VERB_HW = {
-    '2026-12-27': [['v4', '동사 4묶음 외우고 시험 보기 (39개)', 4], ['v8', '동사 8묶음 외우고 시험 보기 (49개)', 8]],
-    '2026-12-28': [['v5', '동사 5묶음 외우고 시험 보기 (34개)', 5], ['v6', '동사 6묶음 외우고 시험 보기 (23개)', 6], ['v7', '동사 7묶음 외우고 시험 보기 (33개)', 7]],
-    '2026-12-29': [['v9', '동사 통합시험 (4~8묶음 178개)', 9]]
+    '2026-12-28': [['v4', '동사 4묶음 외우고 시험 보기 (39개)', 4, '20261227'], ['v8', '동사 8묶음 외우고 시험 보기 (49개)', 8, '20261227']],
+    '2026-12-29': [['v5', '동사 5묶음 외우고 시험 보기 (34개)', 5, '20261228'], ['v6', '동사 6묶음 외우고 시험 보기 (23개)', 6, '20261228'], ['v7', '동사 7묶음 외우고 시험 보기 (33개)', 7, '20261228']],
+    '2026-12-30': [['1', '월요일 학원 숙제 (수요일까지)', 0, '20261229'], ['v9', '동사 통합시험 (4~8묶음 178개)', 9, '20261229']]
   };
   function verbIts(date) {
     return (VERB_HW[date] || []).map(function (v) {
-      var no = '숙제K1-' + compact(date) + '-eng-' + v[0];
-      return { x: { no: no, label: v[1], lk: { url: 'verbs.html?set=' + v[2] + (v[2] === 9 ? '&test=1' : ''), text: v[2] === 9 ? '✏️ 통합시험 보러 가기 ›' : '✏️ 외우러 가기 ›' } }, st: genItem(no), up: 'data-upg="' + esc(no) + '" data-lesson="숙제K1-' + compact(date) + '"', ready: !!(lesson && stRows) };
+      var les = '숙제K1-' + v[3], no = les + '-eng-' + v[0], x = { no: no, label: v[1] };
+      if (v[2]) x.lk = { url: 'verbs.html?set=' + v[2] + (v[2] === 9 ? '&test=1' : ''), text: v[2] === 9 ? '✏️ 통합시험 보러 가기 ›' : '✏️ 외우러 가기 ›' };
+      return { x: x, st: genItem(no), up: 'data-upg="' + esc(no) + '" data-lesson="' + les + '"', ready: !!(lesson && stRows) };
     });
   }
+  // 12/26에 패스해 둔 옛 영어 카드(12/28 → 12/29, 12/29 → 12/30)는 이제 처음부터 그 날짜에 있으므로 무시하고, 옮긴 날짜의 카드는 새 번호를 쓴다
+  var PASS_OLD = { 'k1:subj:2026-12-27:eng': 1, 'k1:subj:2026-12-28:eng': 1, 'k1:subj:2026-12-29:eng': 1, 'k1:vocab:2026-12-28': 1 };
+  function subjCid(date, k) { var c = 'k1:subj:' + date + ':' + k; return PASS_OLD[c] ? c + ':b' : c; }
   function k1Its(date, k, labels) {
     var its = genEntries(1, date, k);
     if (!its.length) its = labels.map(function (lb, i) { var no = '숙제K1-' + compact(date) + '-' + k + '-' + (i + 1); return { x: { no: no, label: lb }, st: genItem(no), up: 'data-upg="' + esc(no) + '" data-lesson="숙제K1-' + compact(date) + '"', ready: !!(lesson && stRows) }; });
@@ -1100,7 +1117,7 @@
   }
   function passSave(a) { try { localStorage.setItem(PASS_LS, JSON.stringify(a)); } catch (e) {} }
   function passChains(kid) {
-    var ms = passLoad().filter(function (m) { return m && m.kid === kid; }), by = {}, ids = [];
+    var ms = passLoad().filter(function (m) { return m && m.kid === kid && !PASS_OLD[m.cardId]; }), by = {}, ids = [];
     ms.forEach(function (m) { if (!by[m.cardId]) { by[m.cardId] = []; ids.push(m.cardId); } by[m.cardId].push(m); });
     return ids.map(function (cid) {
       var arr = by[cid].slice().sort(function (a, b) { return a.fromDate < b.fromDate ? -1 : a.fromDate > b.fromDate ? 1 : 0; });
@@ -1579,7 +1596,7 @@
     var flow = k1Flow(date).concat(K1_FLOW_EXTRA[date] || []), cards = '', dn = 0, cn = 0;
     var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     flow.forEach(function (fl) {
-      var k = fl[0], sb = K1_SUBJ[k], its = [], cid = 'k1:subj:' + date + ':' + k;
+      var k = fl[0], sb = K1_SUBJ[k], its = [], cid = subjCid(date, k);
       if (k === 'his' && date >= HIS_DAY_FROM) {
         var hF = k1HisDay(date, pst, outShown, '할 일'); cards += hF.html;
         if (hF.on) { cn++; if (hF.done) dn++; }
@@ -1609,7 +1626,7 @@
       if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its), monSet: ms ? ms.set : ((w && k === 'math' && w.math.monSet) ? w.math.monSet : null), mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
       // 이 카드의 패스 버튼(내용 바로 아래)과, 패스해 들어온 상자는 따로 구역을 나눠 놓는다
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
-      cards += subjCardHtml(sb, its, '할 일', '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns, badge);
+      cards += subjCardHtml(sb, its, '할 일', its.every(function (o) { return o.x.lk; }) && k === 'eng' ? engNote(its) : '그날 한 만큼 모두 찍어 올려. 확인되면 통과로 바뀌어.', extra + extraIns, badge);
       cn++; if (done) dn++;
     });
     Object.keys(pst.out).forEach(function (cid) { if (!outShown[cid]) cards += passOutHtml(pst.out[cid]); });
@@ -1624,7 +1641,7 @@
     var flow = k1Flow(date), cards = '', got = 0, maxT = 0, dn = 0, ok = {}, on = {}; // on = 그날 남아 있는 과목 (다른 날로 넘긴 과목·카드가 없는 과목은 빠짐)
     var pst = passState(1, date), insBy = passInsBySubj(pst), usedIns = {}, outShown = {};
     flow.forEach(function (fl) {
-      var k = fl[0], sb = K1_SUBJ[k], cid = 'k1:subj:' + date + ':' + k;
+      var k = fl[0], sb = K1_SUBJ[k], cid = subjCid(date, k);
       if (k === 'his' && date >= HIS_DAY_FROM) {
         var hW = k1HisDay(date, pst, outShown, '+' + hm(REWARD.his)); cards += hW.html;
         if (hW.on) { on.his = 1; maxT += REWARD.his; ok.his = hW.done; if (hW.done) { got += REWARD.his; dn++; } }
@@ -1865,7 +1882,7 @@
     // 영어 카드
     var dots = ''; for (var i = 0; i < vt; i++) dots += '<i class="' + (i < (v.passed || 0) ? 'on' : '') + '"></i>';
     var vsh = v.sheet, s4note = '';
-    if (day === 'sun' && v.passed >= 3 && !engDone) s4note = ' · 4단계 남음';
+    if (day === 'sun' && v.passed >= vt && !engDone) s4note = ' · 4단계 남음';
     h += '<div class="m' + (engDone ? ' done' : '') + '">';
     h += '<div class="top"><span class="ic">🔤</span><span class="name">영어 단어</span><span class="chip">' + (engDone ? '✓ +' : '+') + hm(REWARD.eng) + '</span></div>';
     h += '<div class="what">단어 150개 · 50개씩 3세트<br>세트마다 1차 48개 이상, 아니면 재시험 25문제 모두 맞히면 통과</div>';

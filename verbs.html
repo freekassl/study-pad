@@ -406,7 +406,7 @@ function inkPaint(ctx,strokes,H,k){ var s=H/100*k;
     ctx.restore(); }); }
 function inkHas(st){ return !!(st&&st.some(function(x){ return !x.e; })); }
 var GK=['g','gb','gc','gd','ge'];
-/* 대시보드 숙제 번호 (home-dash.js 의 VERB_HW 와 같아야 함) */
+/* 대시보드 숙제 번호 (home-dash.js 의 VERB_HW 와 같아야 함). 과제 날짜는 하루씩 뒤로 갔지만 번호는 처음 날짜 그대로 둔다 */
 var HW={4:'숙제K1-20261227-eng-v4',8:'숙제K1-20261227-eng-v8',5:'숙제K1-20261228-eng-v5',6:'숙제K1-20261228-eng-v6',7:'숙제K1-20261228-eng-v7',9:'숙제K1-20261229-eng-v9'};
 var API='https://script.google.com/macros/s/AKfycbyF7P3Kw9PEZ2T6ZIiDnwfsKZNc0z2Laru1H3K5RGd5ejFQWiLC7ZR1vFHxuiVNxIk4/exec';
 function clean(t){ return String(t).replace(/<[^>]*>/g,''); }
