@@ -223,12 +223,12 @@
   }
   function loadMon(w) { if (w.math.monSet) monLoad(w.math.monSet); }
   // 오답 노트: 1단계(다시 풀기)·2단계(쌍둥이) 통과 여부 → 카드 항목
-  function monItemsFor(set, label) {
+  function monItemsFor(set, label, one) { // one = 1단계(다시 풀기)만 있는 세트
     monLoad(set);
     var url = 'answer.html?set=' + encodeURIComponent(set);
     var names = { 1: '1단계 · 오답 다시 풀기', 2: '2단계 · 쌍둥이 문제' };
     var d = monCache[set] || null;
-    return [1, 2].map(function (n) {
+    return (one ? [1] : [1, 2]).map(function (n) {
       var st = d && d.stages && d.stages[n] ? d.stages[n] : null;
       var pass = !!(st && st.passed);
       return { x: { no: set + '-' + n, label: label + ' · ' + names[n], lk: { url: url, text: '✏️ 오답 노트 하러 가기 ›' } }, st: { s: pass ? 'pass' : 'todo' }, up: '', ready: true };
@@ -861,11 +861,11 @@
     6: [['math', [K1_HW + ' · 토요일 몫']], ['eng', ['영어 단어 암기 (그날 한 것)']], ['kor', ['국어 다 했어요']], ['his', ['역사 다 했어요']]],
     0: [['math', [K1_HW + ' · 일요일 몫']], ['eng', ['영어 단어 암기 (그날 한 것)', '영어 숙제 (수요일 학원 숙제, 월요일까지)']], ['kor', ['국어 다 했어요']], ['sci', ['과학 다 했어요']], ['his', ['역사 다 했어요']]]
   };
-  // 날짜별 수학 오답 노트: 그날 수학 카드를 answer.html 오답 노트 세트로 바꾼다 (월요일 monSet 카드와 같은 모양, 1·2단계 모두 통과 = 완료)
+  // 날짜별 수학 오답 노트: 그날 수학 카드를 answer.html 오답 노트 세트로 바꾼다 (월요일 monSet 카드와 같은 모양, 1·2단계 모두 통과 = 완료, one: 1 이면 1단계만 통과해도 완료)
   // 12/25 부모님 요청으로 바꿈 (원래 '수학 오답 다 했어요' 사진 인증)
   var K1_MATH_SET = {
     '2026-12-25': { set: '오답1229', label: '12/29 제출숙제 오답 노트' },
-    '2026-12-28': { set: '오답1228', label: '12/29 제출숙제 오답 노트 ② 원과 직선' }
+    '2026-12-28': { set: '오답1228', label: '12/29 제출숙제 오답 노트 ② 원과 직선', one: 1 }
   };
   // 날짜에만 더하는 과목 카드 (그날 PLAN[1] 내용과 함께 씀). 예: 12/22 화 학원 숙제를 수 8 : 목 2로 나눠 12/24 목에도 수학 카드
   var K1_FLOW_EXTRA = {
@@ -1191,7 +1191,7 @@
     var k1 = s.subj, sb1 = K1_SUBJ[k1];
     var labels = s.labels || [(sb1 ? sb1[2] : '') + ' 다 했어요'];
     var f = wOf(s.orig), w = f && f.key === 'mon' ? f.w : null, ms = k1 === 'math' ? K1_MATH_SET[s.orig] : null;
-    if (ms) return monItemsFor(ms.set, ms.label);
+    if (ms) return monItemsFor(ms.set, ms.label, ms.one);
     if (w && k1 === 'math' && w.math.monSet) return monItems(w);
     return k1Its(s.orig, k1, labels);
   }
@@ -1612,7 +1612,7 @@
       if (k === 'eng' && VW2[date]) { var vcW = engVocabDay(date, fl[1], '할 일', pst, insBy, usedIns, outShown, today); cards += vcW.html; if (vcW.on) { cn++; if (vcW.done) dn++; } return; }
       if (pst.out[cid]) { outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
       var ms = k === 'math' ? K1_MATH_SET[date] : null;
-      if (ms) its = monItemsFor(ms.set, ms.label);
+      if (ms) its = monItemsFor(ms.set, ms.label, ms.one);
       else if (w && k === 'math' && w.math.monSet) its = monItems(w);
       else if (w && k === 'math') ((w.math.tasks && w.math.tasks.mon) || []).forEach(function (t) {
         its.push({ x: { no: t[0], label: t[1] }, st: hwItem(w, t[0]), up: 'data-up="' + esc(t[0]) + '"', ready: !!(hwP || hwErr) });

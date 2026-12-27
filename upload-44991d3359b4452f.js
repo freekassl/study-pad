@@ -125,7 +125,10 @@
   function won(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
   function stageOf(no) { no = String(no); return /쌍둥이/.test(no) ? 2 : (/응용/.test(no) ? 3 : 1); }
 
+  // 1단계(다시 풀기)만 있는 세트. 쌍둥이 줄이 없어도 단계 화면으로 연다.
+  var ONE = { '오답1228': 1 };
   window.isStageSet = function (g) {
+    if (ONE[g.key]) return true;
     return g.items.some(function (it) { return /-쌍둥이$/.test(it.no); });
   };
 
@@ -528,10 +531,10 @@
 
   window.showStages = function (g) {
     G = g;
-    MAX = g.items.some(function (it) { return /-응용$/.test(it.no); }) ? 3 : 2;
+    MAX = g.items.some(function (it) { return /-응용$/.test(it.no); }) ? 3 : (ONE[g.key] && !g.items.some(function (it) { return /-쌍둥이$/.test(it.no); }) ? 1 : 2);
     pfStart(g.key);
     $('title').textContent = g.title;
-    $('subtitle').textContent = '단계를 통과할 때마다 용돈이 쌓여!';
+    $('subtitle').textContent = MAX === 1 ? '통과하면 용돈이 쌓여!' : '단계를 통과할 때마다 용돈이 쌓여!';
     document.title = g.title.replace(/[【】]/g, ' ').trim();
     $('sendCard').classList.add('hidden');
     $('list').innerHTML = '<div class="card">진행 상황 불러오는 중…</div>';
