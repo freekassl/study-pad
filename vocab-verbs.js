@@ -153,7 +153,7 @@ function dayView(){
   for(var i=0;i<SETS;i++){
     var s=st.sets[i], cls='go', badge='<span class="badge">시작</span>';
     if(s&&s.passed){ cls='pass'; badge='<span class="badge ok">통과 ✓'+(s.best?' '+s.best+'/'+SIZE:'')+'</span>'; }
-    else if(st.cur[i]){ badge='<span class="badge mid">'+(st.cur[i].phase==='wait'?'채점 대기':'하는 중')+'</span>'; }
+    else if(st.cur[i]){ var c0=st.cur[i]; badge='<span class="badge mid">'+(c0.round>1?'재시험 '+(c0.round-1)+'차'+(c0.phase==='wait'?' · 채점 대기':''):(c0.phase==='wait'?'채점 대기':'하는 중'))+'</span>'; }
     else if(s&&s.tries){ badge='<span class="badge mid">다시 도전</span>'; }
     h+='<button class="setbtn '+cls+'" data-set="'+i+'"><span>'+(i+1)+'세트 <span style="font-weight:500;color:#4b5563;font-size:16px">('+(i*SIZE+1)+'~'+(i*SIZE+SIZE)+')</span></span>'+badge+'</button>';
   }
@@ -162,6 +162,7 @@ function dayView(){
   app.innerHTML=h+'</div>'; var wlb=document.getElementById('wlist'); if(wlb) wlb.onclick=wView;
   document.getElementById('back').onclick=function(){ go(location.pathname); };
   syncWait();
+  syncServer(function(ch){ if(ch&&setIdx===null&&day) dayView(); });
   app.querySelectorAll('[data-set]').forEach(function(b){ b.onclick=function(){ go('?day='+day+'&set='+b.getAttribute('data-set')); }; });
   window.scrollTo(0,0);
 }
@@ -274,7 +275,7 @@ function testView(){
   h+='<div id="tmsg"></div></div>';
   app.innerHTML=h; save();
   document.getElementById('back').onclick=function(){ save(); go('?day='+day); };
-  var gArm=0; document.getElementById('giveup').onclick=function(){ var t=this; if(Date.now()-gArm>3000){ gArm=Date.now(); t.textContent='한 번 더 누르면 포기'; setTimeout(function(){ if(Date.now()-gArm>=3000) t.textContent='시험 포기'; },3100); return; } c.phase='study'; c.queue=null; c.page=0; c.ink={}; c.ans={}; c.dir={}; save(); render(); };
+  var gArm=0; document.getElementById('giveup').onclick=function(){ var t=this; if(Date.now()-gArm>3000){ gArm=Date.now(); t.textContent='한 번 더 누르면 포기'; setTimeout(function(){ if(Date.now()-gArm>=3000) t.textContent='시험 포기'; },3100); return; } c.phase='study'; c.queue=null; c.page=0; c.ink={}; c.ans={}; c.dir={}; save(); delete REC[day+setIdx]; loading('최신 채점 확인 중…'); syncServer(function(){ render(); },true); };
   var setMode=function(er){ INK.erase=er; document.getElementById('tpen').classList.toggle('on',!er); document.getElementById('terase').classList.toggle('on',er); };
   document.getElementById('tpen').onclick=function(){ setMode(false); }; document.getElementById('terase').onclick=function(){ setMode(true); };
   var pv=document.getElementById('prevp'); if(pv) pv.onclick=function(){ c.page--; save(); testView(); };
@@ -447,8 +448,9 @@ function DONE(d){ var st=S[d]; if(passedCount(d)<SETS) return false; if(d!=='sun
 function wRows(items){
   var re=new RegExp('^'+LESSON+'-'+day+'-s([1-4])-r(\\d+)$'), rows=[];
   (items||[]).forEach(function(x){ var m=String(x.no).match(re); if(x.kind!=='단어채점'||!m) return; var t=String(x.text||''), ws=wordsIn(t);
+    var bad=!/\S/.test(t)||/GMT|\d{3,}/.test(t);
     var nums=/^\s*(없음|0개|모두 맞음|다 맞음)/.test(t)||/GMT|\d{3,}/.test(t)?[]:(t.match(/\d+/g)||[]);
-    rows.push({s:+m[1],r:+m[2],ws:ws,nn:nums.length,memo:String(x.size||'')}); });
+    rows.push({s:+m[1],r:+m[2],ws:ws,nn:nums.length,memo:String(x.size||''),bad:bad}); });
   rows.sort(function(a,b){ return a.s-b.s||a.r-b.r; }); return rows;
 }
 function wBtn(){ return '<div class="sub" style="margin:16px 0 6px">채점에서 틀린 단어는 여기서 언제든 다시 볼 수 있어.</div><button class="setbtn go" id="wlist"><span>틀린 단어 다시 보기</span><span class="badge">보기</span></button>'; }
@@ -477,7 +479,7 @@ function recover(si){
   fetch(API+'?api=lesson',{credentials:'omit',redirect:'follow'}).then(function(r){ return r.json(); }).then(function(res){
     if(setIdx!==si||curOf()) return done();
     var st=dayState(day); if(st.sets[si]&&st.sets[si].passed) return done();
-    var rows=wRows(res&&res.data&&res.data.items).filter(function(x){ return x.s===si+1; }), x=rows[rows.length-1];
+    var rows=wRows(res&&res.data&&res.data.items).filter(function(x){ return !x.bad&&x.s===si+1; }), x=rows[rows.length-1];
     if(x){ var fail=x.r===1?(SIZE-x.nn<NEED):x.nn>0;
       if(fail&&x.ws.length){ st.cur[si]={si:si,phase:'study',study:x.ws.slice(),round:x.r+1,queue:null,pos:0,step:'a',okWords:[],ans:{},ink:{},dir:{},page:0,sub:null,rec:true}; save(); } }
     done();
@@ -495,6 +497,37 @@ function syncWait(){
     if(ch){ save(); if(setIdx===null&&day) dayView(); }
   }).catch(function(){ syncWait.busy=0; });
 }
+var SYNCAT={}, SYNCQ=[], SYNCING=0;
+function loading(msg){ app.innerHTML='<div class="narrow"><div class="card center"><div style="font-size:18px;font-weight:700">'+esc(msg)+'</div></div></div>'; }
+function srvAdvance(items){
+  var st=dayState(day), sets=st.sets||(st.sets={}), rows=wRows(items).filter(function(x){ return !x.bad&&x.s>=1&&x.s<=SETS; }), ch=false;
+  for(var si=0;si<SETS;si++){
+    if(sets[si]&&sets[si].passed) continue;
+    var x=null; rows.forEach(function(r){ if(r.s===si+1&&(!x||r.r>=x.r)) x=r; });
+    if(!x) continue;
+    var fail=x.r===1?(SIZE-x.nn<NEED):x.nn>0, c=st.cur[si], cr=c?(c.round||1):0;
+    if(fail){
+      if(!x.ws.length||(c&&cr>x.r)) continue;
+      st.cur[si]={si:si,phase:'study',study:x.ws.slice(),round:x.r+1,queue:null,pos:0,step:'a',okWords:[],ans:{},ink:{},dir:{},page:0,sub:null,rec:true}; ch=true;
+    }else{
+      var s=sets[si]||(sets[si]={passed:false,best:0,tries:0}), tn=x.r===1?SIZE:RETEST;
+      s.passed=true; if(x.r===1) s.best=Math.max(s.best||0,SIZE-x.nn); else s.re=true; if(!s.at) s.at=new Date().toISOString();
+      if(!c||cr<=x.r) st.cur[si]={si:si,phase:'result',round:x.r,queue:[],res:{round:x.r,first:x.r===1,ok:tn-x.nn,n:tn,wrong:x.ws.slice(),mine:{},memo:x.memo,passed:true}};
+      ch=true;
+    }
+  }
+  if(ch) save(); return ch;
+}
+function syncServer(cb,force){
+  if(!day){ if(cb) cb(false); return; }
+  if(cb) SYNCQ.push(cb);
+  if(SYNCING) return;
+  if(!force&&Date.now()-(SYNCAT[day]||0)<3000){ var q0=SYNCQ; SYNCQ=[]; for(var i=0;i<q0.length;i++) q0[i](false); return; }
+  SYNCING=1;
+  fetch(API+'?api=lesson',{credentials:'omit',redirect:'follow'}).then(function(r){ return r.json(); }).then(function(res){
+    SYNCING=0; SYNCAT[day]=Date.now(); var ch=srvAdvance(res&&res.data&&res.data.items), q=SYNCQ; SYNCQ=[]; for(var i=0;i<q.length;i++) q[i](ch);
+  }).catch(function(){ SYNCING=0; var q=SYNCQ; SYNCQ=[]; for(var i=0;i<q.length;i++) q[i](false); });
+}
 function render(){
   if(!day){ home(); return; }
   if(setIdx===null){ dayView(); return; }
@@ -503,7 +536,9 @@ function render(){
   if(c.phase==='quiz' && (!c.dir || !c.queue)){ c.phase='study'; c.queue=null; c.ans={}; c.order={}; c.pos=0; save(); }
   if(c.phase==='study') studyView(); else if(c.phase==='quiz') testView(); else if(c.phase==='wait') waitView(); else if(c.phase==='result') resultView(); else dayView();
 }
-function route(){ var p=new URLSearchParams(location.search); day=p.get('day'); if(DAYS.indexOf(day)<0) day=null; setDay(); RV=false; var si=parseInt(p.get('set'),10); setIdx=(day&&si>=0&&(si<SETS||(si===S4I&&S4ON())))?si:null; render(); }
+function route(){ var p=new URLSearchParams(location.search); day=p.get('day'); if(DAYS.indexOf(day)<0) day=null; setDay(); RV=false; var si=parseInt(p.get('set'),10); setIdx=(day&&si>=0&&(si<SETS||(si===S4I&&S4ON())))?si:null;
+  if(day&&setIdx!==null&&setIdx<SETS&&Date.now()-(SYNCAT[day]||0)>3000){ loading('최신 채점 확인 중…'); syncServer(function(){ render(); }); return; }
+  render(); }
 if(window.LiveShot) LiveShot.use(function(){ if(!app.querySelector('canvas.ink')) return null; var c=curOf(); if(!c||c.phase!=='quiz') return null; var p=c.page||0; return {no:tSubId(c)+'-p'+(p+1),title:'영어 동사 단어 '+DAYNAME[day]+' '+SL(c)+' '+tLabel(c)+' '+(p+1)+'쪽',img:tImages(c)[p]}; });
 route();
 document.addEventListener('sp-sync',function(ev){ try{ var ks=(ev&&ev.detail&&ev.detail.keys)||[]; if(ks.indexOf(LS)>=0){ S=load(LS)||S; render(); } }catch(x){} });
