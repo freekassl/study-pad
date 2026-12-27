@@ -865,7 +865,9 @@
   // 12/25 부모님 요청으로 바꿈 (원래 '수학 오답 다 했어요' 사진 인증)
   var K1_MATH_SET = {
     '2026-12-25': { set: '오답1229', label: '12/29 제출숙제 오답 노트' },
-    '2026-12-28': { set: '오답1228', label: '12/29 제출숙제 오답 노트 ② 원과 직선', one: 1 }
+    // 12/27 재일님: 월요일(12/28) 수학 과제에 RPM 0237 초보자용 풀이 페이지(rpm-0237.html)를 'RPM 오답풀이'로 연결 (통과 항목 수에는 넣지 않고 링크 카드로만)
+    '2026-12-28': { set: '오답1228', label: '12/29 제출숙제 오답 노트 ② 원과 직선', one: 1,
+      links: [{ t: 'RPM 오답풀이', s: '0237번 · 원과 직선 — 초보자용 6단계 풀이 + 그림', url: 'rpm-0237.html' }] }
   };
   // 날짜에만 더하는 과목 카드 (그날 PLAN[1] 내용과 함께 씀). 예: 12/22 화 학원 숙제를 수 8 : 목 2로 나눠 12/24 목에도 수학 카드
   var K1_FLOW_EXTRA = {
@@ -1624,6 +1626,7 @@
         badge = passFromBadge(mk.from, ' 미완료분');
         extra += '<div class="makeupbox"><div class="what">' + esc(mk.what) + '</div><div class="st">' + esc(mk.status) + '</div>' + linkListHtml(mk.links) + '</div>';
       }
+      if (k === 'math' && ms && ms.links && ms.links.length) extra += linkListHtml(ms.links);
       if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its), monSet: ms ? ms.set : ((w && k === 'math' && w.math.monSet) ? w.math.monSet : null), mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
       // 이 카드의 패스 버튼(내용 바로 아래)과, 패스해 들어온 상자는 따로 구역을 나눠 놓는다
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }

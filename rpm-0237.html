@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>RPM 0237 · 원과 직선 — 초보자용 6단계 풀이</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: #f3f5f9; color: #1d2430;
+    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    line-height: 1.65; word-break: keep-all; overflow-wrap: break-word;
+  }
+  button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .katex { white-space: nowrap; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 14px 18px 90px; }
+
+  /* ---------- 맨 위: 돌아가기 ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .back {
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    font-size: 14.5px; font-weight: 800; color: #2d5bb8; background: #fff;
+    border: 1.5px solid #c9d7f5; border-radius: 999px; padding: 7px 13px;
+    box-shadow: 0 1px 4px rgba(20,30,60,.06);
+  }
+  .back:active { background: #eaf0fc; }
+  .topnote { font-size: 13px; color: #5a6577; font-weight: 600; }
+
+  /* ---------- 제목 ---------- */
+  .hero { margin: 6px 2px 14px; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .pill { display: inline-block; font-size: 13px; font-weight: 800; border-radius: 8px; padding: 3px 9px; line-height: 1.45; }
+  .pill.rpm { background: #e8effd; color: #2450ac; }
+  .pill.lv { background: #fff0d6; color: #8a5a00; }
+  .pill.sub { background: #e9f6ee; color: #17693c; }
+  h1 { font-size: 26px; margin: 4px 0 4px; line-height: 1.35; letter-spacing: -.02em; color: #142043; }
+  h1 em { font-style: normal; color: #2563eb; }
+  .hero .lead { color: #5a6577; font-size: 15px; margin: 0; }
+
+  /* ---------- 기본 카드 ---------- */
+  .card { background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(20,30,60,.07); margin-bottom: 14px; }
+  .card h2 { font-size: 20px; margin: 0 0 4px; line-height: 1.4; color: #16204a; letter-spacing: -.01em; }
+  .card .cap { font-size: 14.5px; color: #5a6577; margin: 0 0 10px; line-height: 1.6; }
+
+  /* ---------- 문제 카드 ---------- */
+  .qcard { border: 1.5px solid #d9e2f5; }
+  .qhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .qtag { display: inline-block; background: #eaf0fc; color: #2d5bb8; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+  .qsub { font-size: 13px; color: #5a6577; font-weight: 700; }
+  .qtext { font-size: 18.5px; line-height: 2.0; margin-top: 10px; font-weight: 500; color: #18223f; }
+  .qtext .katex { font-size: 1.06em; }
+
+  /* ---------- 도진이 풀이 점검 ---------- */
+  .checkcard { background: linear-gradient(180deg, #f6fff9, #ffffff); border: 1.5px solid #bfe6cf; }
+  .checkhead { font-size: 17.5px; font-weight: 800; color: #13663a; margin: 0 0 8px; line-height: 1.45; display: flex; align-items: center; gap: 6px; }
+  .praise { background: #ecf9f1; border: 1px solid #b9e2c9; border-radius: 12px; padding: 9px 12px 10px; font-size: 15.5px; line-height: 1.9; }
+  .praise .pt { font-weight: 800; color: #0f5c34; font-size: 15px; margin-bottom: 2px; }
+  .praise ul { margin: 0; padding-left: 20px; }
+  .praise li { margin: 1px 0; }
+  .praise .katex { font-size: 1.06em; }
+  .misswrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+  .miss { min-width: 0; background: #fff8f2; border: 1.5px solid #f6cfae; border-radius: 12px; padding: 10px 12px; font-size: 15px; line-height: 1.8; }
+  .miss .mtitle { font-weight: 800; color: #b4520a; font-size: 15.5px; display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .mnum { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: #e8742c; color: #fff; font-weight: 900; font-size: 13.5px; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .minieq { background: #fff; border: 1px dashed #e9b98f; border-radius: 10px; padding: 6px 8px; margin-top: 6px; text-align: center; font-size: 17px; overflow-x: auto; overflow-y: hidden; }
+  .minieq .katex { font-size: 1.1em; }
+  .miss .katex { font-size: 1.05em; }
+  .tip { margin-top: 6px; color: #6f5216; background: #fffbe6; border: 1px solid #f1e0a6; border-radius: 8px; padding: 5px 9px; font-size: 13.8px; line-height: 1.65; }
+
+  /* ---------- 한눈에 보는 핵심 (저장소 오답 노트와 같은 노란 카드) ---------- */
+  .hintbox {
+    background: linear-gradient(180deg, #fffaf0, #fff6e4); border: 1px solid #f3e0ae; border-radius: 14px;
+    padding: 15px 20px 15px; box-shadow: 0 2px 8px rgba(160,120,20,.08); margin-bottom: 14px;
+  }
+  .h-head { display: inline-block; background: #fcefcc; color: #6b5210; font-size: 13px; font-weight: 800; letter-spacing: .02em; line-height: 1.35; padding: 3px 9px 4px; border-radius: 6px; margin-bottom: 6px; }
+  .h-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 9px; }
+  .h-num { flex: 0 0 auto; width: 25px; height: 25px; border-radius: 50%; background: #f5b731; color: #3a2a00; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 4px; }
+  .h-text { flex: 1 1 auto; min-width: 0; font-size: 17px; line-height: 1.85; letter-spacing: -.01em; color: #1d2430; }
+  .h-text b { color: #0f2f73; }
+  .h-text .katex { font-size: 1.05em; }
+  .hl { background: #ffe9a8; border-radius: 5px; padding: 0 4px; font-weight: 700; }
+  .h-en { font-size: 14px; color: #7a6a3a; }
+
+  /* ---------- 단계 ---------- */
+  .stepsbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 2px 10px; }
+  .stepsbar .st { font-size: 16.5px; font-weight: 800; color: #16204a; }
+  .toggle-all { flex: 0 0 auto; border: 1.5px solid #3b6fd8; background: #fff; color: #2450ac; border-radius: 999px; padding: 7px 14px; font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .toggle-all:active { background: #eaf0fc; }
+
+  .stepcard { background: #fff; border: 1px solid #e3e9f4; border-radius: 16px; box-shadow: 0 2px 10px rgba(20,30,60,.07); margin-bottom: 12px; overflow: hidden; }
+  .stephead { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 13px 16px; text-align: left; font: inherit; color: inherit; }
+  .stephead:active { background: #f7f9ff; }
+  .stepnum { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 10px; border-radius: 9px; background: linear-gradient(145deg, #3a4cc0, #2b3a9c); color: #fff; font-size: 13.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+  .steptitle { flex: 1 1 auto; min-width: 0; font-size: 17.5px; font-weight: 800; color: #16204a; line-height: 1.4; }
+  .stepchev { flex: 0 0 auto; font-size: 13px; font-weight: 800; color: #8a6d2a; background: #fcefcc; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+  .stepcard.open .stepchev { background: #3b6fd8; color: #fff; }
+  .stepbody { display: none; padding: 0 16px 16px; }
+  .stepcard.open .stepbody { display: block; }
+
+  .lab { display: inline-block; font-size: 12.5px; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-bottom: 5px; letter-spacing: .01em; }
+  .why { background: #eef3ff; border-left: 4px solid #4a62d8; border-radius: 6px 10px 10px 6px; padding: 9px 12px 10px; }
+  .why-lab { background: #dbe6ff; color: #2746b8; }
+  .why-t { font-size: 15.5px; line-height: 1.85; color: #222c52; }
+  .why-t .katex { font-size: 1.06em; }
+  .why-t b { color: #1a3aa8; }
+
+  .eqbox { margin-top: 10px; background: #fffaf0; border: 1.5px solid #f2d48e; border-radius: 12px; padding: 9px 12px 11px; }
+  .eq-lab { background: #ffe8b0; color: #8a5a00; }
+  .eq-sub { font-size: 14px; color: #7a6528; font-weight: 700; margin: 2px 0 4px; }
+  .oprow { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 12px; padding: 8px 3px; min-width: 0; }
+  .oprow + .oprow { border-top: 1px dashed #efdba8; }
+  .opmath { flex: 0 1 auto; max-width: 100%; font-size: 19px; line-height: 1.55; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .opmath .katex { font-size: 1.12em; }
+  .opnote { flex: 1 1 200px; min-width: 0; font-size: 14px; color: #5b6b8c; font-weight: 600; line-height: 1.55; }
+  .opnote b { color: #2746b8; }
+  .oprow.hot { background: #fff0ee; border: 1.5px solid #f0a79c; border-radius: 10px; margin: 7px 0; padding: 10px 10px; }
+  .oprow.hot + .oprow { border-top: 0; }
+  .oprow.hot .opnote { color: #b3261e; font-weight: 800; }
+  .oprow.final { background: #eefaf2; border: 1.5px solid #9fd9b4; border-radius: 10px; margin: 7px 0 0; padding: 10px 10px; }
+  .oprow.final .opnote { color: #17693c; font-weight: 800; }
+  .oprow.plus .opmath { color: #0f5c34; }
+
+  .warnbox { margin-top: 10px; background: #fff4f2; border: 1.5px solid #f3b8ae; border-radius: 12px; padding: 9px 12px 10px; }
+  .warn-lab { background: #ffd9d2; color: #a32218; }
+  .warn-t { font-size: 15px; line-height: 1.85; color: #5a1b15; }
+  .warn-t .katex { font-size: 1.06em; }
+  .bigsign { display: flex; flex-direction: column; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; background: #fff; border: 1px dashed #e9a196; border-radius: 10px; padding: 8px 10px; margin-top: 7px; font-size: 18px; overflow-x: auto; }
+  .bigsign .katex { font-size: 1.12em; }
+  .wrongx { color: #b3261e; font-weight: 800; text-decoration: line-through; text-decoration-thickness: 2px; }
+
+  .okbox { margin-top: 10px; background: #eefaf2; border: 1.5px solid #9fd9b4; border-radius: 12px; padding: 9px 12px 10px; }
+  .ok-lab { background: #c9efd8; color: #17693c; }
+  .ok-t { font-size: 15px; line-height: 1.85; color: #123c25; }
+  .ok-t .katex { font-size: 1.06em; }
+  .ok-t b { color: #0f5c34; }
+
+  .diagram { margin: 10px 0 2px; background: #fbfcff; border: 1px solid #e1e8f5; border-radius: 12px; padding: 8px 10px 4px; }
+  .diagram svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; }
+  .diagcap { text-align: center; font-size: 13px; color: #5a6577; padding: 2px 0 4px; }
+
+  /* STEP 4: 세 칸 비교 */
+  .cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .cmp { background: #f7f9ff; border: 1.5px solid #d9e2f5; border-radius: 12px; padding: 8px 6px 9px; text-align: center; }
+  .cmp svg { display: block; width: 100%; max-width: 96px; height: auto; margin: 0 auto 2px; }
+  .cmp .ceq { font-size: 17px; font-weight: 800; color: #16204a; }
+  .cmp .ceq .katex { font-size: 1.08em; }
+  .cmp .cname { font-size: 13px; font-weight: 800; color: #4a5475; line-height: 1.45; margin-top: 1px; }
+  .cmp .cpts { font-size: 12.5px; font-weight: 700; color: #5a6577; line-height: 1.4; }
+  .cmp.win { background: #eaf3ff; border: 2px solid #3b6fd8; box-shadow: 0 2px 8px rgba(59,111,216,.16); }
+  .cmp.win .cname { color: #1a4bb8; }
+  .cmp .wintag { display: inline-block; margin-top: 3px; background: #2563eb; color: #fff; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
+
+  /* ---------- 그림으로 확인 ---------- */
+  .figcard { border: 1.5px solid #d9e2f5; }
+  .figgrid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 14px; align-items: start; margin-top: 8px; }
+  .graphbox { background: #fbfcff; border: 1px solid #e1e8f5; border-radius: 14px; padding: 6px; }
+  .graphbox svg { display: block; width: 100%; height: auto; }
+  .figpanel { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .mbig { font-size: 22px; font-weight: 800; color: #16204a; line-height: 1.3; }
+  .mbig small { font-size: 13px; font-weight: 700; color: #5a6577; margin-left: 6px; }
+  .frac { display: inline-flex; flex-direction: column; align-items: stretch; vertical-align: middle; text-align: center; line-height: 1.05; font-size: .86em; margin: 0 .1em; position: relative; top: -.09em; }
+  .frac > .num { display: block; padding: 0 .16em .05em; border-bottom: 1.5px solid currentColor; white-space: nowrap; }
+  .frac > .den { display: block; padding: .05em .16em 0; white-space: nowrap; }
+
+  .mbtnlist { display: flex; flex-direction: column; gap: 7px; }
+  .mbtn { display: flex; align-items: center; gap: 9px; width: 100%; border: 2px solid #d9dfea; background: #fff; border-radius: 12px; padding: 8px 11px; text-align: left; font-size: 16.5px; font-weight: 800; color: #1d2430; line-height: 1.35; }
+  .mbtn .sw { flex: 0 0 auto; width: 26px; height: 5px; border-radius: 3px; }
+  .mbtn .ml { flex: 0 0 auto; }
+  .mbtn .mr { margin-left: auto; font-size: 12.5px; font-weight: 700; color: #5a6577; text-align: right; }
+  .mbtn.on { border-color: #2563eb; background: #eef4ff; box-shadow: 0 1px 6px rgba(37,99,235,.16); }
+  .mbtn.on .mr { color: #1d3f8f; }
+  .mbtn:active { transform: scale(.995); }
+
+  .sliderbox { background: #f7f9ff; border: 1.5px solid #d9e2f5; border-radius: 12px; padding: 8px 11px 7px; }
+  .sliderbox label { display: block; font-size: 13.5px; font-weight: 800; color: #33406b; margin-bottom: 2px; }
+  .sliderbox input[type=range] { width: 100%; height: 30px; accent-color: #2563eb; }
+  .sllab { display: flex; justify-content: space-between; font-size: 12px; color: #5a6577; font-weight: 700; padding: 0 2px; }
+
+  .readout { background: #f7f9ff; border: 1.5px solid #d9e2f5; border-radius: 12px; padding: 9px 12px 10px; font-size: 15px; line-height: 1.7; }
+  .readout .ro { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+  .readout .ro .k { color: #5a6577; font-weight: 700; font-size: 13.5px; min-width: 44px; }
+  .readout .ro .v { font-weight: 800; color: #16204a; }
+  .verdict { margin-top: 7px; border-radius: 10px; padding: 8px 10px; font-weight: 800; font-size: 15px; line-height: 1.5; }
+  .verdict.ok { background: #e7f2ff; border: 1.5px solid #a9c9f5; color: #174ea6; }
+  .verdict.tan { background: #fff5e0; border: 1.5px solid #f2c66d; color: #8a5a00; }
+  .verdict.no { background: #fdeeee; border: 1.5px solid #f3b3b3; color: #b42c2c; }
+  .verdict small { display: block; font-size: 12.5px; font-weight: 700; opacity: .85; margin-top: 1px; }
+
+  .mbar { position: relative; height: 22px; margin: 8px 2px 2px; border-radius: 7px; background: #e6eaf2; overflow: hidden; }
+  .mbar .ans { position: absolute; top: 0; bottom: 0; left: 33.333%; right: 0; background: #cfe0ff; }
+  .mbar .tick { position: absolute; top: 0; bottom: 0; left: 33.333%; width: 2px; background: #2563eb; }
+  .mbar .dot { position: absolute; top: 1px; width: 12px; height: 20px; margin-left: -6px; background: #1d2430; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .mbarlab { display: flex; justify-content: space-between; font-size: 12px; color: #5a6577; font-weight: 700; padding: 0 2px; }
+  .mbarnote { font-size: 12.5px; color: #2450ac; font-weight: 700; margin-top: 3px; line-height: 1.5; }
+
+  /* ---------- 검산 3칸 ---------- */
+  .chk3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+  .chk { border-radius: 13px; padding: 10px 11px; border: 1.5px solid #d9e2f5; background: #f7f9ff; min-width: 0; }
+  .chk .ch { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 800; color: #16204a; flex-wrap: wrap; }
+  .chk .ch .mark { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; font-weight: 900; color: #fff; }
+  .chk .line { font-size: 15px; line-height: 1.7; margin-top: 5px; overflow-x: auto; overflow-y: hidden; padding: 1px 0; }
+  .chk .line .katex { font-size: 1.06em; }
+  .chk .w { font-size: 12.5px; font-weight: 800; color: #5a6577; margin-top: 4px; }
+  .chk .resline { font-size: 14px; font-weight: 800; margin-top: 5px; line-height: 1.5; }
+  .chk.no { background: #f7f8fb; }
+  .chk.no .mark { background: #8a94a6; }
+  .chk.no .resline { color: #5a6577; }
+  .chk.tan { background: #fffaf0; border-color: #f2d48e; }
+  .chk.tan .mark { background: #e08a00; }
+  .chk.tan .resline { color: #8a5a00; }
+  .chk.win { background: #eef5ff; border: 2px solid #3b6fd8; }
+  .chk.win .mark { background: #2563eb; }
+  .chk.win .resline { color: #174ea6; }
+  .chk .bonus { font-size: 12.5px; color: #1a4bb8; font-weight: 700; margin-top: 3px; line-height: 1.5; }
+
+  /* ---------- 정답 확인 (접힘) ---------- */
+  .answrap { margin-top: 4px; }
+  .ansbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 14px; padding: 14px 16px; background: linear-gradient(135deg, #123f6d, #1d5c9e); color: #fff; font-size: 18px; font-weight: 800; box-shadow: 0 3px 10px rgba(18,63,109,.22); }
+  .ansbtn .car { font-size: 14px; opacity: .9; }
+  .ansbox { display: none; margin-top: 10px; background: linear-gradient(135deg, #123f6d, #1d5c9e); color: #fff; border-radius: 14px; padding: 14px 16px 15px; }
+  .answrap.open .ansbox { display: block; }
+  .answrap.open .ansbtn { display: none; }
+  .anslab { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #b9d8ff; margin-bottom: 2px; }
+  .ansmain { font-size: 26px; font-weight: 800; line-height: 1.5; }
+  .ansmain .katex { font-size: 1.12em; }
+  .ansmain .ko { font-size: 18px; font-weight: 700; margin-right: 8px; }
+  .anssub { margin-top: 8px; font-size: 14.5px; line-height: 1.8; color: #d3e5ff; }
+  .anssub .katex { color: #fff; }
+  .anssub .ko { font-weight: 700; color: #fff; }
+  .ansclose { display: inline-block; margin-top: 10px; border: 1.5px solid rgba(255,255,255,.5); background: none; color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 800; }
+
+  .footback { text-align: center; margin: 18px 0 0; }
+  .footback a { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-size: 15px; font-weight: 800; color: #2d5bb8; background: #fff; border: 1.5px solid #c9d7f5; border-radius: 999px; padding: 9px 16px; }
+  .tinyfoot { text-align: center; font-size: 12.5px; color: #8a94a6; margin-top: 10px; line-height: 1.6; }
+
+  /* ---------- 좁은 화면 (폰 390×844) ---------- */
+  @media (max-width: 760px) {
+    .misswrap { grid-template-columns: minmax(0, 1fr); }
+    .figgrid { grid-template-columns: 1fr; }
+    .chk3 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 10px 12px 80px; }
+    h1 { font-size: 21px; }
+    .card { padding: 14px 14px 15px; border-radius: 14px; }
+    .card h2 { font-size: 18px; }
+    .qtext { font-size: 16.5px; line-height: 1.95; }
+    .praise { font-size: 14.5px; }
+    .miss { font-size: 14.5px; }
+    .hintbox { padding: 13px 14px 13px; }
+    .h-text { font-size: 15.5px; line-height: 1.8; }
+    .stephead { padding: 11px 12px; gap: 8px; }
+    .stepnum { height: 27px; font-size: 12.5px; padding: 0 8px; }
+    .steptitle { font-size: 15.5px; }
+    .stepchev { font-size: 12px; padding: 3px 8px; }
+    .stepbody { padding: 0 12px 13px; }
+    .why-t { font-size: 14.5px; }
+    .opmath { font-size: 17px; }
+    .opnote { font-size: 13px; }
+    .eqbox { padding: 8px 9px 9px; }
+    .cmp3 { gap: 5px; }
+    .cmp { padding: 6px 3px 7px; }
+    .cmp .ceq { font-size: 14px; }
+    .cmp .cname { font-size: 11.5px; }
+    .cmp .cpts { font-size: 11px; }
+    .cmp .wintag { font-size: 10.5px; }
+    .readout { font-size: 14px; }
+    .mbig { font-size: 20px; }
+    .card h2 .katex { font-size: .95em; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back" id="backTop" href="home.html">← 대시보드로 돌아가기</a>
+    <span class="topnote">월요일 수학 과제 · RPM 오답풀이</span>
+  </div>
+
+  <header class="hero">
+    <div class="pills">
+      <span class="pill rpm">RPM 0237</span>
+      <span class="pill lv">상중하</span>
+      <span class="pill sub">원의 방정식 · 원과 직선</span>
+    </div>
+    <h1>원과 직선이 <em>서로 다른 두 점</em>에서 만나려면?</h1>
+    <p class="lead">한 줄에 계산 하나씩 · 초보자도 따라오면 풀 수 있는 6단계 풀이</p>
+  </header>
+
+  <!-- ===== 문제 ===== -->
+  <section class="card qcard">
+    <div class="qhead">
+      <span class="qtag">0237 · 상중하</span>
+      <span class="qsub">공통수학2 · 원의 방정식</span>
+    </div>
+    <div class="qtext">
+      반지름의 길이가 $1$이고 중심이 제1사분면 위에 있는 원 $C$가 $x$축과 $y$축에 동시에 접한다.<br>
+      원 $C$와 직선 $y = mx - 2$가 서로 다른 두 점에서 만나도록 하는 실수 $m$의 값의 범위를 구하시오.
+    </div>
+  </section>
+
+  <!-- ===== 도진이 풀이 점검 ===== -->
+  <section class="card checkcard">
+    <div class="checkhead">🌟 도진이 풀이 점검 — 잘한 곳 &amp; 딱 2군데만!</div>
+    <div class="praise">
+      <div class="pt">✓ 여기까지는 완벽해!</div>
+      <ul>
+        <li>원의 중심을 <b>$(1,\ 1)$</b>로 정확히 찾았어.</li>
+        <li>직선을 <b>$-mx + y + 2 = 0$</b> 꼴로 바꿔서 거리 공식에 넣었어.</li>
+        <li>거리 <b>$\dfrac{|-m+3|}{\sqrt{m^2+1}}$</b>까지 정확하게 세웠어. (제일 어려운 부분인데 여기까지 온 것도 잘한 거야!)</li>
+      </ul>
+    </div>
+    <div class="misswrap">
+      <div class="miss">
+        <div class="mtitle"><span class="mnum">1</span> 부호 — $|-m+3|$은 $|m-3|$이야</div>
+        $-1$을 묶어 빼면 <b>모든 항</b>의 부호가 바뀌어. $-m$은 $m$이 되고, $+3$은 $-3$이 돼. 그래서 $|m+3|$이 아니야!
+        <div class="minieq">$|-m+3| = |-(m-3)| = |m-3|$</div>
+        <div class="tip">💡 팁: $y$만 오른쪽으로 넘기면 $mx-y-2=0$ — 처음부터 $m$ 앞이 $+$라서 이 실수가 안 나.</div>
+      </div>
+      <div class="miss">
+        <div class="mtitle"><span class="mnum">2</span> 절댓값·루트 없애기 — 곱하고 → 제곱!</div>
+        $-1 &lt; \dfrac{|m-3|}{\sqrt{m^2+1}} &lt; 1$처럼 두 개로 쪼개면 두 배로 어려워져. 양변에 $\sqrt{m^2+1}$을 곱한 뒤, 양변을 <b>한 번에 제곱</b>하면 끝!
+        <div class="minieq">$|m-3| &lt; \sqrt{m^2+1}$<br>$\Rightarrow\; (m-3)^2 &lt; m^2+1$</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 한눈에 보는 핵심 ===== -->
+  <div class="hintbox">
+    <div class="h-head">한눈에 보는 핵심</div>
+    <div class="h-row">
+      <span class="h-num">1</span>
+      <div class="h-text">원의 중심은 <b>$(1,\ 1)$</b>, 반지름은 <b>$r = 1$</b>.<br><span class="h-en">제1사분면(오른쪽 위)이고 두 축에 동시에 접하니까!</span></div>
+    </div>
+    <div class="h-row">
+      <span class="h-num">2</span>
+      <div class="h-text">점 $(1,\ 1)$과 직선 $mx - y - 2 = 0$ 사이의 거리는 <b>$d = \dfrac{|m-3|}{\sqrt{m^2+1}}$</b>.</div>
+    </div>
+    <div class="h-row">
+      <span class="h-num">3</span>
+      <div class="h-text">서로 다른 두 점에서 만나려면 <span class="hl">$d &lt; 1$</span> → 양변 제곱 → <b>$m &gt; \dfrac{4}{3}$</b>.</div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 1 ~ 6 ===== -->
+  <div class="stepsbar">
+    <span class="st">STEP 1 ~ 6 · 한 단계씩 펼쳐 보기</span>
+    <button class="toggle-all" id="toggleAll" type="button" aria-expanded="false">모두 펼치기</button>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="stepcard" id="step1">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body1">
+      <span class="stepnum">STEP 1</span>
+      <span class="steptitle">원의 중심과 반지름 찾기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body1">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          <b>제1사분면</b>은 오른쪽 위 구역이야. $x$좌표도 양수($+$), $y$좌표도 양수($+$)인 곳.<br>
+          <b>두 축에 동시에 접한다</b>는 건 원이 $x$축에도 딱 닿고, $y$축에도 딱 닿는다는 뜻이야(축을 뚫고 지나가지 않아).<br>
+          중심에서 접점까지 그은 선은 축에 수직이라서, 중심에서 $x$축까지의 거리도 반지름, $y$축까지의 거리도 반지름이 돼.
+        </div>
+      </div>
+      <div class="diagram">
+        <svg viewBox="0 0 280 240" role="img" aria-label="제1사분면에서 x축과 y축에 동시에 접하는 반지름 1인 원">
+          <defs>
+            <marker id="axm1" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#55608a"/></marker>
+          </defs>
+          <rect x="72" y="20" width="190" height="170" fill="#eef4ff" opacity=".7"/>
+          <text x="252" y="40" text-anchor="end" font-size="13" font-weight="700" fill="#3b6fd8">제1사분면 (+, +)</text>
+          <line x1="34" y1="190" x2="268" y2="190" stroke="#55608a" stroke-width="1.7" marker-end="url(#axm1)"/>
+          <line x1="72" y1="214" x2="72" y2="16" stroke="#55608a" stroke-width="1.7" marker-end="url(#axm1)"/>
+          <text x="262" y="208" font-size="14" font-style="italic" fill="#3a446c">x</text>
+          <text x="80" y="24" font-size="14" font-style="italic" fill="#3a446c">y</text>
+          <text x="62" y="208" font-size="13" fill="#3a446c">O</text>
+          <circle cx="116" cy="146" r="44" fill="#dbe7ff" fill-opacity=".6" stroke="#2b3a9c" stroke-width="2.6"/>
+          <line x1="116" y1="146" x2="116" y2="190" stroke="#1b8a4b" stroke-width="2.2" stroke-dasharray="5 4"/>
+          <circle cx="116" cy="146" r="4" fill="#2b3a9c"/>
+          <circle cx="116" cy="190" r="4" fill="#1b8a4b"/>
+          <circle cx="72" cy="146" r="4" fill="#1b8a4b"/>
+          <text x="124" y="171" font-size="13" font-weight="800" fill="#1b8a4b">r = 1</text>
+          <text x="123" y="138" font-size="13" font-weight="800" fill="#2b3a9c">(1, 1)</text>
+          <text x="138" y="206" font-size="12" font-weight="700" fill="#4a5475">x축에 접함 (1, 0)</text>
+          <text x="64" y="116" text-anchor="end" font-size="12" font-weight="700" fill="#4a5475">접점 (0, 1)</text>
+        </svg>
+        <div class="diagcap">중심에서 두 축까지의 거리가 둘 다 반지름 $r = 1$</div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">그래서 쓰는 식</span>
+        <div class="oprow">
+          <div class="opmath">중심 $(a,\ b)$에서 $x$축까지 거리 $= |b| = 1$</div>
+          <div class="opnote">중심이 $x$축에서 얼마나 떨어졌나 = 반지름</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">중심 $(a,\ b)$에서 $y$축까지 거리 $= |a| = 1$</div>
+          <div class="opnote">중심이 $y$축에서 얼마나 떨어졌나 = 반지름</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">제1사분면이라 $a &gt; 0$, $b &gt; 0$ &nbsp;→&nbsp; $a = 1$, $b = 1$</div>
+          <div class="opnote">오른쪽 위니까 부호는 둘 다 $+$</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">중심 $C(1,\ 1)$, &nbsp;반지름 $r = 1$</div>
+          <div class="opnote">원의 식은 $(x-1)^2 + (y-1)^2 = 1$</div>
+        </div>
+      </div>
+      <div class="okbox">
+        <span class="lab ok-lab">한 줄 정리</span>
+        <div class="ok-t">두 축에 동시에 접하고 제1사분면에 있으면 → 중심은 <b>$(r,\ r)$</b>. 여기서는 $r = 1$이라 중심이 <b>$(1,\ 1)$</b>!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="stepcard" id="step2">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body2">
+      <span class="stepnum">STEP 2</span>
+      <span class="steptitle">직선을 $ax + by + c = 0$ 모양으로 바꾸기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body2">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          점과 직선 사이의 거리 공식은 직선이 <b>$ax + by + c = 0$</b> 모양일 때만 쓸 수 있어. 지금은 $y = mx - 2$ 모양이니까 모양부터 바꾸자.<br>
+          <b>$y$만 오른쪽으로 넘기면</b> $m$ 앞이 $+m$이 돼서, 나중에 부호 실수가 날 일이 줄어들어.
+        </div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">한 줄씩 바꾸기</span>
+        <div class="oprow">
+          <div class="opmath">$y = mx - 2$</div>
+          <div class="opnote">문제에 준 직선</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$y - y = mx - 2 - y$</div>
+          <div class="opnote">양변에서 $y$를 뺐어 ($y$만 오른쪽으로!)</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$0 = mx - y - 2$</div>
+          <div class="opnote">오른쪽을 정리하면</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">$mx - y - 2 = 0$</div>
+          <div class="opnote">좌우를 바꿔 쓰면 끝!</div>
+        </div>
+      </div>
+      <div class="eqbox" style="margin-top:8px">
+        <span class="lab eq-lab">색깔 라벨로 보면</span>
+        <div class="oprow">
+          <div class="opmath">$\underbrace{m}_{a}\,x \;\underbrace{-\,y}_{b} \;\underbrace{-\,2}_{c} = 0$</div>
+          <div class="opnote"><b>$a = m$</b> ($x$ 앞 숫자) · <b>$b = -1$</b> ($y$ 앞 숫자) · <b>$c = -2$</b> (혼자 있는 수)</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$a = m,\quad b = -1,\quad c = -2$</div>
+          <div class="opnote">STEP 3에서 이 세 값을 공식에 넣어</div>
+        </div>
+      </div>
+      <div class="warnbox">
+        <span class="lab warn-lab">도진이 식과 비교</span>
+        <div class="warn-t">
+          도진이가 쓴 $-mx + y + 2 = 0$은 전체에 $-1$을 곱하면 $mx - y - 2 = 0$이야. <b>같은 직선!</b><br>
+          그런데 $-m$처럼 앞에 마이너스가 있으면 $|{-}m + 1 + 2|$처럼 부호를 바꿀 때 실수가 생기기 쉬워서, $mx - y - 2 = 0$으로 시작하는 걸 추천해.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="stepcard" id="step3">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body3">
+      <span class="stepnum">STEP 3</span>
+      <span class="steptitle">점과 직선 사이의 거리 공식에 그대로 넣기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body3">
+      <div class="eqbox">
+        <span class="lab eq-lab">거리 공식</span>
+        <div class="oprow" style="justify-content:center">
+          <div class="opmath" style="font-size:17px">점 $(x_1,\ y_1)$과 직선 $ax + by + c = 0$ 사이의 거리</div>
+        </div>
+        <div class="oprow" style="justify-content:center">
+          <div class="opmath" style="font-size:22px">$d = \dfrac{|a x_1 + b y_1 + c|}{\sqrt{a^2 + b^2}}$</div>
+        </div>
+        <div class="opnote" style="text-align:center">분자: 점을 식에 넣은 값의 절댓값 &nbsp;·&nbsp; 분모: $\sqrt{a^2 + b^2}$</div>
+      </div>
+      <div class="why" style="margin-top:10px">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          원과 직선이 만나는지 알아보려면, <b>원의 중심에서 직선까지의 거리 $d$</b>를 반지름 $r$과 비교하면 돼.<br>
+          STEP 1에서 점 $(1,\ 1)$을, STEP 2에서 $a = m$, $b = -1$, $c = -2$를 찾았으니 공식에 그대로 넣기만 하면 돼.
+        </div>
+      </div>
+      <div class="eqbox" style="margin-top:10px">
+        <span class="lab eq-lab">하나씩 대입 — 한 줄에 하나</span>
+        <div class="oprow">
+          <div class="opmath">$a = m,\quad b = -1,\quad c = -2$</div>
+          <div class="opnote">STEP 2에서 찾은 값</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$x_1 = 1,\quad y_1 = 1$</div>
+          <div class="opnote">STEP 1에서 찾은 점 $(1,\ 1)$</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$d = \dfrac{|m \cdot 1 + (-1) \cdot 1 + (-2)|}{\sqrt{m^2 + (-1)^2}}$</div>
+          <div class="opnote">공식에 하나씩 넣었어</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">분자 $= |m - 1 - 2| = |m - 3|$</div>
+          <div class="opnote">$m \cdot 1 = m$, $(-1) \cdot 1 = -1$, $+(-2) = -2$</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">분모 $= \sqrt{m^2 + 1}$</div>
+          <div class="opnote">$(-1)^2 = 1$</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">$d = \dfrac{|m - 3|}{\sqrt{m^2 + 1}}$</div>
+          <div class="opnote">완성!</div>
+        </div>
+      </div>
+      <div class="warnbox">
+        <span class="lab warn-lab">⚠ 여기서 부호 조심! (도진이 실수 ①)</span>
+        <div class="warn-t">
+          $|-m + 3|$을 $|m + 3|$으로 바꾸면 안 돼. 절댓값 안에서 $-1$을 묶어 빼면 <b>모든 항</b>의 부호가 바뀌어!
+        </div>
+        <div class="bigsign">
+          <div>$|-m + 3| = |-(m - 3)|$</div>
+          <div>$= |-1| \cdot |m - 3| = |m - 3|$</div>
+        </div>
+        <div class="warn-t" style="margin-top:6px">
+          <span class="wrongx">$|m+3|$</span> &nbsp;← 이렇게 쓰면 안 돼! &nbsp; $+3$은 $-3$으로 바뀌어야 해.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="stepcard" id="step4">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body4">
+      <span class="stepnum">STEP 4</span>
+      <span class="steptitle">“서로 다른 두 점에서 만난다” → $d &lt; r$ 식 세우기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body4">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          원의 중심에서 직선까지의 거리 $d$를 반지름 $r$과 비교하면, 직선이 원과 몇 번 만나는지 알 수 있어.<br>
+          $d$가 $r$보다 <b>작아야</b> 직선이 원 안쪽을 가로질러서 두 점에서 만나. 문제에서 “서로 다른 두 점에서 만난다”고 했으니 <b>$d &lt; r$</b>!
+        </div>
+      </div>
+      <div class="cmp3">
+        <div class="cmp">
+          <svg viewBox="0 0 96 76" role="img" aria-label="직선이 원 밖을 지나 만나지 않음">
+            <circle cx="48" cy="42" r="20" fill="#e6eefc" stroke="#2b3a9c" stroke-width="2.2"/>
+            <line x1="8" y1="10" x2="88" y2="10" stroke="#7b8496" stroke-width="2.4" stroke-dasharray="6 5"/>
+          </svg>
+          <div class="ceq">$d &gt; r$</div>
+          <div class="cname">만나지 않아</div>
+          <div class="cpts">0개의 점</div>
+        </div>
+        <div class="cmp">
+          <svg viewBox="0 0 96 76" role="img" aria-label="직선이 원에 한 점에서 접함">
+            <circle cx="48" cy="42" r="20" fill="#fff3da" stroke="#2b3a9c" stroke-width="2.2"/>
+            <line x1="8" y1="22" x2="88" y2="22" stroke="#e08a00" stroke-width="2.6"/>
+            <circle cx="48" cy="22" r="4" fill="#e08a00"/>
+          </svg>
+          <div class="ceq">$d = r$</div>
+          <div class="cname">한 점에서 접해</div>
+          <div class="cpts">1개의 점 (접선)</div>
+        </div>
+        <div class="cmp win">
+          <svg viewBox="0 0 96 76" role="img" aria-label="직선이 원을 가로질러 두 점에서 만남">
+            <circle cx="48" cy="42" r="20" fill="#dbe7ff" stroke="#2b3a9c" stroke-width="2.2"/>
+            <line x1="8" y1="36" x2="88" y2="36" stroke="#2563eb" stroke-width="3"/>
+            <circle cx="28.9" cy="36" r="4" fill="#2563eb"/>
+            <circle cx="67.1" cy="36" r="4" fill="#2563eb"/>
+          </svg>
+          <div class="ceq">$d &lt; r$</div>
+          <div class="cname">서로 다른 두 점</div>
+          <div class="cpts">2개의 점</div>
+          <div class="wintag">← 우리 문제!</div>
+        </div>
+      </div>
+      <div class="eqbox" style="margin-top:10px">
+        <span class="lab eq-lab">그래서 쓰는 식</span>
+        <div class="oprow">
+          <div class="opmath">$d &lt; r$</div>
+          <div class="opnote">서로 다른 두 점에서 만나려면</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">$\dfrac{|m - 3|}{\sqrt{m^2 + 1}} &lt; 1$</div>
+          <div class="opnote">$d$와 $r = 1$을 그대로 넣었어</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="stepcard" id="step5">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body5">
+      <span class="stepnum">STEP 5</span>
+      <span class="steptitle">절댓값과 루트를 한 방에 없애기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body5">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          분수·절댓값·루트가 한꺼번에 있으면 풀기 어려워. 두 단계로 없애자.<br>
+          <b>① 양변에 $\sqrt{m^2+1}$을 곱해.</b> 이 값은 $m$이 뭐든 항상 $0$보다 커(분모라서 $0$도 될 수 없어). 양수로 곱하면 부등호 방향은 그대로야.<br>
+          <b>② 이제 양변 모두 $0$ 이상이야.</b> 양변을 제곱해도 부등호 방향은 그대로야. 제곱하면 $|m-3|^2 = (m-3)^2$, $(\sqrt{m^2+1})^2 = m^2+1$ — 절댓값과 루트가 한 번에 사라져!
+        </div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">한 줄에 한 단계</span>
+        <div class="oprow">
+          <div class="opmath">$\dfrac{|m - 3|}{\sqrt{m^2 + 1}} &lt; 1$</div>
+          <div class="opnote">STEP 4의 식</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$|m - 3| &lt; \sqrt{m^2 + 1}$</div>
+          <div class="opnote">양변에 $\sqrt{m^2+1}$ 곱함 · 양수라 부등호 그대로 $&lt;$</div>
+        </div>
+        <div class="oprow hot">
+          <div class="opmath">$(m - 3)^2 &lt; m^2 + 1$</div>
+          <div class="opnote">양변 제곱! 양변 모두 $0$ 이상이라 부등호 그대로 · 절댓값·루트 한 번에 사라짐</div>
+        </div>
+      </div>
+      <div class="okbox">
+        <span class="lab ok-lab">왜 $-1 &lt; \cdots &lt; 1$로 안 써도 돼?</span>
+        <div class="ok-t">
+          도진이처럼 $-1 &lt; \dfrac{|m-3|}{\sqrt{m^2+1}} &lt; 1$로 쓰면 두 부등식을 따로 풀어야 해서 두 배로 어려워져.<br>
+          게다가 왼쪽 부등호는 <b>절댓값이 $0$ 이상이라서 항상 참</b>이야(쓸모없는 조건!).<br>
+          <b>루트 곱하기 → 제곱</b>, 이 두 단계면 절댓값과 루트가 한 방에 없어져.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section class="stepcard" id="step6">
+    <button class="stephead" type="button" aria-expanded="false" aria-controls="body6">
+      <span class="stepnum">STEP 6</span>
+      <span class="steptitle">전개해서 $m$의 범위 구하기</span>
+      <span class="stepchev">▾ 펼쳐</span>
+    </button>
+    <div class="stepbody" id="body6">
+      <div class="why">
+        <span class="lab why-lab">왜 이렇게 하냐면</span>
+        <div class="why-t">
+          STEP 5에서 얻은 $(m-3)^2 &lt; m^2+1$을 전개해서 $m$만 남기면 돼. 한 줄에 계산 하나씩, 천천히 가자!<br>
+          마지막에 <b>음수 $-6$으로 나누면서 부등호가 뒤집히는 것</b>만 조심하면 돼.
+        </div>
+      </div>
+      <div class="eqbox">
+        <span class="lab eq-lab">한 줄에 계산 하나</span>
+        <div class="oprow">
+          <div class="opmath">$(m - 3)^2 &lt; m^2 + 1$</div>
+          <div class="opnote">STEP 5의 식</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$m^2 - 6m + 9 &lt; m^2 + 1$</div>
+          <div class="opnote">$(m-3)^2 = m^2 - 6m + 9$로 전개</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$-6m + 9 &lt; 1$</div>
+          <div class="opnote">양변에서 $m^2$을 뺌 (오른쪽 $m^2$ 소거)</div>
+        </div>
+        <div class="oprow">
+          <div class="opmath">$-6m &lt; 1 - 9$ &nbsp;→&nbsp; $-6m &lt; -8$</div>
+          <div class="opnote">양변에서 $9$를 뺌</div>
+        </div>
+        <div class="oprow hot">
+          <div class="opmath">$m &gt; \dfrac{-8}{-6} = \dfrac{4}{3}$</div>
+          <div class="opnote">양변을 $-6$으로 나눔 → 음수로 나누면 부등호 반대! $&lt;$ 가 $&gt;$ 로 바뀜</div>
+        </div>
+        <div class="oprow final">
+          <div class="opmath">$m &gt; \dfrac{4}{3}$</div>
+          <div class="opnote">$\dfrac{-8}{-6} = \dfrac{8}{6} = \dfrac{4}{3}$ &nbsp;·&nbsp; 정답!</div>
+        </div>
+      </div>
+      <div class="warnbox">
+        <span class="lab warn-lab">🔁 부등호가 뒤집히는 순간</span>
+        <div class="bigsign">
+          <span>$-6m &lt; -8$</span>
+          <span style="font-size:20px;color:#2563eb">➜</span>
+          <span style="color:#b3261e">$\div\,(-6)$</span>
+          <span style="font-size:20px;color:#2563eb">➜</span>
+          <span style="color:#0f5c34">$m &gt; \dfrac{4}{3}$</span>
+        </div>
+        <div class="warn-t" style="margin-top:6px">
+          양수로 나누면 부등호 그대로, <b>음수로 나누면 부등호 반대</b>! ($&lt;$ → $&gt;$)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 그림으로 확인 (인터랙티브) ===== -->
+  <section class="card figcard">
+    <h2>📐 그림으로 확인 — 직선을 $(0,\ -2)$를 중심으로 돌려 보자</h2>
+    <p class="cap">
+      직선 $y = mx - 2$는 $m$이 바뀌어도 항상 점 $(0,\ -2)$를 지나. $m$은 <b>기울기</b>(오른쪽으로 1칸 갈 때 위로 올라가는 칸 수)야.
+      버튼을 누르거나 슬라이더를 움직여서 직선이 어떻게 도는지, 원과 몇 번 만나는지 보자.
+    </p>
+    <div class="figgrid">
+      <div class="graphbox">
+        <svg id="graph" viewBox="0 0 620 560" role="img" aria-label="원 C(중심 1,1 반지름 1)와 점 (0,-2)를 지나는 직선들"></svg>
+      </div>
+      <div class="figpanel">
+        <div class="mbig" id="mBig">$m = 2$ <small>기울기</small></div>
+        <div class="mbtnlist" id="mbtns">
+          <button class="mbtn" type="button" data-m="1">
+            <span class="sw" style="background:#7b8496"></span>
+            <span class="ml">$m = 1$</span>
+            <span class="mr">0교점 · 만나지 않아</span>
+          </button>
+          <button class="mbtn" type="button" data-m="1.3333333333333333">
+            <span class="sw" style="background:#e08a00"></span>
+            <span class="ml">$m = \frac{4}{3}$</span>
+            <span class="mr">1교점 · 접선</span>
+          </button>
+          <button class="mbtn on" type="button" data-m="2">
+            <span class="sw" style="background:#2563eb"></span>
+            <span class="ml">$m = 2$</span>
+            <span class="mr">2교점 · 정답 영역 ✓</span>
+          </button>
+        </div>
+        <div class="sliderbox">
+          <label for="mRange">직접 움직여 보기 (m = 0.5 ~ 3)</label>
+          <input id="mRange" type="range" min="0.5" max="3" step="0.01" value="2">
+          <div class="sllab"><span>0.5</span><span>4/3 (경계)</span><span>3</span></div>
+        </div>
+        <div class="readout">
+          <div class="ro"><span class="k">직선</span><span class="v" id="roLine">y = 2x − 2</span></div>
+          <div class="ro"><span class="k">거리</span><span class="v" id="roDist">d = 0.45</span></div>
+          <div class="verdict ok" id="roVerdict">d &lt; r → 서로 다른 두 점에서 만나! (2개의 점)</div>
+          <div class="mbar" aria-hidden="true">
+            <span class="ans"></span>
+            <span class="tick"></span>
+            <span class="dot" id="mDot" style="left:60%"></span>
+          </div>
+          <div class="mbarlab"><span>0.5</span><span style="color:#2450ac">정답 영역: m &gt; 4/3</span><span>3</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 직접 검산해 보기 ===== -->
+  <section class="card">
+    <h2>🧮 직접 검산해 보기 — 세 값을 넣어 확인</h2>
+    <p class="cap">구한 답 $m &gt; \dfrac{4}{3}$이 맞는지, 경계($m = \dfrac{4}{3}$)와 양쪽($m = 1$, $m = 2$)을 직접 넣어 보자.</p>
+    <div class="chk3">
+      <div class="chk no">
+        <div class="ch"><span class="mark">✗</span> $m = 1$</div>
+        <div class="line">$d = \dfrac{|1 - 3|}{\sqrt{1^2 + 1}} = \dfrac{2}{\sqrt{2}} = \sqrt{2}$<br>$\approx 1.41$</div>
+        <div class="resline">$1.41 &gt; 1$ → $d &gt; r$ → 0개의 점 (만나지 않음)</div>
+        <div class="w">정답 범위 밖 &nbsp;($1 &lt; \frac{4}{3}$)</div>
+      </div>
+      <div class="chk tan">
+        <div class="ch"><span class="mark">△</span> $m = \dfrac{4}{3}$</div>
+        <div class="line">$d = \dfrac{\left|\frac{4}{3} - 3\right|}{\sqrt{\left(\frac{4}{3}\right)^2 + 1}} = \dfrac{\frac{5}{3}}{\frac{5}{3}} = 1$</div>
+        <div class="resline">$1 = 1$ → $d = r$ → 1개의 점 (접선)</div>
+        <div class="w">딱 경계! $m = \frac{4}{3}$은 포함 안 됨 ($&gt;$)</div>
+      </div>
+      <div class="chk win">
+        <div class="ch"><span class="mark">✓</span> $m = 2$</div>
+        <div class="line">$d = \dfrac{|2 - 3|}{\sqrt{2^2 + 1}} = \dfrac{1}{\sqrt{5}} \approx 0.45$</div>
+        <div class="resline">$0.45 &lt; 1$ → $d &lt; r$ → 2개의 점 (정답!)</div>
+        <div class="w">정답 범위 안 &nbsp;($2 &gt; \frac{4}{3}$)</div>
+        <div class="bonus">교점은 $(1,\ 0)$과 $\left(\dfrac{9}{5},\ \dfrac{8}{5}\right)$ — 그림의 파란 점 2개!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 정답 확인 (접힘) ===== -->
+  <div class="answrap" id="answrap">
+    <button class="ansbtn" id="ansBtn" type="button" aria-expanded="false" aria-controls="ansbox">
+      <span>✓ 정답 확인 — 눌러서 보기</span><span class="car">▾</span>
+    </button>
+    <div class="ansbox" id="ansbox">
+      <div class="anslab">정답</div>
+      <div class="ansmain"><span class="ko">범위</span> $m &gt; \dfrac{4}{3}$</div>
+      <div class="anssub">
+        ① 중심 $(1,\ 1)$, 반지름 $r = 1$<br>
+        ② $d = \dfrac{|m-3|}{\sqrt{m^2+1}} &lt; 1$ → 곱하고 제곱 → $(m-3)^2 &lt; m^2+1$<br>
+        ③ 전개해서 $-6m &lt; -8$ → 음수로 나누면 부등호 반대 → $m &gt; \dfrac{4}{3}$
+      </div>
+      <button class="ansclose" id="ansClose" type="button">▲ 접기</button>
+    </div>
+  </div>
+
+  <div class="footback">
+    <a href="home.html">← 대시보드로 돌아가기</a>
+  </div>
+  <div class="tinyfoot">RPM 0237 · 상중하 · 원의 방정식 · 월요일 수학 과제 <b>RPM 오답풀이</b></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- KaTeX: $...$ 를 수식으로 그리기 ----------
+  var KD = [
+    { left: '$$', right: '$$', display: true },
+    { left: '$', right: '$', display: false }
+  ];
+  function renderIn(node) {
+    if (window.renderMathInElement) {
+      try { window.renderMathInElement(node, { delimiters: KD, throwOnError: false, strict: false, ignoredClasses: ['no-math'] }); } catch (e) {}
+    }
+  }
+  renderIn(document.body);
+
+  // ---------- STEP 접기/펼치기 ----------
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.stepcard'));
+  var toggleAll = document.getElementById('toggleAll');
+  function setStep(card, open) {
+    card.classList.toggle('open', open);
+    var head = card.querySelector('.stephead');
+    var chev = card.querySelector('.stepchev');
+    if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (chev) chev.textContent = open ? '▲ 접기' : '▾ 펼쳐';
+  }
+  function syncToggleAll() {
+    var allOpen = steps.length > 0 && steps.every(function (c) { return c.classList.contains('open'); });
+    toggleAll.textContent = allOpen ? '모두 접기' : '모두 펼치기';
+    toggleAll.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+  }
+  steps.forEach(function (card) {
+    var head = card.querySelector('.stephead');
+    head.addEventListener('click', function () {
+      setStep(card, !card.classList.contains('open'));
+      syncToggleAll();
+    });
+  });
+  toggleAll.addEventListener('click', function () {
+    var open = !steps.every(function (c) { return c.classList.contains('open'); });
+    steps.forEach(function (c) { setStep(c, open); });
+    syncToggleAll();
+  });
+  syncToggleAll();
+
+  // ---------- 정답 확인 접기/펼치기 ----------
+  var ansWrap = document.getElementById('answrap');
+  var ansBtn = document.getElementById('ansBtn');
+  var ansClose = document.getElementById('ansClose');
+  function setAns(open) {
+    ansWrap.classList.toggle('open', open);
+    ansBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  ansBtn.addEventListener('click', function () { setAns(true); });
+  ansClose.addEventListener('click', function () { setAns(false); });
+
+  // ---------- 그림으로 확인: SVG 좌표계 ----------
+  var VBW = 620, VBH = 560, S = 72, OX = 111, OY = 310;
+  function px(x) { return OX + S * x; }
+  function py(y) { return OY - S * y; }
+  var XMIN = (8 - OX) / S, XMAX = (VBW - 8 - OX) / S;
+  var YMIN = (OY - (VBH - 8)) / S, YMAX = (OY - 8) / S;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function mk(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function haloTxt(x, y, str, attrs) {
+    var a = { x: x, y: y, 'font-family': '-apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif', 'font-size': 16, 'font-weight': 800, stroke: '#ffffff', 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' };
+    if (attrs) for (var k in attrs) a[k] = attrs[k];
+    return mk('text', a, str);
+  }
+
+  var svg = document.getElementById('graph');
+  // static layer
+  var gAxes = mk('g'), gCircle = mk('g'), gDyn = mk('g');
+  svg.appendChild(gAxes); svg.appendChild(gCircle); svg.appendChild(gDyn);
+  gAxes.appendChild(mk('rect', { x: 0, y: 0, width: VBW, height: VBH, fill: '#ffffff' }));
+  // grid
+  for (var gx = Math.ceil(XMIN); gx <= Math.floor(XMAX); gx++) {
+    gAxes.appendChild(mk('line', { x1: px(gx), y1: py(YMIN), x2: px(gx), y2: py(YMAX), stroke: '#edf1f8', 'stroke-width': 1 }));
+  }
+  for (var gy = Math.ceil(YMIN); gy <= Math.floor(YMAX); gy++) {
+    gAxes.appendChild(mk('line', { x1: px(XMIN), y1: py(gy), x2: px(XMAX), y2: py(gy), stroke: '#edf1f8', 'stroke-width': 1 }));
+  }
+  // axes
+  var defs = mk('defs');
+  var marker = mk('marker', { id: 'gax', markerWidth: 9, markerHeight: 9, refX: 7, refY: 4.5, orient: 'auto' });
+  marker.appendChild(mk('path', { d: 'M0,0 L9,4.5 L0,9 z', fill: '#48537a' }));
+  defs.appendChild(marker); svg.insertBefore(defs, gAxes);
+  gAxes.appendChild(mk('line', { x1: px(XMIN), y1: py(0), x2: px(XMAX) - 4, y2: py(0), stroke: '#48537a', 'stroke-width': 2, 'marker-end': 'url(#gax)' }));
+  gAxes.appendChild(mk('line', { x1: px(0), y1: py(YMIN), x2: px(0), y2: py(YMAX) + 4, stroke: '#48537a', 'stroke-width': 2, 'marker-end': 'url(#gax)' }));
+  gAxes.appendChild(mk('text', { x: px(XMAX) - 14, y: py(0) + 22, 'font-family': 'Times New Roman, serif', 'font-style': 'italic', 'font-size': 20, fill: '#3a446c', 'text-anchor': 'end' }, 'x'));
+  gAxes.appendChild(mk('text', { x: px(0) + 10, y: py(YMAX) + 18, 'font-family': 'Times New Roman, serif', 'font-style': 'italic', 'font-size': 20, fill: '#3a446c' }, 'y'));
+  gAxes.appendChild(mk('text', { x: px(0) - 10, y: py(0) + 17, 'font-family': 'sans-serif', 'font-size': 15, 'font-weight': 700, fill: '#55608a', 'text-anchor': 'end' }, 'O'));
+  // ticks
+  for (var tx = 1; tx <= Math.floor(XMAX); tx++) {
+    gAxes.appendChild(mk('line', { x1: px(tx), y1: py(0) - 4, x2: px(tx), y2: py(0) + 4, stroke: '#48537a', 'stroke-width': 1.6 }));
+    gAxes.appendChild(mk('text', { x: px(tx), y: py(0) + 20, 'font-family': 'sans-serif', 'font-size': 14, 'font-weight': 600, fill: '#55608a', 'text-anchor': 'middle' }, String(tx)));
+  }
+  for (var ty = Math.ceil(YMIN); ty <= Math.floor(YMAX); ty++) {
+    if (ty === 0) continue;
+    gAxes.appendChild(mk('line', { x1: px(0) - 4, y1: py(ty), x2: px(0) + 4, y2: py(ty), stroke: '#48537a', 'stroke-width': 1.6 }));
+    gAxes.appendChild(mk('text', { x: px(0) - 9, y: py(ty) + 5, 'font-family': 'sans-serif', 'font-size': 14, 'font-weight': 600, fill: (ty === -2 ? '#c96a12' : '#55608a'), 'text-anchor': 'end' }, String(ty).replace('-', '−')));
+  }
+
+  // circle (center (1,1), r=1), radius r=1, center label
+  gCircle.appendChild(mk('circle', { cx: px(1), cy: py(1), r: S, fill: '#dbe7ff', 'fill-opacity': 0.55, stroke: '#2b3a9c', 'stroke-width': 3 }));
+  gCircle.appendChild(mk('line', { x1: px(1), y1: py(1), x2: px(1), y2: py(0), stroke: '#1b8a4b', 'stroke-width': 2.6, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round' }));
+  gCircle.appendChild(mk('circle', { cx: px(1), cy: py(0), r: 5, fill: '#1b8a4b' }));
+  gCircle.appendChild(haloTxt(px(1) - 10, py(0) - 12, 'r = 1', { fill: '#17804a', 'font-size': 16, 'text-anchor': 'end' }));
+  gCircle.appendChild(mk('circle', { cx: px(1), cy: py(1), r: 5.5, fill: '#2b3a9c', stroke: '#fff', 'stroke-width': 1.5 }));
+  gCircle.appendChild(haloTxt(px(1), py(1) - 14, 'C(1, 1)', { fill: '#2b3a9c', 'font-size': 16, 'text-anchor': 'middle' }));
+
+  // ---------- 직선 계산 도구 ----------
+  function dist(m) { return Math.abs(m - 3) / Math.sqrt(m * m + 1); }
+  function clipLine(m) {
+    var x0 = 0, y0 = -2, dx = 1, dy = m;
+    var t0 = -Infinity, t1 = Infinity;
+    var p = [-dx, dx, -dy, dy], q = [x0 - XMIN, XMAX - x0, y0 - YMIN, YMAX - y0];
+    for (var i = 0; i < 4; i++) {
+      if (Math.abs(p[i]) < 1e-12) { if (q[i] < 0) return null; }
+      else {
+        var r = q[i] / p[i];
+        if (p[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; }
+        else { if (r < t0) return null; if (r < t1) t1 = r; }
+      }
+    }
+    if (t0 === -Infinity) t0 = -50; if (t1 === Infinity) t1 = 50;
+    return [[x0 + dx * t0, y0 + dy * t0], [x0 + dx * t1, y0 + dy * t1]];
+  }
+  function roots(m) {
+    // (1+m²)x² + (−2−6m)x + 9 = 0  →  D = 24m − 32
+    var A = 1 + m * m, B = -2 - 6 * m, C = 9, D = B * B - 4 * A * C;
+    if (D < -1e-9) return [];
+    if (D < 1e-9) return [ -B / (2 * A) ];
+    var s = Math.sqrt(D);
+    return [(-B - s) / (2 * A), (-B + s) / (2 * A)];
+  }
+  function fracSpan(n, d) {
+    return '<span class="frac"><span class="num">' + n + '</span><span class="den">' + d + '</span></span>';
+  }
+  function fmtM(m) {
+    if (Math.abs(m - 1) < 1e-9) return '1';
+    if (Math.abs(m - 4 / 3) < 1e-9) return fracSpan(4, 3);
+    if (Math.abs(m - 2) < 1e-9) return '2';
+    if (Math.abs(m - 3) < 1e-9) return '3';
+    return (Math.round(m * 100) / 100).toFixed(2);
+  }
+  function lineEq(m) {
+    var coef;
+    if (Math.abs(m - 1) < 1e-9) coef = 'x';
+    else coef = fmtM(m) + 'x';
+    return 'y = ' + coef + ' − 2';
+  }
+
+  var PRESETS = [
+    { m: 1, color: '#7b8496', dash: '8 6', width: 2.6, label: 'm = 1', sub: '0교점', subColor: '#5a6577' },
+    { m: 4 / 3, color: '#e08a00', dash: '', width: 3.4, label: 'm = 4/3', sub: '1교점 · 접선', subColor: '#8a5a00' },
+    { m: 2, color: '#2563eb', dash: '', width: 4.2, label: 'm = 2', sub: '2교점 · 정답', subColor: '#1a4bb8' }
+  ];
+  var state = { m: 2 };
+
+  function drawGraph() {
+    while (gDyn.firstChild) gDyn.removeChild(gDyn.firstChild);
+    var m = state.m, d = dist(m);
+    var isPreset = false;
+    PRESETS.forEach(function (p) { if (Math.abs(p.m - m) < 1e-9) isPreset = true; });
+    var activeColor = d > 1 + 1e-9 ? '#64748b' : (Math.abs(d - 1) <= 1e-9 ? '#e08a00' : '#2563eb');
+
+    // 1) 세 기준 직선 (항상 보이게) + 이름표
+    PRESETS.forEach(function (p) {
+      var seg = clipLine(p.m);
+      if (!seg) return;
+      var isOn = Math.abs(p.m - m) < 1e-9;
+      var attrs = {
+        x1: px(seg[0][0]), y1: py(seg[0][1]), x2: px(seg[1][0]), y2: py(seg[1][1]),
+        stroke: p.color, 'stroke-width': isOn ? p.width + 0.8 : p.width, 'stroke-linecap': 'round',
+        opacity: isPreset && !isOn ? 0.42 : 1
+      };
+      if (p.dash) attrs['stroke-dasharray'] = p.dash;
+      gDyn.appendChild(mk('line', attrs));
+      // 라벨: y = 3.42 지점 오른쪽 아래
+      var ly = 3.42, lx = (ly + 2) / p.m;
+      var op = isPreset && !isOn ? 0.42 : 1;
+      gDyn.appendChild(haloTxt(px(lx) + 8, py(ly) + 4, p.label, { fill: p.color, 'font-size': 20, opacity: op }));
+      gDyn.appendChild(haloTxt(px(lx) + 8, py(ly) + 24, p.sub, { fill: p.subColor, 'font-size': 16, 'font-weight': 700, opacity: op }));
+    });
+
+    // 2) 자유 슬라이더 직선 (기준이 아닐 때만)
+    if (!isPreset) {
+      var seg2 = clipLine(m);
+      if (seg2) {
+        gDyn.appendChild(mk('line', { x1: px(seg2[0][0]), y1: py(seg2[0][1]), x2: px(seg2[1][0]), y2: py(seg2[1][1]), stroke: activeColor, 'stroke-width': 4, 'stroke-linecap': 'round' }));
+        var ly2 = 2.55, lx2 = (ly2 + 2) / m;
+        if (lx2 > 5.2) { lx2 = 5.2; ly2 = m * 5.2 - 2; }
+        gDyn.appendChild(haloTxt(px(lx2) + 8, py(ly2) + 4, 'm = ' + (Math.round(m * 100) / 100).toFixed(2), { fill: activeColor, 'font-size': 20 }));
+      }
+    }
+
+    // 3) 중심에서 직선까지의 거리 d (수선의 발)
+    var t = (m - 3) / (m * m + 1);
+    var fx = 1 - m * t, fy = 1 + t;
+    gDyn.appendChild(mk('line', { x1: px(1), y1: py(1), x2: px(fx), y2: py(fy), stroke: '#d6336c', 'stroke-width': 3, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' }));
+    gDyn.appendChild(mk('circle', { cx: px(fx), cy: py(fy), r: 4.5, fill: '#d6336c', stroke: '#fff', 'stroke-width': 1.2 }));
+    var mxp = (px(1) + px(fx)) / 2, myp = (py(1) + py(fy)) / 2;
+    gDyn.appendChild(haloTxt(mxp + (px(fx) >= px(1) ? 6 : -16), myp + 8, 'd', { fill: '#c2255c', 'font-size': 19, 'text-anchor': 'start' }));
+
+    // 4) 교점
+    var xs = roots(m);
+    xs.forEach(function (xv) {
+      var yv = m * xv - 2;
+      gDyn.appendChild(mk('circle', { cx: px(xv), cy: py(yv), r: 6.5, fill: activeColor, stroke: '#fff', 'stroke-width': 2 }));
+    });
+    // 기준 교점 이름표
+    if (Math.abs(m - 2) < 1e-9) {
+      gDyn.appendChild(haloTxt(px(1) + 14, py(0) + 37, '(1, 0)', { fill: '#1a4bb8', 'font-size': 14 }));
+      gDyn.appendChild(haloTxt(px(1.8) + 12, py(1.6) + 24, '(9/5, 8/5)', { fill: '#1a4bb8', 'font-size': 14 }));
+    } else if (Math.abs(m - 4 / 3) < 1e-9) {
+      gDyn.appendChild(haloTxt(px(1.8) + 12, py(0.4) + 24, '접점 (9/5, 2/5)', { fill: '#8a5a00', 'font-size': 14 }));
+    }
+
+    // 5) 점 (0, −2)
+    gDyn.appendChild(mk('circle', { cx: px(0), cy: py(-2), r: 7, fill: '#e08a00', stroke: '#fff', 'stroke-width': 2 }));
+    gDyn.appendChild(haloTxt(px(0) + 12, py(-2) + 24, '(0, −2)', { fill: '#b4520a', 'font-size': 17, 'text-anchor': 'start' }));
+  }
+
+  function fmtTex(m) {
+    if (Math.abs(m - 1) < 1e-9) return '1';
+    if (Math.abs(m - 4 / 3) < 1e-9) return '\\dfrac{4}{3}';
+    if (Math.abs(m - 2) < 1e-9) return '2';
+    if (Math.abs(m - 3) < 1e-9) return '3';
+    return (Math.round(m * 100) / 100).toFixed(2);
+  }
+  function updateUI() {
+    var m = state.m, d = dist(m);
+    var big = document.getElementById('mBig');
+    big.innerHTML = '$m = ' + fmtTex(m) + '$ <small>기울기</small>';
+    renderIn(big);
+    document.getElementById('roLine').innerHTML = lineEq(m);
+    var dTxt = Math.abs(d - 1) <= 1e-9 ? '1' : (Math.round(d * 100) / 100).toFixed(2);
+    document.getElementById('roDist').textContent = 'd = ' + dTxt + '  (반지름 r = 1)';
+    var v = document.getElementById('roVerdict');
+    if (d > 1 + 1e-9) {
+      v.className = 'verdict no';
+      v.innerHTML = 'd &gt; r → 원과 만나지 않아 (0개의 점)<small>d = ' + dTxt + ' &gt; 1</small>';
+    } else if (Math.abs(d - 1) <= 1e-9) {
+      v.className = 'verdict tan';
+      v.innerHTML = 'd = r → 한 점에서 접해 (1개의 점 · 접선)<small>d = 1</small>';
+    } else {
+      v.className = 'verdict ok';
+      v.innerHTML = 'd &lt; r → 서로 다른 두 점에서 만나! (2개의 점 · 정답 영역 ✓)<small>d = ' + dTxt + ' &lt; 1</small>';
+    }
+    var pct = Math.max(0, Math.min(100, (m - 0.5) / 2.5 * 100));
+    document.getElementById('mDot').style.left = pct + '%';
+    Array.prototype.forEach.call(document.querySelectorAll('#mbtns .mbtn'), function (b) {
+      var bm = parseFloat(b.getAttribute('data-m'));
+      b.classList.toggle('on', Math.abs(bm - m) < 1e-9);
+    });
+    var range = document.getElementById('mRange');
+    if (Math.abs(parseFloat(range.value) - m) > 1e-6) range.value = String(Math.round(m * 100) / 100);
+    drawGraph();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#mbtns .mbtn'), function (b) {
+    b.addEventListener('click', function () {
+      state.m = parseFloat(b.getAttribute('data-m'));
+      updateUI();
+    });
+  });
+  var rangeEl = document.getElementById('mRange');
+  rangeEl.addEventListener('input', function () {
+    var v = parseFloat(rangeEl.value);
+    for (var i = 0; i < PRESETS.length; i++) {
+      if (Math.abs(v - PRESETS[i].m) <= 0.015) { v = PRESETS[i].m; break; }
+    }
+    state.m = v;
+    updateUI();
+  });
+
+  updateUI();
+})();
+</script>
+</body>
+</html>
