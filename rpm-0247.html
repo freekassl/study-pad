@@ -456,7 +456,7 @@
         <span class="lab warn-lab">⚠ $d = 1$은 작은 원의 반지름이 아니야!</span>
         <div class="warn-t">
           $1$은 <b>원래 원의 중심</b>에서 직선까지의 거리일 뿐이야. 이걸 반지름으로 쓰면 넓이가 $\pi$로 나와서 틀려.<br>
-          개념원리 196번에서도 거리 $2$를 반지름으로 써서 틀렸어. 같은 자리니까 여기서 한 번 더 확인하자.
+          개념원리 196번에서도 거리 $2$를 반지름으로 썼었지? 헷갈리기 쉬운 자리니까 여기서 한 번 더 확인하자.
         </div>
         <div class="bigsign">
           <div><span class="wrongx">넓이 $= \pi \times 1^2$</span></div>
@@ -884,7 +884,7 @@
   }
   gAxes.appendChild(mk('line', { x1: px(XMIN), y1: py(0), x2: px(XMAX) - 4, y2: py(0), stroke: '#48537a', 'stroke-width': 1.8, 'marker-end': 'url(#gax)' }));
   gAxes.appendChild(mk('line', { x1: px(0), y1: py(YMIN), x2: px(0), y2: py(YMAX) + 4, stroke: '#48537a', 'stroke-width': 1.8, 'marker-end': 'url(#gax)' }));
-  gAxes.appendChild(mk('text', { x: px(XMAX) - 8, y: py(0) + 24, 'font-family': 'Times New Roman, serif', 'font-style': 'italic', 'font-size': 20, fill: '#3a446c', 'text-anchor': 'end' }, 'x'));
+  gAxes.appendChild(mk('text', { x: px(XMAX) - 4, y: py(0) - 12, 'font-family': 'Times New Roman, serif', 'font-style': 'italic', 'font-size': 20, fill: '#3a446c', 'text-anchor': 'end' }, 'x'));
   gAxes.appendChild(mk('text', { x: px(0) + 12, y: py(YMAX) + 18, 'font-family': 'Times New Roman, serif', 'font-style': 'italic', 'font-size': 20, fill: '#3a446c' }, 'y'));
   gAxes.appendChild(mk('text', { x: px(0) + 8, y: py(0) + 18, 'font-family': 'sans-serif', 'font-size': 15, 'font-weight': 700, fill: '#55608a' }, 'O'));
   for (var tx = Math.ceil(XMIN); tx <= Math.floor(XMAX); tx++) {
@@ -914,7 +914,7 @@
     var u = center(5.5), w = center(-5.5);
     gDyn.appendChild(mk('line', { x1: px(u[0]), y1: py(u[1]), x2: px(w[0]), y2: py(w[1]), stroke: '#c2255c', 'stroke-width': 1.8, 'stroke-dasharray': '3 6', opacity: 0.65 }));
     gDyn.appendChild(mk('line', { x1: px(-7), y1: py((3 * -7 + 5) / 4), x2: px(4), y2: py((3 * 4 + 5) / 4), stroke: '#7b8496', 'stroke-width': 2.4 }));
-    gDyn.appendChild(haloTxt(px(XMAX) - 8, py(2.62), '3x − 4y + 5 = 0', { fill: '#5a6577', 'font-size': 16, 'text-anchor': 'end' }));
+    gDyn.appendChild(haloTxt(px(XMAX) - 8, py(1.35), '3x − 4y + 5 = 0', { fill: '#5a6577', 'font-size': 16, 'text-anchor': 'end' }));
     // 4) 현 AB
     gDyn.appendChild(mk('line', { x1: px(A[0]), y1: py(A[1]), x2: px(B[0]), y2: py(B[1]), stroke: '#0f8a4b', 'stroke-width': 5.5, 'stroke-linecap': 'round' }));
     // 5) 직각삼각형 P-M-A
