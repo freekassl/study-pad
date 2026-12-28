@@ -612,10 +612,12 @@
       c.appendChild(questionNode(it, label));
       // 오답1221 1단계는 이미 틀린 문제만 모아 둔 단계라, 서버가 아직 안 보내는 힌트(미제출 포함)도 정적 사본(hints-s1-1221.js)으로 처음부터 보여 준다.
       // 서버 hints(틀린 X 문제)가 있으면 그게 우선이고, 이미 맞힌 문제(O)는 숨긴다. 2단계 쌍둥이는 기존대로 X일 때만.
+      // 다만 서버가 해설형 JSON이 아닌 기본 문구만 보낼 때는 1단계 정적 해설(STAGE1_HINTS)을 보여 준다.
       var htxt = (st.hints && st.hints[it.no]) || '';
-      if (!htxt && cur === 1 && res !== 'O') {
+      if (cur === 1 && res !== 'O') {
         var fb = (window.STAGE1_HINTS || {})[G.key];
-        if (fb) htxt = fb[it.no] || '';
+        var fbH = fb ? (fb[it.no] || '') : '';
+        if (fbH && !spHintParse(htxt)) htxt = fbH;
       }
       if (res !== 'O' && htxt) {
         var hj = spHintParse(htxt);
