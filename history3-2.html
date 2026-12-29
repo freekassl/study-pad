@@ -57,7 +57,7 @@
   .msg { margin-top: 8px; font-size: 15px; font-weight: 600; }
   .bookpane { display: none; flex-direction: column; background: #fff; }
   body.withbook .bookpane { display: flex; }
-  @media (min-width: 760px) { .bookpane { position: sticky; top: 0; height: 100vh; width: 56%; flex: none; border-right: 2px solid #d5dbe6; } }
+  @media (min-width: 760px) { /* 100vh 는 아이패드에서 주소줄 높이까지 잡혀 교과서 아래 기능 줄이 잘린다 */ .bookpane { position: sticky; top: 0; height: 100vh; height: 100svh; padding-bottom: 22px; width: 56%; flex: none; border-right: 2px solid #d5dbe6; } }
   @media (max-width: 759px) { .split { display: block; } .bookpane { position: sticky; top: 0; z-index: 8; height: 48vh; border-bottom: 2px solid #d5dbe6; } .head { position: static; } }
   .bookbar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: #eef4ff; font-size: 14px; color: #33415c; }
   .bookbar .grow { flex: 1; }

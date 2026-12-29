@@ -74,7 +74,7 @@
   .bookpane { display: none; flex-direction: column; background: #fff; }
   body.withbook .bookpane { display: flex; }
   @media (min-width: 760px) {
-    .bookpane { position: sticky; top: 0; height: 100vh; width: 58%; flex: none; border-right: 2px solid #d5dbe6; }
+    /* 100vh 는 아이패드에서 주소줄 높이까지 잡혀 교과서 아래 기능 줄이 잘린다 */ .bookpane { position: sticky; top: 0; height: 100vh; height: 100svh; padding-bottom: 22px; width: 58%; flex: none; border-right: 2px solid #d5dbe6; }
   }
   @media (max-width: 759px) {
     .split { display: block; }
