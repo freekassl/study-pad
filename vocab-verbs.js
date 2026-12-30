@@ -404,7 +404,7 @@ function resultView(){
   app.innerHTML=h+'</div>';
   paintMine(r.mine||{});
   document.getElementById('back').onclick=function(){ go('?day='+day); };
-  document.getElementById('mypages').onclick=function(){ var b=this, box=document.getElementById('mybox'); if(box.innerHTML){ box.innerHTML=''; b.textContent='내가 낸 답안 보기'; return; } box.innerHTML=tImages(c).map(function(u){ return '<img src="'+u+'" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;margin-top:10px">'; }).join(''); b.textContent='답안 닫기'; };
+  document.getElementById('mypages').onclick=function(){ var b=this, box=document.getElementById('mybox'); if(box.innerHTML){ box.innerHTML=''; b.textContent='내가 낸 답안 보기'; return; } if(!(c.queue&&c.queue.length)){ box.innerHTML='<div class="sub" style="margin-top:10px">낸 답안 사진은 공부 미션 화면의 “시험 기록 · 답안 보기”에서 볼 수 있어.</div>'; b.textContent='답안 닫기'; return; } box.innerHTML=tImages(c).map(function(u){ return '<img src="'+u+'" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;margin-top:10px">'; }).join(''); b.textContent='답안 닫기'; };
   var rw=document.getElementById('review'); if(rw) rw.onclick=function(){ RV=true; studyView(); };
   var nx=document.getElementById('next');
   if(nx) nx.onclick=function(){ if(c.si<SETS-1) go('?day='+day+'&set='+(c.si+1)); else go('?day='+day); };
@@ -499,8 +499,27 @@ function syncWait(){
 }
 var SYNCAT={}, SYNCQ=[], SYNCING=0;
 function loading(msg){ app.innerHTML='<div class="narrow"><div class="card center"><div style="font-size:18px;font-weight:700">'+esc(msg)+'</div></div></div>'; }
+/* 시트에서 불통과를 통과로 바꾼 경우: 아직 쓰지 않은 재시험(round-1 이 직전 회차)을 통과로 돌린다. 쓰기 시작한 답은 그대로 둔다. */
+function freshRe(c){ if(!c||!(c.round>1)) return false; if(c.phase==='study') return true; if(c.phase!=='quiz') return false; var k=c.ink||{}; return !Object.keys(k).some(function(w){ return k[w]&&k[w].length; }); }
+function prevPass(items){
+  var st=dayState(day), ch=false;
+  Object.keys(st.cur).forEach(function(k){ var c=st.cur[k]; if(!freshRe(c)) return;
+    var r=c.round-1, no=LESSON+'-'+day+'-s'+(c.si+1)+'-r'+r, it=null;
+    (items||[]).forEach(function(x){ if(x.kind==='단어채점'&&String(x.no)===no) it=x; });
+    if(!it) return; var t=String(it.text||'').trim(), nn=0, first=r===1&&!c.s4;
+    if(!t||/GMT|\d{3,}/.test(t)) return;
+    if(!/^(없음|0개|모두 맞음|다 맞음)/.test(t)){ nn=(t.match(/\d+/g)||[]).length; if(!nn) return; }
+    if(first?SIZE-nn<NEED:nn>0) return;
+    var s=st.sets[k]||(st.sets[k]={passed:false,best:0,tries:0}), memo=String(it.size||''), wrong=(c.study||[]).slice(), m=memo.match(/^\s*(\d+)\s*\/\s*(\d+)/);
+    var n=m?+m[2]:first?SIZE:c.s4?Math.max(wrong.length,(c.res&&c.res.n)||0):RETEST, ok=m?+m[1]:Math.max(0,n-(nn||wrong.length));
+    if(!s.passed){ s.passed=true; s.at=new Date().toISOString(); if(first) s.best=Math.max(s.best||0,ok); else s.re=true; }
+    st.cur[k]={si:c.si,s4:c.s4,phase:'result',round:r,queue:[],ink:{},dir:{},ans:{},res:{round:r,first:first,ok:ok,n:n,wrong:wrong,mine:(c.res&&c.res.round===r&&c.res.mine)||{},memo:memo,passed:true}};
+    ch=true; });
+  if(ch&&DONE(day)&&!st.doneAt) st.doneAt=new Date().toISOString();
+  return ch;
+}
 function srvAdvance(items){
-  var st=dayState(day), sets=st.sets||(st.sets={}), rows=wRows(items).filter(function(x){ return !x.bad&&x.s>=1&&x.s<=SETS; }), ch=false;
+  var st=dayState(day), sets=st.sets||(st.sets={}), rows=wRows(items).filter(function(x){ return !x.bad&&x.s>=1&&x.s<=SETS; }), ch=prevPass(items);
   for(var si=0;si<SETS;si++){
     if(sets[si]&&sets[si].passed) continue;
     var x=null; rows.forEach(function(r){ if(r.s===si+1&&(!x||r.r>=x.r)) x=r; });
