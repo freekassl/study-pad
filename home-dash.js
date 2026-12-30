@@ -870,6 +870,11 @@
       links: [{ t: 'RPM 오답풀이', s: '0237번 · 원과 직선 — 초보자용 6단계 풀이 + 그림', url: 'rpm-0237.html' },
         { t: 'RPM 오답풀이', s: '0247번 · 두 교점을 지나는 가장 작은 원 — 초보자용 6단계 풀이 + 그림', url: 'rpm-0247.html' }] }
   };
+  // 오답 노트 세트가 없는 날의 수학 카드에 거는 링크 (통과 항목 수에는 넣지 않음). 카드를 다른 날로 패스해도 원래 날짜로 찾아 같이 보인다.
+  // 12/30 재일님: 개념원리 224·225 힌트를 "공부 페이지에도 올려줘"
+  var K1_MATH_LINKS = {
+    '2026-12-30': [{ t: '수학 힌트', s: '개념원리 224·225번 · 틀린 줄 찾기 + 두 가지 방법', url: 'hint-224-225.html' }]
+  };
   // 날짜에만 더하는 과목 카드 (그날 PLAN[1] 내용과 함께 씀). 예: 12/22 화 학원 숙제를 수 8 : 목 2로 나눠 12/24 목에도 수학 카드
   var K1_FLOW_EXTRA = {
     '2026-12-28': [['eng', []]], // 동사 외우기만 (아래 VERB_HW)
@@ -1405,6 +1410,7 @@
       its1.forEach(function (o) { h += itemHtml(o.x, o.st, o.up, o.ready); });
       h += '</div>';
       if (mkS) h += '<div class="what">' + esc(mkS.what) + '</div><div class="st">' + esc(mkS.status || '') + '</div>' + linkListHtml(mkS.links || []);
+      if (k1 === 'math' && K1_MATH_LINKS[s.orig]) h += linkListHtml(K1_MATH_LINKS[s.orig]);
       if (!allPass(its1)) { registerPass(pin.cardId, date, k1, sb1[2], s); h += passRowHtml(pin.cardId, k1, date); }
       return h + '</div>';
     }
@@ -1461,6 +1467,7 @@
       var its1 = passItemsOf(s, 1) || k1SnapIts(s);
       var extra1 = '', mkC = k1MkOf(s);
       if (mkC) extra1 += '<div class="makeupbox"><div class="what">' + esc(mkC.what) + '</div><div class="st">' + esc(mkC.status || '') + '</div>' + linkListHtml(mkC.links || []) + '</div>';
+      if (k1 === 'math' && K1_MATH_LINKS[s.orig]) extra1 += linkListHtml(K1_MATH_LINKS[s.orig]);
       if (!allPass(its1)) { registerPass(pin.cardId, date, k1, sb1[2], s); extra1 += passRowHtml(pin.cardId, k1, date); }
       var chip1 = wk ? '+' + hm(REWARD[k1]) : '할 일';
       var linkOnly = its1.length > 0 && its1.every(function (o) { return o.x.lk || o.x.vq; });
@@ -1628,6 +1635,7 @@
         extra += '<div class="makeupbox"><div class="what">' + esc(mk.what) + '</div><div class="st">' + esc(mk.status) + '</div>' + linkListHtml(mk.links) + '</div>';
       }
       if (k === 'math' && ms && ms.links && ms.links.length) extra += linkListHtml(ms.links);
+      if (k === 'math' && K1_MATH_LINKS[date]) extra += linkListHtml(K1_MATH_LINKS[date]);
       if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its), monSet: ms ? ms.set : ((w && k === 'math' && w.math.monSet) ? w.math.monSet : null), mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
       // 이 카드의 패스 버튼(내용 바로 아래)과, 패스해 들어온 상자는 따로 구역을 나눠 놓는다
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
