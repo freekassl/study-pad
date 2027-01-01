@@ -6,6 +6,7 @@
 //   JSON = {"at":"2026-12-26 15:34"(사진확인 줄과 같은 시각), "score":73, "todo":"한 줄", "items":{
 //     "2":{"s":0,"pick":"④","ask":"힌트"},  "5":{"s":8,"good":""},  "8-2":{"s":7,"good":"","why":"","ask":""} }}
 //   제출 탭의 그림(제출 번호, '-복원')에서 칸마다 쓴 글씨를 잘라 보여 준다. 어느 기기에서 열어도 보이고, 통과한 뒤에도 보인다.
+//   JSON 에 "how":1 을 넣으면 ask 앞의 이름이 "N점 더 받는 법"으로 나온다 (무엇을 어떻게 쓰면 되는지 적었을 때).
 //   번호는 문제 번호, 칸이 여럿이면 "8-2" 처럼 쓴다. 고르기 문제는 틀린 것만 적으면 된다.
 (function () {
   if (window.RetryFb) return;
@@ -80,7 +81,7 @@
       if (it.s >= max) return '<div class="fbk ok"><b>✓ ' + it.s + ' / ' + max + '점</b>' + (it.good ? ' ' + esc(it.good) : '') + '</div>';
       return '<div class="fbk"><b>' + (R.state() === 'pass' ? '' : '지난번 ') + it.s + ' / ' + max + '점</b>'
         + (it.good ? '<div><i>👍 잘한 점</i>' + esc(it.good) + '</div>' : '') + (it.why ? '<div><i>✂️ 깎인 까닭</i>' + esc(it.why) + '</div>' : '')
-        + (it.ask ? '<div><i>💭 생각해 보기</i>' + esc(it.ask) + '</div>' : '') + '</div>';
+        + (it.ask ? '<div><i>' + (C.fb && C.fb.how ? '✏️ ' + (max - it.s) + '점 더 받는 법' : '💭 생각해 보기') + '</i>' + esc(it.ask) + '</div>' : '') + '</div>';
     };
     R.topHtml = function (submitted) {
       var s = R.state(), f = R.fb();
