@@ -1005,8 +1005,8 @@
   // 통과: 문제 탭에 [수업 이름, no, 사진확인, "O YYYY-MM-DD HH:MM", 점수] 줄이 생기면 통과로 바뀐다.
   var K2_PAGE_HW = {
     '2026-12-26': { kor: [{ no: '국어아똥이1226-p2', label: '먹방 글 읽고 답하기 (8문제 · 80점 통과)', lk: { url: 'kor-meokbang.html?v=2', text: '✏️ 풀러 가기 ›' } }] },
-    // 12/26 재일님이 먹방처럼 다른 지문으로 하나 더 부탁하심 (일요일은 기본 국어가 없어 이날만 카드가 하나 더 생긴다)
-    '2026-12-27': { kor: [{ no: '국어아똥이1227-p1', label: '지구 온난화와 탄소 중립 (8문제 · 80점 통과)', lk: { url: 'kor-tanso.html?v=1', text: '✏️ 풀러 가기 ›' } }] }
+    // 12/26 재일님이 먹방처럼 다른 지문으로 하나 더 부탁하심 (12/27 카드였는데 안 해서 1/1 재일님: "둘다 오늘과제로 새로 올려줘" → 1/1 고정 카드)
+    '2027-01-01': { kor: [{ no: '국어아똥이1227-p1', label: '지구 온난화와 탄소 중립 (8문제 · 80점 통과)', lk: { url: 'kor-tanso.html?v=1', text: '✏️ 풀러 가기 ›' } }] }
   };
   var K2_TRIAL = {
     '2026-12-22': [{
@@ -1020,9 +1020,9 @@
       ]
     }],
     // 12/26 재일님: "전반적으로 난이도를 낮춰볼까?" → 쉬운 판으로 바꾸고 오늘(12/26 토) 칸에 놓음 (재일님: "일요일말고 오늘과제로 넘겨줘", 전에는 12/22 칸)
-    // redo: 예전에 패스로 옮긴 카드가 이날 뒤에 있으면 그쪽 하나만, 그 전이면 이 카드 하나만 보인다.
-    '2026-12-26': [{
-      id: 'his-ajin-6-1', no: '사회아똥이61-p1b', from: '2026-12-22', redo: true, subj: 'his', passKo: '사회',
+    // 1/1 재일님: "둘다 오늘과제로 새로 올려줘" → 1/1 고정 카드 (12/26에서 옮김). 예전 카드의 패스 기록은 K2_OLD_MOVES 로 무시한다.
+    '2027-01-01': [{
+      id: 'his-ajin-6-1', no: '사회아똥이61-p1b', subj: 'his', passKo: '사회',
       ic: '🕊️', name: '사회 6-1 · 민주화 (1차시)', chip: '오늘', url: 'his-ajin-6-1.html?v=8',
       what: '아이스크림미디어 사회 6-1 · 민주화 이야기 읽고 풀기 (쉬운 판)',
       status: '80점 통과 · 고르기 5 · 채우기 1 · 순서 1 · 논술 2',
@@ -1070,6 +1070,8 @@
   // localStorage 'sp-pass-moves-v1' 에 { kid, fromDate, toDate, cardId, title, subj, cardSnapshot } 기록 (기기별 동작).
   // fromDate 에는 '↪ MM/DD(요일)로 패스함 · 되돌리기' 칩만 남기고, toDate 에는 같은 과목의 기존 카드와 합쳐(없으면 새 카드로) 보여 준다.
   var PASS_LS = 'sp-pass-moves-v1';
+  // 1/1 고정 카드로 새로 올린 두 과제의 예전 패스 기록: 어느 기기에 남아 있든 무시한다 (사라지거나 두 번 보이지 않게)
+  var K2_OLD_MOVES = { 'k2:subj:2026-12-27:kor': 1, 'k2:trial:2026-12-22:his-ajin-6-1': 1, 'k2:trial:2026-12-26:his-ajin-6-1': 1, 'k2:trial:2026-12-27:his-ajin-6-1': 1 };
   var PASS_REG = {};
   function passLoad() {
     var a; try { a = JSON.parse(localStorage.getItem(PASS_LS)); } catch (e) { a = null; }
@@ -1081,7 +1083,7 @@
   function redoMoved(t) { return !!t.redo && passLoad().some(function (m) { return m.kid === 2 && m.cardId === redoCid(t); }); }
   function passNorm(list) {
     var i, m, s;
-    list = list.filter(function (x) { return x && typeof x === 'object' && typeof x.fromDate === 'string' && typeof x.toDate === 'string' && x.cardId !== 'k2:trial:2026-12-27:his-ajin-6-1' && x.cardId !== 'k1:vocab:2026-12-27'; }); // 잠깐 12/27 칸에 있던 카드의 패스는 버림 (겹침 방지)
+    list = list.filter(function (x) { return x && typeof x === 'object' && typeof x.fromDate === 'string' && typeof x.toDate === 'string' && !(x.kid === 2 && K2_OLD_MOVES[x.cardId]) && x.cardId !== 'k1:vocab:2026-12-27'; }); // 잠깐 12/27 칸에 있던 카드의 패스는 버림 (겹침 방지)
     Object.keys(K2_TRIAL).forEach(function (d) {
       K2_TRIAL[d].forEach(function (t) {
         if (!t.redo) return;
