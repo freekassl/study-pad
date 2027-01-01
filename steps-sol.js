@@ -93,7 +93,7 @@
     if (s.e) { var e = mk('div', 'ss-e'); s.e.forEach(function (x) { e.appendChild(line(x)); }); b.appendChild(e); }
     if (s.bad || s.ok) {
       var g = mk('div', 'ss-cmp');
-      [['bad', 'ss-x', '✗ 숙제에 쓴 줄'], ['ok', 'ss-o', '✓ 바른 줄']].forEach(function (k) {
+      [['bad', 'ss-x', '✗ ' + (s.bl || '숙제에 쓴 줄')], ['ok', 'ss-o', '✓ 바른 줄']].forEach(function (k) {
         var v = s[k[0]]; if (!v) return;
         var d = mk('div', k[1]); d.appendChild(mk('span', 'ss-lab', k[2])); d.appendChild(line(v[0])); d.appendChild(para('ss-d', v[1])); g.appendChild(d);
       });
@@ -111,7 +111,7 @@
   function build(d) {
     var root = mk('div', 'hintbox ss'), top = mk('div', 'ss-top'), all = mk('button', 'ss-all', '모두 접기'), N = d.steps.length, seen = 0, rows = [];
     all.type = 'button'; all.style.visibility = 'hidden';
-    top.appendChild(mk('div', 'ss-h', '단계별 해설 (' + N + '단계)')); top.appendChild(all); root.appendChild(top);
+    top.appendChild(mk('div', 'ss-h', '단계별 해설 (' + N + '단계)' + (d.redo ? ' · 1/1 시험지를 보고 새로 씀' : ''))); top.appendChild(all); root.appendChild(top);
     d.steps.forEach(function (s, i) {
       var r = mk('div', 'ss-s'), b = mk('button', 'ss-b'), c = mk('span', 'ss-c');
       b.type = 'button';
