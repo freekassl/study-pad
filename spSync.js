@@ -1,6 +1,6 @@
 /* spSync.js — study-pad 기기 간 상태 동기화 (2026-12-25 준비본, v1 · 2026-12-26 sp-paper-submit-v1 허용 · v3 첫 동기화 때 진도가 뒤로 가지 않게)
  *
- *  · 모든 페이지 맨 앞에서 <script src="spSync.js?v=8"></script> 로 불러온다.
+ *  · 모든 페이지 맨 앞에서 <script src="spSync.js?v=9"></script> 로 불러온다.
  *  · 허용 목록(ALLOW)에 있는 localStorage 키만 가로채서
  *      - 바뀌면 0.9초 뒤 서버(같은 Apps Script 웹앱, ?api=getState / action:'saveState')로 올린다.
  *      - 20초마다(화면이 보일 때만), 그리고 화면으로 돌아올 때 서버에서 내려받는다.
@@ -12,6 +12,163 @@
  *      sp-sync-device-v1  기기 이름 (예: ipad-a1b2)           — 두 키 모두 동기화하지 않는다.
  *  · 테스트용: window.SP_SYNC_API 로 주소를 바꿀 수 있고, window.spSync 로 내부 함수 몇 개를 노출한다.
  */
+/* ---------- 저장 공간이 차도 답이 남게 (2027-01-01, v9) ----------
+ *  2027-01-01: 저장 공간이 찬 안드로이드에서 국어 답이 저장되지 않아, 새로 열자 모두 사라졌다.
+ *  · localStorage 에 저장하지 못한 값은 IndexedDB(훨씬 큼)에 두고, 읽을 때는 두 곳 가운데 새것을 준다. 페이지 코드는 그대로 localStorage 를 쓰면 된다.
+ *  · 예전 답 사본(sp-bak|…)은 IndexedDB 로 옮겨 자리를 비운다. 답이나 필기는 지우지 않는다.
+ *  · 페이지를 열면 IndexedDB 를 읽은 뒤 'sp-sync' 이벤트로 알려 화면을 다시 채운다.
+ *  · b = 넘칠 때 localStorage 에 남아 있던 값의 표시. 열었을 때 그대로면 IndexedDB 것이 새것, 달라졌으면 두 답을 합친다.
+ */
+(function () {
+  'use strict';
+  if (window.spStore) return;
+  var S = Storage.prototype, get0 = S.getItem, set0 = S.setItem, del0 = S.removeItem, ls;
+  try { ls = window.localStorage; } catch (e) { return; }
+  var q = String((window.location && window.location.search) || ''), CHECK = /[?&]check=1(&|$)/.test(q);
+  var FULLTEST = CHECK && /[?&]full=1(&|$)/.test(q); // 점검용: 저장 공간이 찬 것처럼 군다
+  var DB = CHECK ? 'sp-store-check' : 'sp-store', BAK = /^sp-bak\|/, META = 'sp-sync-meta-v1';
+  var OV = {}, base = {}, boot = {}, busy = {}, again = {}, db = null, mode = 'wait', used = false, warned = false, waiting = [];
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function hash(x) { if (x === null || x === undefined) return ''; var h = 5381; for (var i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) | 0; return x.length + ':' + h; }
+  function lsGet(k) { try { return get0.call(ls, k); } catch (e) { return null; } }
+  function lsSet(k, v) { // 저장되면 null, 안 되면 오류
+    try { if (FULLTEST && v.length > 30) throw new Error('full'); set0.call(ls, k, v); } catch (e) { return e || new Error('full'); }
+    return lsGet(k) === v ? null : new Error('full');
+  }
+  function parse(s) { try { return JSON.parse(s); } catch (e) { return undefined; } }
+  function empty(v) { return v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length); }
+  function union(a, b) { // a 가 먼저, 빈 자리만 b 로
+    if (empty(a) && !empty(b)) return b;
+    if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+      var o = {}, k; for (k in a) if (own(a, k)) o[k] = own(b, k) ? union(a[k], b[k]) : a[k];
+      for (k in b) if (own(b, k) && !own(a, k)) o[k] = b[k];
+      return o;
+    }
+    return a;
+  }
+  function both(a, b) { var x = parse(a), y = parse(b); return x && y && typeof x === 'object' && typeof y === 'object' ? JSON.stringify(union(x, y)) : a; }
+
+  function warn() {
+    if (warned) return; warned = true;
+    setTimeout(function () { try { window.alert('이 기기에 저장 공간이 모자라 답을 저장하지 못했어요. 이 화면을 닫지 말고 지금 제출하기를 눌러 주세요.'); } catch (e) {} }, 0);
+  }
+  var chan = null; try { chan = new BroadcastChannel(DB); } catch (e) {} // 같은 기기에서 함께 열린 다른 화면이 옛 값을 쥐고 있지 않게
+  if (chan) chan.onmessage = function (e) { var m = e.data || {}; if (typeof m.k !== 'string' || mode !== 'on') return; if (typeof m.v === 'string') { OV[m.k] = m.v; base[m.k] = m.b; } else delete OV[m.k]; };
+  function write(k) { // OV 의 지금 값을 IndexedDB 에 맞춘다 (없으면 지운다)
+    if (mode !== 'on') return;
+    if (chan) try { chan.postMessage(own(OV, k) ? { k: k, v: OV[k], b: base[k] || '' } : { k: k }); } catch (e) {}
+    if (busy[k]) { again[k] = 1; return; }
+    busy[k] = 1;
+    var gone = !own(OV, k), val = OV[k], ok = false;
+    function end() {
+      if (!busy[k]) return;
+      delete busy[k];
+      if (!ok && !gone && !BAK.test(k)) warn();
+      if (ok && !gone && BAK.test(k) && lsGet(k) !== null) { try { del0.call(ls, k); } catch (e) {} settle(); } // 옮겼으니 자리를 비우고, 넘친 답을 제자리에 다시 넣어 본다
+      if (again[k]) { delete again[k]; write(k); }
+    }
+    try {
+      var tx = db.transaction('v', 'readwrite'), st = tx.objectStore('v');
+      if (gone) st.delete(k); else st.put({ v: val, b: base[k] || '', w: Date.now() }, k);
+      tx.oncomplete = function () { ok = true; end(); };
+      tx.onerror = tx.onabort = end;
+    } catch (e) { end(); }
+  }
+  function over(k, v) { OV[k] = v; base[k] = hash(lsGet(k)); write(k); }
+  function settle() { // 자리가 나면 localStorage 로 돌려놓는다
+    Object.keys(OV).forEach(function (k) { if (!BAK.test(k) && !lsSet(k, OV[k])) { delete OV[k]; write(k); } });
+  }
+
+  S.getItem = function (k) { k = String(k); return this === ls && own(OV, k) ? OV[k] : get0.call(this, k); };
+  S.setItem = function (k, v) {
+    if (this !== ls) return set0.call(this, k, v);
+    k = String(k); v = String(v);
+    if (mode === 'wait' && !own(boot, k)) boot[k] = lsGet(k);
+    if (BAK.test(k) && mode !== 'off') { over(k, v); return; }
+    var err = lsSet(k, v);
+    if (!err) { if (own(OV, k)) { delete OV[k]; write(k); } return; }
+    if (mode === 'off') { if (/^(hw-|his-|kor-|studypad:|vocab-w|verbs-v|nevoca$|sp-draft)/.test(k)) warn(); throw err; }
+    over(k, v);
+  };
+  S.removeItem = function (k) {
+    if (this !== ls) return del0.call(this, k);
+    k = String(k);
+    if (mode === 'wait' && !own(boot, k)) boot[k] = lsGet(k);
+    var had = own(OV, k); delete OV[k]; del0.call(ls, k);
+    if (had || mode === 'wait') write(k);
+  };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (n) { window.addEventListener(n, function () { used = true; }, { capture: true, passive: true }); });
+
+  function rowsOf(done, fail) {
+    try {
+      var rows = {}, c = db.transaction('v', 'readonly').objectStore('v').openCursor();
+      c.onerror = fail;
+      c.onsuccess = function () { var x = c.result; if (x) { rows[x.key] = x.value; x.continue(); } else done(rows); };
+    } catch (e) { fail(); }
+  }
+  // 가려졌다가 다시 보이면, 그 사이 다른 화면에서 쓴 것을 먼저 읽어 온다 (옛 값으로 덮지 않게)
+  function hide() { if (mode === 'on' && !waiting) waiting = []; }
+  function show() {
+    if (mode !== 'on' || !waiting) return;
+    rowsOf(function (rows) {
+      var told = [], all = {}; Object.keys(rows).concat(Object.keys(OV)).forEach(function (k) { all[k] = 1; });
+      Object.keys(all).forEach(function (k) {
+        if (busy[k] || again[k]) return;
+        var was = own(OV, k) ? OV[k] : lsGet(k), x = rows[k];
+        if (x && typeof x.v === 'string') { OV[k] = x.v; base[k] = x.b; } else delete OV[k];
+        if (!BAK.test(k) && k !== META && (own(OV, k) ? OV[k] : lsGet(k)) !== was) told.push(k);
+      });
+      go(); tell(told);
+    }, go);
+  }
+  function tell(keys) { if (keys.length) try { document.dispatchEvent(new CustomEvent('sp-sync', { detail: { keys: keys } })); } catch (e) {} }
+  function go() { var w = waiting; waiting = null; if (w) w.forEach(function (f) { try { f(); } catch (e) {} }); }
+  function off() {
+    if (mode !== 'wait') return;
+    mode = 'off';
+    if (Object.keys(OV).some(function (k) { return !BAK.test(k); })) warn();
+    go();
+  }
+  function start(rows) {
+    mode = 'on';
+    var told = [];
+    Object.keys(rows).forEach(function (k) {
+      var r = rows[k]; if (!r || typeof r.v !== 'string') return;
+      if (BAK.test(k)) { if (!own(OV, k)) OV[k] = r.v; else write(k); return; }
+      var wrote = own(boot, k), cur = own(OV, k) ? OV[k] : lsGet(k), fin;
+      if (hash(wrote ? boot[k] : cur) === (r.b || '')) fin = !wrote || !used || k === META ? r.v : cur === null ? null : both(cur, r.v);
+      else fin = cur === null ? r.v : k === META ? cur : both(cur, r.v);
+      if (fin === null) { delete OV[k]; write(k); return; } // 연 뒤에 지운 것
+      if (lsSet(k, fin)) over(k, fin); else { delete OV[k]; write(k); }
+      if (fin !== cur) told.push(k);
+    });
+    Object.keys(OV).forEach(function (k) { if (!own(rows, k)) { if (BAK.test(k) || lsSet(k, OV[k])) over(k, OV[k]); else delete OV[k]; } });
+    var i, k, olds = []; try { for (i = 0; i < ls.length; i++) { k = ls.key(i); if (k && BAK.test(k)) olds.push(k); } } catch (e) {}
+    olds.forEach(function (b) { var v = lsGet(b); if (v !== null) over(b, v); });
+    go();
+    tell(told);
+  }
+  window.spStore = {
+    ready: function (f) { if (waiting) waiting.push(f); else f(); },
+    keys: function () { return Object.keys(OV); },
+    state: function () { return { mode: mode, over: Object.keys(OV), busy: Object.keys(busy) }; }
+  };
+  try {
+    var rq = window.indexedDB.open(DB, 1);
+    rq.onupgradeneeded = function () { rq.result.createObjectStore('v'); };
+    rq.onerror = rq.onblocked = off;
+    rq.onsuccess = function () {
+      db = rq.result; db.onversionchange = function () { db.close(); };
+      rowsOf(function (rows) { if (mode === 'wait') start(rows); }, off);
+    };
+  } catch (e) { off(); }
+  setTimeout(off, 8000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hide(); else show(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { hide(); show(); } });
+  // 당겨서 새로고침이 쓰는 도중에 눌리지 않게 (대시보드는 그대로)
+  try { if (!/(^|\/)(home\.html|index\.html)?$/.test(window.location.pathname)) document.documentElement.style.overscrollBehaviorY = 'contain'; } catch (e) {}
+})();
+
 (function () {
   'use strict';
   if (window.__spSyncLoaded) return;
@@ -90,6 +247,12 @@
   function rawGet(k) { try { return origGet.call(ls, k); } catch (e) { return null; } }
   // 저장했으면 true. 저장 공간이 차면 오류 없이 실패할 수 있어서 다시 읽어 확인한다 (2027-01-01: 꽉 찬 기기가 예전 상태·빈 값을 올린 일)
   function rawSet(k, v) { try { origSet.call(ls, k, v); } catch (e) {} return rawGet(k) === String(v); }
+  // 이 기기에 있는 모든 키 (localStorage + 넘쳐서 IndexedDB 에 둔 것)
+  function allKeys() {
+    var o = {}; try { for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (k) o[k] = 1; } } catch (e) {}
+    if (window.spStore) window.spStore.keys().forEach(function (k) { o[k] = 1; });
+    return Object.keys(o);
+  }
   function rawRemove(k) { try { origRemove.call(ls, k); } catch (e) {} }
 
   function allowed(k) { for (var i = 0; i < ALLOW.length; i++) if (ALLOW[i].test(k)) return true; return false; }
@@ -121,9 +284,9 @@
   }
   var meta = loadMeta();
   // v7 까지의 기록은 믿지 않는다: 저장에 실패한 값도 '이 기기에서 고쳤다'고 적혀 있을 수 있다. 처음 한 번은 서버 것을 먼저 받는다(답은 이 기기 것이 먼저, 빈 자리만 채움).
-  var legacy = meta.ver !== 8 && Object.keys(meta.keys).length > 0;
-  if (legacy) meta.keys = {};
-  meta.ver = 8;
+  var legacy = false;
+  function checkMeta() { legacy = meta.ver !== 8 && Object.keys(meta.keys).length > 0; if (legacy) meta.keys = {}; meta.ver = 8; }
+  checkMeta();
   var savingMeta = false;
   function saveMeta() {
     if (savingMeta) return;
@@ -295,6 +458,7 @@
   var bootstrapped = false;
   var pushing = false;
   var polling = false;
+  var started = false; // 넘친 값을 IndexedDB 에서 읽어 온 뒤에 맞추기 시작한다
   var pushTimer = null;
   var lastPollAt = 0;
   var suppress = 0;
@@ -464,8 +628,9 @@
     }
     // 서버에 없는 내 키 — 내용이 있는 것만 올린다
     try {
-      for (var j = 0; j < ls.length; j++) {
-        var k = ls.key(j);
+      var all = allKeys();
+      for (var j = 0; j < all.length; j++) {
+        var k = all[j];
         if (!k || seen[k] || !allowed(k)) continue;
         var r = rawGet(k);
         if (r === null) continue;
@@ -492,7 +657,7 @@
       if (m.x) { if (m.x !== hash(nowRaw)) onLocalWrite(key, isAnswerKey(key)); continue; }
       if (m.h && hash(nowRaw) !== m.h) onLocalWrite(key, isAnswerKey(key));
     }
-    try { for (var j = 0; j < ls.length; j++) { var k = ls.key(j); if (k && allowed(k) && !meta.keys[k]) onLocalWrite(k); } } catch (e) {}
+    allKeys().forEach(function (k) { if (allowed(k) && !meta.keys[k]) onLocalWrite(k); });
   }
 
   function flush() {
@@ -543,8 +708,9 @@
       .catch(function () { pushing = false; schedulePush(nextBackoff()); });
   }
 
-  function poll() {
-    if (polling) return;
+  function poll() { if (window.spStore) window.spStore.ready(pollNow); else pollNow(); }
+  function pollNow() {
+    if (polling || !started) return;
     scan();
     polling = true;
     lastPollAt = Date.now();
@@ -592,14 +758,20 @@
   };
 
   // ---- 시작 ----
+  function begin() {
+    var was = meta; meta = loadMeta(); checkMeta();
+    Object.keys(dirty).forEach(function (k) { if (was.keys[k]) meta.keys[k] = was.keys[k]; }); // 읽는 사이에 고친 것
   // ?restore=1 : 남겨 둔 답을 되살린다
   if (window.location && /[?&]restore=1(&|$)/.test(window.location.search || '')) {
-    var baks = []; for (var bi = 0; bi < ls.length; bi++) { var bk = ls.key(bi); if (bk && bk.indexOf(BAK) === 0) baks.push(bk.slice(BAK.length)); }
+    var baks = allKeys().filter(function (k) { return k.indexOf(BAK) === 0; }).map(function (k) { return k.slice(BAK.length); });
     baks = baks.filter(function (k) { return inkSize(parseJson(rawGet(BAK + k))) > inkSize(parseJson(rawGet(k))); });
     if (baks.length && window.confirm('이 기기에 남아 있는 예전 필기 ' + baks.length + '개를 되살릴까요?')) baks.forEach(function (k) {
       var now = rawGet(k); rawSet(k, rawGet(BAK + k)); if (now !== null) rawSet(BAK + k, now);
       meta.keys[k] = { t: nowIso(), d: device, s: (meta.keys[k] || {}).s }; saveMeta();
     });
+  }
+    started = true;
+    poll();
   }
   window.addEventListener('pageshow', function (e) { if (e.persisted) pollSoon(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pollSoon(); });
@@ -613,5 +785,5 @@
     _state: function () { return { bootstrapped: bootstrapped, dirty: Object.keys(dirty), meta: meta, clockOfs: clockOfs }; }
   };
 
-  poll();
+  if (window.spStore) window.spStore.ready(begin); else begin();
 })();
