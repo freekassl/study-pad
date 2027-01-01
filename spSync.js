@@ -1,6 +1,6 @@
 /* spSync.js — study-pad 기기 간 상태 동기화 (2026-12-25 준비본, v1 · 2026-12-26 sp-paper-submit-v1 허용 · v3 첫 동기화 때 진도가 뒤로 가지 않게)
  *
- *  · 모든 페이지 맨 앞에서 <script src="spSync.js?v=1"></script> 로 불러온다.
+ *  · 모든 페이지 맨 앞에서 <script src="spSync.js?v=8"></script> 로 불러온다.
  *  · 허용 목록(ALLOW)에 있는 localStorage 키만 가로채서
  *      - 바뀌면 0.9초 뒤 서버(같은 Apps Script 웹앱, ?api=getState / action:'saveState')로 올린다.
  *      - 20초마다(화면이 보일 때만), 그리고 화면으로 돌아올 때 서버에서 내려받는다.
@@ -88,7 +88,8 @@
   var origRemove = Storage.prototype.removeItem;
   var origGet = Storage.prototype.getItem;
   function rawGet(k) { try { return origGet.call(ls, k); } catch (e) { return null; } }
-  function rawSet(k, v) { try { origSet.call(ls, k, v); } catch (e) {} }
+  // 저장했으면 true. 저장 공간이 차면 오류 없이 실패할 수 있어서 다시 읽어 확인한다 (2027-01-01: 꽉 찬 기기가 예전 상태·빈 값을 올린 일)
+  function rawSet(k, v) { try { origSet.call(ls, k, v); } catch (e) {} return rawGet(k) === String(v); }
   function rawRemove(k) { try { origRemove.call(ls, k); } catch (e) {} }
 
   function allowed(k) { for (var i = 0; i < ALLOW.length; i++) if (ALLOW[i].test(k)) return true; return false; }
@@ -119,11 +120,15 @@
     } catch (e) { return { keys: {} }; }
   }
   var meta = loadMeta();
+  // v7 까지의 기록은 믿지 않는다: 저장에 실패한 값도 '이 기기에서 고쳤다'고 적혀 있을 수 있다. 처음 한 번은 서버 것을 먼저 받는다(답은 이 기기 것이 먼저, 빈 자리만 채움).
+  var legacy = meta.ver !== 8 && Object.keys(meta.keys).length > 0;
+  if (legacy) meta.keys = {};
+  meta.ver = 8;
   var savingMeta = false;
   function saveMeta() {
     if (savingMeta) return;
     savingMeta = true;
-    try { rawSet(META_KEY, JSON.stringify({ keys: meta.keys })); } catch (e) {}
+    try { rawSet(META_KEY, JSON.stringify({ ver: 8, keys: meta.keys })); } catch (e) {}
     savingMeta = false;
   }
 
@@ -306,10 +311,12 @@
   });
 
   // meta.keys[키] = { t: 마지막으로 바뀐 시각, d: 기기, s: 서버와 같았던 때의 서버 시각, e: 이 기기에서 고친 시각(ms) }
-  function onLocalWrite(key, sure) {
+  function onLocalWrite(key, sure, del) {
     if (!usedAt && !sure) return;
     dirty[key] = 1;
     if (!meta.keys[key]) meta.keys[key] = {};
+    if (meta.keys[key].x) { delete meta.keys[key].x; if (isAnswerKey(key)) meta.keys[key].u = 1; } // u: 못 받은 서버 답이 있으니 합친 뒤에 올린다
+    if (del) meta.keys[key].del = 1; else delete meta.keys[key].del; // 지우기는 removeItem 을 부른 때만 올린다
     meta.keys[key].t = nowIso();
     meta.keys[key].d = device;
     meta.keys[key].e = Date.now();
@@ -337,10 +344,11 @@
   function settleAnswer(key, st, first) {
     var t = String(st.t || ''), localRaw = rawGet(key), m = meta.keys[key] || {};
     var rv = parseJson(st.v), lv = parseJson(localRaw);
-    if (rv === null || rv === undefined) { if (first && score(lv) > 0) dirty[key] = 1; return false; } // 서버에서 지워졌어도 내 답은 둔다
+    if (rv === null || rv === undefined) { if (first && score(lv) > 0 && !m.x) { dirty[key] = 1; meta.keys[key] = { t: nowIso(), d: device, s: t, e: m.e, h: hash(localRaw) }; } return false; } // 서버에서 지워졌어도 내 답은 두고 다시 올린다
     if (typeof rv !== 'object' || !lv || typeof lv !== 'object') return false;
     var mineRaw = JSON.stringify(isInkKey(key) ? stripInk(lv) : lv);
     if (mineRaw === JSON.stringify(rv)) { meta.keys[key] = { t: t, d: String(st.d || ''), s: t, e: m.e, h: hash(localRaw) }; delete dirty[key]; return false; }
+    if (m.x && m.x === hash(localRaw)) m = {}; // 지난번에 서버 것을 저장하지 못했고 그 뒤로 고친 적도 없다
     var touchedHere = (Date.parse(m.t) || 0) > (Date.parse(t) || 0) || (m.h && m.h !== hash(localRaw)) || !!dirty[key];
     if (touchedHere && m.s === t) { // 서버는 그대로, 이 기기만 고쳤다 → 내 것을 올린다
       dirty[key] = 1; if (!((Date.parse(m.t) || 0) > (Date.parse(t) || 0))) { m.t = nowIso(); m.d = device; } meta.keys[key] = m;
@@ -351,12 +359,25 @@
     if (next && score(dropInk(rv)) * 2 < score(dropInk(lv))) next = null; // 서버 것이 훨씬 비어 있으면 시각이 새것이어도 받지 않는다
     if (!next || !inkKept(lv, next)) next = fillFrom(lv, rv);
     var nextRaw = JSON.stringify(next), changed = nextRaw !== JSON.stringify(lv);
-    if (changed) { backupIfShrunk(key, localRaw, nextRaw); suppress++; try { rawSet(key, nextRaw); } finally { suppress--; } }
+    if (changed) {
+      var stored = false;
+      backupIfShrunk(key, localRaw, nextRaw); suppress++; try { stored = rawSet(key, nextRaw); } finally { suppress--; }
+      if (!stored) { markUnstored(key, touchedHere, hasMore(rv, isInkKey(key) ? stripInk(lv) : lv)); return false; }
+    }
     else nextRaw = localRaw;
     var push = touchedHere || (first && hasMore(isInkKey(key) ? stripInk(next) : next, rv));
     meta.keys[key] = { t: push ? nowIso() : t, d: push ? device : String(st.d || ''), s: t, e: m.e, h: hash(nextRaw) };
     if (push) { dirty[key] = 1; if (bootstrapped) schedulePush(PUSH_DELAY); } else delete dirty[key];
     return changed;
+  }
+
+  // 서버 것을 이 기기에 저장하지 못했다: '맞췄다'고도 '여기서 고쳤다'고도 적지 않는다. 실제로 고친 것이 저장될 때까지 이 키는 올리지 않는다.
+  // x = 저장에 실패한 때 이 기기에 남아 있던 값의 표시
+  function markUnstored(key, edited, serverHasMore) {
+    var m = meta.keys[key] || {};
+    if (edited) { m.u = serverHasMore ? 1 : 0; if (!m.t) { m.t = nowIso(); m.d = device; } meta.keys[key] = m; dirty[key] = 1; if (!serverHasMore && bootstrapped) schedulePush(PUSH_DELAY); return; } // 이 기기에서 고친 것은 지키되, 서버에만 있는 답을 덮지는 않는다
+    meta.keys[key] = { x: hash(rawGet(key)) || '-', e: m.e };
+    delete dirty[key];
   }
 
   function adoptRemote(key, st) {
@@ -372,6 +393,7 @@
       try {
         if (finalRaw === null) rawRemove(key); else rawSet(key, finalRaw);
       } finally { suppress--; }
+      if (rawGet(key) !== finalRaw) { markUnstored(key, false); return false; }
     }
     if (t) meta.keys[key] = { t: t, d: String(st.d || ''), s: t, e: (meta.keys[key] || {}).e, h: hash(finalRaw) };
     delete dirty[key];
@@ -399,6 +421,7 @@
       }
       var curMs = Date.parse(cur.t) || 0, rt = Date.parse(st.t) || 0;
       if (rt < curMs) continue;
+      if ((st.v === null || st.v === undefined) && score(parseJson(rawGet(key))) > 0) { meta.keys[key] = { t: String(st.t), d: String(st.d || ''), s: String(st.t), e: cur.e, h: hash(rawGet(key)) }; delete dirty[key]; continue; } // 서버의 빈 값은 이 기기의 내용을 지우지 않는다
       if (isInkKey(key) && Date.now() - usedAt < 15000) continue; // 쓰는 중에는 화면을 바꾸지 않는다
       var localRaw = rawGet(key);
       var remoteRaw = (st.v === null || st.v === undefined) ? null : String(st.v);
@@ -425,8 +448,11 @@
       if (isAnswerKey(key)) { if (settleAnswer(key, st, true)) applied.push(key); continue; }
       var lv = parseJson(localRaw), rv = parseJson(st.v);
       if (JSON.stringify(lv) === JSON.stringify(rv)) { meta.keys[key] = { t: st.t, d: String(st.d || ''), s: st.t, e: m && m.e, h: hash(localRaw) }; delete dirty[key]; continue; }
+      if (rv === null && score(lv) > 0) { meta.keys[key] = { t: String(st.t || ''), d: String(st.d || ''), s: String(st.t || ''), e: m && m.e, h: hash(localRaw) }; delete dirty[key]; continue; } // 서버의 빈 값은 이 기기의 내용을 지우지 않는다
       var mine;
-      if (m && m.s && m.t === m.s) mine = false;       // 맞춰 둔 뒤 이 기기에서는 안 고쳤다
+      if (legacy) mine = false;
+      else if (m && m.x) mine = m.x !== hash(localRaw);      // 지난번에 서버 것을 저장하지 못했다: 그 뒤로 정말 고쳤을 때만 내 것
+      else if (m && m.s && m.t === m.s) mine = false;       // 맞춰 둔 뒤 이 기기에서는 안 고쳤다
       else if (m && m.s && m.s === st.t) mine = true;  // 서버는 그대로고 이 기기만 고쳤다
       else mine = score(lv) > score(rv);               // 처음 맞추거나 둘 다 고쳤다: 내용이 많은 쪽
       if (mine) {
@@ -460,8 +486,11 @@
     if (!bootstrapped) return;
     for (var key in meta.keys) if (Object.prototype.hasOwnProperty.call(meta.keys, key)) {
       var m = meta.keys[key];
-      if (!m.h || dirty[key] || !allowed(key)) continue;
-      if (hash(rawGet(key)) !== m.h) onLocalWrite(key, isAnswerKey(key));
+      if (dirty[key] || !allowed(key)) continue;
+      var nowRaw = rawGet(key);
+      if (nowRaw === null) continue;                       // 없는 값은 지운 것으로 보지 않는다
+      if (m.x) { if (m.x !== hash(nowRaw)) onLocalWrite(key, isAnswerKey(key)); continue; }
+      if (m.h && hash(nowRaw) !== m.h) onLocalWrite(key, isAnswerKey(key));
     }
     try { for (var j = 0; j < ls.length; j++) { var k = ls.key(j); if (k && allowed(k) && !meta.keys[k]) onLocalWrite(k); } } catch (e) {}
   }
@@ -473,9 +502,11 @@
     var items = [], sentT = {}, sentH = {};
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i];
+      if (meta.keys[key] && meta.keys[key].u) continue;
       var raw = rawGet(key);
       sentH[key] = hash(raw);
       var val = null;
+      if (raw === null && !(meta.keys[key] && meta.keys[key].del)) { delete dirty[key]; continue; } // 저장되지 않은 값을 빈 값으로 올리지 않는다
       if (raw !== null) {
         if (isInkKey(key)) {
           var v = parseJson(raw);
@@ -544,6 +575,7 @@
     origSet.call(this, key, val);
     if (suppress || this !== ls) return;
     if (!allowed(key)) return;
+    if (rawGet(key) !== val) return; // 저장되지 않았다
     if (prev === val) return;
     onLocalWrite(key);
   };
@@ -556,7 +588,7 @@
     if (suppress || this !== ls) return;
     if (!allowed(key)) return;
     if (prev === null) return;
-    onLocalWrite(key);
+    onLocalWrite(key, false, true);
   };
 
   // ---- 시작 ----
