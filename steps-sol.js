@@ -1,5 +1,5 @@
-/* 단계별 해설 (접힌 단계를 1단계부터 하나씩 펼쳐 정답까지) + 화면에 펜으로 풀기.
-   내용: window.STEP_SOL[세트][문제번호] = { cat, steps:[{t,w,f,e,bad,ok,n,stop,fig}], ans }  (steps-0102.js, steps-0103.js)
+/* 단계별 해설 (접힌 단계를 1단계부터 하나씩 펼침. 1/1 재일님: 정답은 안 보여 주고 마지막 단계는 힌트만) + 화면에 펜으로 풀기.
+   내용: window.STEP_SOL[세트][문제번호] = { cat, steps:[{t,w,f,e,bad,ok,n,stop,fig}] }  (steps-0102.js, steps-0103.js)
    단계 화면(upload-44991d3359b4452f.js)이 이 세트에서만 StepSol.build / StepSol.pen 을 부른다. */
 (function () {
   'use strict';
@@ -44,9 +44,8 @@
     '.ss-fig{margin-top:12px;border:1.5px solid #e1e6f2;border-radius:12px;padding:8px;}',
     '.ss-fig svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;}',
     '.ss-cap{font-size:14.5px;line-height:1.6;color:#4a5475;word-break:keep-all;}',
-    '.ss-ans{margin-top:12px;background:#123f6d;color:#fff;border-radius:12px;padding:10px 12px 12px;text-align:center;}',
+    '.ss-ans{margin-top:12px;background:#eaf2fd;border:1.5px solid #b9d0f2;color:#17406f;border-radius:12px;padding:10px 12px 11px;text-align:center;font-size:16px;font-weight:700;line-height:1.6;word-break:keep-all;}',
     '.ss-ans .ss-lab{background:#2c6099;color:#dcebff;}',
-    '.ss-ans .ss-m{font-size:23px;}',
     '.ss-next{display:block;width:100%;margin-top:12px;border:0;border-radius:11px;background:#3b6fd8;color:#fff;font-size:16px;font-weight:700;padding:11px;}',
     '.ss-cat{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;margin-left:6px;}',
     '.ss-cat.w{background:#fdecea;color:#b42318;}.ss-cat.n{background:#fff3e0;color:#b45309;}',
@@ -87,7 +86,7 @@
   }
 
   var seq = 0;
-  function stepBody(s, last, ans) {
+  function stepBody(s, last) {
     var b = mk('div', 'ss-in');
     b.appendChild(para('ss-w', s.w || ''));
     if (s.f) { var f = mk('div', 'ss-f'); f.appendChild(mk('span', 'ss-lab', '쓰는 공식')); s.f.forEach(function (x) { f.appendChild(line(x)); }); b.appendChild(f); }
@@ -106,7 +105,7 @@
       var fg = mk('div', 'ss-fig'), sv = mk('div'), id = ++seq;
       sv.innerHTML = String(s.fig.svg).replace(/sp(ax|arr)/g, 'sp$1' + id); fg.appendChild(sv); fg.appendChild(mk('div', 'ss-cap', s.fig.cap)); b.appendChild(fg);
     }
-    if (last) { var a = mk('div', 'ss-ans'); a.appendChild(mk('span', 'ss-lab', '정답')); a.appendChild(line(ans)); b.appendChild(a); }
+    if (last) { var a = mk('div', 'ss-ans'); a.appendChild(mk('span', 'ss-lab', '마지막 힌트')); a.appendChild(mk('div', '', '여기서부터는 직접 계산해서 최종 답 칸에 써 봐.')); b.appendChild(a); }
     return b;
   }
   function build(d) {
@@ -128,7 +127,7 @@
     function set(i, open) {
       var o = rows[i];
       if (open && !o.made) {
-        o.made = true; o.body = stepBody(d.steps[i], i === N - 1, d.ans);
+        o.made = true; o.body = stepBody(d.steps[i], i === N - 1);
         if (i < N - 1) {
           var nx = mk('button', 'ss-next', (i + 2) + '단계 펼치기 ▾'); nx.type = 'button';
           nx.onclick = function () { set(i + 1, true); rows[i + 1].b.focus && rows[i + 1].r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
