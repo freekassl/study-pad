@@ -126,7 +126,7 @@
   function stageOf(no) { no = String(no); return /쌍둥이/.test(no) ? 2 : (/응용/.test(no) ? 3 : 1); }
 
   // 1단계(다시 풀기)만 있는 세트. 쌍둥이 줄이 없어도 단계 화면으로 연다.
-  var ONE = { '오답1228': 1, '오답0102': 1, '오답0103': 1 };
+  var ONE = { '오답1228': 1, '오답0102': 1, '오답0103': 1, '오답0102합': 1 };
   window.isStageSet = function (g) {
     if (ONE[g.key]) return true;
     return g.items.some(function (it) { return /-쌍둥이$/.test(it.no); });

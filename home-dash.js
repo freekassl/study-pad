@@ -545,7 +545,7 @@
   function kidByNo(no) { return /^(숙제K2-|단어K2-|종이-아똥이|국어아|사회아|역사아|수학아|영어아|과학아)/.test(no) ? 2 : 1; }
   function photoName(no) {
     var m, SJ = { math: '수학', eng: '영어', his: '역사', kor: '국어', read: '독서', sci: '과학' };
-    if (m = /^오답(\d+)-(.+)$/.exec(no)) return { sub: '오답' + m[1], name: m[2] };
+    if (m = /^오답(\d+[가-힣]*)-(.+)$/.exec(no)) return { sub: '오답' + m[1], name: m[2] };
     if (m = /^다시(\d+)-(.+)$/.exec(no)) return { sub: '다시' + m[1], name: m[2] };
     if (m = /^수학(\d+)-(.+)$/.exec(no)) return { sub: '수학' + m[1], name: m[2] };
     if (m = /^국어아[가-힣]{1,2}1220-p(\d+)$/.exec(no)) return { sub: '국어', name: (+m[1] === 1 ? '지문 1 · 기본권 충돌' : '지문 2 · 픽토그램') };
@@ -648,8 +648,8 @@
   function what(no) {
     var m, DK = { fri: '금요일', sat: '토요일', sun: '일요일', tue: '화요일' };
     if (m = /^단어W\d+-(fri|sat|sun|tue)-s(\d+)-r(\d+)-p\d+$/.exec(no)) return '영어 단어 ' + (/^단어W3/.test(no) ? '(동사) ' : '') + (/^단어W2-sun/.test(no) ? '수요일' : DK[m[1]]) + ' ' + (m[2] === '4' ? '4단계' : m[2] + '세트') + ' ' + (+m[3] === 1 ? '1차' : '재시험 ' + (m[3] - 1) + '회');
-    if (m = /^(오답\d+|다시\d+)-.*-(쌍둥이|응용)$/.exec(no)) return '수학 ' + m[1] + ' ' + (m[2] === '쌍둥이' ? '2단계' : '3단계');
-    if (m = /^(오답\d+|다시\d+)-/.exec(no)) return '수학 ' + m[1] + ' 1단계';
+    if (m = /^(오답\d+[가-힣]*|다시\d+)-.*-(쌍둥이|응용)$/.exec(no)) return '수학 ' + m[1] + ' ' + (m[2] === '쌍둥이' ? '2단계' : '3단계');
+    if (m = /^(오답\d+[가-힣]*|다시\d+)-/.exec(no)) return '수학 ' + m[1] + ' 1단계';
     if (isSelfRow(no) && (m = /^숙제K\d-\d{4}(\d\d)(\d\d)-([a-z]+)/.exec(no))) return (+m[1]) + '/' + (+m[2]) + ' ' + ({ math: '수학', eng: '영어', his: '역사', read: '독서', kor: '국어', sci: '과학' }[m[3]] || m[3]) + (/본인체크$/.test(no) ? ' 본인 체크' : ' 체크 취소');
     if (m = /^숙제K\d-(\d{4})(\d\d)(\d\d)-([a-z]+)/.exec(no)) return (+m[2]) + '/' + (+m[3]) + ' ' + ({ math: '수학', eng: '영어', his: '역사', read: '독서' }[m[4]] || m[4]) + ' 사진';
     if (/^숙제\d+/.test(no)) return '수학 숙제 사진';
@@ -874,7 +874,9 @@
   // 1/1 재일님: "둘다 일단 오늘과제로 넣어줘"
   var K1_MATH_ADD = {
     '2027-01-01': [{ set: '오답0102', label: '1/5 제출숙제 오답 노트 ① 평면좌표', one: 1 },
-      { set: '오답0103', label: '1/5 제출숙제 오답 노트 ② 두 원의 교점과 평행이동', one: 1 }]
+      { set: '오답0103', label: '1/5 제출숙제 오답 노트 ② 두 원의 교점과 평행이동', one: 1 }],
+    // 1/1 재일님: "그거랑 아까 0103 시험지 틀린거랑 한꺼번에 합해서 내일 수학과제로 올려줘" → 1/2(토) 수학 카드에 0102 7 + 0103 5 = 12문제 합본
+    '2027-01-02': [{ set: '오답0102합', label: '1/2 수학 오답 합본 (0102 7 + 0103 5 · 12문제)', one: 1 }]
   };
   function mathAdd(date, k, its) {
     if (k !== 'math' || !K1_MATH_ADD[date]) return its;
@@ -1203,7 +1205,7 @@
         var stg = d && d.stages && d.stages[n] ? d.stages[n] : null;
         st = { s: stg && stg.passed ? 'pass' : 'todo' };
       } else {
-        var am = x.lk ? /^(오답\d+)-(\d)$/.exec(String(x.no || '')) : null; // K1_MATH_ADD 로 더한 세트
+        var am = x.lk ? /^(오답.+)-(\d+)$/.exec(String(x.no || '')) : null; // K1_MATH_ADD 로 더한 세트 (오답0102합 처럼 글자가 붙은 묶음도)
         if (am) { monLoad(am[1]); var ad = monCache[am[1]], as = ad && ad.stages && ad.stages[+am[2]]; st = { s: as && as.passed ? 'pass' : 'todo' }; }
         else st = genItem(x.no);
       }
