@@ -870,6 +870,16 @@
       links: [{ t: 'RPM 오답풀이', s: '0237번 · 원과 직선 — 초보자용 6단계 풀이 + 그림', url: 'rpm-0237.html' },
         { t: 'RPM 오답풀이', s: '0247번 · 두 교점을 지나는 가장 작은 원 — 초보자용 6단계 풀이 + 그림', url: 'rpm-0247.html' }] }
   };
+  // 그날 수학 카드의 원래 할 일은 그대로 두고 오답 노트 세트를 더한다 (통과 항목 수에 들어감). 여러 세트 가능, 평일·주말 모두.
+  // 1/1 재일님: "둘다 일단 오늘과제로 넣어줘"
+  var K1_MATH_ADD = {
+    '2027-01-01': [{ set: '오답0102', label: '1/5 제출숙제 오답 노트 ① 평면좌표', one: 1 },
+      { set: '오답0103', label: '1/5 제출숙제 오답 노트 ② 두 원의 교점과 평행이동', one: 1 }]
+  };
+  function mathAdd(date, k, its) {
+    if (k !== 'math' || !K1_MATH_ADD[date]) return its;
+    return K1_MATH_ADD[date].reduce(function (a, m) { return a.concat(monItemsFor(m.set, m.label, m.one)); }, its);
+  }
   // 오답 노트 세트가 없는 날의 수학 카드에 거는 링크 (통과 항목 수에는 넣지 않음). 카드를 다른 날로 패스해도 원래 날짜로 찾아 같이 보인다.
   // 12/30 재일님: 개념원리 224·225 힌트를 "공부 페이지에도 올려줘"
   var K1_MATH_LINKS = {
@@ -1188,7 +1198,11 @@
         var m = /-(\d+)$/.exec(String(x.no || '')), n = m ? +m[1] : 0;
         var stg = d && d.stages && d.stages[n] ? d.stages[n] : null;
         st = { s: stg && stg.passed ? 'pass' : 'todo' };
-      } else st = genItem(x.no);
+      } else {
+        var am = x.lk ? /^(오답\d+)-(\d)$/.exec(String(x.no || '')) : null; // K1_MATH_ADD 로 더한 세트
+        if (am) { monLoad(am[1]); var ad = monCache[am[1]], as = ad && ad.stages && ad.stages[+am[2]]; st = { s: as && as.passed ? 'pass' : 'todo' }; }
+        else st = genItem(x.no);
+      }
       return { x: x, st: st, up: x.lk ? '' : 'data-upg="' + esc(x.no) + '" data-lesson="' + esc(lesKey) + '"', ready: x.lk ? true : !!(lesson && stRows) };
     });
     if (kid === 2 && s.subj === 'eng') k2EngVq(its, s.orig);
@@ -1201,7 +1215,7 @@
     var f = wOf(s.orig), w = f && f.key === 'mon' ? f.w : null, ms = k1 === 'math' ? K1_MATH_SET[s.orig] : null;
     if (ms) return monItemsFor(ms.set, ms.label, ms.one);
     if (w && k1 === 'math' && w.math.monSet) return monItems(w);
-    return k1Its(s.orig, k1, labels);
+    return mathAdd(s.orig, k1, k1Its(s.orig, k1, labels));
   }
   // 12/20 미완료 국어처럼 그 날짜 카드에 원래 붙어 있던 지문 링크 블록(스냅샷에 mk 가 없던 예전 기록도 되살림)
   function k1MkOf(s) {
@@ -1628,6 +1642,7 @@
         its.push({ x: { no: t[0], label: t[1] }, st: hwItem(w, t[0]), up: 'data-up="' + esc(t[0]) + '"', ready: !!(hwP || hwErr) });
       });
       if (!its.length) its = k1Its(date, k, fl[1]);
+      its = mathAdd(date, k, its);
       var done = allPass(its), extra = '', badge = '', extraIns = '';
       var mk = (k === 'kor' && K1_KOR_MAKEUP[date]) ? K1_KOR_MAKEUP[date] : null;
       if (mk) {
@@ -1673,7 +1688,7 @@
         if (vcF.on) { on.eng = 1; maxT += REWARD.eng; if (ok.eng) { got += REWARD.eng; dn++; } }
         return;
       }
-      var its = k1Its(date, k, fl[1]), pass = allPass(its);
+      var its = mathAdd(date, k, k1Its(date, k, fl[1])), pass = allPass(its);
       if (pst.out[cid]) { ok[k] = false; outShown[cid] = 1; cards += passOutHtml(pst.out[cid]); return; }
       ok[k] = pass;
       var extra = '', extraIns = '';

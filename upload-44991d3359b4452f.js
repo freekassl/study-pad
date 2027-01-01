@@ -126,7 +126,7 @@
   function stageOf(no) { no = String(no); return /쌍둥이/.test(no) ? 2 : (/응용/.test(no) ? 3 : 1); }
 
   // 1단계(다시 풀기)만 있는 세트. 쌍둥이 줄이 없어도 단계 화면으로 연다.
-  var ONE = { '오답1228': 1 };
+  var ONE = { '오답1228': 1, '오답0102': 1, '오답0103': 1 };
   window.isStageSet = function (g) {
     if (ONE[g.key]) return true;
     return g.items.some(function (it) { return /-쌍둥이$/.test(it.no); });
@@ -588,7 +588,10 @@
     var st = P.stages[cur];
     var intro = el('div', 'card');
     intro.appendChild(el('div', 'score', NAMES[cur] + ' · 맞힌 문제 ' + st.right + ' / ' + st.total + ' (통과하려면 ' + st.need + '문제)'));
-    intro.appendChild(el('div', 'story', st.passed
+    var hasSol = !!((window.STEP_SOL || {})[G.key] && window.StepSol); // 단계별 해설 세트 (steps-sol.js)
+    intro.appendChild(el('div', 'story', hasSol ? (st.passed
+      ? '통과했어! 🎉 문제, 쓴 답, 해설은 언제든 다시 볼 수 있어. 남은 문제는 더 풀어 봐도 돼. (용돈은 한 번만)'
+      : '공책에 풀어서 사진을 올리거나, 화면에 펜으로 풀어. 그다음 최종 답 칸에 답을 써.\n막히면 단계별 해설을 1단계부터 하나씩 펼쳐 봐. 마지막 단계에 정답이 있어.\n다 했으면 맨 아래 채점하기를 눌러. 지금 쓴 문제만 내도 돼.') : st.passed
       ? '이 단계는 통과했어! 🎉 틀린 문제가 남아 있으면 힌트를 보고 다시 풀어 봐도 돼. (용돈은 한 번만)'
       : '공책에 풀이 과정과 최종 답을 쓰고, 풀이 사진을 올린 뒤 최종 답 칸에 답을 써.\n다 했으면 맨 아래 채점하기를 눌러. 바로 채점돼.\n못 한 문제는 비워 둔 채로 지금 쓴 문제만 내도 돼.\n틀린 문제는 답 대신 힌트가 나와. 그 문제만 다시 풀면 돼.'));
     box.appendChild(intro);
@@ -605,6 +608,8 @@
       var res = st.status[it.no];
       var head = el('div');
       head.appendChild(el('span', 'tag', '문제 ' + label));
+      var sol = hasSol ? window.StepSol.of(G.key, it.no) : null;
+      if (sol) head.appendChild(window.StepSol.tag(sol));
       if (res === 'O') head.appendChild(el('span', 'badge ok', '맞았어 ✓'));
       if (res === 'X') head.appendChild(el('span', 'badge no', '다시 풀기'));
       c.appendChild(head);
@@ -613,8 +618,10 @@
       // 오답1221 1단계는 이미 틀린 문제만 모아 둔 단계라, 서버가 아직 안 보내는 힌트(미제출 포함)도 정적 사본(hints-s1-1221.js)으로 처음부터 보여 준다.
       // 서버 hints(틀린 X 문제)가 있으면 그게 우선이고, 이미 맞힌 문제(O)는 숨긴다. 2단계 쌍둥이는 기존대로 X일 때만.
       // 다만 서버가 해설형 JSON이 아닌 기본 문구만 보낼 때는 1단계 정적 해설(STAGE1_HINTS)을 보여 준다.
-      var htxt = (st.hints && st.hints[it.no]) || '';
-      if (cur === 1 && res !== 'O') {
+      // 단계별 해설 세트는 맞힌 뒤에도 해설을 그대로 둔다.
+      if (sol) c.appendChild(window.StepSol.build(sol));
+      var htxt = sol ? '' : (st.hints && st.hints[it.no]) || '';
+      if (!sol && cur === 1 && res !== 'O') {
         var fb = (window.STAGE1_HINTS || {})[G.key];
         var fbH = fb ? (fb[it.no] || '') : '';
         if (fbH && !spHintParse(htxt)) htxt = fbH;
@@ -651,12 +658,15 @@
         var restoring = !!file.__draftRestoring; // 기기에 저장해 둔 사진을 되살리는 중이면 자동 저장하지 않음
         pb.disabled = true; pb.textContent = '사진 읽는 중…';
         loadPhoto(f).then(function (im) {
+          if (restoring && slot.penUse) return;
           slot.img = im; img.src = im.src; img.style.display = 'block'; pb.textContent = '📷 사진 바꾸기';
+          if (!restoring && slot.penPhoto) slot.penPhoto();
           if (!restoring) autoUploadSlot(slot, f);
         }).catch(function (err) { alert(err.message); pb.textContent = pbText; })
           .then(function () { pb.disabled = false; });
       };
       c.appendChild(pb); c.appendChild(autoSt); c.appendChild(file); c.appendChild(img); c.appendChild(lab); c.appendChild(fin);
+      if (sol) window.StepSol.pen(slot, c, pb, autoUploadSlot);
       if (hasChoice) {
         var chips = el('div', 'chips');
         '①②③④⑤'.split('').forEach(function (ch) {
