@@ -17,6 +17,10 @@
     if (api === 'status') return { rows: [{ no: d.no, t: d.t, img: 1 }] };
     var ok = { good: '점검용 잘한 점', why: '점검용 깎인 까닭', ask: '점검용 생각해 보기' };
     var f = { at: d.t, score: RES === 'O' ? 85 : 60, todo: '점검용 한 줄', items: { 5: { s: 8, good: ok.good }, 6: Object.assign({ s: 4 }, ok), '7-2': Object.assign({ s: 2 }, ok), '8-2': Object.assign({ s: 7 }, ok) } };
+    if (/^국어(메시|아똥이)1220-/.test(d.no)) { // 시험형 국어: 번호가 문제-요소
+      f.score = RES === 'O' ? 96 : 43; f.items = { 3: { s: 0, pick: '③', ask: ok.ask }, bonus: Object.assign({ s: 1 }, ok) };
+      for (var n = 3; n < 10; n++) for (var i = 1; i < 5; i++) f.items[n + '-' + i] = n === 4 ? { s: 4, good: ok.good } : Object.assign({ s: 2 }, ok);
+    }
     return { items: [{ no: d.no, kind: '사진확인', text: RES + ' ' + d.t, size: '점검용 이유' }, { no: d.no, kind: '채점피드백', text: JSON.stringify(f), size: '' }] };
   }
   function show(v) {

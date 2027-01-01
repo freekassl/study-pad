@@ -16,12 +16,52 @@
     return fetch(u + '&t=' + Date.now(), { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); })
       .then(function (r) { if (!r || !r.ok) throw new Error('x'); return r.data || {}; });
   }
+  function cutInk(im, capTop) {
+    var W = im.naturalWidth, H = im.naturalHeight, k = W / 1000, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+    var d = x.getImageData(Math.round(41 * k), 0, 1, H).data, out = [], s = -1;
+    for (var y = 0; y <= H; y++) {
+      var on = y < H && Math.abs(d[y * 4] - 207) < 22 && Math.abs(d[y * 4 + 1] - 214) < 22 && Math.abs(d[y * 4 + 2] - 227) < 22;
+      if (on && s < 0) s = y;
+      if (!on && s >= 0) { if (y - s >= 70 * k) out.push([s, y]); s = -1; }
+    }
+    return out.map(function (b) {
+      var h = b[1] - b[0], q = x.getImageData(Math.round(50 * k), b[0] + 6, Math.round(900 * k), h - 12).data, n = 0;
+      for (var i = 0; i < q.length; i += 8) if (q[i] < 90 && q[i + 1] < 90 && q[i + 2] < 90) n++;
+      if (n < 20) return null; // 빈 칸
+      var top = Math.max(0, b[0] - Math.round(capTop * k)), o = document.createElement('canvas'); o.width = Math.round(940 * k); o.height = b[1] + 4 - top;
+      o.getContext('2d').drawImage(c, Math.round(30 * k), top, o.width, o.height, 0, 0, o.width, o.height);
+      return { url: o.toDataURL('image/png'), sig: h + ':' + n, cv: o, w: o.width, h: o.height };
+    });
+  }
+  // 그림에서 쓴 글씨 칸만 이어 붙인 그림 (점수 같은 글은 뺀다)
+  function inkOnly(url) {
+    return new Promise(function (ok, no) {
+      var im = new Image(); im.onerror = no;
+      im.onload = function () {
+        try {
+          var L = cutInk(im, 0).filter(Boolean), n = L.length, H = 10, cv = document.createElement('canvas'), x;
+          if (!n) throw new Error('x');
+          L.forEach(function (b) { H += b.h + 10; }); cv.width = L[0].w; cv.height = H;
+          x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, H);
+          var y = 10; L.forEach(function (b) { x.drawImage(b.cv, 0, y); y += b.h + 10; });
+          ok(cv.toDataURL('image/jpeg', 0.85));
+        } catch (e) { no(e); }
+      };
+      im.src = url;
+    });
+  }
   function kst(iso) { var t = Date.parse(iso || ''); return t ? new Date(t + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ') : ''; }
+  // 더 쓸 수 있는 것 (없으면 예전과 같음): pass 통과 점수(80), capTop 글씨를 자를 때 칸 위로 더 보여 줄 높이(36), live() 지금 이 번호의 화면인가, seed 시트에 줄이 없을 때 쓸 예전 결과 {s,t,fb}
   // o: { no, sentIso(): 이 기기에서 마지막으로 낸 시각(ISO), busy(): 펜 쓰는 중, change(): 다시 그리기, boxes: 제출 그림의 쓰기 칸 수 }
   function start(o) {
     var KEY = 'sp-result-' + o.no, C = null, R = { ready: false, err: false };
     try { C = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (!C || typeof C !== 'object') C = {};
+    function seed(n) { if (!n.s && o.seed) { n.s = o.seed.s; n.t = o.seed.t; n.fb = o.seed.fb; n.old = 1; } return n; }
+    seed(C);
+    R.seeded = function () { return !!C.old; };
+    R.sent = function () { return !!C.up; }; // 시트에 낸 줄이 있는가
     // none = 채점 전, retry = 불통과라 다시 풀 차례, wait = 다시 낸 뒤 채점 기다림, pass = 통과
     R.state = function () {
       if (!C.s) return 'none';
@@ -44,7 +84,7 @@
     };
     R.topHtml = function (submitted) {
       var s = R.state(), f = R.fb();
-      if (s === 'retry') return '<div class="fbtop"><b>🔁 다시 풀기' + (f && f.score != null ? ' · 지난번 ' + esc(f.score) + '점 (80점이면 통과)' : '') + '</b><div>' + esc(f && f.todo ? f.todo : C.why || '틀린 문제와 점수가 깎인 칸을 고쳐서 다시 제출해 주세요.') + '</div>'
+      if (s === 'retry') return '<div class="fbtop"><b>🔁 다시 풀기' + (f && f.score != null ? ' · 지난번 ' + esc(f.score) + '점 (' + (o.pass || 80) + '점이면 통과)' : '') + '</b><div>' + esc(f && f.todo ? f.todo : C.why || '틀린 문제와 점수가 깎인 칸을 고쳐서 다시 제출해 주세요.') + '</div>'
         + '<div>비워 둔 칸은 지난번 답과 점수가 그대로예요. 고칠 칸만 새로 쓰면 돼요.</div></div>';
       if (s === 'wait') return '<div class="fbtop w"><b>✅ 다시 낸 답을 채점하고 있어요.</b></div>';
       if (s === 'pass') return '<div class="fbtop p"><b>🎉 통과했어요!' + (f && f.score != null ? ' ' + esc(f.score) + '점' : '') + '</b>' + (f && f.todo ? '<div>' + esc(f.todo) + '</div>' : '') + '</div>';
@@ -56,24 +96,7 @@
     function subs() { return C.subs || []; }
     function capOf(i) { var s = subs()[i], m = /(\d\d)-(\d\d) (\d\d:\d\d)/.exec(s.t) || []; return (s.fix ? '다시 쓴 답' : i === 0 ? '처음 낸 답' : '다시 낸 답') + ' · ' + (+m[1]) + '/' + (+m[2]) + ' ' + (m[3] || ''); }
     // 제출 그림(폭 1000)에서 테두리 선(#cfd6e3)이 길게 이어지는 곳이 쓰기 칸이다
-    function cut(im) {
-      var W = im.naturalWidth, H = im.naturalHeight, k = W / 1000, c = document.createElement('canvas'); c.width = W; c.height = H;
-      var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
-      var d = x.getImageData(Math.round(41 * k), 0, 1, H).data, out = [], s = -1;
-      for (var y = 0; y <= H; y++) {
-        var on = y < H && Math.abs(d[y * 4] - 207) < 22 && Math.abs(d[y * 4 + 1] - 214) < 22 && Math.abs(d[y * 4 + 2] - 227) < 22;
-        if (on && s < 0) s = y;
-        if (!on && s >= 0) { if (y - s >= 70 * k) out.push([s, y]); s = -1; }
-      }
-      return out.map(function (b) {
-        var h = b[1] - b[0], q = x.getImageData(Math.round(50 * k), b[0] + 6, Math.round(900 * k), h - 12).data, n = 0;
-        for (var i = 0; i < q.length; i += 8) if (q[i] < 90 && q[i + 1] < 90 && q[i + 2] < 90) n++;
-        if (n < 20) return null; // 빈 칸
-        var top = Math.max(0, b[0] - Math.round(36 * k)), o = document.createElement('canvas'); o.width = Math.round(940 * k); o.height = b[1] + 4 - top;
-        o.getContext('2d').drawImage(c, Math.round(30 * k), top, o.width, o.height, 0, 0, o.width, o.height);
-        return { url: o.toDataURL('image/png'), sig: h + ':' + n };
-      });
-    }
+    function cut(im) { return cutInk(im, o.capTop == null ? 36 : o.capTop); }
     function getPics() {
       if (R.state() === 'none') return;
       subs().forEach(function (s) {
@@ -97,6 +120,7 @@
     R.allHtml = function () { return R.state() === 'none' || !subs().length ? '' : '<div class="card"><details class="hint" data-h="inkall"' + (R.open.inkall ? ' open' : '') + '><summary>📷 낸 답 사진 전체 보기</summary><div class="fbink" data-inkall="1"></div></details></div>'; };
     function img(u, cap) { return '<div class="cap">' + cap + '</div><img src="' + u + '" alt="' + cap + '">'; }
     R.paint = function () {
+      if (o.live && !o.live()) return;
       var L = subs(), wait = L.some(function (s) { var p = PIC[s.img]; return !p || (!p.err && !p.box); }), bad = L.some(function (s) { return (PIC[s.img] || {}).err; });
       document.querySelectorAll('[data-ink]').forEach(function (el) {
         var i = +el.getAttribute('data-ink'), got = [], h = '';
@@ -136,7 +160,7 @@
           });
           n.subs.sort(function (a, b) { return a.t < b.t ? -1 : 1; });
         }
-        C = n; R.ready = true; R.err = false;
+        C = seed(n); R.ready = true; R.err = false;
         try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) {}
       }).catch(function () { R.err = true; }).then(draw);
     }
@@ -173,5 +197,5 @@
       }
     };
   }
-  window.RetryFb = { start: start, guard: guard };
+  window.RetryFb = { start: start, guard: guard, inkOnly: inkOnly };
 })();
