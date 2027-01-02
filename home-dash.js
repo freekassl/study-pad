@@ -864,12 +864,14 @@
   };
   // 날짜별 수학 오답 노트: 그날 수학 카드를 answer.html 오답 노트 세트로 바꾼다 (월요일 monSet 카드와 같은 모양, 1·2단계 모두 통과 = 완료, one: 1 이면 1단계만 통과해도 완료)
   // 12/25 부모님 요청으로 바꿈 (원래 '수학 오답 다 했어요' 사진 인증)
+  // 12/27 재일님: RPM 0237·0247 초보자용 풀이 페이지를 'RPM 오답풀이'로 연결 (통과 항목 수에는 넣지 않고 링크 카드로만)
+  // 오답1228 카드에 붙는 링크 — 12/28(월) 과거 카드와 1/2(토)에 더한 오답1228 카드가 같은 링크를 쓴다.
+  var RPM_LINKS_1228 = [{ t: 'RPM 오답풀이', s: '0237번 · 원과 직선 — 초보자용 6단계 풀이 + 그림', url: 'rpm-0237.html' },
+    { t: 'RPM 오답풀이', s: '0247번 · 두 교점을 지나는 가장 작은 원 — 초보자용 6단계 풀이 + 그림', url: 'rpm-0247.html' }];
   var K1_MATH_SET = {
     '2026-12-25': { set: '오답1229', label: '12/29 제출숙제 오답 노트' },
-    // 12/27 재일님: 월요일(12/28) 수학 과제에 RPM 0237 초보자용 풀이 페이지(rpm-0237.html)를 'RPM 오답풀이'로 연결 (통과 항목 수에는 넣지 않고 링크 카드로만)
-    '2026-12-28': { set: '오답1228', label: '12/29 제출숙제 오답 노트 ② 원과 직선', one: 1,
-      links: [{ t: 'RPM 오답풀이', s: '0237번 · 원과 직선 — 초보자용 6단계 풀이 + 그림', url: 'rpm-0237.html' },
-        { t: 'RPM 오답풀이', s: '0247번 · 두 교점을 지나는 가장 작은 원 — 초보자용 6단계 풀이 + 그림', url: 'rpm-0247.html' }] }
+    // 1/2 재일님: 안 푼 12/28 오답1228을 1/2(토) 오늘 과제로도 더했다(아래 K1_MATH_ADD['2027-01-02'], 같은 RPM 링크 포함). 12/28 은 지난 기록이라 이 줄은 그대로 둔다.
+    '2026-12-28': { set: '오답1228', label: '12/29 제출숙제 오답 노트 ② 원과 직선', one: 1, links: RPM_LINKS_1228 }
   };
   // 그날 수학 카드의 원래 할 일은 그대로 두고 오답 노트 세트를 더한다 (통과 항목 수에 들어감). 여러 세트 가능, 평일·주말 모두.
   // 1/1 재일님: "둘다 일단 오늘과제로 넣어줘"
@@ -877,11 +879,19 @@
     '2027-01-01': [{ set: '오답0102', label: '1/5 제출숙제 오답 노트 ① 평면좌표', one: 1 },
       { set: '오답0103', label: '1/5 제출숙제 오답 노트 ② 두 원의 교점과 평행이동', one: 1 }],
     // 1/1 재일님: "그거랑 아까 0103 시험지 틀린거랑 한꺼번에 합해서 내일 수학과제로 올려줘" → 1/2(토) 수학 카드에 0102 7 + 0103 5 = 12문제 합본
-    '2027-01-02': [{ set: '오답0102합', label: '1/2 수학 오답 합본 (0102 7 + 0103 5 · 12문제)', one: 1 }]
+    // 1/2 재일님: "그때 예전에 17문제 따로 해설까지 만들어줬던거 안풀었데 ... 암튼 그것도 오늘과제로 올려줘" → 12/28 오답1228(최종 15문제: 개념원리 11 + RPM p.41 4)도 1/2(토) 수학 카드에 함께
+    '2027-01-02': [{ set: '오답0102합', label: '1/2 수학 오답 합본 (0102 7 + 0103 5 · 12문제)', one: 1 },
+      { set: '오답1228', label: '12/28 오답 노트 · 원과 직선 (15문제 · RPM p.41 포함)', one: 1, links: RPM_LINKS_1228 }]
   };
   function mathAdd(date, k, its) {
     if (k !== 'math' || !K1_MATH_ADD[date]) return its;
     return K1_MATH_ADD[date].reduce(function (a, m) { return a.concat(monItemsFor(m.set, m.label, m.one)); }, its);
+  }
+  // K1_MATH_ADD 로 더한 세트에 붙인 링크(예: 1/2 오답1228 의 RPM 오답풀이). 통과 항목 수에는 넣지 않고 그날 수학 카드 아래에 링크로만 보여 준다.
+  function mathAddLinks(date) {
+    var out = [];
+    (K1_MATH_ADD[date] || []).forEach(function (m) { if (m.links && m.links.length) out = out.concat(m.links); });
+    return out;
   }
   // 오답 노트 세트가 없는 날의 수학 카드에 거는 링크 (통과 항목 수에는 넣지 않음). 카드를 다른 날로 패스해도 원래 날짜로 찾아 같이 보인다.
   // 12/30 재일님: 개념원리 224·225 힌트를 "공부 페이지에도 올려줘"
@@ -1662,6 +1672,7 @@
       }
       if (k === 'math' && ms && ms.links && ms.links.length) extra += linkListHtml(ms.links);
       if (k === 'math' && K1_MATH_LINKS[date]) extra += linkListHtml(K1_MATH_LINKS[date]);
+      if (k === 'math' && !ms) { var mal = mathAddLinks(date); if (mal.length) extra += linkListHtml(mal); }
       if (!done) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its), monSet: ms ? ms.set : ((w && k === 'math' && w.math.monSet) ? w.math.monSet : null), mk: mk ? { what: mk.what, status: mk.status, links: mk.links } : null }); extra += passRowHtml(cid, k, date); }
       // 이 카드의 패스 버튼(내용 바로 아래)과, 패스해 들어온 상자는 따로 구역을 나눠 놓는다
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
@@ -1704,6 +1715,7 @@
       ok[k] = pass;
       var extra = '', extraIns = '';
       if (!pass) { registerPass(cid, date, k, sb[2], { kind: 'k1subj', orig: date, subj: k, labels: fl[1], items: passSnapItems(its) }); extra += passRowHtml(cid, k, date); }
+      if (k === 'math') { var malF = mathAddLinks(date); if (malF.length) extra += linkListHtml(malF); }
       if (insBy[k]) { extraIns += passInsExtraHtml(insBy[k], date, today); usedIns[k] = 1; }
       cards += subjCardHtml(sb, its, '+' + hm(REWARD[k]), engNote(its), extra + extraIns);
       on[k] = 1; maxT += REWARD[k]; if (pass) { got += REWARD[k]; dn++; }
