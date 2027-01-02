@@ -81,7 +81,7 @@
       if (it.s >= max) return '<div class="fbk ok"><b>✓ ' + it.s + ' / ' + max + '점</b>' + (it.good ? ' ' + esc(it.good) : '') + '</div>';
       return '<div class="fbk"><b>' + (R.state() === 'pass' ? '' : '지난번 ') + it.s + ' / ' + max + '점</b>'
         + (it.good ? '<div><i>👍 잘한 점</i>' + esc(it.good) + '</div>' : '') + (it.why ? '<div><i>✂️ 깎인 까닭</i>' + esc(it.why) + '</div>' : '')
-        + (it.ask ? '<div><i>' + (C.fb && C.fb.how ? '✏️ ' + (max - it.s) + '점 더 받는 법' : '💭 생각해 보기') + '</i>' + esc(it.ask) + '</div>' : '') + '</div>';
+        + (it.ask ? '<div><i>' + (C.fb && C.fb.how ? '✏️ ' + (max - it.s) + '점 더 받는 법' : '💭 생각해 보기') + '</i>' + esc(it.ask).replace(/\( {2,}\)/g, '(' + '&nbsp;'.repeat(6) + ')') + '</div>' : '') + '</div>';
     };
     R.topHtml = function (submitted) {
       var s = R.state(), f = R.fb();
