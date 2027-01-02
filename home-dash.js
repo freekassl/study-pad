@@ -1031,7 +1031,9 @@
       what: '아이스크림미디어 사회 6-1 · 민주화 이야기 읽고 풀기 (쉬운 판)',
       status: '80점 통과 · 고르기 5 · 채우기 1 · 순서 1 · 논술 2',
       links: [
-        { t: '1차시 · 민주화', s: '파란 말을 누르면 쉬운 설명 · 논술은 한 칸씩 · 막히면 힌트', url: 'his-ajin-6-1.html?v=8' }
+        { t: '1차시 · 민주화', s: '파란 말을 누르면 쉬운 설명 · 논술은 한 칸씩 · 막히면 힌트', url: 'his-ajin-6-1.html?v=8' },
+        // 1/2: 1차시를 통과하면(ts === 'pass') trialCardHtml 이 links[1..] 를 결과 단추 아래에 함께 보여 준다
+        { t: '2차시 · 산업화로 달라진 생활 모습', s: '조각 고르기 → 한 문장 조립 → 내 말로 쓰기 + ⭐ 실력 업그레이드', url: 'his-ajin-6-1-2.html?v=1', no: '사회아똥이61-p2' }
       ]
     }]
   };
@@ -1758,7 +1760,15 @@
     // 제출 번호(no)가 있으면 채점 결과를 보여 준다. 통과·불통과는 시트 사진확인 줄, 다시 내면 채점 기다림
     var ts = t.no ? genItem(t.no).s : 'todo', tu = t.links && t.links.length ? t.links[0].url : t.url;
     if (ts !== 'todo') h += '<div class="hwi ' + ts + '"><div class="hs">' + (ts === 'pass' ? '통과 ✓' : ts === 'wait' ? '제출함 · 채점 기다리는 중' : '불통과') + '</div>' + (ts === 'fail' ? '<div class="why">' + esc(genItem(t.no).why || '') + '</div><a class="hb" style="text-align:center;text-decoration:none" href="' + esc(tu) + '" data-go="1">✏️ 다시 풀러 가기 ›</a>' : ts === 'pass' ? '<a class="hb gray" style="text-align:center;text-decoration:none" href="' + esc(tu) + '" data-go="1">📋 채점 결과 보기 ›</a>' : '') + '</div>';
-    if (ts === 'fail' || ts === 'pass') { /* 위의 단추가 대신한다 */ }
+    if (ts === 'fail' || ts === 'pass') {
+      // 위의 단추가 이 카드의 결과를 대신한다. 다른 차시 링크(links[1..])가 있으면 그 아래에 함께 보여 준다 (1/2: 사회 2차시)
+      var more = (t.links || []).slice(1);
+      if (more.length) h += linkListHtml(more.map(function (l) {
+        if (!l.no) return l;
+        var s2 = genItem(l.no).s, tag = s2 === 'pass' ? '✓ 통과' : s2 === 'fail' ? '불통과 · 다시 풀기' : s2 === 'wait' ? '제출함 · 채점 기다리는 중' : '';
+        return tag ? { t: l.t + ' · ' + tag, s: l.s, url: l.url } : l;
+      }));
+    }
     else if (t.links && t.links.length) h += linkListHtml(t.links);
     else h += '<a class="btn-go" href="' + esc(t.url) + '" data-go="1">하러 가기 ›</a>';
     h += (passHtml || '') + '</div>';
