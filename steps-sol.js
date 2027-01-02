@@ -1,5 +1,6 @@
 /* 단계별 해설 (접힌 단계를 1단계부터 하나씩 펼침. 1/1 재일님: 정답은 안 보여 주고 마지막 단계는 힌트만) + 화면에 펜으로 풀기.
-   내용: window.STEP_SOL[세트][문제번호] = { cat, steps:[{t,w,f,e,bad,ok,n,stop,fig}] }  (steps-0102.js, steps-0103.js)
+   내용: window.STEP_SOL[세트][문제번호] = { cat, fig, steps:[{t,w,f,e,bad,ok,n,stop,fig}] }  (steps-0102.js, steps-0103.js, steps-1228.js)
+   fig(문제 최상위)가 있으면 헤더 바로 아래·1단계 버튼 위에 늘 보이는 '그림 힌트' 카드로 그린다.
    단계 화면(upload-44991d3359b4452f.js)이 이 세트에서만 StepSol.build / StepSol.pen 을 부른다. */
 (function () {
   'use strict';
@@ -44,6 +45,10 @@
     '.ss-fig{margin-top:12px;border:1.5px solid #e1e6f2;border-radius:12px;padding:8px;}',
     '.ss-fig svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;}',
     '.ss-cap{font-size:14.5px;line-height:1.6;color:#4a5475;word-break:keep-all;}',
+    '.ss-topfig{margin:0 0 10px;background:#f4f7ff;border:1.5px solid #d5def5;border-radius:12px;padding:8px 8px 10px;}',
+    '.ss-topfig svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;}',
+    '.ss-topfig .ss-lab{background:#dbe5ff;color:#24408f;margin-bottom:4px;}',
+    '.ss-topfig .ss-cap{margin-top:5px;}',
     '.ss-ans{margin-top:12px;background:#eaf2fd;border:1.5px solid #b9d0f2;color:#17406f;border-radius:12px;padding:10px 12px 11px;text-align:center;font-size:16px;font-weight:700;line-height:1.6;word-break:keep-all;}',
     '.ss-ans .ss-lab{background:#2c6099;color:#dcebff;}',
     '.ss-next{display:block;width:100%;margin-top:12px;border:0;border-radius:11px;background:#3b6fd8;color:#fff;font-size:16px;font-weight:700;padding:11px;}',
@@ -108,10 +113,20 @@
     if (last) { var a = mk('div', 'ss-ans'); a.appendChild(mk('span', 'ss-lab', '마지막 힌트')); a.appendChild(mk('div', '', '여기서부터는 직접 계산해서 최종 답 칸에 써 봐.')); b.appendChild(a); }
     return b;
   }
+  // 문제 맨 위 그림 힌트(d.fig): 단계를 열기 전부터 늘 보이는 카드. 1단계 버튼(.ss-s)보다 위에 둔다.
+  function topFig(f) {
+    var box = mk('div', 'ss-topfig'), sv = mk('div'), id = ++seq;
+    box.appendChild(mk('span', 'ss-lab', '그림 힌트'));
+    sv.innerHTML = String(f.svg).replace(/sp(ax|arr)/g, 'sp$1' + id);
+    box.appendChild(sv);
+    if (f.cap) box.appendChild(rich(mk('div', 'ss-cap'), f.cap));
+    return box;
+  }
   function build(d) {
     var root = mk('div', 'hintbox ss'), top = mk('div', 'ss-top'), all = mk('button', 'ss-all', '모두 접기'), N = d.steps.length, seen = 0, rows = [];
     all.type = 'button'; all.style.visibility = 'hidden';
     top.appendChild(mk('div', 'ss-h', '단계별 해설 (' + N + '단계)' + (d.redo ? ' · 1/1 시험지를 보고 새로 씀' : ''))); top.appendChild(all); root.appendChild(top);
+    if (d.fig) root.appendChild(topFig(d.fig));
     d.steps.forEach(function (s, i) {
       var r = mk('div', 'ss-s'), b = mk('button', 'ss-b'), c = mk('span', 'ss-c');
       b.type = 'button';
