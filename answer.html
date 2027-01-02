@@ -63,10 +63,11 @@
   (function () {
     var s = '';
     try { s = (new URLSearchParams(location.search).get('set') || '').trim(); } catch (e) {}
-    if (s === '오답1221' || s === '오답1229' || s === '오답1228' || s === '오답0102' || s === '오답0103') {
+    if (s === '오답1221' || s === '오답1229' || s === '오답1228' || s === '오답0102' || s === '오답0103' || s === '오답0102합') {
       var box = document.getElementById('printLinks'), as = box.getElementsByTagName('a');
       for (var i = 0; i < as.length; i++) as[i].setAttribute('href', as[i].getAttribute('href').replace('오답1221', s));
       if (s === '오답1228') { as[1].parentNode.removeChild(as[1]); as[0].textContent = '🖨️ 시험지 PDF 받기 (4쪽)'; }
+      if (s === '오답0102합') { as[1].parentNode.removeChild(as[1]); as[0].textContent = '🖨️ 시험지 PDF 받기 (3쪽)'; }
       if (s === '오답0102' || s === '오답0103') { as[1].parentNode.removeChild(as[1]); as[0].textContent = '🖨️ 시험지 PDF 받기 (' + (s === '오답0102' ? 4 : 3) + '쪽)'; }
       box.className += ' on';
     }
